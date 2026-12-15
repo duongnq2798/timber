@@ -14,6 +14,7 @@ import {
   TOUR_STOPS,
   effectiveFlightMs,
   stopPose,
+  tourFrameAction,
   useTour,
 } from "@/lib/tour";
 
@@ -53,6 +54,8 @@ export function Tour(): JSX.Element | null {
   const flightMs = useRef(0);
   const holdMs = useRef(0);
   const pushIn = useRef(0);
+  // A navigation made while paused still flies; a plain pause freezes.
+  const forceFlight = useRef(false);
   const scratch = useRef(new THREE.Vector3());
   const scratchTarget = useRef(new THREE.Vector3());
 
@@ -86,6 +89,9 @@ export function Tour(): JSX.Element | null {
     holdMs.current = stop.holdMs;
     pushIn.current = stop.pushIn ?? 0;
     elapsed.current = 0;
+    // A stop chosen while paused must still fly there; reduced motion cuts.
+    forceFlight.current =
+      flightMs.current > 0 && !useTour.getState().playing;
 
     if (camera instanceof THREE.PerspectiveCamera) {
       camera.fov = pose.fov;
@@ -102,30 +108,53 @@ export function Tour(): JSX.Element | null {
   }, [active, index, transition, aspect, camera, controls]);
 
   useFrame((_, delta) => {
-    if (!active || !playing) {
+    if (!active) {
+      return;
+    }
+    // Freeze a plain pause, but let a navigation made while paused fly.
+    if (!playing && !forceFlight.current) {
       return;
     }
     elapsed.current += delta * 1000;
 
+    const action = tourFrameAction({
+      active,
+      playing,
+      forceFlight: forceFlight.current,
+      elapsedMs: elapsed.current,
+      flightMs: flightMs.current,
+      holdMs: holdMs.current,
+    });
+    if (action === "idle") {
+      return;
+    }
+
     const flight = flightMs.current;
     const hold = Math.max(1, holdMs.current);
 
-    if (elapsed.current < flight) {
+    if (action === "fly") {
       const t = easeInOutCubic(elapsed.current / flight);
       scratch.current.lerpVectors(fromPos.current, toPos.current, t);
       scratchTarget.current.lerpVectors(fromTarget.current, toTarget.current, t);
     } else {
-      const holdT = Math.min(1, (elapsed.current - flight) / hold);
-      scratch.current.copy(toPos.current);
-      // A slow push-in during the hold keeps the arrival shot alive.
-      if (pushIn.current > 0) {
-        scratch.current.lerp(toTarget.current, pushIn.current * holdT);
-      }
-      scratchTarget.current.copy(toTarget.current);
+      // The forced flight is over; the pause holds at the destination.
+      forceFlight.current = false;
+      if (!playing) {
+        scratch.current.copy(toPos.current);
+        scratchTarget.current.copy(toTarget.current);
+      } else {
+        const holdT = Math.min(1, (elapsed.current - flight) / hold);
+        scratch.current.copy(toPos.current);
+        // A slow push-in during the hold keeps the arrival shot alive.
+        if (pushIn.current > 0) {
+          scratch.current.lerp(toTarget.current, pushIn.current * holdT);
+        }
+        scratchTarget.current.copy(toTarget.current);
 
-      if (holdT >= 1) {
-        useTour.getState().next();
-        return;
+        if (action === "advance") {
+          useTour.getState().next();
+          return;
+        }
       }
     }
 

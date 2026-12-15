@@ -15,6 +15,7 @@ import {
   stopAtTime,
   stopPose,
   totalTourMs,
+  tourFrameAction,
   tourTimeline,
   useTour,
   validateTour,
@@ -101,6 +102,84 @@ describe("tour timing", () => {
     expect(effectiveFlightMs(TOUR_STOPS[1], false)).toBe(
       TOUR_STOPS[1].flightMs,
     );
+  });
+});
+
+describe("paused navigation", () => {
+  const base = {
+    active: true,
+    flightMs: 2500,
+    holdMs: 6000,
+  };
+
+  it("flies to a stop chosen while paused", () => {
+    expect(
+      tourFrameAction({
+        ...base,
+        playing: false,
+        forceFlight: true,
+        elapsedMs: 0,
+      }),
+    ).toBe("fly");
+    expect(
+      tourFrameAction({
+        ...base,
+        playing: false,
+        forceFlight: true,
+        elapsedMs: 1500,
+      }),
+    ).toBe("fly");
+  });
+
+  it("holds at the chosen stop while paused, without advancing", () => {
+    expect(
+      tourFrameAction({
+        ...base,
+        playing: false,
+        forceFlight: true,
+        elapsedMs: 2500,
+      }),
+    ).toBe("hold");
+    // Once the forced flight is over, a paused tour freezes.
+    expect(
+      tourFrameAction({
+        ...base,
+        playing: false,
+        forceFlight: false,
+        elapsedMs: 9000,
+      }),
+    ).toBe("idle");
+  });
+
+  it("only advances the hold while playing", () => {
+    expect(
+      tourFrameAction({
+        ...base,
+        playing: true,
+        forceFlight: false,
+        elapsedMs: 9000,
+      }),
+    ).toBe("advance");
+    expect(
+      tourFrameAction({
+        ...base,
+        playing: false,
+        forceFlight: false,
+        elapsedMs: 9000,
+      }),
+    ).toBe("idle");
+  });
+
+  it("is idle when the tour is not active", () => {
+    expect(
+      tourFrameAction({
+        ...base,
+        active: false,
+        playing: true,
+        forceFlight: false,
+        elapsedMs: 0,
+      }),
+    ).toBe("idle");
   });
 });
 

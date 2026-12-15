@@ -256,6 +256,43 @@ export function effectiveFlightMs(stop: TourStop, reducedMotion: boolean): numbe
   return reducedMotion ? 0 : stop.flightMs;
 }
 
+export type TourFrame = "idle" | "fly" | "hold" | "advance";
+
+/**
+ * What the camera engine should do this frame.
+ *
+ * A navigation made while paused (a progress dot, Previous or Next) still
+ * flies to the chosen stop — `forceFlight` — and then holds there without
+ * auto-advancing. A plain pause freezes the frame entirely.
+ */
+export function tourFrameAction({
+  active,
+  playing,
+  forceFlight,
+  elapsedMs,
+  flightMs,
+  holdMs,
+}: {
+  active: boolean;
+  playing: boolean;
+  forceFlight: boolean;
+  elapsedMs: number;
+  flightMs: number;
+  holdMs: number;
+}): TourFrame {
+  if (!active) {
+    return "idle";
+  }
+  if (!playing && !forceFlight) {
+    return "idle";
+  }
+  if (elapsedMs < flightMs) {
+    return "fly";
+  }
+  const holdT = (elapsedMs - flightMs) / Math.max(1, holdMs);
+  return playing && holdT >= 1 ? "advance" : "hold";
+}
+
 export type TourProgress = {
   index: number;
   phase: "flight" | "hold";

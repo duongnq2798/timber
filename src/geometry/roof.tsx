@@ -82,6 +82,7 @@ function pointOnFace(
  */
 function buildRoofSurface(spec: RoofSpec, yOffset: number): THREE.BufferGeometry {
   const positions: number[] = [];
+  const uvs: number[] = [];
   const indices: number[] = [];
   const stride = SEGMENTS_SLOPE + 1;
 
@@ -96,6 +97,9 @@ function buildRoofSurface(spec: RoofSpec, yOffset: number): THREE.BufferGeometry
           spec.cornerLift,
         );
         positions.push(point.x, point.y + yOffset, point.z);
+        // u runs along the eave, v up the slope: the tile normal map needs
+        // this so the courses read across the roof instead of a flat colour.
+        uvs.push(i / SEGMENTS_ALONG, j / SEGMENTS_SLOPE);
       }
     }
     for (let i = 0; i < SEGMENTS_ALONG; i += 1) {
@@ -114,13 +118,18 @@ function buildRoofSurface(spec: RoofSpec, yOffset: number): THREE.BufferGeometry
     "position",
     new THREE.Float32BufferAttribute(positions, 3),
   );
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
 }
 
-/** Ridged rows of terracotta tiles laid down each roof face. */
-function buildTileRows(spec: RoofSpec): THREE.InstancedMesh {
+/**
+ * Ridged courses of terracotta ngói mũi hài tiles laid down each roof face,
+ * each closed by a rounded nose at the eave. The courses follow the same
+ * eave lift and slope as the roof surface, so they track the roof curve.
+ */
+function buildTileRows(spec: RoofSpec): THREE.Group {
   const geometry = new THREE.CylinderGeometry(
     TILE_RADIUS,
     TILE_RADIUS,
@@ -132,7 +141,13 @@ function buildTileRows(spec: RoofSpec): THREE.InstancedMesh {
     Math.PI,
   );
   const count = roofFaces(spec).length * TILE_ROWS_PER_FACE;
-  const mesh = new THREE.InstancedMesh(geometry, material("terracotta"), count);
+  const terracotta = material("terracotta");
+  const courses = new THREE.InstancedMesh(geometry, terracotta, count);
+  const noses = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(TILE_RADIUS * 1.05, 8, 6),
+    terracotta,
+    count,
+  );
 
   const matrix = new THREE.Matrix4();
   const basis = new THREE.Matrix4();
@@ -163,15 +178,30 @@ function buildTileRows(spec: RoofSpec): THREE.InstancedMesh {
       position.addScaledVector(outward, TILE_RADIUS * 0.55);
       scale.set(1, length, 1);
       matrix.compose(position, quaternion, scale);
-      mesh.setMatrixAt(index, matrix);
+      courses.setMatrixAt(index, matrix);
+
+      // A slightly elongated ball caps the eave end of each course: the
+      // rounded "nose" that gives ngói mũi hài its name.
+      const nose = eave.clone().addScaledVector(outward, TILE_RADIUS * 0.55);
+      nose.addScaledVector(slopeDir, -TILE_RADIUS * 0.1);
+      scale.set(1, 1.45, 1);
+      matrix.compose(nose, quaternion, scale);
+      noses.setMatrixAt(index, matrix);
+
       index += 1;
     }
   }
 
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
+  courses.instanceMatrix.needsUpdate = true;
+  noses.instanceMatrix.needsUpdate = true;
+  courses.castShadow = true;
+  courses.receiveShadow = true;
+  noses.castShadow = true;
+
+  const group = new THREE.Group();
+  group.name = "tileCourses";
+  group.add(courses, noses);
+  return group;
 }
 
 /** The rafter frame and the ridge beam. */

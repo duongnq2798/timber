@@ -12,13 +12,16 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test --pass-with-no-tests"
+    "test:e2e": "playwright test --pass-with-no-tests",
+    "shot": "node scripts/shot.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "next": "16.5.1",
     "openai": "^7.74.1",
+    "postprocessing": "^6.39.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "^0.187.0",

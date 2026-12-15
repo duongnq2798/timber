@@ -30,12 +30,15 @@ describe("Đồng lúa theme", () => {
     );
   });
 
-  it("exposes the scene sky and sun colours", () => {
+  it("exposes the scene sky, sun and Nắng sớm colours", () => {
     expect(SCENE).toEqual({
       skyHorizon: "#C9D6BD",
       skyZenith: "#DCE3D0",
       sunDay: "#FFF3D6",
       sunDusk: "#FFB86B",
+      sunMorning: "#FFD9A0",
+      shadowTint: "#4A5A5E",
+      hazeWarm: "#EAD9B8",
     });
   });
 });

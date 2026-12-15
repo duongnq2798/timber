@@ -28,19 +28,30 @@ export const PALETTE: {
 export type PaletteToken = keyof typeof PALETTE;
 
 /**
- * Scene-only colours derived from the "Đồng lúa" brief: the sky gradient and
- * the two sun tints. Kept next to PALETTE so no scene colour is hard-coded.
+ * Scene-only colours derived from the "Đồng lúa" brief: the sky gradient, the
+ * sun tints and the "Nắng sớm" grade. Kept next to PALETTE so no scene colour
+ * is hard-coded.
+ *
+ * `sunMorning` is the warm gold highlight of the morning key; `shadowTint` is
+ * the cool blue-green that fills the shadows (never black); `hazeWarm` is the
+ * warm haze the distance fades into.
  */
 export const SCENE: {
   skyHorizon: "#C9D6BD";
   skyZenith: "#DCE3D0";
   sunDay: "#FFF3D6";
   sunDusk: "#FFB86B";
+  sunMorning: "#FFD9A0";
+  shadowTint: "#4A5A5E";
+  hazeWarm: "#EAD9B8";
 } = {
   skyHorizon: "#C9D6BD",
   skyZenith: "#DCE3D0",
   sunDay: "#FFF3D6",
   sunDusk: "#FFB86B",
+  sunMorning: "#FFD9A0",
+  shadowTint: "#4A5A5E",
+  hazeWarm: "#EAD9B8",
 };
 
 function parseHex(hex: string): [number, number, number] {

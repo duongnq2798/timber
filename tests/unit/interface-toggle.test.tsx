@@ -118,6 +118,21 @@ describe("panel collapse", () => {
     ).toBeTruthy();
   });
 
+  it("starts the guide collapsed even when storage said it was open", () => {
+    window.localStorage.setItem(
+      PANEL_STORAGE_KEY,
+      JSON.stringify({ parts: false, timeline: false, guide: false }),
+    );
+    resetPanelState();
+    renderUi();
+
+    // The guide must never open by itself and cover the pagoda.
+    expect(screen.queryByLabelText(STRINGS["guide.placeholder"].vi)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: STRINGS["guide.title"].vi }),
+    ).toBeTruthy();
+  });
+
   it("starts parts and guide collapsed below 1024 px", () => {
     setViewport(390, 844);
     renderUi();

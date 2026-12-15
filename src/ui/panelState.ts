@@ -77,7 +77,11 @@ function readInitial(): PanelCollapsed {
   } catch {
     stored = null;
   }
-  return parseCollapsed(stored) ?? defaultCollapsed(window.innerWidth || 1280);
+  const base = parseCollapsed(stored) ?? defaultCollapsed(window.innerWidth || 1280);
+  // The guide must never open by itself on load — it would cover the pagoda's
+  // roof. It always starts as its pill; the parts rail and timeline still
+  // remember their stored state.
+  return { ...base, guide: true };
 }
 
 function getSnapshot(): PanelCollapsed {

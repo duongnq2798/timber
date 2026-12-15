@@ -1,0 +1,169 @@
+"use client";
+
+import { useEffect, type JSX } from "react";
+import {
+  buildString,
+  formatCounter,
+  formatSpeed,
+  stageString,
+} from "@/lib/i18n/build";
+import { useView, type BuildSpeed } from "@/lib/store";
+import { progressForStep, shouldAutoplay, stageAt } from "@/scene/assembly";
+
+/** Session flag: autoplay happens once per browser session, not per visit. */
+const AUTOPLAY_KEY = "timber.build.autoplayed.v1";
+
+const SPEEDS: readonly BuildSpeed[] = [0.5, 1, 2, 4];
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function hasAutoplayed(): boolean {
+  try {
+    return window.sessionStorage.getItem(AUTOPLAY_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markAutoplayed(): void {
+  try {
+    window.sessionStorage.setItem(AUTOPLAY_KEY, "1");
+  } catch {
+    // Private mode or a blocked storage API: autoplay may repeat, which is
+    // harmless; never let storage throw into the render tree.
+  }
+}
+
+const PANEL =
+  "rounded-[6px] border border-[rgba(255,226,180,0.14)] " +
+  "bg-[rgba(12,15,30,0.72)] text-[#F1E6D0] shadow-[0_10px_40px_rgba(0,0,0,0.35)] " +
+  "backdrop-blur-[8px]";
+
+const GHOST =
+  "rounded-[6px] border border-[rgba(255,226,180,0.28)] px-2.5 py-1 text-xs " +
+  "font-medium text-[#F1E6D0] transition-colors hover:border-[#D4A24C] " +
+  "hover:text-[#D4A24C] focus-visible:outline-2 focus-visible:outline-offset-2 " +
+  "focus-visible:outline-[#D4A24C] disabled:cursor-not-allowed disabled:opacity-40";
+
+const ACTIVE =
+  "rounded-[6px] border border-[#D4A24C] px-2.5 py-1 text-xs font-medium " +
+  "text-[#D4A24C] focus-visible:outline-2 focus-visible:outline-offset-2 " +
+  "focus-visible:outline-[#D4A24C]";
+
+/**
+ * "Dựng chùa" controls: play/pause, reset, a scrubber over the piece counter,
+ * and the 0.5x–4x speed switch. Autoplays the first time a session opens the
+ * page, unless the visitor prefers reduced motion.
+ *
+ * It floats above the dock — centred over the scene on desktop, above the
+ * mobile sheet on small screens — so it never overlaps the existing panels.
+ */
+export function BuildControls(): JSX.Element {
+  const lang = useView((state) => state.lang);
+  const playing = useView((state) => state.build.playing);
+  const step = useView((state) => state.build.step);
+  const total = useView((state) => state.build.total);
+  const speed = useView((state) => state.buildSpeed);
+  const startBuild = useView((state) => state.startBuild);
+  const resetBuild = useView((state) => state.resetBuild);
+  const toggleBuildPlaying = useView((state) => state.toggleBuildPlaying);
+  const scrubBuild = useView((state) => state.scrubBuild);
+  const setBuildSpeed = useView((state) => state.setBuildSpeed);
+
+  useEffect(() => {
+    const seen = hasAutoplayed();
+    markAutoplayed();
+    if (shouldAutoplay(seen, prefersReducedMotion())) {
+      startBuild();
+    }
+  }, [startBuild]);
+
+  const progress = total > 0 ? Math.min(1, step / total) : 1;
+  const stage = stageAt(progress);
+
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(46dvh+12px)] z-10 flex justify-center px-3 sm:bottom-[172px] sm:px-4">
+      <section
+        aria-label={buildString("build.title", lang)}
+        className={`pointer-events-auto w-[min(94vw,460px)] p-2.5 sm:p-3 ${PANEL}`}
+      >
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="hidden font-serif text-sm tracking-[0.04em] text-[#F1E6D0] sm:block">
+            {buildString("build.title", lang)}
+          </h2>
+          <p
+            className="min-w-0 flex-1 truncate text-xs text-[#A89F8E] sm:flex-none"
+            aria-live="polite"
+          >
+            {stageString(stage.id, lang)}
+          </p>
+          <span className="shrink-0 text-[11px] tabular-nums text-[#A89F8E]">
+            {formatCounter(step, total, lang)}
+          </span>
+        </div>
+
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleBuildPlaying}
+            aria-pressed={playing}
+            className={GHOST}
+          >
+            {buildString(playing ? "build.pause" : "build.play", lang)}
+          </button>
+          <button type="button" onClick={resetBuild} className={GHOST}>
+            {buildString("build.reset", lang)}
+          </button>
+          <button type="button" onClick={startBuild} className={GHOST}>
+            {buildString("build.replay", lang)}
+          </button>
+
+          {/* The speed switch needs room; on phones the slider is enough. */}
+          <div className="hidden items-center gap-1.5 sm:flex">
+            <span
+              className="mx-1 h-4 w-px bg-[rgba(255,226,180,0.2)]"
+              aria-hidden
+            />
+            <span className="text-[11px] text-[#A89F8E]">
+              {buildString("build.speed", lang)}
+            </span>
+            {SPEEDS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setBuildSpeed(value)}
+                aria-pressed={speed === value}
+                aria-label={`${buildString("build.speed", lang)} ${formatSpeed(value, lang)}`}
+                className={speed === value ? ACTIVE : GHOST}
+              >
+                {formatSpeed(value, lang)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="mt-2 flex items-center gap-2">
+          <span className="sr-only">{buildString("build.scrub", lang)}</span>
+          <input
+            type="range"
+            min={0}
+            max={total > 0 ? total : 1}
+            step={1}
+            value={total > 0 ? step : 0}
+            disabled={total === 0}
+            onChange={(event) => {
+              scrubBuild(progressForStep(Number(event.target.value), total));
+            }}
+            className="h-1 w-full cursor-pointer accent-[#D4A24C] disabled:cursor-not-allowed disabled:opacity-40"
+          />
+        </label>
+      </section>
+    </div>
+  );
+}

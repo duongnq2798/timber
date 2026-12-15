@@ -28,6 +28,7 @@ import { Beams, Columns, Walls } from "@/geometry/pavilion";
 import { DauDao, RoofFrame, RoofTiles } from "@/geometry/roof";
 import { RidgeOrnament } from "@/geometry/ridge";
 import { useView } from "@/lib/store";
+import { AssembledPart, AssemblyScope } from "./Assembly";
 import { mergeStaticSubtree } from "./mergeStatic";
 import { LABEL_OFFSET, separateLabelYs, type LabelAnchor } from "./labels";
 
@@ -352,44 +353,48 @@ export function ChuaMotCot(): JSX.Element {
 
   return (
     <group name="chua-mot-cot">
-      {(Object.keys(PART_COMPONENTS) as PartId[]).map((id) => {
-        const Part = PART_COMPONENTS[id];
-        return (
-          <group
-            key={id}
-            name={id}
-            ref={(group) => {
-              if (group === null) {
-                groups.current.delete(id);
-              } else {
-                groups.current.set(id, group);
-              }
-            }}
-            onClick={handleClick(id)}
-          >
+      <AssemblyScope>
+        {(Object.keys(PART_COMPONENTS) as PartId[]).map((id) => {
+          const Part = PART_COMPONENTS[id];
+          return (
             <group
+              key={id}
+              name={id}
               ref={(group) => {
                 if (group === null) {
-                  partGroups.current.delete(id);
+                  groups.current.delete(id);
                 } else {
-                  partGroups.current.set(id, group);
+                  groups.current.set(id, group);
                 }
               }}
+              onClick={handleClick(id)}
             >
-              <Part />
+              <AssembledPart partId={id}>
+                <group
+                  ref={(group) => {
+                    if (group === null) {
+                      partGroups.current.delete(id);
+                    } else {
+                      partGroups.current.set(id, group);
+                    }
+                  }}
+                >
+                  <Part />
+                </group>
+              </AssembledPart>
+              <PartAnnotations
+                partId={id}
+                groups={partGroups}
+                labelGroups={labelGroups}
+                labelBoxes={labelBoxes}
+                selected={selectedPart === id}
+                exploded={exploded}
+                lang={lang}
+              />
             </group>
-            <PartAnnotations
-              partId={id}
-              groups={partGroups}
-              labelGroups={labelGroups}
-              labelBoxes={labelBoxes}
-              selected={selectedPart === id}
-              exploded={exploded}
-              lang={lang}
-            />
-          </group>
-        );
-      })}
+          );
+        })}
+      </AssemblyScope>
       {structure === "destroyed" && <DestroyedRemains />}
     </group>
   );

@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { PARTS } from "@/geometry/parts";
+import { PARTS, type PartId } from "@/geometry/parts";
+import {
+  BUILD_DURATION_S,
+  DROP_FRACTION,
+  DROP_HEIGHT_M,
+  PART_STAGE,
+  STAGES,
+  dropOffset,
+  dropT,
+  easeOutCubic,
+  getStage,
+  isStageId,
+  partLanded,
+  progressForStep,
+  revealCount,
+  shouldAutoplay,
+  stageAt,
+  stageIndexAt,
+  stageLocal,
+  stepForProgress,
+} from "@/scene/assembly";
 import {
   easeInOutCubic,
   partPosition,
@@ -65,5 +85,166 @@ describe("explode easing", () => {
   it("clamps inputs outside 0..1", () => {
     expect(easeInOutCubic(-1)).toBe(0);
     expect(easeInOutCubic(2)).toBe(1);
+  });
+});
+
+describe("build ordering", () => {
+  it("runs the stages in the brief's order, pond to lanterns", () => {
+    expect(STAGES.map((stage) => stage.id)).toEqual([
+      "bank",
+      "water",
+      "pillar",
+      "struts",
+      "floorFrame",
+      "floor",
+      "columns",
+      "beams",
+      "walls",
+      "roofFrame",
+      "roofTiles",
+      "dauDao",
+      "ridge",
+      "lanterns",
+    ]);
+  });
+
+  it("gives the stages contiguous windows that cover the whole build", () => {
+    expect(STAGES[0].start).toBe(0);
+    for (let i = 1; i < STAGES.length; i += 1) {
+      const previous = STAGES[i - 1];
+      expect(STAGES[i].start).toBeCloseTo(previous.start + previous.duration, 10);
+    }
+    const last = STAGES[STAGES.length - 1];
+    expect(last.start + last.duration).toBeCloseTo(1, 10);
+  });
+
+  it("takes about 20 s at 1x", () => {
+    expect(BUILD_DURATION_S).toBe(20);
+  });
+
+  it("drops every part in exactly one stage", () => {
+    const partIds = Object.keys(PARTS) as PartId[];
+    for (const id of partIds) {
+      const stage = getStage(PART_STAGE[id]);
+      expect(stage.parts).toContain(id);
+    }
+    // Every listed part exists and is mapped to the stage that lists it.
+    for (const stage of STAGES) {
+      for (const id of stage.parts) {
+        expect(PART_STAGE[id]).toBe(stage.id);
+      }
+    }
+  });
+
+  it("maps a progress to the stage whose window contains it", () => {
+    expect(stageAt(0).id).toBe("bank");
+    expect(stageAt(1).id).toBe("lanterns");
+    expect(stageIndexAt(0)).toBe(0);
+    expect(stageIndexAt(1)).toBe(STAGES.length - 1);
+    for (const stage of STAGES) {
+      expect(stageAt(stage.start + stage.duration / 2).id).toBe(stage.id);
+      expect(stageLocal(stage.start + stage.duration / 2, stage)).toBeCloseTo(0.5, 10);
+    }
+    expect(stageLocal(0, getStage("pillar"))).toBe(0);
+    expect(stageLocal(1, getStage("pillar"))).toBe(1);
+  });
+
+  it("accepts only real stage ids as tags", () => {
+    expect(isStageId("roofTiles")).toBe(true);
+    expect(isStageId("nope")).toBe(false);
+    expect(isStageId(undefined)).toBe(false);
+    expect(isStageId(3)).toBe(false);
+  });
+});
+
+describe("drop timing", () => {
+  const stage = getStage("roofTiles");
+
+  it("starts a part 1.5 m above and lands it at zero", () => {
+    expect(DROP_HEIGHT_M).toBe(1.5);
+    expect(dropOffset(stage.start, stage)).toBe(DROP_HEIGHT_M);
+    const landedAt = stage.start + stage.duration * DROP_FRACTION;
+    expect(partLanded(landedAt, stage)).toBe(true);
+    expect(dropOffset(landedAt, stage)).toBeLessThan(0.05);
+    expect(dropOffset(stage.start + stage.duration, stage)).toBeCloseTo(0, 6);
+  });
+
+  it("falls monotonically until the settle begins", () => {
+    let previous = Number.POSITIVE_INFINITY;
+    for (let i = 0; i <= 7; i += 1) {
+      const offset = dropOffset(
+        stage.start + (stage.duration * DROP_FRACTION * i) / 10,
+        stage,
+      );
+      expect(offset).toBeLessThanOrEqual(previous + 1e-9);
+      previous = offset;
+    }
+  });
+
+  it("dips a few millimetres and returns, the tiny settle", () => {
+    const settleT = 0.85;
+    const offset = dropOffset(
+      stage.start + stage.duration * DROP_FRACTION * settleT,
+      stage,
+    );
+    expect(offset).toBeLessThan(0);
+    expect(offset).toBeGreaterThan(-0.05);
+  });
+
+  it("keeps a part hidden before its stage opens", () => {
+    expect(dropT(0, stage)).toBe(0);
+    expect(partLanded(0, stage)).toBe(false);
+  });
+});
+
+describe("instanced reveal and scrubbing", () => {
+  it("reveals ordered instances from none to all", () => {
+    expect(revealCount(120, 0)).toBe(0);
+    expect(revealCount(120, 0.5)).toBe(60);
+    expect(revealCount(120, 1)).toBe(120);
+    expect(revealCount(0, 1)).toBe(0);
+  });
+
+  it("reveals at least one instance as soon as a stage opens", () => {
+    expect(revealCount(120, 0.0001)).toBe(1);
+  });
+
+  it("is monotonic, so tiles never un-lay", () => {
+    let previous = 0;
+    for (let i = 0; i <= 20; i += 1) {
+      const count = revealCount(120, i / 20);
+      expect(count).toBeGreaterThanOrEqual(previous);
+      previous = count;
+    }
+  });
+
+  it("scrubs to any step and back", () => {
+    const total = 1640;
+    expect(progressForStep(0, total)).toBe(0);
+    expect(progressForStep(total, total)).toBe(1);
+    for (const step of [1, 412, 800, 1639]) {
+      expect(stepForProgress(progressForStep(step, total), total)).toBe(step);
+    }
+    expect(stepForProgress(0.5, total)).toBe(820);
+    expect(progressForStep(5, 0)).toBe(1);
+  });
+
+  it("clamps out-of-range steps", () => {
+    expect(progressForStep(-10, 100)).toBe(0);
+    expect(progressForStep(500, 100)).toBe(1);
+  });
+});
+
+describe("reduced motion", () => {
+  it("skips the autoplay for a first visit when reduced motion is set", () => {
+    expect(shouldAutoplay(false, false)).toBe(true);
+    expect(shouldAutoplay(false, true)).toBe(false);
+    expect(shouldAutoplay(true, false)).toBe(false);
+    expect(shouldAutoplay(true, true)).toBe(false);
+  });
+
+  it("snaps the ease to its endpoints", () => {
+    expect(easeOutCubic(0)).toBe(0);
+    expect(easeOutCubic(1)).toBe(1);
   });
 });

@@ -1,0 +1,340 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type JSX,
+  type ReactNode,
+} from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import type { PartId } from "@/geometry/parts";
+import { useView } from "@/lib/store";
+import {
+  BUILD_DURATION_S,
+  DROP_FRACTION,
+  DROP_HEIGHT_M,
+  PART_STAGE,
+  STAGES,
+  dropOffset,
+  getStage,
+  isStageId,
+  revealCount,
+  stageLocal,
+  type StageId,
+} from "./assembly";
+
+/**
+ * The "Dựng chùa" driver.
+ *
+ * Every part is wrapped in an `AssembledPart` group. The driver drops those
+ * groups in one stage at a time, reveals instanced repeats by raising
+ * `InstancedMesh.count` (ordered, so tiles lay eave to ridge), and keeps the
+ * shared `build` state's piece counter in step with what is actually visible.
+ *
+ * The geometry opts into per-piece reveal with
+ * `userData.assembly = { stage: StageId, ordered: true }` on an InstancedMesh;
+ * a plain mesh carrying the same tag appears when its stage opens. Anything
+ * untagged is counted as part of its part's own drop-in.
+ */
+
+/*
+ * The driver mutates live three.js objects (group positions, instance counts)
+ * from the frame loop. That is the intended API for R3F, but the React
+ * Compiler's immutability rule does not model it, so it is disabled here.
+ */
+/* eslint-disable react-hooks/immutability */
+
+type InstancedUnit = {
+  kind: "instanced";
+  mesh: THREE.InstancedMesh;
+  stage: StageId;
+  max: number;
+};
+
+type ObjectUnit = {
+  kind: "object";
+  object: THREE.Object3D;
+  stage: StageId;
+};
+
+type StaticUnit = {
+  kind: "static";
+  part: PartId;
+  stage: StageId;
+  count: number;
+};
+
+type Unit = InstancedUnit | ObjectUnit | StaticUnit;
+
+type Census = { units: Unit[]; total: number };
+
+type AssemblyTag = { stage?: unknown; ordered?: unknown };
+
+function tagStage(object: THREE.Object3D): StageId | null {
+  const tag = object.userData?.assembly as AssemblyTag | undefined;
+  if (tag === undefined || tag === null) {
+    return null;
+  }
+  return isStageId(tag.stage) ? tag.stage : null;
+}
+
+/**
+ * Count what can be revealed, before `mergeStaticSubtree` collapses the small
+ * meshes: each visible mesh is one piece, each ordered instance is one piece.
+ */
+function census(groups: Map<PartId, THREE.Group>): Census {
+  const units: Unit[] = [];
+  let total = 0;
+
+  groups.forEach((group, partId) => {
+    const partStage = PART_STAGE[partId];
+    let statics = 0;
+    const tagged: Unit[] = [];
+
+    group.traverse((object) => {
+      if (object === group) {
+        return;
+      }
+      const stage = tagStage(object);
+      const instanced = object as THREE.InstancedMesh;
+
+      if (instanced.isInstancedMesh) {
+        const count = Math.max(0, instanced.count);
+        if (count === 0) {
+          return;
+        }
+        if (stage !== null) {
+          tagged.push({ kind: "instanced", mesh: instanced, stage, max: count });
+          total += count;
+        } else {
+          // An untagged instanced mesh still represents `count` pieces; it
+          // joins its part's stage rather than disappearing from the counter.
+          statics += count;
+        }
+        return;
+      }
+
+      const mesh = object as THREE.Mesh;
+      if (mesh.isMesh) {
+        if (!mesh.visible || mesh.userData?.__mergedStatic === true) {
+          return;
+        }
+        if (stage !== null) {
+          tagged.push({ kind: "object", object, stage });
+          total += 1;
+        } else {
+          statics += 1;
+        }
+        return;
+      }
+
+      if (stage !== null) {
+        tagged.push({ kind: "object", object, stage });
+        total += 1;
+      }
+    });
+
+    if (statics > 0) {
+      units.push({ kind: "static", part: partId, stage: partStage, count: statics });
+      total += statics;
+    }
+    units.push(...tagged);
+  });
+
+  return { units, total };
+}
+
+const AssemblyGroups = createContext<Map<PartId, THREE.Group> | null>(null);
+
+/** Provides the part registry and mounts the driver once per scene. */
+export function AssemblyScope({
+  children,
+}: {
+  children: ReactNode;
+}): JSX.Element {
+  const groups = useMemo(() => new Map<PartId, THREE.Group>(), []);
+  return (
+    <AssemblyGroups.Provider value={groups}>
+      {/* The driver comes last so every part ref is attached before its
+          layout effect takes the census. */}
+      {children}
+      <AssemblyDriver groups={groups} />
+    </AssemblyGroups.Provider>
+  );
+}
+
+/**
+ * One part's animation wrapper. The driver moves this group vertically for the
+ * drop; the explode offset lives on the parent group, so the two compose.
+ */
+export function AssembledPart({
+  partId,
+  children,
+}: {
+  partId: PartId;
+  children: ReactNode;
+}): JSX.Element {
+  const groups = useContext(AssemblyGroups);
+
+  return (
+    <group
+      name={`assembly-${partId}`}
+      ref={(group) => {
+        if (groups === null) {
+          return;
+        }
+        if (group === null) {
+          groups.delete(partId);
+        } else {
+          groups.set(partId, group);
+        }
+      }}
+    >
+      {children}
+    </group>
+  );
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function AssemblyDriver({
+  groups,
+}: {
+  groups: Map<PartId, THREE.Group>;
+}): null {
+  const censusRef = useRef<Census | null>(null);
+  const progressRef = useRef(1);
+  const writtenRef = useRef(1);
+  const writeClock = useRef(0);
+  const reducedMotion = useRef(false);
+  const setBuildTotal = useView((state) => state.setBuildTotal);
+
+  useLayoutEffect(() => {
+    const state = useView.getState();
+    progressRef.current = state.build.progress;
+    writtenRef.current = state.build.progress;
+    reducedMotion.current = prefersReducedMotion();
+    const result = census(groups);
+    censusRef.current = result;
+    setBuildTotal(result.total);
+  }, [groups, setBuildTotal]);
+
+  useFrame((_, delta) => {
+    const state = useView.getState();
+    const { build, buildSpeed, setBuildProgress, setBuildPlaying } = state;
+
+    // Defensive: if the layout effect ran before the part refs attached, take
+    // the census on the first frame that can see the parts.
+    if (
+      (censusRef.current === null || censusRef.current.total === 0) &&
+      groups.size > 0
+    ) {
+      const result = census(groups);
+      censusRef.current = result;
+      setBuildTotal(result.total);
+    }
+
+    // A scrub (or autoplay) changed the store behind our back: adopt it.
+    if (Math.abs(build.progress - writtenRef.current) > 1e-6) {
+      progressRef.current = build.progress;
+      writtenRef.current = build.progress;
+    }
+
+    let progress = progressRef.current;
+    if (build.playing) {
+      progress = Math.min(
+        1,
+        progress + (delta * buildSpeed) / BUILD_DURATION_S,
+      );
+      progressRef.current = progress;
+      if (progress >= 1) {
+        setBuildPlaying(false);
+      }
+    }
+
+    const locals = new Map<StageId, number>();
+    for (const stage of STAGES) {
+      locals.set(stage.id, stageLocal(progress, stage));
+    }
+
+    // Drop the part wrappers. Reduced motion keeps every part in place and
+    // lets the stages reveal instantly instead.
+    groups.forEach((group, partId) => {
+      const stage = getStage(PART_STAGE[partId]);
+      const local = locals.get(stage.id) ?? 0;
+      const visible = local > 0;
+      if (group.visible !== visible) {
+        group.visible = visible;
+      }
+      const y = !visible
+        ? DROP_HEIGHT_M
+        : reducedMotion.current
+          ? 0
+          : dropOffset(progress, stage);
+      if (group.position.y !== y) {
+        group.position.y = y;
+      }
+    });
+
+    const data = censusRef.current;
+    if (data === null) {
+      return;
+    }
+
+    let revealed = 0;
+    for (const unit of data.units) {
+      const local = locals.get(unit.stage) ?? 0;
+      const instant = reducedMotion.current && local > 0;
+      switch (unit.kind) {
+        case "instanced": {
+          const count = revealCount(unit.max, instant ? 1 : local);
+          if (unit.mesh.count !== count) {
+            unit.mesh.count = count;
+          }
+          revealed += count;
+          break;
+        }
+        case "object": {
+          const visible = local > 0;
+          if (unit.object.visible !== visible) {
+            unit.object.visible = visible;
+          }
+          revealed += visible ? 1 : 0;
+          break;
+        }
+        case "static": {
+          revealed +=
+            instant || local >= DROP_FRACTION ? unit.count : 0;
+          break;
+        }
+      }
+    }
+
+    // Write back at about 20 Hz (plus the final frame) so the counter and the
+    // scrubber update without a React render on every animation frame.
+    writeClock.current += delta;
+    const finished = progress >= 1;
+    const progressChanged = Math.abs(progress - writtenRef.current) > 1e-6;
+    const stepChanged = build.step !== revealed;
+    if (
+      (progressChanged || stepChanged) &&
+      (finished || !build.playing || writeClock.current >= 0.05)
+    ) {
+      writeClock.current = 0;
+      setBuildProgress(progress, revealed);
+      writtenRef.current = progress;
+    }
+  });
+
+  return null;
+}

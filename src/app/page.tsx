@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
+import { BuildControls } from "@/ui/BuildControls";
 import { Dock } from "@/ui/Dock";
 import { LangToggle } from "@/ui/LangToggle";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
@@ -54,6 +55,9 @@ export default function Home() {
       <div className="absolute inset-0">
         {webgl === false ? <WebGLNotice /> : <Scene />}
       </div>
+
+      {/* "Dựng chùa" (V5c): play/pause, scrubber, speed and the piece counter. */}
+      <BuildControls />
 
       {/* Dock (V3d): parts rail, timeline bar, guide card / info panel, mobile sheet. */}
       <Dock />

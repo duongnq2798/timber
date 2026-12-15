@@ -8,6 +8,7 @@ import { BuildControls } from "@/ui/BuildControls";
 import { Dock } from "@/ui/Dock";
 import { FocusToggle } from "@/ui/FocusToggle";
 import { LangToggle } from "@/ui/LangToggle";
+import { TourControls } from "@/ui/TourControls";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { Wordmark } from "@/ui/Wordmark";
 
@@ -83,6 +84,7 @@ export default function Home() {
           Without WebGL there is no scene to assemble, so the panel is not
           mounted at all. */}
       {webgl === true ? <BuildControls /> : null}
+      {webgl === true ? <TourControls /> : null}
 
       {/* Dock (V3d): parts rail, timeline bar, guide card / info panel, mobile sheet. */}
       <Dock />

@@ -12,7 +12,9 @@ import * as THREE from "three";
 import { OrbitControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useView } from "@/lib/store";
+import { useTour } from "@/lib/tour";
 import { frameFor } from "./camera";
+import { Tour } from "./Tour";
 
 /** Idle time before the camera begins its slow orbit. */
 const IDLE_MS = 6000;
@@ -32,6 +34,7 @@ export function CameraRig(): JSX.Element {
   const size = useThree((state) => state.size);
   const gl = useThree((state) => state.gl);
   const exploded = useView((state) => state.exploded);
+  const tourActive = useTour((state) => state.active);
 
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,6 +49,10 @@ export function CameraRig(): JSX.Element {
   // Reset the camera to the computed framing. Runs on mount, on resize and
   // when the joinery explodes, so the building always stays fully in frame.
   useEffect(() => {
+    // The tour owns the camera while it runs; this re-frames on its end.
+    if (tourActive) {
+      return;
+    }
     camera.position.set(...framing.position);
     if (camera instanceof THREE.PerspectiveCamera) {
       camera.fov = framing.fov;
@@ -59,7 +66,7 @@ export function CameraRig(): JSX.Element {
     } else {
       camera.lookAt(...framing.target);
     }
-  }, [camera, framing]);
+  }, [camera, framing, tourActive]);
 
   const startIdleTimer = useCallback(() => {
     if (idleTimer.current !== null) {
@@ -99,6 +106,18 @@ export function CameraRig(): JSX.Element {
     return () => query.removeEventListener("change", apply);
   }, []);
 
+  // Stop the idle orbit as soon as the tour takes over; resume it after.
+  useEffect(() => {
+    if (tourActive) {
+      if (idleTimer.current !== null) {
+        clearTimeout(idleTimer.current);
+        idleTimer.current = null;
+      }
+    } else {
+      startIdleTimer();
+    }
+  }, [tourActive, startIdleTimer]);
+
   useEffect(() => {
     startIdleTimer();
     return () => {
@@ -121,18 +140,22 @@ export function CameraRig(): JSX.Element {
   }, [gl, onUserInput]);
 
   return (
-    <OrbitControls
-      ref={controls}
-      makeDefault
-      enableDamping
-      enablePan={false}
-      minPolarAngle={0.15}
-      maxPolarAngle={Math.PI / 2 - 0.06}
-      minDistance={9}
-      maxDistance={MAX_DISTANCE}
-      autoRotate={orbiting && !reducedMotion}
-      autoRotateSpeed={AUTO_ROTATE_SPEED}
-      onStart={onUserInput}
-    />
+    <>
+      <Tour />
+      <OrbitControls
+        ref={controls}
+        makeDefault
+        enableDamping
+        enablePan={false}
+        enabled={!tourActive}
+        minPolarAngle={0.15}
+        maxPolarAngle={Math.PI / 2 - 0.06}
+        minDistance={9}
+        maxDistance={MAX_DISTANCE}
+        autoRotate={orbiting && !reducedMotion && !tourActive}
+        autoRotateSpeed={AUTO_ROTATE_SPEED}
+        onStart={onUserInput}
+      />
+    </>
   );
 }

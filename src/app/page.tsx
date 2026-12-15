@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { ExplodeToggle } from "@/ui/ExplodeToggle";
+import { GuidePanel } from "@/ui/GuidePanel";
 import { InfoPanel } from "@/ui/InfoPanel";
 import { LangToggle } from "@/ui/LangToggle";
 import { PartsList } from "@/ui/PartsList";
@@ -72,6 +73,9 @@ export default function Home() {
       </div>
 
       <InfoPanel />
+
+      {/* T11: guide panel (kept in its own block so parallel page edits stay mergeable). */}
+      <GuidePanel />
     </main>
   );
 }

@@ -1,0 +1,259 @@
+"use client";
+
+import { useRef, useState, type FormEvent, type JSX, type ReactNode } from "react";
+import type { Bilingual, Lang } from "@/lib/data/schema";
+import { getSources } from "@/lib/data/load";
+import { t } from "@/lib/i18n/strings";
+import { useView } from "@/lib/store";
+import { getFacts } from "@/server/guide/facts";
+import { suggestedQuestions } from "@/server/guide/fallback";
+
+const MAX_QUESTION_LENGTH = 500;
+
+// Facts and their source ids are public (the key is not), so the citation map
+// can be built from the parsed fact file at build time and shipped to the
+// client.
+const FACT_SOURCES = new Map(getFacts().map((fact) => [fact.id, fact.sourceIds]));
+const SOURCE_TITLES = new Map(getSources().map((source) => [source.id, source.title]));
+
+type Segment =
+  | { kind: "text"; value: string }
+  | { kind: "citation"; factId: string };
+
+const CITATION = /\[(F\d+)\]/gu;
+
+/** Split an answer into plain text and `[Fxx]` citation tokens. */
+function segmentAnswer(text: string): Segment[] {
+  const segments: Segment[] = [];
+  let cursor = 0;
+  for (const match of text.matchAll(CITATION)) {
+    const start = match.index ?? 0;
+    if (start > cursor) {
+      segments.push({ kind: "text", value: text.slice(cursor, start) });
+    }
+    segments.push({ kind: "citation", factId: match[1] });
+    cursor = start + match[0].length;
+  }
+  if (cursor < text.length) {
+    segments.push({ kind: "text", value: text.slice(cursor) });
+  }
+  return segments;
+}
+
+function errorMessage(error: Bilingual | string | undefined, lang: Lang): string {
+  if (error === undefined) return t("guide.badInput", lang);
+  return typeof error === "string" ? error : error[lang];
+}
+
+/**
+ * Collapsible guide panel: a question box, suggested questions, a streamed
+ * answer and `[Fxx]` chips that reveal the sources behind a fact.
+ */
+export function GuidePanel(): JSX.Element {
+  const lang = useView((state) => state.lang);
+
+  const [open, setOpen] = useState(true);
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [streaming, setStreaming] = useState(false);
+  const [source, setSource] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [retryAfterSec, setRetryAfterSec] = useState<number | null>(null);
+  const [openCitation, setOpenCitation] = useState<string | null>(null);
+  const inFlight = useRef(false);
+
+  async function ask(raw: string): Promise<void> {
+    const trimmed = raw.trim();
+    if (trimmed.length === 0 || inFlight.current) return;
+
+    inFlight.current = true;
+    setStreaming(true);
+    setAnswer("");
+    setError(null);
+    setRetryAfterSec(null);
+    setSource(null);
+    setOpenCitation(null);
+
+    try {
+      const response = await fetch("/api/guide", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question: trimmed, lang }),
+      });
+
+      if (!response.ok) {
+        let payload: {
+          error?: Bilingual | string;
+          retryAfterSec?: number;
+        } = {};
+        try {
+          payload = (await response.json()) as typeof payload;
+        } catch {
+          // Keep the default bilingual message when the body is not JSON.
+        }
+        setError(errorMessage(payload.error, lang));
+        setRetryAfterSec(
+          typeof payload.retryAfterSec === "number" ? payload.retryAfterSec : null,
+        );
+        return;
+      }
+
+      setSource(response.headers.get("x-guide-source"));
+
+      if (response.body === null) {
+        setAnswer(await response.text());
+        return;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        setAnswer((previous) => previous + decoder.decode(value, { stream: true }));
+      }
+      const tail = decoder.decode();
+      if (tail.length > 0) {
+        setAnswer((previous) => previous + tail);
+      }
+    } catch {
+      setError(t("guide.offline", lang));
+    } finally {
+      inFlight.current = false;
+      setStreaming(false);
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    void ask(question);
+  }
+
+  function askSuggestion(suggestion: string): void {
+    setQuestion(suggestion);
+    void ask(suggestion);
+  }
+
+  function renderAnswer(): ReactNode {
+    if (answer.length === 0) return null;
+    return segmentAnswer(answer).map((segment, index) => {
+      if (segment.kind === "text") {
+        return <span key={`text-${index}`}>{segment.value}</span>;
+      }
+      const factId = segment.factId;
+      const expanded = openCitation === factId;
+      const sourceIds = FACT_SOURCES.get(factId) ?? [];
+      return (
+        <span key={`cite-${index}`} className="inline-block">
+          <button
+            type="button"
+            onClick={() => setOpenCitation(expanded ? null : factId)}
+            aria-expanded={expanded}
+            className="mx-0.5 rounded-full border border-plum/50 bg-plum/10 px-1.5 py-0.5 align-baseline font-mono text-[0.7rem] font-medium text-plum hover:bg-plum/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+          >
+            [{factId}]
+          </button>
+          {expanded ? (
+            <span className="mt-1 block rounded-md border border-bank/30 bg-haze px-2 py-1.5 text-xs leading-relaxed text-ink/80">
+              <span className="block font-medium text-bank">
+                {t("info.sources", lang)}
+              </span>
+              {sourceIds.map((id) => (
+                <span key={id} className="block">
+                  {SOURCE_TITLES.get(id) ?? id}
+                </span>
+              ))}
+            </span>
+          ) : null}
+        </span>
+      );
+    });
+  }
+
+  return (
+    <section
+      aria-label={t("guide.title", lang)}
+      className="pointer-events-auto absolute inset-x-4 bottom-4 z-20 sm:inset-x-auto sm:right-4 sm:w-[24rem]"
+    >
+      <div className="overflow-hidden rounded-xl border border-bank/40 bg-haze/95 text-ink shadow-lg backdrop-blur-sm">
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between gap-2 bg-straw/70 px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-plum"
+        >
+          <span className="font-serif text-sm font-medium text-ink">
+            {t("guide.title", lang)}
+          </span>
+          <span aria-hidden className="text-bank">
+            {open ? "–" : "+"}
+          </span>
+        </button>
+
+        {open ? (
+          <div className="space-y-3 px-4 py-3">
+            <form onSubmit={handleSubmit} className="flex gap-2">
+              <label htmlFor="guide-question" className="sr-only">
+                {t("guide.placeholder", lang)}
+              </label>
+              <input
+                id="guide-question"
+                type="text"
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                placeholder={t("guide.placeholder", lang)}
+                maxLength={MAX_QUESTION_LENGTH}
+                disabled={streaming}
+                className="min-w-0 flex-1 rounded-lg border border-bank/40 bg-white/70 px-3 py-1.5 text-sm text-ink placeholder:text-ink/50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-plum disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                disabled={streaming}
+                className="rounded-lg bg-bank px-3 py-1.5 text-sm font-medium text-haze hover:bg-bank/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:opacity-60"
+              >
+                {t("guide.ask", lang)}
+              </button>
+            </form>
+
+            <div>
+              <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-bank/80">
+                {t("guide.suggested", lang)}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {suggestedQuestions(lang, 4).map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => askSuggestion(suggestion)}
+                    disabled={streaming}
+                    className="rounded-full border border-bank/40 bg-straw/60 px-2.5 py-1 text-left text-xs leading-snug text-ink hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:opacity-60"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div
+              aria-live="polite"
+              className="min-h-[3.5rem] rounded-lg border border-bank/20 bg-white/50 px-3 py-2 text-sm leading-relaxed text-ink/90"
+            >
+              {source === "fallback" ? (
+                <p className="mb-1 text-xs italic text-bank/80">
+                  {t("guide.offline", lang)}
+                </p>
+              ) : null}
+              {error !== null ? (
+                <p role="alert" className="text-plum">
+                  {error}
+                  {retryAfterSec !== null ? ` (${retryAfterSec}s)` : ""}
+                </p>
+              ) : null}
+              {renderAnswer()}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}

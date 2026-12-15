@@ -44,7 +44,14 @@ export function FloorFrame() {
 
   return (
     <group name="floorFrame">
-      <mesh position={[0, topY - thickness / 2, 0]} material={limWood}>
+      {/* The deck is its own assembly step, so V5c needs a live handle on it:
+          noMerge keeps mergeStaticSubtree from baking it away and losing the
+          userData tag. */}
+      <mesh
+        position={[0, topY - thickness / 2, 0]}
+        material={limWood}
+        userData={{ assembly: { stage: "floor" }, noMerge: true }}
+      >
         <boxGeometry args={[side, thickness, side]} />
       </mesh>
       {beams.map(({ position, size }) => (

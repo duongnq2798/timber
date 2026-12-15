@@ -244,7 +244,7 @@ gl_FragColor.rgb += uMoonColor * moonStreak * 0.6;`,
     <mesh
       rotation={[-Math.PI / 2, 0, 0]}
       name="water"
-      userData={{ noMerge: true }}
+      userData={{ noMerge: true, assembly: { stage: "water" } }}
       material={reflective ? undefined : lowWater}
     >
       <planeGeometry args={[side, side]} />

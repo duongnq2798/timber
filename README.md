@@ -69,11 +69,14 @@ The scene targets 60 fps and stays above 30 fps on an ordinary laptop, with
 under 300k triangles and no texture larger than 1024 px. Add `?stats` in
 development (`npm run dev`) to show the frame counter.
 
-Measured at 1440×900 in the build container: **4 fps**. That container has no
-GPU — Chromium falls back to SwiftShader software rendering — so the number
-reflects the test environment, not an ordinary laptop. The scene is built to
-the 60 fps target (under 300k triangles, shadow map 1024 px, capped DPR) and
-`?stats` shows the live counter on a machine with hardware acceleration.
+Performance is measured on real hardware by the coordinator. The build
+container has no GPU — Chromium falls back to SwiftShader software rendering —
+so its numbers reflect the test environment, not an ordinary laptop, and are
+not reported here. The scene is built to the 60 fps target (under 300k
+triangles, shadow map 1024 px, capped DPR) and `?stats` shows the live counter
+on a machine with hardware acceleration.
+
+Measured: TBD
 
 ## Credits and licences
 

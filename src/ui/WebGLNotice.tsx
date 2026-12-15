@@ -33,7 +33,7 @@ export function WebGLNotice(): JSX.Element {
       role="status"
       className="flex h-full items-center justify-center p-6"
     >
-      <p className="max-w-md rounded-xl border border-bank/40 bg-straw px-6 py-5 text-center text-sm leading-relaxed text-ink">
+      <p className="panel-surface max-w-md rounded-md px-6 py-5 text-center text-sm leading-relaxed text-ui-text">
         {t("webgl.unavailable", lang)}
       </p>
     </div>

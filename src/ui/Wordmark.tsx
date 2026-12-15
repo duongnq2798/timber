@@ -6,8 +6,8 @@ import type { JSX } from "react";
  */
 export function Wordmark(): JSX.Element {
   return (
-    <h1 className="font-serif text-[28px] leading-[32px] tracking-tight text-ink">
-      <span>Timber</span> <span className="text-bank">Mộc Bản</span>
+    <h1 className="font-serif text-[28px] leading-[32px] tracking-[0.04em] text-ui-text">
+      <span>Timber</span> <span className="text-ui-gold">Mộc Bản</span>
     </h1>
   );
 }

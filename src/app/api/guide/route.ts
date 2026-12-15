@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Bilingual } from "@/lib/data/schema";
-import { MAX_QUESTION_LENGTH } from "@/lib/guide";
+import { GUIDE_MODEL_DISPLAY, MAX_QUESTION_LENGTH } from "@/lib/guide";
 import { STRINGS } from "@/lib/i18n/strings";
 import { getFacts } from "@/server/guide/facts";
 import { buildMessages } from "@/server/guide/prompt";
@@ -88,6 +88,8 @@ export async function POST(request: Request): Promise<Response> {
 
   let iterator: AsyncIterator<string>;
   let first: IteratorResult<string>;
+  // Time from the Nexus request to the first token: the latency users feel.
+  const startedAt = Date.now();
   try {
     iterator = streamNexus(messages, { apiKey })[Symbol.asyncIterator]();
     first = await iterator.next();
@@ -118,11 +120,16 @@ export async function POST(request: Request): Promise<Response> {
     },
   });
 
+  const latencyMs = Math.max(0, Date.now() - startedAt);
+
   return new Response(stream, {
     status: 200,
     headers: {
       "content-type": "text/plain; charset=utf-8",
       "x-guide-source": "nexus",
+      "x-guide-latency-ms": String(latencyMs),
+      // A fixed, display-safe name: never an internal id or a key.
+      "x-guide-model": GUIDE_MODEL_DISPLAY,
     },
   });
 }

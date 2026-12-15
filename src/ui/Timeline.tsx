@@ -106,24 +106,24 @@ export function Timeline(): JSX.Element {
   return (
     <section
       onKeyDown={handleKeyDown}
-      className="panel-surface rounded-xl px-3 py-2 text-ink"
+      className="panel-surface rounded-md px-3 py-2 text-ui-text"
     >
       {/* A slim single row: year, era, a one-line caption and a disclosure for
           the full caption and sources. The stops sit on a thin track below. */}
       <details className="group">
         <summary className="flex cursor-pointer list-none items-baseline gap-2.5 [&::-webkit-details-marker]:hidden">
-          <span className="shrink-0 font-serif text-[18px] leading-none text-plum">
+          <span className="shrink-0 font-serif text-[18px] leading-none text-ui-gold">
             {era.year}
           </span>
-          <span className="shrink-0 text-[13px] font-medium text-bank">
+          <span className="shrink-0 text-[13px] font-medium text-ui-muted">
             {era.label[lang]}
           </span>
-          <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[13px] leading-[18px] text-ink/85 group-open:overflow-visible group-open:whitespace-normal">
+          <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[13px] leading-[18px] text-ui-text/85 group-open:overflow-visible group-open:whitespace-normal">
             {era.caption[lang]}
           </span>
           <span
             aria-hidden
-            className="shrink-0 text-[13px] leading-none text-bank/70 transition-transform group-open:rotate-180"
+            className="shrink-0 text-[13px] leading-none text-ui-muted transition-transform group-open:rotate-180"
           >
             ▾
           </span>
@@ -131,7 +131,7 @@ export function Timeline(): JSX.Element {
 
         <div className="mt-1.5 space-y-1">
           {!era.formDocumented && (
-            <p className="text-[13px] leading-relaxed text-earth-deep">
+            <p className="text-[13px] leading-relaxed text-ui-muted">
               {t("timeline.formUndocumented", lang)}
             </p>
           )}
@@ -148,7 +148,7 @@ export function Timeline(): JSX.Element {
                     href={source.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-bank underline decoration-bank/40 underline-offset-2 hover:text-plum focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+                    className="text-ui-gold underline decoration-ui-gold/40 underline-offset-2 hover:text-ui-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
                   >
                     {source.title}
                   </a>
@@ -175,11 +175,11 @@ export function Timeline(): JSX.Element {
           aria-valuemax={eras.length - 1}
           aria-valuenow={index}
           aria-valuetext={`${era.year} — ${era.label[lang]}`}
-          className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-earth/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum"
+          className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ui-border focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ui-gold"
         />
         <div
           aria-hidden="true"
-          className="absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-rice-ripe"
+          className="absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ui-gold"
           style={{
             width: `${(index / Math.max(1, eras.length - 1)) * 100}%`,
           }}
@@ -196,10 +196,10 @@ export function Timeline(): JSX.Element {
                 aria-pressed={selected}
                 aria-label={`${candidate.year} — ${candidate.label[lang]}`}
                 title={`${candidate.year} — ${candidate.label[lang]}`}
-                className={`h-3 w-3 rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
+                className={`h-3 w-3 rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold ${
                   selected
-                    ? "scale-125 border-plum bg-plum"
-                    : "border-earth-deep/60 bg-earth hover:bg-earth-deep"
+                    ? "scale-125 border-ui-gold bg-ui-gold"
+                    : "border-ui-muted/60 bg-ui-muted/40 hover:bg-ui-muted"
                 }`}
               />
             );

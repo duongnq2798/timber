@@ -16,7 +16,7 @@ export function LangToggle(): JSX.Element {
     <div
       role="group"
       aria-label={t("lang.switch", lang)}
-      className="flex overflow-hidden rounded-xl border border-bank/25 bg-haze/70 text-[13px] font-medium backdrop-blur-sm"
+      className="panel-surface flex overflow-hidden rounded-md text-sm font-medium"
     >
       {LANGS.map((code) => {
         const active = code === lang;
@@ -26,8 +26,10 @@ export function LangToggle(): JSX.Element {
             type="button"
             onClick={() => setLang(code)}
             aria-pressed={active}
-            className={`px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
-              active ? "bg-bank text-haze" : "text-bank hover:bg-straw"
+            className={`px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold ${
+              active
+                ? "text-ui-gold underline decoration-ui-gold decoration-2 underline-offset-4"
+                : "text-ui-muted hover:text-ui-text"
             }`}
           >
             {code.toUpperCase()}

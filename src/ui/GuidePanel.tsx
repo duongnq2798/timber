@@ -10,7 +10,13 @@ import {
 } from "react";
 import type { Bilingual, Lang } from "@/lib/data/schema";
 import { getSources } from "@/lib/data/load";
-import { MAX_QUESTION_LENGTH } from "@/lib/guide";
+import {
+  formatGuideLatency,
+  formatGuideOffline,
+  parseGuideLatency,
+  MAX_QUESTION_LENGTH,
+  type GuideLatency,
+} from "@/lib/guide";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { getFacts } from "@/server/guide/facts";
@@ -83,6 +89,10 @@ export function GuidePanel({
   const [answer, setAnswer] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [source, setSource] = useState<string | null>(null);
+  const [latency, setLatency] = useState<GuideLatency>({
+    latencyMs: null,
+    model: null,
+  });
   const [error, setError] = useState<string | null>(null);
   const [retryAfterSec, setRetryAfterSec] = useState<number | null>(null);
   const [openCitation, setOpenCitation] = useState<string | null>(null);
@@ -107,6 +117,7 @@ export function GuidePanel({
     setError(null);
     setRetryAfterSec(null);
     setSource(null);
+    setLatency({ latencyMs: null, model: null });
     setOpenCitation(null);
 
     try {
@@ -141,6 +152,7 @@ export function GuidePanel({
       }
 
       setSource(response.headers.get("x-guide-source"));
+      setLatency(parseGuideLatency(response.headers));
 
       if (response.body === null) {
         setAnswer(await response.text());
@@ -191,17 +203,17 @@ export function GuidePanel({
             type="button"
             onClick={() => setOpenCitation(expanded ? null : factId)}
             aria-expanded={expanded}
-            className="mx-0.5 rounded-full border border-plum/50 bg-plum/10 px-1.5 py-0.5 align-baseline font-mono text-[0.7rem] font-medium text-plum hover:bg-plum/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+            className="mx-0.5 rounded-full border border-ui-gold/50 bg-ui-gold/10 px-1.5 py-0.5 align-baseline font-mono text-[0.7rem] font-medium text-ui-gold hover:bg-ui-gold/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
           >
             [{factId}]
           </button>
           {expanded ? (
-            <span className="mt-1 block rounded-md border border-bank/30 bg-haze px-2 py-1.5 text-[13px] leading-relaxed text-ink/80">
-              <span className="block font-medium text-bank">
+            <span className="mt-1 block rounded-md border border-ui-border bg-black/20 px-2 py-1.5 text-[13px] leading-relaxed text-ui-text/80">
+              <span className="block font-medium text-ui-gold">
                 {t("info.sources", lang)}
               </span>
               {sourceIds.length === 0 ? (
-                <span className="block text-ink/60">
+                <span className="block text-ui-muted">
                   {t("guide.noSource", lang)}
                 </span>
               ) : (
@@ -217,7 +229,7 @@ export function GuidePanel({
                       href={cited.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block underline decoration-bank/50 underline-offset-2 hover:text-bank focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+                      className="block underline decoration-ui-gold/40 underline-offset-2 hover:text-ui-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
                     >
                       {cited.title}
                     </a>
@@ -243,7 +255,7 @@ export function GuidePanel({
           onClick={() => setOpen(() => true)}
           aria-expanded={false}
           aria-label={t("guide.title", lang)}
-          className="panel-surface rounded-full px-4 py-1.5 text-[13px] font-medium text-bank transition-colors hover:border-bank/50 hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+          className="panel-surface rounded-full px-4 py-2 text-sm font-medium text-ui-gold transition-colors hover:border-ui-gold/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
         >
           {t("guide.pill", lang)}
         </button>
@@ -256,17 +268,17 @@ export function GuidePanel({
       aria-label={t("guide.title", lang)}
       className="pointer-events-auto flex h-full w-full flex-col"
     >
-      <div className="panel-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl text-ink">
+      <div className="panel-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-md text-ui-text">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between gap-2 border-b border-bank/15 bg-straw/50 px-4 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-plum"
+          className="flex w-full items-center justify-between gap-2 border-b border-ui-border px-4 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ui-gold"
         >
-          <span className="font-serif text-[13px] font-medium text-ink">
+          <span className="font-serif text-sm font-medium tracking-[0.04em] text-ui-text">
             {t("guide.title", lang)}
           </span>
-          <span aria-hidden className="text-bank">
+          <span aria-hidden className="text-ui-gold">
             {open ? "–" : "+"}
           </span>
         </button>
@@ -285,19 +297,19 @@ export function GuidePanel({
                 placeholder={t("guide.placeholder", lang)}
                 maxLength={MAX_QUESTION_LENGTH}
                 disabled={streaming}
-                className="min-w-0 flex-1 rounded-lg border border-bank/40 bg-white/70 px-3 py-1.5 text-[15px] text-ink placeholder:text-ink/50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-plum disabled:opacity-60"
+                className="min-w-0 flex-1 rounded-md border border-ui-border bg-white/5 px-3 py-1.5 text-sm text-ui-text placeholder:text-ui-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ui-gold disabled:opacity-60"
               />
               <button
                 type="submit"
                 disabled={streaming}
-                className="rounded-lg bg-bank px-3 py-1.5 text-[15px] font-medium text-haze hover:bg-bank/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:opacity-60"
+                className="rounded-md border border-ui-gold px-3 py-1.5 text-sm font-medium text-ui-gold hover:bg-ui-gold/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold disabled:opacity-60"
               >
                 {t("guide.ask", lang)}
               </button>
             </form>
 
             <div>
-              <p className="mb-1.5 text-[13px] font-medium uppercase tracking-wide text-bank/80">
+              <p className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.04em] text-ui-muted">
                 {t("guide.suggested", lang)}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -307,7 +319,7 @@ export function GuidePanel({
                     type="button"
                     onClick={() => askSuggestion(suggestion)}
                     disabled={streaming}
-                    className="rounded-full border border-bank/40 bg-straw/60 px-2.5 py-1 text-left text-[13px] leading-snug text-ink hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:opacity-60"
+                    className="rounded-full border border-ui-border px-2.5 py-1 text-left text-[13px] leading-snug text-ui-text hover:border-ui-gold hover:text-ui-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold disabled:opacity-60"
                   >
                     {suggestion}
                   </button>
@@ -318,20 +330,32 @@ export function GuidePanel({
             <div
               ref={answerRef}
               tabIndex={-1}
-              className="min-h-[3.5rem] rounded-lg border border-bank/20 bg-white/50 px-3 py-2 text-[15px] leading-relaxed text-ink/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-plum"
+              className="min-h-[3.5rem] rounded-md border border-ui-border bg-black/20 px-3 py-2 text-sm leading-relaxed text-ui-text/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ui-gold"
             >
               {source === "fallback" ? (
-                <p className="mb-1 text-[13px] italic text-bank/80">
+                <p className="mb-1 text-[12px] italic text-ui-muted">
                   {t("guide.offline", lang)}
                 </p>
               ) : null}
               {error !== null ? (
-                <p className="text-plum">
+                <p className="text-ui-gold">
                   {error}
                   {retryAfterSec !== null ? ` (${retryAfterSec}s)` : ""}
                 </p>
               ) : null}
               {renderAnswer()}
+              {(() => {
+                if (streaming || error !== null || answer.length === 0) {
+                  return null;
+                }
+                const meta =
+                  source === "fallback"
+                    ? formatGuideOffline(lang)
+                    : formatGuideLatency(latency, lang);
+                return meta === null ? null : (
+                  <p className="mt-1.5 text-[12px] text-ui-muted">{meta}</p>
+                );
+              })()}
               {/* Announce only the settled result, never each streamed chunk. */}
               <p aria-live="polite" aria-atomic="true" className="sr-only">
                 {streaming ? "" : (error ?? answer)}

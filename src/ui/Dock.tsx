@@ -80,12 +80,12 @@ export function Dock(): JSX.Element {
         <div
           data-dock-region="sheet"
           style={rectStyle(layout.sheet)}
-          className="panel-surface pointer-events-auto z-10 flex flex-col rounded-t-xl"
+          className="panel-surface pointer-events-auto z-10 flex flex-col rounded-t-md"
         >
           <div
             role="tablist"
             aria-label={t("dock.label", lang)}
-            className="flex shrink-0 gap-1 border-b border-bank/20 p-2"
+            className="flex shrink-0 gap-1 border-b border-ui-border p-2"
           >
             {tabs.map((item) => {
               const active = tab === item.id;
@@ -98,10 +98,10 @@ export function Dock(): JSX.Element {
                   aria-selected={active}
                   aria-controls={`dock-panel-${item.id}`}
                   onClick={() => setTab(item.id)}
-                  className={`flex-1 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
+                  className={`flex-1 rounded-md border px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold ${
                     active
-                      ? "bg-bank text-haze"
-                      : "bg-haze/60 text-ink hover:bg-haze"
+                      ? "border-ui-gold text-ui-gold"
+                      : "border-transparent text-ui-muted hover:text-ui-text"
                   }`}
                 >
                   {item.label}

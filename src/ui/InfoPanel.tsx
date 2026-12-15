@@ -1,7 +1,7 @@
 "use client";
 
-import type { JSX } from "react";
-import { PARTS } from "@/geometry/parts";
+import { useEffect, useId, useRef, type JSX } from "react";
+import { PARTS, type PartId } from "@/geometry/parts";
 import { getBuilding, getSource } from "@/lib/data/load";
 import type { Bilingual, ParamKey } from "@/lib/data/schema";
 import { t } from "@/lib/i18n/strings";
@@ -43,29 +43,70 @@ function formatValue(value: number, unit: "m" | "count"): string {
 /**
  * Side sheet (bottom sheet below 768 px) for the selected part: its label,
  * description, every cited parameter with value, unit, estimate badge, note
- * and source links.
+ * and source links. Shown only while a part is selected.
  */
 export function InfoPanel(): JSX.Element | null {
   const selectedPart = useView((state) => state.selectedPart);
-  const lang = useView((state) => state.lang);
-  const selectPart = useView((state) => state.selectPart);
 
   if (selectedPart === null) {
     return null;
   }
 
-  const part = PARTS[selectedPart];
+  return <InfoPanelSheet partId={selectedPart} />;
+}
+
+type InfoPanelSheetProps = { partId: PartId };
+
+/**
+ * The sheet itself. Mounted only while a part is selected, so its effect can
+ * own focus for exactly that lifetime: move focus into the dialog on open,
+ * close on Escape, and hand focus back to whatever opened it.
+ */
+function InfoPanelSheet({ partId }: InfoPanelSheetProps): JSX.Element {
+  const lang = useView((state) => state.lang);
+  const selectPart = useView((state) => state.selectPart);
+
+  const headingId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const trigger = document.activeElement as HTMLElement | null;
+    headingRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        selectPart(null);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (trigger !== null && trigger.isConnected) {
+        trigger.focus();
+      }
+    };
+  }, [selectPart]);
+
+  const part = PARTS[partId];
   const building = getBuilding();
 
   return (
     <aside
       role="dialog"
-      aria-label={part.label[lang]}
+      aria-modal={false}
+      aria-labelledby={headingId}
       className="absolute inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-xl border-t border-bank/30 bg-straw/95 p-5 shadow-[0_-8px_30px_rgba(38,40,28,0.12)] backdrop-blur-sm md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[24rem] md:rounded-none md:border-l md:border-t-0 md:shadow-[-8px_0_30px_rgba(38,40,28,0.12)]"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl leading-snug text-ink">
+          <h2
+            id={headingId}
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-serif text-xl leading-snug text-ink focus:outline-none"
+          >
             {part.label[lang]}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ink/75">

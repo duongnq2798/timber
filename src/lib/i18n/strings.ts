@@ -8,6 +8,7 @@ export type StringKey =
   | "lighting.day"
   | "explode.open"
   | "explode.close"
+  | "parts.label"
   | "info.estimated"
   | "info.sources"
   | "info.close"
@@ -49,6 +50,10 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "explode.close": {
     vi: "Lắp lại",
     en: "Reassemble",
+  },
+  "parts.label": {
+    vi: "Bộ phận",
+    en: "Parts",
   },
   "info.estimated": {
     vi: "ước tính",

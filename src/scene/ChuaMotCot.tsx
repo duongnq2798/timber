@@ -160,6 +160,7 @@ function PartAnnotations({
   // The part's local bounds are fixed, so measure them once from the inner
   // group (which never moves) and then apply them imperatively each frame:
   // no React state, and the 60 fps loop stays allocation-free.
+  const selectPart = useView((state) => state.selectPart);
   const measured = useRef<Box3 | null>(null);
   const initialBox = useMemo(() => new Box3(), []);
   const outlineRef = useRef<Box3Helper | null>(null);
@@ -207,11 +208,18 @@ function PartAnnotations({
             center
             distanceFactor={14}
             zIndexRange={[20, 0]}
-            style={{ pointerEvents: "none" }}
+            style={{ pointerEvents: "auto" }}
           >
-            <span className="whitespace-nowrap rounded-full border border-bank/40 bg-straw/95 px-2.5 py-1 text-xs font-medium text-ink shadow-sm">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                selectPart(partId);
+              }}
+              className="whitespace-nowrap rounded-full border border-bank/40 bg-straw/95 px-2.5 py-1 text-xs font-medium text-ink shadow-sm transition-colors hover:border-bank hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+            >
               {PARTS[partId].label[lang]}
-            </span>
+            </button>
           </Html>
         </group>
       ) : null}

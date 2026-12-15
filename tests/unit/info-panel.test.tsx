@@ -85,6 +85,41 @@ describe("InfoPanel", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("moves focus into the dialog when it opens", () => {
+    useView.setState({ lang: "vi", selectedPart: "pillar" });
+    render(<InfoPanel />);
+
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: PARTS.pillar.label.vi }),
+    );
+  });
+
+  it("closes on Escape and returns focus to the opener", () => {
+    const opener = document.createElement("button");
+    opener.textContent = "opener";
+    document.body.appendChild(opener);
+    opener.focus();
+
+    useView.setState({ lang: "vi", selectedPart: "pillar" });
+    render(<InfoPanel />);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(useView.getState().selectedPart).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
+  it("labels the dialog by its heading", () => {
+    useView.setState({ lang: "vi", selectedPart: "pillar" });
+    render(<InfoPanel />);
+
+    const dialog = screen.getByRole("dialog", {
+      name: PARTS.pillar.label.vi,
+    });
+    expect(dialog.getAttribute("aria-modal")).toBe("false");
+  });
+
   it("clears the selection when the close button is pressed", () => {
     useView.setState({ lang: "vi", selectedPart: "pillar" });
     render(<InfoPanel />);

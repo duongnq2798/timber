@@ -7,6 +7,7 @@ import { useView } from "@/lib/store";
 import { ExplodeToggle } from "@/ui/ExplodeToggle";
 import { InfoPanel } from "@/ui/InfoPanel";
 import { LangToggle } from "@/ui/LangToggle";
+import { PartsList } from "@/ui/PartsList";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { Timeline } from "@/ui/Timeline";
 import { Wordmark } from "@/ui/Wordmark";

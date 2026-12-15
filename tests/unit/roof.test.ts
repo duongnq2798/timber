@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { getBuilding } from "@/lib/data/load";
+import { eaveLift, roofSpec } from "@/geometry/roofCurve";
+
+describe("eaveLift", () => {
+  it("is flat at the middle of the eave", () => {
+    expect(eaveLift(0, 0.5)).toBe(0);
+  });
+
+  it("lifts the eave by exactly the corner lift at the corners", () => {
+    expect(eaveLift(1, 0.5)).toBe(0.5);
+    expect(eaveLift(-1, 0.5)).toBe(0.5);
+  });
+
+  it("is symmetric about the middle of the eave", () => {
+    for (let i = 0; i <= 20; i += 1) {
+      const u = -1 + i / 10;
+      expect(eaveLift(u, 0.5)).toBeCloseTo(eaveLift(-u, 0.5), 12);
+    }
+  });
+
+  it("increases monotonically in |u|", () => {
+    let previous = -Infinity;
+    for (let i = 0; i <= 20; i += 1) {
+      const u = i / 20;
+      const lift = eaveLift(u, 0.5);
+      expect(lift).toBeGreaterThanOrEqual(previous);
+      previous = lift;
+    }
+  });
+
+  it("keeps the middle of the eave nearly straight, curling only at the corners", () => {
+    expect(eaveLift(0.5, 0.5)).toBeLessThan(0.075);
+  });
+});
+
+describe("roofSpec", () => {
+  it("derives the roof frame from the cited building parameters", () => {
+    expect(roofSpec(getBuilding())).toEqual({
+      eaveY: 6.9,
+      eaveHalf: 2.1,
+      ridgeY: 8.5,
+      ridgeHalf: 0.6,
+      cornerLift: 0.5,
+    });
+  });
+});

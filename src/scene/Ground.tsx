@@ -24,8 +24,8 @@ export const PATH_EDGE_WIDTH = 0.16;
 /** The path runs from the foot of the stair out to the far edge of the view. */
 const PATH_END_Z = -72;
 
-/** Warm, desaturated green the lawn fades toward at the horizon. */
-const LAWN_FAR = "#C4C295";
+/** The lawn fades into the night fog at the horizon. */
+const LAWN_FAR = SCENE.fog;
 
 /** Distant rounded mounds that break the horizon into soft hills. */
 export function moundGeometry(seed: number): THREE.BufferGeometry | null {
@@ -63,8 +63,10 @@ export function Ground(): JSX.Element {
   const lawn = useMemo(() => {
     const texture = lawnCover(GROUND_SEED);
     texture.repeat.set(LAWN_REPEAT, LAWN_REPEAT);
+    // The bright daytime lawn map multiplied by the near-black ground tone
+    // gives a barely-visible dark lawn with subtle variation at night.
     const material = new THREE.MeshStandardMaterial({
-      color: "#FFFFFF",
+      color: SCENE.groundNight,
       map: texture,
       roughness: 1,
       metalness: 0,
@@ -105,7 +107,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uFar, groundFar * 0.6);`,
   const pathMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: SCENE.pathEarth,
+        color: "#2A2118",
         roughness: 0.95,
         metalness: 0,
       }),
@@ -114,7 +116,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uFar, groundFar * 0.6);`,
   const pathEdgeMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: SCENE.pathEdge,
+        color: "#1E1812",
         roughness: 0.95,
         metalness: 0,
       }),
@@ -123,7 +125,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uFar, groundFar * 0.6);`,
   const moundMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#6F8A55",
+        color: SCENE.silhouette,
         roughness: 1,
         metalness: 0,
       }),

@@ -3,27 +3,25 @@
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import {
-  AccumulativeShadows,
-  Environment,
-  Lightformer,
-  RandomizedLight,
-} from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { useView } from "@/lib/store";
-import { getEra } from "@/lib/timeline";
 import { PALETTE, SCENE } from "@/lib/theme";
 import { SkyDome } from "./SkyDome";
 
-export type LightingPreset = "day" | "dusk" | "night";
+export type LightingPreset = "demRam" | "day" | "dusk" | "night";
 
-/**
- * The morning key sits at 25° elevation so the stair side faces the camera and
- * the đầu đao catch a rim light, as the "Nắng sớm" colour script asks.
- */
+/** Elevation of the key light in the legacy daylight presets. */
 export const SUN_ELEVATION_DEG = 25;
+/**
+ * The moonlight direction is high and to the left (brief V5); the visible
+ * disc sits lower so it actually reads in the hero frame.
+ */
+export const MOON_ELEVATION_DEG = 30;
+export const MOON_DISC_ELEVATION_DEG = 11;
+export const MOON_AZIMUTH_DEG = 342;
 
 /**
- * Direction from the origin to the sun, built from an azimuth and elevation in
+ * Direction from the origin to a light, built from an azimuth and elevation in
  * degrees. Azimuth 0° looks down +z; 90° down +x. The default distance is far
  * enough that the directional light's rays are effectively parallel.
  */
@@ -43,29 +41,25 @@ export function sunVector(
 }
 
 /**
- * Direction of the visible morning glow: lower and swung toward the hero
- * camera so the soft sun sits in the upper-right of the sky, while the key
- * light keeps its 25° elevation for the rim light.
- */
-const SKY_GLOW = sunVector(292, 16);
-
-/**
- * Today uses the store's toggle; any other era uses its own recorded light.
- * `dawn` shares the morning day preset, `night` keeps its own darker one.
+ * The đêm rằm direction is the default for every era now; the old daylight
+ * presets are kept in code (and can be restored by the timeline later).
  */
 export function resolveLighting(
   eraId: string,
   lighting: "day" | "dusk",
 ): LightingPreset {
-  if (eraId === "today") {
-    return lighting;
-  }
-  const era = getEra(eraId);
-  if (era.scene.lighting === "night") {
-    return "night";
-  }
-  return era.scene.lighting === "dusk" ? "dusk" : "day";
+  // Every era now renders the đêm rằm stage; the old presets stay in code.
+  void eraId;
+  void lighting;
+  return "demRam";
 }
+
+type PointLightSpec = {
+  position: [number, number, number];
+  color: string;
+  intensity: number;
+  distance: number;
+};
 
 type Preset = {
   sunColor: string;
@@ -93,19 +87,64 @@ type Preset = {
   horizonIntensity: number;
   frontColor: string;
   frontIntensity: number;
+  /** Warm point light under the camera-side eave (đêm rằm only). */
+  eaveLight?: PointLightSpec;
+  /** Warm point light inside the pavilion (đêm rằm only). */
+  interiorLight?: PointLightSpec;
+  /** Sky glow colour (đêm rằm only). */
+  glowColor?: string;
 };
 
 /**
- * Three lighting presets share one rig: a warm golden key, a cool sky fill and
- * a warm ground bounce. Only the values change between eras; the components
- * stay put so the crossfade in `useFrame` never remounts the scene.
+ * The night rig shares the directional/ambient/hemisphere/fog slots with the
+ * legacy presets so the crossfade never remounts. The old daylight presets
+ * stay here for reference.
  */
 const PRESETS: Record<LightingPreset, Preset> = {
+  demRam: {
+    // The moon is the only shadow caster: cool, 0.6, high-left of the hero.
+    sunColor: SCENE.moonLight,
+    sunIntensity: 0.6,
+    sunPosition: sunVector(MOON_AZIMUTH_DEG, MOON_ELEVATION_DEG),
+    ambientColor: "#141A34",
+    ambientIntensity: 0.22,
+    hemisphereSky: SCENE.nightHorizon,
+    hemisphereGround: SCENE.groundNight,
+    hemisphereIntensity: 0.28,
+    fogColor: SCENE.fog,
+    fogNear: 30,
+    fogFar: 120,
+    skyHorizon: SCENE.nightHorizon,
+    skyZenith: SCENE.nightZenith,
+    shadowColor: "#05070F",
+    shadowOpacity: 0,
+    keyColor: SCENE.moonLight,
+    keyIntensity: 0.6,
+    fillColor: SCENE.nightHorizon,
+    fillIntensity: 0.4,
+    groundColor: SCENE.interiorGlow,
+    groundIntensity: 0.35,
+    horizonColor: SCENE.duskGlow,
+    horizonIntensity: 0.5,
+    frontColor: SCENE.moonLight,
+    frontIntensity: 0.2,
+    glowColor: SCENE.duskGlow,
+    eaveLight: {
+      position: [2.7, 6.3, -2.7],
+      color: SCENE.interiorGlow,
+      intensity: 22,
+      distance: 15,
+    },
+    interiorLight: {
+      position: [0, 5.7, 0],
+      color: SCENE.interiorGlow,
+      intensity: 16,
+      distance: 10,
+    },
+  },
   day: {
     sunColor: SCENE.sunMorning,
     sunIntensity: 4.2,
-    // Behind the pagoda from the hero camera: the low sun rims the đầu đao
-    // and drops a warm glow into the sky above the roof.
     sunPosition: sunVector(258),
     ambientColor: SCENE.shadowTint,
     ambientIntensity: 0.45,
@@ -186,6 +225,12 @@ const PRESETS: Record<LightingPreset, Preset> = {
   },
 };
 
+/** Where the moon disc and halo are drawn, lower than the light direction. */
+const MOON_DISC_POSITION = sunVector(
+  MOON_AZIMUTH_DEG,
+  MOON_DISC_ELEVATION_DEG,
+);
+
 const LIGHTING_FADE_S = 0.6;
 
 function scaleVector(
@@ -196,9 +241,9 @@ function scaleVector(
 }
 
 /**
- * Sun, sky, image-based fill and accumulated soft shadows. The direct light,
- * ambient and hemisphere intensities crossfade between presets; the sky and
- * light-former colours follow the preset immediately.
+ * Moon, sky, low ambient, two warm interior point lights and the environment.
+ * The moon directional light is the only shadow caster; the under-roof glow
+ * comes from the warm point lights, which is the hero effect of đêm rằm.
  */
 export function Lighting(): JSX.Element {
   const eraId = useView((state) => state.eraId);
@@ -206,7 +251,7 @@ export function Lighting(): JSX.Element {
   const preset = resolveLighting(eraId, lighting);
   const settings = PRESETS[preset];
 
-  const sun = useRef<THREE.DirectionalLight>(null);
+  const moon = useRef<THREE.DirectionalLight>(null);
   const hemisphere = useRef<THREE.HemisphereLight>(null);
   const ambient = useRef<THREE.AmbientLight>(null);
   const fog = useRef<THREE.Fog>(null);
@@ -237,13 +282,13 @@ export function Lighting(): JSX.Element {
     [settings],
   );
 
-  // Crossfade the lights whenever the era changes. The first frame snaps to
+  // Crossfade the lights whenever the preset changes. The first frame snaps to
   // the target so the scene does not start from three.js defaults.
   useFrame((_, delta) => {
-    const sunLight = sun.current;
+    const moonLight = moon.current;
     const hemisphereLight = hemisphere.current;
     const ambientLight = ambient.current;
-    if (sunLight === null || hemisphereLight === null || ambientLight === null) {
+    if (moonLight === null || hemisphereLight === null || ambientLight === null) {
       return;
     }
 
@@ -251,9 +296,9 @@ export function Lighting(): JSX.Element {
     const t = reducedMotion.current ? 1 : Math.min(1, delta / LIGHTING_FADE_S);
 
     if (!initialized.current) {
-      sunLight.intensity = target.sunIntensity;
-      sunLight.position.copy(target.sunPosition);
-      sunLight.color.copy(target.sunColor);
+      moonLight.intensity = target.sunIntensity;
+      moonLight.position.copy(target.sunPosition);
+      moonLight.color.copy(target.sunColor);
       hemisphereLight.intensity = target.hemisphereIntensity;
       hemisphereLight.color.copy(target.hemisphereSky);
       hemisphereLight.groundColor.copy(target.hemisphereGround);
@@ -268,13 +313,13 @@ export function Lighting(): JSX.Element {
       return;
     }
 
-    sunLight.intensity = THREE.MathUtils.lerp(
-      sunLight.intensity,
+    moonLight.intensity = THREE.MathUtils.lerp(
+      moonLight.intensity,
       target.sunIntensity,
       t,
     );
-    sunLight.position.lerp(target.sunPosition, t);
-    sunLight.color.lerp(target.sunColor, t);
+    moonLight.position.lerp(target.sunPosition, t);
+    moonLight.color.lerp(target.sunColor, t);
     hemisphereLight.intensity = THREE.MathUtils.lerp(
       hemisphereLight.intensity,
       target.hemisphereIntensity,
@@ -297,29 +342,42 @@ export function Lighting(): JSX.Element {
 
   return (
     <>
-      <hemisphereLight ref={hemisphere} args={[PALETTE.haze, PALETTE.bank]} />
+      <hemisphereLight ref={hemisphere} args={[SCENE.nightHorizon, SCENE.groundNight]} />
       <ambientLight ref={ambient} />
 
-      {/* Golden key: low morning sun on the stair side. */}
+      {/* The moon: cool directional light and the only shadow map. */}
       <directionalLight
-        ref={sun}
+        ref={moon}
         castShadow
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-14}
-        shadow-camera-right={14}
+        shadow-camera-left={-16}
+        shadow-camera-right={16}
         shadow-camera-top={18}
-        shadow-camera-bottom={-6}
+        shadow-camera-bottom={-10}
         shadow-camera-near={0.5}
-        shadow-camera-far={80}
+        shadow-camera-far={90}
         shadow-bias={-0.0005}
       />
 
-      {/* Cool camera-side fill: lifts the shadowed stone and stair to grey. */}
-      <directionalLight
-        position={[16, 9, -16]}
-        intensity={0.7}
-        color={SCENE.skyZenith}
-      />
+      {/* Warm key under the camera-side eave and inside the pavilion. */}
+      {settings.eaveLight ? (
+        <pointLight
+          position={settings.eaveLight.position}
+          color={settings.eaveLight.color}
+          intensity={settings.eaveLight.intensity}
+          distance={settings.eaveLight.distance}
+          decay={2}
+        />
+      ) : null}
+      {settings.interiorLight ? (
+        <pointLight
+          position={settings.interiorLight.position}
+          color={settings.interiorLight.color}
+          intensity={settings.interiorLight.intensity}
+          distance={settings.interiorLight.distance}
+          decay={2}
+        />
+      ) : null}
 
       {/* Image-based fill from procedural light formers — no file is loaded. */}
       <Environment key={`env-${preset}`} resolution={128} frames={1}>
@@ -328,26 +386,17 @@ export function Lighting(): JSX.Element {
           intensity={settings.keyIntensity}
           color={settings.keyColor}
           position={scaleVector(settings.sunPosition, 0.25)}
-          scale={[14, 9, 1]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={settings.fillIntensity}
-          color={settings.fillColor}
-          position={[-12, 7, 10]}
-          scale={[16, 10, 1]}
+          scale={[12, 8, 1]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="ring"
           intensity={settings.groundIntensity}
           color={settings.groundColor}
-          position={[0, -9, 0]}
-          scale={12}
+          position={[0, 5, 0]}
+          scale={6}
           target={[0, 0, 0]}
         />
-        {/* A broad warm horizon band so the water reflects a golden sky. */}
         <Lightformer
           form="rect"
           intensity={settings.horizonIntensity}
@@ -357,10 +406,9 @@ export function Lighting(): JSX.Element {
             2,
             settings.sunPosition[2] * 0.5,
           ]}
-          scale={[40, 8, 1]}
+          scale={[40, 6, 1]}
           target={[0, 0, 0]}
         />
-        {/* Cool fill from the camera side, so shadowed stone reads grey. */}
         <Lightformer
           form="rect"
           intensity={settings.frontIntensity}
@@ -371,38 +419,14 @@ export function Lighting(): JSX.Element {
         />
       </Environment>
 
-      {/* Warm-horizon / cool-zenith sky with a soft sun glow. */}
       <SkyDome
-        sunPosition={settings.sunPosition}
-        glowPosition={preset === "day" ? SKY_GLOW : settings.sunPosition}
+        moonPosition={preset === "demRam" ? MOON_DISC_POSITION : settings.sunPosition}
         horizon={settings.skyHorizon}
         zenith={settings.skyZenith}
-        sunColor={settings.sunColor}
+        glow={settings.glowColor ?? settings.horizonColor}
+        moonColor={SCENE.moon}
       />
-      <fog ref={fog} attach="fog" args={[SCENE.hazeWarm, 35, 110]} />
-
-      {/* Soft contact shadows accumulated once per lighting preset, then frozen. */}
-      <AccumulativeShadows
-        key={`shadows-${preset}`}
-        temporal
-        frames={40}
-        alphaTest={0.85}
-        opacity={settings.shadowOpacity}
-        scale={50}
-        resolution={512}
-        color={settings.shadowColor}
-        position={[0, 0.02, 0]}
-      >
-        <RandomizedLight
-          amount={8}
-          radius={4}
-          ambient={0.5}
-          intensity={1}
-          position={settings.sunPosition}
-          bias={0.001}
-          mapSize={256}
-        />
-      </AccumulativeShadows>
+      <fog ref={fog} attach="fog" args={[SCENE.fog, 30, 120]} />
     </>
   );
 }

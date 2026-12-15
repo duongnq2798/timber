@@ -4,7 +4,6 @@ import type {} from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef, type JSX } from "react";
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
-import { PALETTE } from "@/lib/theme";
 import { POND_BANK_THICKNESS, STEP_WALL_THICKNESS } from "./pond";
 import { stepsSpec } from "./steps";
 import { pillarSpec } from "./pillar";
@@ -174,18 +173,21 @@ export function Lotus(): JSX.Element {
   const leafMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color(PALETTE.bank),
-        roughness: 0.85,
+        color: new THREE.Color("#16241C"),
+        roughness: 0.8,
         metalness: 0,
       }),
     [],
   );
+  // Dim pink lotus, almost a silhouette; the bright flowers are the hoa đăng.
   const flowerMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#FFFFFF",
+        color: "#7A4A58",
         roughness: 0.7,
         metalness: 0,
+        emissive: new THREE.Color("#2A0E18"),
+        emissiveIntensity: 0.3,
         flatShading: true,
       }),
     [],

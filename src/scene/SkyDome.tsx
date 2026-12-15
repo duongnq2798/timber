@@ -20,57 +20,76 @@ const VERTEX_SHADER = /* glsl */ `
 const FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uHorizon;
   uniform vec3 uZenith;
-  uniform vec3 uSunColor;
-  uniform vec3 uSunDirection;
+  uniform vec3 uGlow;
+  uniform vec3 uMoonColor;
+  uniform vec3 uMoonDirection;
   varying vec3 vDirection;
+
+  float hash13(vec3 p3) {
+    p3 = fract(p3 * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
 
   void main() {
     vec3 dir = normalize(vDirection);
-    // Warm cream at the horizon rising to a soft blue-green zenith.
-    float up = clamp(dir.y, 0.0, 1.0);
-    vec3 sky = mix(uHorizon, uZenith, smoothstep(0.0, 0.4, up));
-    // Below the horizon the dome keeps the warm haze colour so no hard line
-    // ever shows where the ground fades into the distance.
-    sky = mix(sky, uHorizon, smoothstep(0.0, -0.18, dir.y));
+    vec3 moonDir = normalize(uMoonDirection);
 
-    // A broad warm glow plus a soft disc where the morning sun sits.
-    float sun = max(dot(dir, normalize(uSunDirection)), 0.0);
-    // A wide, soft warm wash plus a brighter core and disc at the sun.
-    float glow = pow(sun, 2.0) * 0.55 + pow(sun, 18.0) * 0.6;
-    float disc = smoothstep(0.9975, 0.9995, sun);
-    sky += uSunColor * glow + vec3(1.0, 0.94, 0.8) * disc * 1.6;
+    // Deep indigo dome: #2A2D58 at the horizon to #0B1230 overhead.
+    float up = clamp(dir.y, 0.0, 1.0);
+    vec3 sky = mix(uHorizon, uZenith, smoothstep(0.0, 0.68, up));
+    sky = mix(sky, uHorizon, smoothstep(0.0, -0.2, dir.y));
+
+    // A low plum glow band just above the horizon on the moon side.
+    vec2 flatDir = normalize(vec2(dir.x, dir.z) + 1e-5);
+    vec2 flatMoon = normalize(vec2(moonDir.x, moonDir.z) + 1e-5);
+    float side = pow(max(dot(flatDir, flatMoon), 0.0), 3.0);
+    float band =
+      smoothstep(-0.03, 0.05, dir.y) * (1.0 - smoothstep(0.06, 0.2, dir.y));
+    sky += uGlow * band * side * 0.8;
+
+    // Sparse, faint stars above the haze.
+    vec3 cell = floor(dir * 260.0);
+    float star = smoothstep(0.996, 0.9995, hash13(cell));
+    star *= smoothstep(0.05, 0.28, dir.y) * 0.9;
+    sky += vec3(0.82, 0.86, 1.0) * star;
+
+    // The full moon: a soft halo and a bright disc.
+    float m = max(dot(dir, moonDir), 0.0);
+    float halo = pow(m, 220.0) * 0.5 + pow(m, 16.0) * 0.1;
+    float disc = smoothstep(0.99975, 0.99993, m);
+    sky += uMoonColor * halo + uMoonColor * disc * 1.5;
 
     gl_FragColor = vec4(sky, 1.0);
   }
 `;
 
 /**
- * The "Nắng sớm" sky: a warm horizon (#F6E2B8) fading to a soft blue-green
- * zenith (#A9C6C8), with a soft golden sun glow and disc. A plain shell rather
- * than a physical sky so the gradient stays under the colour script's control.
+ * The "Đêm rằm" sky: an indigo gradient, a low plum glow band on the moon
+ * side, a full moon with a soft halo, and sparse faint stars.
  */
 export function SkyDome({
-  sunPosition,
-  glowPosition = sunPosition,
-  horizon = SCENE.skyHorizon,
-  zenith = SCENE.skyZenith,
-  sunColor = SCENE.sunMorning,
+  moonPosition,
+  horizon = SCENE.nightHorizon,
+  zenith = SCENE.nightZenith,
+  glow = SCENE.duskGlow,
+  moonColor = SCENE.moon,
 }: {
-  sunPosition: [number, number, number];
-  /** Direction of the visible atmospheric glow; defaults to the key sun. */
-  glowPosition?: [number, number, number];
+  moonPosition: [number, number, number];
   horizon?: string;
   zenith?: string;
-  sunColor?: string;
+  glow?: string;
+  moonColor?: string;
 }): JSX.Element {
   const uniforms = useMemo(
     () => ({
       uHorizon: { value: new THREE.Color(horizon) },
       uZenith: { value: new THREE.Color(zenith) },
-      uSunColor: { value: new THREE.Color(sunColor) },
-      uSunDirection: { value: new THREE.Vector3(...glowPosition).normalize() },
+      uGlow: { value: new THREE.Color(glow) },
+      uMoonColor: { value: new THREE.Color(moonColor) },
+      uMoonDirection: { value: new THREE.Vector3(...moonPosition).normalize() },
     }),
-    [glowPosition, horizon, zenith, sunColor],
+    [moonPosition, horizon, zenith, glow, moonColor],
   );
 
   return (

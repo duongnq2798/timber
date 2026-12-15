@@ -33,11 +33,11 @@ export const HERO_TARGET: readonly [number, number] = [0, 0];
 /** Half-angle of the hero view cone, radians (~24°). */
 export const HERO_CONE_RAD = 0.42;
 
-/** Cool, dark trunks so the warm canopy greens read against the haze. */
-export const TRUNK_COLOR = "#3B463D";
+/** Near-black trunks so the silhouettes read against the indigo haze. */
+export const TRUNK_COLOR = "#0D1118";
 
-/** Three canopy tones drawn from the Đồng lúa palette. */
-export const TREE_TONES = [PALETTE.bank, PALETTE.riceYoung, PALETTE.riceRipe] as const;
+/** Three night silhouette tones, all but lost in the fog. */
+export const TREE_TONES = [SCENE.silhouette, "#1A2236", "#222A44"] as const;
 
 export type TreeCluster = {
   x: number;
@@ -166,8 +166,8 @@ function canopyNoise(x: number, y: number, z: number, seed: number): number {
   );
 }
 
-const COOL = new THREE.Color(SCENE.shadowTint);
-const WARM = new THREE.Color(SCENE.sunMorning);
+const COOL = new THREE.Color("#0B1020");
+const WARM = new THREE.Color(SCENE.moonLight);
 
 /**
  * A soft-shaded canopy blob: an icosphere of detail 2+, slightly displaced and
@@ -337,18 +337,18 @@ export function Landscape(): JSX.Element {
   const bambooLeafMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color(PALETTE.bank),
+        color: new THREE.Color("#16211A"),
         roughness: 0.9,
         metalness: 0,
       }),
     [],
   );
-  // Bamboo culms are a pale yellow-green, not the dark tree-trunk tone, so
-  // they read as thin bamboo rather than black sticks against the haze.
+  // Bamboo culms are a dim green-grey, a touch lighter than the trunks so
+  // they read as thin bamboo in the moonlight.
   const bambooCulmMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#A7B26A"),
+        color: new THREE.Color("#26302A"),
         roughness: 0.8,
         metalness: 0,
       }),

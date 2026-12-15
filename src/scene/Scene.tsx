@@ -17,6 +17,7 @@ import {
 } from "./quality";
 import { Landscape } from "./Landscape";
 import { Ground } from "./Ground";
+import { Lanterns } from "./Lanterns";
 import { CameraRig } from "./CameraRig";
 
 export { hasWebGL } from "@/ui/WebGLNotice";
@@ -134,7 +135,9 @@ export function Scene(): JSX.Element {
       shadows
       dpr={[1, maxDpr(tier)]}
       gl={{ antialias: false, powerPreference: "high-performance" }}
-      camera={{ position: [17, 6, -17], fov: 42, near: 0.1, far: 200 }}
+      // Far plane must clear the 400 m sky shell so the dome, moon and stars
+      // are not clipped (they were sitting outside the old 200 m far plane).
+      camera={{ position: [17, 6, -17], fov: 42, near: 0.1, far: 600 }}
       onCreated={({ gl }) => {
         gl.toneMappingExposure = EXPOSURE;
         // Bake the static shadow map once; ShadowUpdater re-requests it only
@@ -143,7 +146,7 @@ export function Scene(): JSX.Element {
         gl.shadowMap.needsUpdate = true;
       }}
     >
-      <color attach="background" args={[SCENE.hazeWarm]} />
+      <color attach="background" args={[SCENE.fog]} />
       <PerformanceMonitor
         onChange={({ fps }) => {
           const next = pickTier(fps, isMobile);
@@ -157,6 +160,7 @@ export function Scene(): JSX.Element {
         <Ground />
         <Landscape />
         <ChuaMotCot />
+        <Lanterns />
         <ShadowUpdater tier={tier} />
         <PerfProbe />
         <Effects tier={tier} />

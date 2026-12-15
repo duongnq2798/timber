@@ -6,7 +6,9 @@ import * as THREE from "three";
 import { MeshReflectorMaterial } from "@react-three/drei";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
+import { SCENE } from "@/lib/theme";
 import { reflectionsEnabled, useQualityTier } from "@/scene/quality";
+import { MOON_AZIMUTH_DEG } from "@/scene/Lighting";
 import { material } from "./materials";
 
 /** Thickness of the brick bank that rings the pond (shared with the stair run). */
@@ -157,55 +159,81 @@ export function pondLayout(b: Building): PondLayout {
   };
 }
 
-/** Deep jade water tint from the "Nắng sớm" colour script (spec §10c). */
-export const WATER_JADE = "#236B60";
+/** Near-black water base for đêm rằm (brief V5 palette). */
+export const WATER_DARK = SCENE.waterDark;
 
-/** Reflection buffer size on the high tier. The low tier turns reflection off. */
+/** Reflection buffer size on the high tier. The low tier fakes the moon path. */
 export const WATER_REFLECTION_RESOLUTION = 256;
 
+/** Horizontal direction toward the moon, used for the fake moon path. */
+const MOON_DIRECTION = new THREE.Vector2(
+  Math.sin(THREE.MathUtils.degToRad(MOON_AZIMUTH_DEG)),
+  Math.cos(THREE.MathUtils.degToRad(MOON_AZIMUTH_DEG)),
+).normalize();
+
 /**
- * Reflective pond surface. On the high tier a fairly clear planar reflection
- * shows the pagoda and the warm sky; on the low tier it falls back to a plain
- * jade plane so the reflection pass costs nothing. The tier is read from the
- * quality context so the performance monitor can switch it off live.
+ * Dark-mirror pond surface. On the high tier a planar reflection shows the
+ * pagoda, the lanterns and the moon; on the low tier a near-black physical
+ * material carries a faked warm moon-path streak, so the water still reads at
+ * night without a reflection pass.
  */
 function WaterSurface({ side }: { side: number }) {
   const tier = useQualityTier();
   const reflective = reflectionsEnabled(tier);
 
-  // Low tier: a glossy physical jade with a view-angle sky gradient, so the
-  // far bank catches a bright warm sky while the near water stays deep jade.
-  // This is the tier most laptops run, so it has to carry the look.
   const lowWater = useMemo(() => {
-    const sky = new THREE.Color("#BFD8D0");
+    const moonColor = new THREE.Color("#FFE0A0");
+    // Almost no environment specular: the night sky's bright moon lightformer
+    // would otherwise turn the low-tier pond into a blue pool. The warm moon
+    // path below is the only bright reflection on this tier.
     const water = new THREE.MeshPhysicalMaterial({
-      color: WATER_JADE,
-      roughness: 0.06,
+      color: WATER_DARK,
+      roughness: 0.75,
       metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.03,
+      clearcoat: 0,
+      // Kill the broad blue specular the low moon throws across the plane; the
+      // warm moon path below is the only reflection this tier should show.
+      specularIntensity: 0.1,
       ior: 1.33,
-      envMapIntensity: 2.2,
+      envMapIntensity: 0,
     });
     water.onBeforeCompile = (shader) => {
-      shader.uniforms.uSky = { value: sky };
+      shader.uniforms.uMoonDir = { value: MOON_DIRECTION.clone() };
+      shader.uniforms.uMoonColor = { value: moonColor };
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+varying vec3 vWaterWorld;`,
+        )
+        .replace(
+          "#include <worldpos_vertex>",
+          `#include <worldpos_vertex>
+vWaterWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+        );
       shader.fragmentShader = shader.fragmentShader
         .replace(
           "#include <common>",
           `#include <common>
-uniform vec3 uSky;`,
+uniform vec2 uMoonDir;
+uniform vec3 uMoonColor;
+varying vec3 vWaterWorld;`,
         )
         .replace(
           "#include <opaque_fragment>",
           `#include <opaque_fragment>
-float waterFresnel = pow(
-  1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0),
-  3.0
-);
-gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, waterFresnel * 0.55);`,
+vec2 waterRel = vWaterWorld.xz;
+float moonAlong = dot(waterRel, uMoonDir);
+float moonPerp = abs(dot(waterRel, vec2(-uMoonDir.y, uMoonDir.x)));
+float moonRipple = 0.72 + 0.28 * sin(moonAlong * 5.0 + 1.0);
+float moonStreak =
+  exp(-moonPerp * moonPerp * 1.8) *
+  smoothstep(7.4, 0.8, abs(moonAlong - 0.8)) *
+  moonRipple;
+gl_FragColor.rgb += uMoonColor * moonStreak * 0.45;`,
         );
     };
-    water.customProgramCacheKey = () => "timber-water-gradient-v1";
+    water.customProgramCacheKey = () => "timber-water-moonpath-v1";
     return water;
   }, []);
 
@@ -220,15 +248,15 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, waterFresnel * 0.55);`,
       {reflective ? (
         <MeshReflectorMaterial
           resolution={WATER_REFLECTION_RESOLUTION}
-          blur={[160, 70]}
-          mixBlur={0.75}
-          mixStrength={1.15}
-          roughness={0.45}
-          metalness={0}
+          blur={[80, 40]}
+          mixBlur={0.5}
+          mixStrength={1.6}
+          roughness={0.15}
+          metalness={0.1}
           depthScale={0.2}
           minDepthThreshold={0.2}
           maxDepthThreshold={1.0}
-          color={WATER_JADE}
+          color={WATER_DARK}
         />
       ) : null}
     </mesh>

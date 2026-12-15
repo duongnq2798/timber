@@ -12,7 +12,7 @@ import {
   Vignette,
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { aoEnabled, bloomEnabled, type Tier } from "./quality";
+import { aoEnabled, type Tier } from "./quality";
 
 /**
  * Neutral tone mapping keeps the scene's own colour instead of AgX's grey
@@ -21,11 +21,11 @@ import { aoEnabled, bloomEnabled, type Tier } from "./quality";
 export const EXPOSURE = 1.0;
 
 /**
- * The "Nắng sớm" grade: soft half-resolution ambient occlusion, a restrained
- * bloom on the sun and highlights, neutral tone mapping (AgX greys the whole
- * frame, sky included), a gentle warm/cool push (+0.10 saturation, +0.08
- * contrast), a vignette and SMAA. The low tier drops AO and bloom but keeps
- * the cheap grade and anti-aliasing so the scene stays fluid.
+ * The "Đêm rằm" grade: half-resolution ambient occlusion on the high tier, a
+ * strong mipmap bloom that carries the lanterns and the moon, neutral tone
+ * mapping at exposure 1.0, a light warm/cool push and a vignette that sinks
+ * the edges into the night. Bloom stays on both tiers — it is the lantern
+ * effect — while AO is dropped on the low tier.
  */
 export function Effects({ tier }: { tier: Tier }): JSX.Element {
   return (
@@ -39,18 +39,16 @@ export function Effects({ tier }: { tier: Tier }): JSX.Element {
           halfRes
         />
       ) : null}
-      {bloomEnabled(tier) ? (
-        <Bloom
-          luminanceThreshold={0.85}
-          luminanceSmoothing={0.25}
-          intensity={0.35}
-          mipmapBlur
-        />
-      ) : null}
+      <Bloom
+        luminanceThreshold={0.8}
+        luminanceSmoothing={0.2}
+        intensity={0.9}
+        mipmapBlur
+      />
       <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-      <HueSaturation hue={-0.01} saturation={0.1} />
+      <HueSaturation hue={0} saturation={0.12} />
       <BrightnessContrast brightness={0} contrast={0.08} />
-      <Vignette offset={0.3} darkness={0.4} />
+      <Vignette offset={0.25} darkness={0.55} />
       <SMAA />
     </EffectComposer>
   );

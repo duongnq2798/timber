@@ -28,15 +28,30 @@ export const PALETTE: {
 export type PaletteToken = keyof typeof PALETTE;
 
 /**
- * Scene-only colours derived from the "Đồng lúa" brief: the sky gradient, the
- * sun tints and the "Nắng sớm" grade. Kept next to PALETTE so no scene colour
- * is hard-coded.
- *
- * `sunMorning` is the warm gold highlight of the morning key; `shadowTint` is
- * the cool blue-green that fills the shadows (never black); `hazeWarm` is the
- * warm haze the distance fades into.
+ * Scene-only colours. The default direction is now "Đêm rằm": Chùa Một Cột on
+ * a full-moon evening, warm red lacquer and gold against deep indigo. The
+ * daylight "Nắng sớm" tokens are kept because the old lighting presets stay
+ * in code (and `textures.ts` still reads the lawn tones).
  */
 export const SCENE: {
+  // Đêm rằm palette (exact, brief V5).
+  nightZenith: "#0B1230";
+  nightHorizon: "#2A2D58";
+  duskGlow: "#6E4A6A";
+  moon: "#FFF1D0";
+  moonLight: "#9FB4E6";
+  fog: "#161A36";
+  lantern: "#FFB45A";
+  interiorGlow: "#FFC77A";
+  lacquerRed: "#9E2B25";
+  gold: "#D4A24C";
+  roofTile: "#5A2E22";
+  stone: "#8E8A80";
+  moss: "#4F5A3A";
+  waterDark: "#07121A";
+  groundNight: "#1A2216";
+  silhouette: "#121828";
+  // Retained daylight tokens (old presets kept in code).
   skyHorizon: "#F6E2B8";
   skyZenith: "#A9C6C8";
   sunDay: "#FFF3D6";
@@ -49,6 +64,22 @@ export const SCENE: {
   pathEarth: "#C4865C";
   pathEdge: "#A8714E";
 } = {
+  nightZenith: "#0B1230",
+  nightHorizon: "#2A2D58",
+  duskGlow: "#6E4A6A",
+  moon: "#FFF1D0",
+  moonLight: "#9FB4E6",
+  fog: "#161A36",
+  lantern: "#FFB45A",
+  interiorGlow: "#FFC77A",
+  lacquerRed: "#9E2B25",
+  gold: "#D4A24C",
+  roofTile: "#5A2E22",
+  stone: "#8E8A80",
+  moss: "#4F5A3A",
+  waterDark: "#07121A",
+  groundNight: "#1A2216",
+  silhouette: "#121828",
   skyHorizon: "#F6E2B8",
   skyZenith: "#A9C6C8",
   sunDay: "#FFF3D6",

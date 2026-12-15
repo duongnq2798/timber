@@ -59,7 +59,8 @@ export function Dock(): JSX.Element {
   const lang = useView((state) => state.lang);
   const selectedPart = useView((state) => state.selectedPart);
   const { width, height } = useViewport();
-  const { collapsed: guideCollapsed } = usePanelCollapsed("guide");
+  const { collapsed: guideCollapsed, setCollapsed: setGuideCollapsed } =
+    usePanelCollapsed("guide");
   const [tab, setTab] = useState<Tab>("parts");
   const [hidden, setHidden] = useState(false);
 
@@ -147,7 +148,14 @@ export function Dock(): JSX.Element {
                     id={`dock-tab-${item.id}`}
                     aria-selected={active}
                     aria-controls={`dock-panel-${item.id}`}
-                    onClick={() => setTab(item.id)}
+                    onClick={() => {
+                      setTab(item.id);
+                      // Opening the "Ask" tab should show the guide expanded,
+                      // not its collapsed pill.
+                      if (item.id === "guide") {
+                        setGuideCollapsed(false);
+                      }
+                    }}
                     className={`flex-1 rounded-md border px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold ${
                       active
                         ? "border-ui-gold text-ui-gold"

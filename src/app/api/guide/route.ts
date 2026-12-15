@@ -4,6 +4,7 @@ import {
   encodeGuideMeta,
   GUIDE_MODEL_DISPLAY,
   MAX_QUESTION_LENGTH,
+  selectFacts,
 } from "@/lib/guide";
 import { STRINGS } from "@/lib/i18n/strings";
 import { getFacts } from "@/server/guide/facts";
@@ -88,7 +89,9 @@ export async function POST(request: Request): Promise<Response> {
     return fallbackResponse(trimmed, lang);
   }
 
-  const messages = buildMessages(trimmed, lang, getFacts());
+  // Send only the facts relevant to the question (plus the core facts): a
+  // short prompt is the single biggest lever on time-to-first-token.
+  const messages = buildMessages(trimmed, lang, selectFacts(trimmed, getFacts()));
 
   let iterator: AsyncIterator<string>;
   let first: IteratorResult<string>;

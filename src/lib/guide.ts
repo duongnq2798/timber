@@ -1,4 +1,6 @@
 import type { Bilingual, Lang } from "@/lib/data/schema";
+import type { Fact } from "@/server/guide/facts";
+import qaData from "../../data/qa-fallback.chua-mot-cot.json";
 
 /** Shared guide limits, imported by both the API route and the client panel. */
 export const MAX_QUESTION_LENGTH = 500;
@@ -116,4 +118,117 @@ export const GUIDE_OFFLINE_LINE: Bilingual = {
 
 export function formatGuideOffline(lang: Lang): string {
   return GUIDE_OFFLINE_LINE[lang];
+}
+
+/**
+ * Keyword retrieval for the guide prompt. Sending all facts makes the model
+ * wait ~1.5 s on prompt processing, so the route sends only the facts that
+ * match the question (plus the core facts) and keeps the prompt short.
+ */
+
+/** Facts every answer may rely on: founding, the legend and the 1955 rebuild. */
+export const CORE_FACT_IDS: readonly string[] = ["F01", "F02", "F11"];
+export const RETRIEVAL_TOP_N = 8;
+
+const RETRIEVAL_STOPWORDS = new Set([
+  "a", "an", "and", "are", "as", "at", "be", "by", "did", "do", "does",
+  "for", "from", "how", "in", "is", "it", "its", "of", "on", "or", "that",
+  "the", "this", "to", "was", "were", "what", "when", "where", "which",
+  "who", "why", "with",
+  "va", "la", "cua", "co", "cho", "cac", "nhung", "mot", "gi", "nao",
+  "voi", "thi", "ma", "ra", "den", "tu", "trong", "tren", "duoc", "bi",
+  "khi", "nhu", "hay", "da", "se", "dang", "nay", "do", "boi",
+]);
+
+/** Lowercase, strip diacritics and punctuation, and split into words. */
+function retrievalTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(
+      (token) =>
+        (token.length > 1 || /^\d+$/.test(token)) &&
+        !RETRIEVAL_STOPWORDS.has(token),
+    );
+}
+
+function bigrams(tokens: string[]): string[] {
+  const pairs: string[] = [];
+  for (let i = 0; i + 1 < tokens.length; i += 1) {
+    pairs.push(`${tokens[i]} ${tokens[i + 1]}`);
+  }
+  return pairs;
+}
+
+function scoreFact(fact: Fact, questionTokens: string[], questionBigrams: string[]): number {
+  const factTokens = retrievalTokens(`${fact.vi} ${fact.en}`);
+  const tokenSet = new Set(factTokens);
+  const bigramSet = new Set(bigrams(factTokens));
+  let score = 0;
+  for (const token of questionTokens) {
+    if (tokenSet.has(token)) score += 1;
+  }
+  for (const pair of questionBigrams) {
+    if (bigramSet.has(pair)) score += 2;
+  }
+  return score;
+}
+
+type CannedQA = { question: Record<Lang, string>; factIds: string[] };
+
+const CANNED_QA = qaData as CannedQA[];
+
+/**
+ * The fact ids of the curated question that best matches, if any. Keyword
+ * retrieval alone cannot map "how big" to the diameter/height facts, so a
+ * close match to a curated question contributes its cited facts.
+ */
+function curatedFactIds(questionTokens: string[]): string[] {
+  const asked = new Set(questionTokens);
+  let bestScore = 0;
+  let bestIds: string[] = [];
+  for (const qa of CANNED_QA) {
+    const target = new Set(retrievalTokens(`${qa.question.vi} ${qa.question.en}`));
+    let score = 0;
+    for (const token of asked) {
+      if (target.has(token)) score += 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIds = qa.factIds;
+    }
+  }
+  return bestScore >= 2 ? bestIds : [];
+}
+
+/**
+ * Pick the facts to send with a question: the top `topN` by keyword/bigram
+ * score, always unioned with the core facts and any facts a close curated
+ * question cites. Returns them in their original order so the prompt is stable.
+ */
+export function selectFacts(
+  question: string,
+  facts: Fact[],
+  options: { topN?: number; coreIds?: readonly string[] } = {},
+): Fact[] {
+  const topN = options.topN ?? RETRIEVAL_TOP_N;
+  const coreIds = options.coreIds ?? CORE_FACT_IDS;
+  const tokens = [...new Set(retrievalTokens(question))];
+  const pairs = bigrams(tokens);
+
+  const ranked = facts
+    .map((fact) => ({ fact, score: scoreFact(fact, tokens, pairs) }))
+    .sort((a, b) => b.score - a.score || a.fact.id.localeCompare(b.fact.id));
+
+  const chosen = new Set<string>([...coreIds, ...curatedFactIds(tokens)]);
+  for (const { fact, score } of ranked) {
+    if (chosen.size >= topN) break;
+    if (score <= 0) break;
+    chosen.add(fact.id);
+  }
+  return facts.filter((fact) => chosen.has(fact.id));
 }

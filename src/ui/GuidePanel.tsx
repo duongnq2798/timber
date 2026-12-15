@@ -159,9 +159,18 @@ export function GuidePanel(): JSX.Element {
         }
       };
 
+      // A 200 with no content is still a failure the user must see, never
+      // silence.
+      const failIfEmpty = (): void => {
+        if (parseGuideStream(rawAnswer.current).text.trim().length === 0) {
+          setError(t("guide.offline", lang));
+        }
+      };
+
       if (response.body === null) {
         rawAnswer.current = await response.text();
         applyRaw();
+        failIfEmpty();
         return;
       }
 
@@ -175,6 +184,7 @@ export function GuidePanel(): JSX.Element {
       }
       rawAnswer.current += decoder.decode();
       applyRaw();
+      failIfEmpty();
     } catch {
       setError(t("guide.offline", lang));
     } finally {

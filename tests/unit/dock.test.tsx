@@ -215,16 +215,15 @@ describe("Dock", () => {
     );
     expect(screen.getByRole("slider")).toBeTruthy();
 
-    // The guide also starts collapsed and expands from its pill.
+    // Selecting the "Ask" tab opens the guide expanded, not as a pill.
     fireEvent.click(
       screen.getByRole("tab", { name: STRINGS["dock.guideTab"].vi }),
-    );
-    expect(screen.queryByLabelText(STRINGS["guide.placeholder"].vi)).toBeNull();
-    fireEvent.click(
-      screen.getByRole("button", { name: STRINGS["guide.title"].vi }),
     );
     expect(
       screen.getByLabelText(STRINGS["guide.placeholder"].vi),
     ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: STRINGS["guide.title"].vi }),
+    ).toBeNull();
   });
 });

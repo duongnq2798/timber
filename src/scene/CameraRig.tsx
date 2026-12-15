@@ -34,8 +34,8 @@ export function CameraRig(): JSX.Element {
   const exploded = useView((state) => state.exploded);
 
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
-  const reducedMotion = useRef(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [orbiting, setOrbiting] = useState(false);
 
   const framing = useMemo(
@@ -66,22 +66,40 @@ export function CameraRig(): JSX.Element {
       clearTimeout(idleTimer.current);
       idleTimer.current = null;
     }
-    if (reducedMotion.current) {
+    if (reducedMotion) {
       return;
     }
     idleTimer.current = setTimeout(() => setOrbiting(true), IDLE_MS);
-  }, []);
+  }, [reducedMotion]);
 
   const onUserInput = useCallback(() => {
     setOrbiting(false);
     startIdleTimer();
   }, [startIdleTimer]);
 
+  // Track the preference live, and stop any orbit already in progress when it
+  // turns on. Under reduced motion the camera never moves on its own, so the
+  // screen-space part labels stay put between frames.
   useEffect(() => {
-    reducedMotion.current =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => {
+      setReducedMotion(query.matches);
+      if (query.matches) {
+        setOrbiting(false);
+      }
+    };
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
     startIdleTimer();
     return () => {
       if (idleTimer.current !== null) {
@@ -112,7 +130,7 @@ export function CameraRig(): JSX.Element {
       maxPolarAngle={Math.PI / 2 - 0.06}
       minDistance={9}
       maxDistance={MAX_DISTANCE}
-      autoRotate={orbiting}
+      autoRotate={orbiting && !reducedMotion}
       autoRotateSpeed={AUTO_ROTATE_SPEED}
       onStart={onUserInput}
     />

@@ -267,7 +267,13 @@ export function ChuaMotCot(): JSX.Element {
   const labelBoxes = useRef(new Map<PartId, Box3>());
   const explodeT = useRef(0);
   const visibleT = useRef(new Map<PartId, number>());
-  const reducedMotion = useRef(false);
+  // Read the preference eagerly so the very first frame already snaps rather
+  // than animating; the effect below keeps it current.
+  const reducedMotion = useRef(
+    typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const mergedStatic = useRef(false);
   const scratch = useMemo(() => new Vector3(), []);
 

@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
+/* Theme "Đồng lúa" — mirrors src/lib/theme.ts. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --haze: #f3f1e4;
+  --straw: #eadbb8;
+  --riceRipe: #cfc75a;
+  --riceYoung: #86b43c;
+  --bank: #3e6e2b;
+  --earth: #c4865c;
+  --earthDeep: #9a5f40;
+  --plum: #6a2d5c;
+  --ink: #26281c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-haze: var(--haze);
+  --color-straw: var(--straw);
+  --color-rice-ripe: var(--riceRipe);
+  --color-rice-young: var(--riceYoung);
+  --color-bank: var(--bank);
+  --color-earth: var(--earth);
+  --color-earth-deep: var(--earthDeep);
+  --color-plum: var(--plum);
+  --color-ink: var(--ink);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif), ui-serif, Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--haze);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }

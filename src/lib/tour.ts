@@ -85,7 +85,7 @@ export const TOUR_STOPS: readonly TourStop[] = [
     id: "joinery",
     flightMs: 3000,
     holdMs: 8000,
-    factIds: ["F21", "F17", "F20", "F23"],
+    factIds: ["F21", "F17", "F20", "F23", "F06", "F22"],
     cue: { eraId: "today", exploded: true, selectedPart: null },
   },
   {

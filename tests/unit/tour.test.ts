@@ -60,6 +60,13 @@ describe("tour script", () => {
     expect(factSourceUrl("F14")).toMatch(/^https?:\/\//);
     expect(factSourceUrl("F99")).toBeNull();
   });
+
+  it("cites the support structure on the joinery stop", () => {
+    const joinery = TOUR_STOPS.find((stop) => stop.id === "joinery");
+    expect(joinery?.factIds).toEqual(
+      expect.arrayContaining(["F06", "F22"]),
+    );
+  });
 });
 
 describe("tour timing", () => {

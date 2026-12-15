@@ -3,7 +3,6 @@ import type { TourStopId } from "@/lib/tour";
 
 export type TourCopy = {
   button: string;
-  exit: string;
   next: string;
   previous: string;
   pause: string;
@@ -21,7 +20,6 @@ export type TourCopy = {
 export const TOUR_COPY: Record<Lang, TourCopy> = {
   vi: {
     button: "Tham quan",
-    exit: "Thoát",
     next: "Tiếp",
     previous: "Trước",
     pause: "Tạm dừng",
@@ -72,7 +70,6 @@ export const TOUR_COPY: Record<Lang, TourCopy> = {
   },
   en: {
     button: "Take the tour",
-    exit: "Exit",
     next: "Next",
     previous: "Back",
     pause: "Pause",

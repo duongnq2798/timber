@@ -9,6 +9,7 @@ import {
   factSourceUrl,
   useTour,
 } from "@/lib/tour";
+import { useInterfaceHidden } from "./interfaceState";
 import { usePanelCollapsed } from "./panelState";
 
 const PANEL =
@@ -46,6 +47,9 @@ export function TourControls(): JSX.Element {
   const togglePlaying = useTour((state) => state.togglePlaying);
   const setIndex = useTour((state) => state.setIndex);
   const { setCollapsed: setGuideCollapsed } = usePanelCollapsed("guide");
+  // Re-apply the stage hiding if the interface is hidden and re-shown, since
+  // the Dock (and its left rail) remounts.
+  const interfaceHidden = useInterfaceHidden();
   const copy = tourCopy(lang);
 
   // Esc skips the tour.
@@ -90,7 +94,7 @@ export function TourControls(): JSX.Element {
         document.getElementById(previousTabId)?.click();
       }
     };
-  }, [active]);
+  }, [active, interfaceHidden]);
 
   if (!active) {
     return (
@@ -137,15 +141,21 @@ export function TourControls(): JSX.Element {
 
         <p className="mt-1.5 line-clamp-1 text-[13px] leading-snug text-[#F1E6D0]/90 sm:mt-2 sm:line-clamp-2">
           {stopCopy.caption}
-          {stopData.factIds.map((factId) => {
-            const url = factSourceUrl(factId);
-            return url === null ? (
-              <sup key={factId} className="ml-1 text-[9px] text-[#A89F8E]">
-                {factId}
-              </sup>
-            ) : (
-              <sup key={factId} className="ml-1 text-[9px]">
+        </p>
+
+        {/* Fact links live outside the clamp so a long caption can never hide
+            them, even at 375 px. */}
+        {stopData.factIds.length > 0 ? (
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[10px] leading-none">
+            {stopData.factIds.map((factId) => {
+              const url = factSourceUrl(factId);
+              return url === null ? (
+                <span key={factId} className="text-[#A89F8E]">
+                  {factId}
+                </span>
+              ) : (
                 <a
+                  key={factId}
                   href={url}
                   target="_blank"
                   rel="noreferrer"
@@ -153,10 +163,10 @@ export function TourControls(): JSX.Element {
                 >
                   {factId}
                 </a>
-              </sup>
-            );
-          })}
-        </p>
+              );
+            })}
+          </p>
+        ) : null}
 
         <div className="mt-2 flex items-center justify-between gap-2 sm:mt-3">
           <div className="flex items-center gap-1.5">
@@ -175,7 +185,7 @@ export function TourControls(): JSX.Element {
               {copy.next}
             </button>
           </div>
-          <div className="flex items-center gap-1" aria-hidden="true">
+          <div className="flex items-center gap-1">
             {TOUR_STOPS.map((stopItem, dotIndex) => (
               <button
                 key={stopItem.id}

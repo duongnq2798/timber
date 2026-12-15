@@ -59,11 +59,22 @@ export function Tour(): JSX.Element | null {
   const scratch = useRef(new THREE.Vector3());
   const scratchTarget = useRef(new THREE.Vector3());
 
+  // Track the preference live, like CameraRig: a visitor can change it while
+  // the page is open, and the next flight should honour it.
   useEffect(() => {
-    reducedMotion.current =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = (): void => {
+      reducedMotion.current = query.matches;
+    };
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
   }, []);
 
   // Start a flight whenever the tour starts or the stop changes.

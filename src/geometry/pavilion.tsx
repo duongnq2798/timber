@@ -30,12 +30,22 @@ const round = (value: number): number => Math.round(value * 1e6) / 1e6;
  *
  * The floor top is pillar.height + floor.zoneHeight (4.7 m) and the eave sits
  * pavilion.floorToEave above it (6.9 m). Four large columns stand on the
- * corner grid of `pavilion.side`; four secondary columns split each side.
+ * corner grid of `pavilion.side`; when the cited count is 8, four secondary
+ * columns split each side.
  */
 export function pavilionSpec(b: Building): PavilionSpec {
   const half = p(b, "pavilion.side") / 2;
   const baseY = round(p(b, "pillar.height") + p(b, "floor.zoneHeight"));
   const eaveY = round(baseY + p(b, "pavilion.floorToEave"));
+  const columnCount = p(b, "pavilion.columns");
+
+  if (columnCount !== 8 && columnCount !== 4) {
+    throw new Error(
+      `Unsupported pavilion.columns value: ${columnCount}. ` +
+        "Expected 8 (four large corner columns plus four secondary mid-side columns) " +
+        "or 4 (four large corner columns).",
+    );
+  }
 
   const corners: [number, number][] = [
     [-half, -half],
@@ -52,7 +62,9 @@ export function pavilionSpec(b: Building): PavilionSpec {
 
   const columns: PavilionColumn[] = [
     ...corners.map((pos) => ({ pos, radius: 0.11, kind: "large" as const })),
-    ...mids.map((pos) => ({ pos, radius: 0.08, kind: "secondary" as const })),
+    ...(columnCount === 8
+      ? mids.map((pos) => ({ pos, radius: 0.08, kind: "secondary" as const }))
+      : []),
   ];
 
   const beams = corners.map((from, index) => {

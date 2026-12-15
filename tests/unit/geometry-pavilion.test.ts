@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { getBuilding } from "@/lib/data/load";
+import { getBuilding, p } from "@/lib/data/load";
+import type { Building } from "@/lib/data/schema";
 import { pavilionSpec } from "@/geometry/pavilion";
 
 const building = getBuilding();
 const spec = pavilionSpec(building);
+
+function withColumnCount(value: number): Building {
+  return {
+    ...building,
+    params: {
+      ...building.params,
+      "pavilion.columns": { ...building.params["pavilion.columns"], value },
+    },
+  };
+}
 
 describe("pavilionSpec", () => {
   it("has four large columns at the corners", () => {
@@ -30,8 +41,12 @@ describe("pavilionSpec", () => {
     expect(mids).toEqual(["0,1.5", "0,-1.5", "1.5,0", "-1.5,0"].sort());
   });
 
-  it("has eight columns in total", () => {
-    expect(spec.columns).toHaveLength(8);
+  it("has as many columns as the cited pavilion.columns value", () => {
+    expect(spec.columns).toHaveLength(p(building, "pavilion.columns"));
+  });
+
+  it("throws a clear error when pavilion.columns is not 8 or 4", () => {
+    expect(() => pavilionSpec(withColumnCount(6))).toThrow(/Unsupported pavilion\.columns value: 6/);
   });
 
   it("sets baseY to 4.7 and eaveY to 6.9", () => {

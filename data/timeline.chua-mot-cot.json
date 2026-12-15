@@ -1,0 +1,142 @@
+[
+  {
+    "id": "founding",
+    "year": 1049,
+    "label": { "vi": "Khởi dựng", "en": "Founded" },
+    "caption": {
+      "vi": "Năm 1049, vua Lý Thái Tông cho dựng chùa Diên Hựu sau giấc mơ thấy Quan Âm ngồi trên tòa sen.",
+      "en": "In 1049, King Lý Thái Tông founded Diên Hựu pagoda after a dream of Quan Âm seated on a lotus throne."
+    },
+    "sourceIds": ["dbnd-dvsktt", "vi-wiki-mot-cot"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": false,
+    "formNote": {
+      "vi": "Hình dáng công trình thời này chưa được ghi chép; mô hình hiển thị bản dựng lại năm 1955.",
+      "en": "This era's exact form is not documented; the model shows the 1955 rebuild."
+    }
+  },
+  {
+    "id": "ly-renovation",
+    "year": 1105,
+    "label": { "vi": "Trùng tu thời Lý", "en": "Lý restoration" },
+    "caption": {
+      "vi": "Năm 1105, vua Lý Nhân Tông cho sửa lại chùa; hồ dưới cột được nạo vét và đặt tên Linh Chiểu.",
+      "en": "In 1105, King Lý Nhân Tông restored the pagoda; the pond beneath the pillar was dredged and named Linh Chiểu."
+    },
+    "sourceIds": ["dbnd-dvsktt", "en-wiki-mot-cot"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": false,
+    "formNote": {
+      "vi": "Hình dáng công trình thời này chưa được ghi chép; mô hình hiển thị bản dựng lại năm 1955.",
+      "en": "This era's exact form is not documented; the model shows the 1955 rebuild."
+    }
+  },
+  {
+    "id": "tran-rebuild",
+    "year": 1249,
+    "label": { "vi": "Dựng lại thời Trần", "en": "Trần rebuild" },
+    "caption": {
+      "vi": "Năm 1249, công trình gần như được dựng lại toàn bộ trên nền cũ.",
+      "en": "In 1249, the building was almost entirely rebuilt on the old foundation."
+    },
+    "sourceIds": ["vi-wiki-mot-cot", "hanoi-capital-2010", "httl-2013"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": false,
+    "formNote": {
+      "vi": "Hình dáng công trình thời này chưa được ghi chép; mô hình hiển thị bản dựng lại năm 1955.",
+      "en": "This era's exact form is not documented; the model shows the 1955 rebuild."
+    }
+  },
+  {
+    "id": "le-stele",
+    "year": 1665,
+    "label": { "vi": "Bia thời Lê", "en": "Lê stele" },
+    "caption": {
+      "vi": "Bia Nhất Trụ năm 1665 mô tả một lầu ngọc trên cột đá, có tượng Quan Âm.",
+      "en": "The 1665 Nhất Trụ stele describes a jade pavilion on the stone pillar, with a Quan Âm statue."
+    },
+    "sourceIds": ["bpl-pillar", "nhandan-2010"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": false,
+    "formNote": {
+      "vi": "Hình dáng công trình thời này chưa được ghi chép; mô hình hiển thị bản dựng lại năm 1955.",
+      "en": "This era's exact form is not documented; the model shows the 1955 rebuild."
+    }
+  },
+  {
+    "id": "nguyen-repairs",
+    "year": 1847,
+    "label": { "vi": "Sửa chữa thời Nguyễn", "en": "Nguyễn repairs" },
+    "caption": {
+      "vi": "Năm 1847, các quan lại địa phương cho sửa chữa, ghi lại trên bia đá.",
+      "en": "In 1847, provincial officials repaired it, as recorded on a stele."
+    },
+    "sourceIds": ["httl-2013", "en-wiki-mot-cot"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": false,
+    "formNote": {
+      "vi": "Hình dáng công trình thời này chưa được ghi chép; mô hình hiển thị bản dựng lại năm 1955.",
+      "en": "This era's exact form is not documented; the model shows the 1955 rebuild."
+    }
+  },
+  {
+    "id": "hocquard",
+    "year": 1884,
+    "label": { "vi": "Ghi chép của Hocquard", "en": "Hocquard's record" },
+    "caption": {
+      "vi": "Tháng 5 năm 1884, Hocquard ghi lại một ngôi nhà trên cột đá, đỡ bằng các dầm gỗ gắn vào cột như nan quạt.",
+      "en": "In May 1884, Hocquard recorded a house on the stone pillar, carried by wooden beams fixed to it like umbrella ribs."
+    },
+    "sourceIds": ["bpl-pillar", "bpl-2021"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": true
+  },
+  {
+    "id": "destroyed",
+    "year": 1954,
+    "label": { "vi": "Bị phá hủy", "en": "Destroyed" },
+    "caption": {
+      "vi": "Đêm 11 tháng 9 năm 1954, công trình bị đặt mìn; mọi thứ phía trên mặt sàn bị phá hủy, riêng cột đá còn lại.",
+      "en": "On the night of 11 September 1954, the building was mined; everything above the floor was destroyed, while the stone pillar survived."
+    },
+    "sourceIds": ["httl-2013", "bpl-2021"],
+    "scene": { "structure": "destroyed", "lighting": "night" },
+    "formDocumented": true
+  },
+  {
+    "id": "rebuilt",
+    "year": 1955,
+    "label": { "vi": "Dựng lại", "en": "Rebuilt" },
+    "caption": {
+      "vi": "Năm 1955, kiến trúc sư Nguyễn Bá Lăng chủ trì dựng lại theo thiết kế thời Nguyễn.",
+      "en": "In 1955, architect Nguyễn Bá Lăng supervised the rebuild following the Nguyễn-era design."
+    },
+    "sourceIds": ["en-wiki-mot-cot", "bpl-pillar"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": true
+  },
+  {
+    "id": "monument",
+    "year": 1962,
+    "label": { "vi": "Di tích quốc gia", "en": "National monument" },
+    "caption": {
+      "vi": "Ngày 28 tháng 4 năm 1962, chùa được xếp hạng di tích lịch sử - nghệ thuật quốc gia.",
+      "en": "On 28 April 1962, the pagoda was listed as a national historic-artistic monument."
+    },
+    "sourceIds": ["tienphong-2012", "vi-wiki-mot-cot"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": true
+  },
+  {
+    "id": "today",
+    "year": 2026,
+    "label": { "vi": "Hiện nay", "en": "Today" },
+    "caption": {
+      "vi": "Công trình hiện nay là bản dựng lại năm 1955.",
+      "en": "The building today is the 1955 rebuild."
+    },
+    "sourceIds": ["nhandan-2010"],
+    "scene": { "structure": "intact", "lighting": "day" },
+    "formDocumented": true
+  }
+]

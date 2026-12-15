@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Bilingual } from "@/lib/data/schema";
 import { STRINGS } from "@/lib/i18n/strings";
 import { getFacts } from "@/server/guide/facts";
@@ -10,6 +11,11 @@ import { fallbackAnswer } from "@/server/guide/fallback";
 // `runtime = "nodejs"` segment config is rejected while `cacheComponents` is on.
 
 const MAX_QUESTION_LENGTH = 500;
+
+const GuideRequestSchema = z.object({
+  question: z.string().trim().min(1).max(MAX_QUESTION_LENGTH),
+  lang: z.enum(["vi", "en"]),
+});
 
 const RATE_LIMIT_ERROR: Bilingual = {
   vi: "Quá nhiều câu hỏi. Vui lòng thử lại sau.",
@@ -59,17 +65,12 @@ export async function POST(request: Request): Promise<Response> {
     return badInput();
   }
 
-  const question = (body as { question?: unknown } | null)?.question;
-  const lang = (body as { lang?: unknown } | null)?.lang;
-
-  if (
-    typeof question !== "string" ||
-    question.trim().length === 0 ||
-    question.trim().length > MAX_QUESTION_LENGTH ||
-    (lang !== "vi" && lang !== "en")
-  ) {
+  const parsed = GuideRequestSchema.safeParse(body);
+  if (!parsed.success) {
     return badInput();
   }
+
+  const { question: trimmed, lang } = parsed.data;
 
   const limit = limiter.check(clientIp(request), Date.now());
   if (!limit.ok) {
@@ -79,7 +80,6 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const trimmed = question.trim();
   const apiKey = process.env.NEXUS_API_KEY;
   if (apiKey === undefined || apiKey.length === 0) {
     return fallbackResponse(trimmed, lang);

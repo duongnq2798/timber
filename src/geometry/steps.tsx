@@ -5,6 +5,7 @@ import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "./materials";
 import { floorSpec } from "./floor";
+import { POND_BANK_THICKNESS, STEP_WALL_THICKNESS } from "./pond";
 
 export type StepsSpec = {
   count: number;
@@ -20,9 +21,12 @@ export function stepsSpec(b: Building): StepsSpec {
   const bankHeight = p(b, "pond.bankHeight");
   const floor = floorSpec(b);
   const riser = (floor.topY - bankHeight) / count;
-  const tread = 0.3;
-  // The staircase comes in from -z; its top step's inner edge meets the floor edge.
-  const startZ = -floor.side / 2 - count * tread;
+  // The staircase comes in from -z and spans the whole run: its lowest step
+  // meets the pond bank's inner face, its top step meets the floor edge.
+  const bankInnerZ = p(b, "pond.side") / 2 - POND_BANK_THICKNESS;
+  const floorEdgeZ = floor.side / 2;
+  const tread = (bankInnerZ - floorEdgeZ) / count;
+  const startZ = -bankInnerZ;
   return { count, width, riser, tread, startZ };
 }
 
@@ -31,7 +35,7 @@ export function Steps() {
   const { count, width, riser, tread, startZ } = stepsSpec(building);
   const bankHeight = p(building, "pond.bankHeight");
   const brick = material("brick");
-  const wallThickness = 0.16;
+  const wallThickness = STEP_WALL_THICKNESS;
   const wallRise = 0.25;
 
   const steps = Array.from({ length: count }, (_, index) => {

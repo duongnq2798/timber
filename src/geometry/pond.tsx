@@ -7,6 +7,12 @@ import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "./materials";
 
+/** Thickness of the brick bank that rings the pond (shared with the stair run). */
+export const POND_BANK_THICKNESS = 0.5;
+
+/** Thickness of each stair side wall; the pond railing gap is sized to match. */
+export const STEP_WALL_THICKNESS = 0.16;
+
 export type PondSpec = {
   side: number;
   bankHeight: number;
@@ -54,7 +60,8 @@ type Segment = {
 };
 
 export function Pond() {
-  const { side, bankHeight, railingHeight } = pondSpec(getBuilding());
+  const building = getBuilding();
+  const { side, bankHeight, railingHeight } = pondSpec(building);
   const half = side / 2;
 
   const pads = useMemo(() => lotusPads(side), [side]);
@@ -82,9 +89,10 @@ export function Pond() {
     mesh.instanceMatrix.needsUpdate = true;
   }, [pads]);
 
-  const wall = 0.5;
+  const wall = POND_BANK_THICKNESS;
   const rail = 0.22;
-  const gap = 1.4;
+  // The gap in the -z bank and railing is exactly the stair's outer width.
+  const gap = p(building, "steps.width") + 2 * STEP_WALL_THICKNESS;
   const segment = (side - gap) / 2;
   const segmentCenter = gap / 2 + segment / 2;
   const railY = bankHeight + railingHeight / 2;

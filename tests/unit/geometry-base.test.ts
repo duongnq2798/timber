@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getBuilding } from "@/lib/data/load";
-import { pondSpec } from "@/geometry/pond";
+import { POND_BANK_THICKNESS, pondSpec } from "@/geometry/pond";
 import { pillarSpec } from "@/geometry/pillar";
 import { floorSpec } from "@/geometry/floor";
 import { strutsSpec } from "@/geometry/struts";
@@ -86,5 +86,15 @@ describe("stepsSpec", () => {
     // The top step's inner edge lands at the floor edge, z = -1.8.
     expect(spec.startZ + spec.count * spec.tread).toBeCloseTo(-1.8, 6);
     expect(spec.startZ + spec.count * spec.tread).toBeCloseTo(-floor.side / 2, 6);
+  });
+
+  it("lands its lowest step on the pond bank", () => {
+    const spec = stepsSpec(building);
+    const bankInnerZ = pondSpec(building).side / 2 - POND_BANK_THICKNESS;
+    expect(spec.startZ).toBeCloseTo(-bankInnerZ, 6);
+    expect(spec.tread).toBeCloseTo(
+      (bankInnerZ - floorSpec(building).side / 2) / spec.count,
+      6,
+    );
   });
 });

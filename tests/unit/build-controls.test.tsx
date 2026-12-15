@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { BUILD_STRINGS } from "@/lib/i18n/build";
 import { DEFAULT_BUILD, useView } from "@/lib/store";
 import { BuildControls } from "@/ui/BuildControls";
@@ -20,9 +20,17 @@ afterEach(() => {
 });
 
 describe("BuildControls census gate", () => {
-  it("records the autoplay session flag once the panel mounts", () => {
+  it("records the autoplay session flag only once a build starts", () => {
     useView.getState().setBuildTotal(1000);
     render(<BuildControls />);
+
+    // Mounting must not mark the session, or the first visit would never
+    // autoplay (Home's hydrate reads the flag after child effects run).
+    expect(window.sessionStorage.getItem("timber.build.autoplayed.v1")).toBeNull();
+
+    act(() => {
+      useView.getState().startBuild();
+    });
     expect(
       window.sessionStorage.getItem("timber.build.autoplayed.v1"),
     ).toBe("1");

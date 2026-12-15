@@ -70,7 +70,7 @@ export default function Home() {
           // Keep the scene invisible until the assembly census has run, so the
           // finished pagoda never flashes before the first build frame.
           <div
-            className={`absolute inset-0 transition-opacity duration-300 ${
+            className={`absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${
               total > 0 ? "opacity-100" : "opacity-0"
             }`}
           >

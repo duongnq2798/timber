@@ -216,6 +216,23 @@ export const useView = create<ViewState & ViewActions>((set, get) => ({
       return;
     }
     buildHydrated = true;
-    set({ build: clientBuildState() });
+    set((state) => {
+      const next = clientBuildState();
+      // Never clobber a total the census has already measured; recompute the
+      // counter for the hydrated progress instead.
+      const total = state.build.total;
+      return {
+        build: {
+          ...next,
+          total,
+          step: total > 0 ? stepForProgress(next.progress, total) : next.step,
+        },
+      };
+    });
   },
 }));
+
+/** Reset the one-shot hydration guard. Tests only. */
+export function resetBuildHydrationForTests(): void {
+  buildHydrated = false;
+}

@@ -68,11 +68,14 @@ export function BuildControls(): JSX.Element | null {
   const setBuildSpeed = useView((state) => state.setBuildSpeed);
   const [expanded, setExpanded] = useState(false);
 
-  // The store decides autoplay before the first paint; the panel only records
-  // that this session has seen it.
+  // Record that this session has seen the build only once it actually starts.
+  // Marking on mount would race Home's `hydrateBuild` (child effects run first)
+  // and make the first visit look like a repeat one, so autoplay never fires.
   useEffect(() => {
-    markAutoplayed();
-  }, []);
+    if (playing) {
+      markAutoplayed();
+    }
+  }, [playing]);
 
   // Wait for the scene's census: before it runs there is no piece count.
   if (total <= 0) {

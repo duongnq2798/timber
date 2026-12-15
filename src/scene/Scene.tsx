@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type JSX } from "react";
-import { Canvas } from "@react-three/fiber";
+import { useLayoutEffect, useRef, useState, type JSX } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { SCENE } from "@/lib/theme";
+import { useView } from "@/lib/store";
 import { ChuaMotCot } from "./ChuaMotCot";
 import { Effects, EXPOSURE } from "./Effects";
 import { Lighting } from "./Lighting";
@@ -18,6 +19,41 @@ import { Ground } from "./Ground";
 import { CameraRig } from "./CameraRig";
 
 export { hasWebGL } from "@/ui/WebGLNotice";
+
+/*
+ * The renderer's shadow map is a live three.js object that R3F hands to the
+ * render loop; flipping `needsUpdate` imperatively is the intended API. The
+ * React Compiler's immutability rule does not model that, so it is disabled.
+ */
+/* eslint-disable react-hooks/immutability */
+
+/**
+ * The scene is static between era/explode/tier changes, so the shadow map is
+ * baked once and then frozen; this requests a single re-render of it when one
+ * of those actually changes.
+ */
+function ShadowUpdater({ tier }: { tier: Tier }): null {
+  const gl = useThree((state) => state.gl);
+  const exploded = useView((state) => state.exploded);
+  const eraId = useView((state) => state.eraId);
+  // The accumulated contact shadows need fresh shadow maps while they bake;
+  // after that the map is frozen until the next change.
+  const warmup = useRef(60);
+
+  useLayoutEffect(() => {
+    warmup.current = 60;
+    gl.shadowMap.needsUpdate = true;
+  }, [gl, exploded, eraId, tier]);
+
+  useFrame(() => {
+    if (warmup.current > 0) {
+      gl.shadowMap.needsUpdate = true;
+      warmup.current -= 1;
+    }
+  });
+
+  return null;
+}
 
 /** Phones and tablets start on the low tier until the monitor says otherwise. */
 function detectMobile(): boolean {
@@ -47,6 +83,10 @@ export function Scene(): JSX.Element {
       camera={{ position: [17, 6, -17], fov: 42, near: 0.1, far: 200 }}
       onCreated={({ gl }) => {
         gl.toneMappingExposure = EXPOSURE;
+        // Bake the static shadow map once; ShadowUpdater re-requests it only
+        // when the explode state, era or tier changes.
+        gl.shadowMap.autoUpdate = false;
+        gl.shadowMap.needsUpdate = true;
       }}
     >
       <color attach="background" args={[SCENE.hazeWarm]} />
@@ -62,6 +102,7 @@ export function Scene(): JSX.Element {
         <Ground />
         <Landscape />
         <ChuaMotCot />
+        <ShadowUpdater tier={tier} />
         <Effects tier={tier} />
       </QualityContext.Provider>
       <CameraRig />

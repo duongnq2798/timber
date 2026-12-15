@@ -156,8 +156,8 @@ export function pondLayout(b: Building): PondLayout {
   };
 }
 
-/** Brighter jade water tint from the "Nắng sớm" colour script (spec §10c). */
-export const WATER_JADE = "#3E7A6C";
+/** Deep jade water tint from the "Nắng sớm" colour script (spec §10c). */
+export const WATER_JADE = "#2E5A50";
 
 /** Reflection buffer size on the high tier. The low tier turns reflection off. */
 export const WATER_REFLECTION_RESOLUTION = 256;
@@ -173,7 +173,11 @@ function WaterSurface({ side }: { side: number }) {
   const reflective = reflectionsEnabled(tier);
 
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} name="water">
+    <mesh
+      rotation={[-Math.PI / 2, 0, 0]}
+      name="water"
+      userData={{ noMerge: true }}
+    >
       <planeGeometry args={[side, side]} />
       {reflective ? (
         <MeshReflectorMaterial
@@ -189,10 +193,16 @@ function WaterSurface({ side }: { side: number }) {
           color={WATER_JADE}
         />
       ) : (
-        <meshStandardMaterial
+        // Low tier: a glossy physical jade that mirrors the procedural
+        // environment through its clearcoat, so it still reads as water
+        // instead of a flat mint plane.
+        <meshPhysicalMaterial
           color={WATER_JADE}
-          roughness={0.35}
-          metalness={0.05}
+          roughness={0.12}
+          metalness={0}
+          clearcoat={1}
+          clearcoatRoughness={0.06}
+          envMapIntensity={1.6}
         />
       )}
     </mesh>
@@ -203,7 +213,8 @@ export function Pond() {
   const building = getBuilding();
   const layout = useMemo(() => pondLayout(building), [building]);
 
-  const brickMaterial = material("brick");
+  // Lighter weathered brick so the 1 m bank does not read as a heavy dark mass.
+  const brickMaterial = material("plasteredBrick");
   const copingMaterial = material("stone");
   const railMaterial = material("glazedGreenBrick");
 

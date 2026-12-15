@@ -65,8 +65,8 @@ describe("frameFor", () => {
   it("puts the pagoda on the right third of a landscape frame", () => {
     const camera = cameraFor(1.6, false);
     const ndc = subjectCenter(false).clone().project(camera);
-    expect(ndc.x).toBeGreaterThan(0.2);
-    expect(ndc.x).toBeLessThan(0.45);
+    expect(ndc.x).toBeGreaterThan(0.3);
+    expect(ndc.x).toBeLessThan(0.55);
   });
 
   it("centres the pagoda on a portrait frame", () => {

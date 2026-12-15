@@ -14,15 +14,18 @@ import {
 import { ToneMappingMode } from "postprocessing";
 import { aoEnabled, bloomEnabled, type Tier } from "./quality";
 
-/** A touch more exposure so the golden morning reads bright, not washed out. */
-export const EXPOSURE = 1.18;
+/**
+ * Neutral tone mapping keeps the scene's own colour instead of AgX's grey
+ * roll-off; exposure stays at 1.0 and the grade does the warm/cool work.
+ */
+export const EXPOSURE = 1.0;
 
 /**
  * The "Nắng sớm" grade: soft half-resolution ambient occlusion, a restrained
- * bloom on the sun and highlights, AgX tone mapping at a raised exposure, a
- * saturated warm/cool push (+0.15 saturation, +0.08 contrast), a vignette and
- * SMAA. The low tier drops AO and bloom but keeps the cheap grade and
- * anti-aliasing so the scene stays fluid.
+ * bloom on the sun and highlights, neutral tone mapping (AgX greys the whole
+ * frame, sky included), a gentle warm/cool push (+0.10 saturation, +0.08
+ * contrast), a vignette and SMAA. The low tier drops AO and bloom but keeps
+ * the cheap grade and anti-aliasing so the scene stays fluid.
  */
 export function Effects({ tier }: { tier: Tier }): JSX.Element {
   return (
@@ -44,9 +47,9 @@ export function Effects({ tier }: { tier: Tier }): JSX.Element {
           mipmapBlur
         />
       ) : null}
-      <ToneMapping mode={ToneMappingMode.AGX} />
-      <HueSaturation hue={-0.01} saturation={0.2} />
-      <BrightnessContrast brightness={0.02} contrast={0.12} />
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <HueSaturation hue={-0.01} saturation={0.1} />
+      <BrightnessContrast brightness={0} contrast={0.08} />
       <Vignette offset={0.3} darkness={0.4} />
       <SMAA />
     </EffectComposer>

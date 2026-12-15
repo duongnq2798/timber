@@ -16,11 +16,11 @@ export const FRAME_FOV = 42;
 export const FRAME_MARGIN = 0.92;
 
 /** Height of the pagoda subject as a fraction of the frame, in the hero shot. */
-export const HERO_HEIGHT_FRACTION = 0.46;
+export const HERO_HEIGHT_FRACTION = 0.54;
 /** The exploded stack is tall; fit it with a little more room. */
 export const HERO_EXPLODED_FRACTION = 0.82;
 /** NDC x the pagoda centre sits at on a landscape frame (the right third). */
-export const HERO_RIGHT_BIAS = 0.3;
+export const HERO_RIGHT_BIAS = 0.42;
 /** How far the camera eye rises above the subject centre (metres). */
 export const HERO_EYE_RISE = 1.65;
 
@@ -102,7 +102,7 @@ export function frameFor(aspect: number, exploded: boolean): Framing {
   const distanceForWidth = width / (2 * FRAME_MARGIN * tanH);
   // The box has depth, so its near corners project a little larger than the
   // flat height/width estimate; this safety factor keeps every corner in frame.
-  const distance = Math.max(distanceForHeight, distanceForWidth) * 1.07;
+  const distance = Math.max(distanceForHeight, distanceForWidth) * 1.12;
 
   // Push the target left (world -right) so the pagoda sits on the right third.
   const bias = safeAspect >= 1 ? HERO_RIGHT_BIAS : 0;

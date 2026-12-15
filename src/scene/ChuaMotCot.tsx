@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   type ComponentType,
@@ -27,6 +28,7 @@ import { Beams, Columns, Walls } from "@/geometry/pavilion";
 import { DauDao, RoofFrame, RoofTiles } from "@/geometry/roof";
 import { RidgeOrnament } from "@/geometry/ridge";
 import { useView } from "@/lib/store";
+import { mergeStaticSubtree } from "./mergeStatic";
 import { LABEL_OFFSET, separateLabelYs, type LabelAnchor } from "./labels";
 
 /** Base position [0,0,0] plus the part's explode offset scaled by `explodeT`. */
@@ -259,7 +261,18 @@ export function ChuaMotCot(): JSX.Element {
   const explodeT = useRef(0);
   const visibleT = useRef(new Map<PartId, number>());
   const reducedMotion = useRef(false);
+  const mergedStatic = useRef(false);
   const scratch = useMemo(() => new Vector3(), []);
+
+  // Collapse each part's many small meshes into one draw call per material.
+  // Runs once after the parts mount; the part groups still move and click.
+  useLayoutEffect(() => {
+    if (mergedStatic.current) {
+      return;
+    }
+    mergedStatic.current = true;
+    partGroups.current.forEach((group) => mergeStaticSubtree(group));
+  }, []);
 
   useEffect(() => {
     reducedMotion.current =

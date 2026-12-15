@@ -150,7 +150,7 @@ export function bambooCulms(seed: number): BambooCulm[] {
       x,
       z,
       height: 4.5 + random() * 2.5,
-      radius: 0.045 + random() * 0.02,
+      radius: 0.07 + random() * 0.03,
       lean: [(random() - 0.5) * 0.12, (random() - 0.5) * 0.12],
     });
   }
@@ -343,6 +343,17 @@ export function Landscape(): JSX.Element {
       }),
     [],
   );
+  // Bamboo culms are a pale yellow-green, not the dark tree-trunk tone, so
+  // they read as thin bamboo rather than black sticks against the haze.
+  const bambooCulmMaterial = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color("#A7B26A"),
+        roughness: 0.8,
+        metalness: 0,
+      }),
+    [],
+  );
 
   return (
     <group name="landscape">
@@ -354,7 +365,7 @@ export function Landscape(): JSX.Element {
         <mesh geometry={forest.trunk} material={trunkMaterial} castShadow />
       ) : null}
       {bamboo.culm !== null ? (
-        <mesh geometry={bamboo.culm} material={trunkMaterial} castShadow />
+        <mesh geometry={bamboo.culm} material={bambooCulmMaterial} castShadow />
       ) : null}
       {bamboo.leaf !== null ? (
         <mesh geometry={bamboo.leaf} material={bambooLeafMaterial} castShadow />

@@ -54,7 +54,10 @@ export function Timeline(): JSX.Element {
   };
 
   return (
-    <section className="rounded-2xl border border-bank/30 bg-straw/95 p-4 text-ink shadow-lg backdrop-blur-sm sm:p-5">
+    <section
+      onKeyDown={handleKeyDown}
+      className="rounded-2xl border border-bank/30 bg-straw/95 p-4 text-ink shadow-lg backdrop-blur-sm sm:p-5"
+    >
       <div className="flex items-baseline gap-3">
         <span className="font-serif text-2xl leading-none text-plum">
           {era.year}
@@ -102,7 +105,6 @@ export function Timeline(): JSX.Element {
           aria-valuemax={eras.length - 1}
           aria-valuenow={index}
           aria-valuetext={`${era.year} — ${era.label[lang]}`}
-          onKeyDown={handleKeyDown}
           className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-earth/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum"
         />
         <div

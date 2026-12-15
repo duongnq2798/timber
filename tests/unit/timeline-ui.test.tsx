@@ -34,6 +34,20 @@ describe("Timeline", () => {
     expect(useView.getState().eraId).toBe("monument");
   });
 
+  it("still moves with arrow keys after a stop is clicked", () => {
+    render(<Timeline />);
+    const stop = screen.getByRole("button", { name: /1955/ });
+
+    fireEvent.click(stop);
+    expect(useView.getState().eraId).toBe("rebuilt");
+
+    // The key event is dispatched on the stop button; the handler on the
+    // wrapping section catches the bubbled event even though focus is not on
+    // the slider.
+    fireEvent.keyDown(stop, { key: "ArrowRight" });
+    expect(useView.getState().eraId).toBe("monument");
+  });
+
   it("shows the founding caption, its form note and source links", () => {
     act(() => {
       useView.setState({ eraId: "founding" });

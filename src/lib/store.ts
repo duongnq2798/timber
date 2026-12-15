@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { PartId } from "@/geometry/parts";
-import { stepForProgress } from "@/scene/assembly";
+import { shouldAutoplay, stepForProgress } from "@/scene/assembly";
 import type { Lang } from "./data/schema";
 import { DEFAULT_ERA_ID, getEra } from "./timeline";
 
@@ -52,6 +52,43 @@ export const DEFAULT_BUILD: BuildState = {
   total: 0,
 };
 
+/** Session flag: the "Dựng chùa" autoplay happens once per browser session. */
+export const BUILD_AUTOPLAY_KEY = "timber.build.autoplayed.v1";
+
+/**
+ * The build's first state. A first visit starts empty and playing, so the
+ * finished pagoda never paints before the assembly begins; a repeat visit (or
+ * reduced motion) starts complete.
+ */
+export function initialBuildState(
+  seen: boolean,
+  reducedMotion: boolean,
+): BuildState {
+  const autoplay = shouldAutoplay(seen, reducedMotion);
+  return {
+    progress: autoplay ? 0 : 1,
+    playing: autoplay,
+    step: 0,
+    total: 0,
+  };
+}
+
+function clientBuildState(): BuildState {
+  if (typeof window === "undefined") {
+    return { ...DEFAULT_BUILD };
+  }
+  let seen = false;
+  try {
+    seen = window.sessionStorage.getItem(BUILD_AUTOPLAY_KEY) === "1";
+  } catch {
+    seen = false;
+  }
+  const reducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return initialBuildState(seen, reducedMotion);
+}
+
 function clamp01(value: number): number {
   if (Number.isNaN(value)) {
     return 0;
@@ -70,7 +107,7 @@ export const useView = create<ViewState & ViewActions>((set, get) => ({
   exploded: false,
   selectedPart: null,
   lighting: "day",
-  build: DEFAULT_BUILD,
+  build: clientBuildState(),
   buildSpeed: 1,
 
   setLang: (lang) => set({ lang }),

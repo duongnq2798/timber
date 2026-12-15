@@ -15,7 +15,6 @@ import type { PartId } from "@/geometry/parts";
 import { useView } from "@/lib/store";
 import {
   BUILD_DURATION_S,
-  DROP_FRACTION,
   DROP_HEIGHT_M,
   PART_STAGE,
   STAGES,
@@ -192,7 +191,9 @@ export function applyReveal(
         break;
       }
       case "static": {
-        revealed += instant || local >= DROP_FRACTION ? unit.count : 0;
+        // The wrapper shows the whole part as soon as its stage opens, so
+        // count its pieces at that same moment — not once the drop lands.
+        revealed += local > 0 ? unit.count : 0;
         break;
       }
     }
@@ -265,6 +266,10 @@ function AssemblyDriver({
   groups: Map<PartId, THREE.Group>;
 }): null {
   const censusRef = useRef<Census | null>(null);
+  // StrictMode runs layout effects twice in dev. The second run would see the
+  // statics already hidden by `mergeStaticSubtree`, so the census must happen
+  // exactly once, before that merge.
+  const censusDone = useRef(false);
   const progressRef = useRef(1);
   const writtenRef = useRef(1);
   const writeClock = useRef(0);
@@ -276,6 +281,10 @@ function AssemblyDriver({
     progressRef.current = state.build.progress;
     writtenRef.current = state.build.progress;
     reducedMotion.current = prefersReducedMotion();
+    if (censusDone.current || groups.size === 0) {
+      return;
+    }
+    censusDone.current = true;
     const result = census(groups);
     censusRef.current = result;
     setBuildTotal(result.total);
@@ -287,10 +296,8 @@ function AssemblyDriver({
 
     // Defensive: if the layout effect ran before the part refs attached, take
     // the census on the first frame that can see the parts.
-    if (
-      (censusRef.current === null || censusRef.current.total === 0) &&
-      groups.size > 0
-    ) {
+    if (!censusDone.current && groups.size > 0) {
+      censusDone.current = true;
       const result = census(groups);
       censusRef.current = result;
       setBuildTotal(result.total);

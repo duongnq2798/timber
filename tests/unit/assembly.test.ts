@@ -344,7 +344,7 @@ describe("census and reveal driver", () => {
     expect(instanced.count).toBe(12);
   });
 
-  it("counts landed static pieces and shows tagged objects with their stage", () => {
+  it("counts static pieces the moment their part appears", () => {
     const group = new THREE.Group();
     const tagged = new THREE.Mesh(
       new THREE.BoxGeometry(),
@@ -361,6 +361,11 @@ describe("census and reveal driver", () => {
 
     expect(applyReveal(result.units, 0, false)).toBe(0);
     expect(tagged.visible).toBe(false);
+
+    // The wrapper shows the pond at the first frame of the bank stage, so its
+    // piece counts immediately — no lag until the drop lands.
+    const bank = getStage("bank");
+    expect(applyReveal(result.units, bank.start + bank.duration * 0.01, false)).toBe(1);
 
     const water = getStage("water");
     expect(applyReveal(result.units, water.start + water.duration * 0.5, false)).toBe(2);

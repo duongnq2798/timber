@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_BUILD, useView } from "@/lib/store";
+import { DEFAULT_BUILD, initialBuildState, useView } from "@/lib/store";
 
 const DEFAULTS = {
   lang: "vi" as const,
@@ -154,5 +154,25 @@ describe("build state", () => {
   it("stores the playback speed", () => {
     useView.getState().setBuildSpeed(4);
     expect(useView.getState().buildSpeed).toBe(4);
+  });
+});
+
+describe("initial build state", () => {
+  it("starts empty and playing on a first visit", () => {
+    expect(initialBuildState(false, false)).toEqual({
+      progress: 0,
+      playing: true,
+      step: 0,
+      total: 0,
+    });
+  });
+
+  it("starts complete on a repeat visit", () => {
+    expect(initialBuildState(true, false)).toEqual(DEFAULT_BUILD);
+  });
+
+  it("starts complete, paused, when reduced motion is set", () => {
+    expect(initialBuildState(false, true)).toEqual(DEFAULT_BUILD);
+    expect(initialBuildState(true, true)).toEqual(DEFAULT_BUILD);
   });
 });

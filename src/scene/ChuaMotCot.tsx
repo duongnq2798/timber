@@ -381,16 +381,18 @@ export function ChuaMotCot(): JSX.Element {
                 >
                   <Part />
                 </group>
+                {/* Inside the wrapper, so the outline and labels follow a
+                    part while it drops in. */}
+                <PartAnnotations
+                  partId={id}
+                  groups={partGroups}
+                  labelGroups={labelGroups}
+                  labelBoxes={labelBoxes}
+                  selected={selectedPart === id}
+                  exploded={exploded}
+                  lang={lang}
+                />
               </AssembledPart>
-              <PartAnnotations
-                partId={id}
-                groups={partGroups}
-                labelGroups={labelGroups}
-                labelBoxes={labelBoxes}
-                selected={selectedPart === id}
-                exploded={exploded}
-                lang={lang}
-              />
             </group>
           );
         })}

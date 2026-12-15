@@ -7,33 +7,18 @@ import {
   formatSpeed,
   stageString,
 } from "@/lib/i18n/build";
-import { useView, type BuildSpeed } from "@/lib/store";
-import { progressForStep, shouldAutoplay, stageAt } from "@/scene/assembly";
-
-/** Session flag: autoplay happens once per browser session, not per visit. */
-const AUTOPLAY_KEY = "timber.build.autoplayed.v1";
+import {
+  BUILD_AUTOPLAY_KEY,
+  useView,
+  type BuildSpeed,
+} from "@/lib/store";
+import { progressForStep, stageAt } from "@/scene/assembly";
 
 const SPEEDS: readonly BuildSpeed[] = [0.5, 1, 2, 4];
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
-
-function hasAutoplayed(): boolean {
-  try {
-    return window.sessionStorage.getItem(AUTOPLAY_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 function markAutoplayed(): void {
   try {
-    window.sessionStorage.setItem(AUTOPLAY_KEY, "1");
+    window.sessionStorage.setItem(BUILD_AUTOPLAY_KEY, "1");
   } catch {
     // Private mode or a blocked storage API: autoplay may repeat, which is
     // harmless; never let storage throw into the render tree.
@@ -83,19 +68,13 @@ export function BuildControls(): JSX.Element | null {
   const setBuildSpeed = useView((state) => state.setBuildSpeed);
   const [expanded, setExpanded] = useState(false);
 
-  // Wait for the scene's census: before it runs there is no piece count, and
-  // starting an animation nobody can drive would leave a dead Pause button.
+  // The store decides autoplay before the first paint; the panel only records
+  // that this session has seen it.
   useEffect(() => {
-    if (total <= 0) {
-      return;
-    }
-    const seen = hasAutoplayed();
     markAutoplayed();
-    if (shouldAutoplay(seen, prefersReducedMotion())) {
-      startBuild();
-    }
-  }, [total, startBuild]);
+  }, []);
 
+  // Wait for the scene's census: before it runs there is no piece count.
   if (total <= 0) {
     return null;
   }
@@ -115,7 +94,11 @@ export function BuildControls(): JSX.Element | null {
       <div className={WRAP}>
         <button
           type="button"
-          onClick={() => setExpanded(true)}
+          onClick={() => {
+            // One click both replays and reveals the full panel.
+            setExpanded(true);
+            startBuild();
+          }}
           aria-expanded={false}
           className={`pointer-events-auto px-3 py-1.5 ${GHOST} ${PANEL}`}
         >

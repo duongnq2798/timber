@@ -14,7 +14,6 @@ export type BuildStringKey =
   | "build.replay"
   | "build.speed"
   | "build.scrub"
-  | "build.progress"
   | "stage.bank"
   | "stage.water"
   | "stage.pillar"
@@ -39,7 +38,6 @@ export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
   "build.replay": { vi: "Dựng chùa", en: "Build again" },
   "build.speed": { vi: "Tốc độ", en: "Speed" },
   "build.scrub": { vi: "Tiến trình dựng chùa", en: "Build progress" },
-  "build.progress": { vi: "Tiến trình", en: "Progress" },
   "stage.bank": { vi: "Bờ hồ", en: "Pond bank" },
   "stage.water": { vi: "Nước dâng", en: "Water fills" },
   "stage.pillar": { vi: "Dựng cột đá", en: "Raising the pillar" },

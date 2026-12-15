@@ -29,16 +29,17 @@ type MaterialSpec = {
  * neutral or brightness-only where possible so these hues stay in charge.
  */
 const SPECS: Record<MaterialId, MaterialSpec> = {
-  stone: { color: "#A39B8C", roughness: 0.88 },
+  // Pale, cool limestone for the pillar, copings and stair nosings.
+  stone: { color: "#D0CDC2", roughness: 0.85 },
   limWood: { color: "#7A4B2A", roughness: 0.78 },
   // Rich, saturated lacquer: the warm note the cool jade and greens sit against.
   redLacquer: { color: "#A62A1C", roughness: 0.42 },
   terracotta: { color: "#BC5A2E", roughness: 0.8 },
   glazedGreenBrick: { color: "#3E7A52", roughness: 0.55 },
   brick: { color: "#93472F", roughness: 0.88 },
-  // Weathered, lime-washed brick for the outdoor stair: lighter and greyer
-  // than the structural `brick`, so the stair mass reads against the water.
-  plasteredBrick: { color: "#B58B6C", roughness: 0.95 },
+  // Weathered, lime-washed brick for the outdoor stair and pond bank: a pale
+  // warm beige, so the mass reads light against the water instead of heavy.
+  plasteredBrick: { color: "#C2AB88", roughness: 0.95 },
   water: { color: "#3E7A6C", roughness: 0.15, metalness: 0.1 },
 };
 
@@ -54,7 +55,7 @@ const SEEDS = {
   lacquerRough: 613,
 } as const;
 
-const MOSS_COLOR = new THREE.Color("#4C5A2E");
+const MOSS_COLOR = new THREE.Color("#6E7A45");
 /** World-space height (metres) of the damp band at the waterline. */
 const MOSS_LINE = 0.55;
 const MOSS_FADE = 0.35;
@@ -144,7 +145,7 @@ float mossPatch = smoothstep(
 diffuseColor.rgb = mix(
   diffuseColor.rgb,
   uMossColor,
-  mossBelow * mossPatch * 0.82
+  mossBelow * mossPatch * 0.6
 );`,
       );
   };

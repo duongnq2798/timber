@@ -19,10 +19,18 @@ export const FRAME_MARGIN = 0.92;
 export const HERO_HEIGHT_FRACTION = 0.54;
 /** The exploded stack is tall; fit it with a little more room. */
 export const HERO_EXPLODED_FRACTION = 0.82;
+/** Portrait leaves more headroom so the whole pagoda sits above the dock. */
+export const PORTRAIT_HEIGHT_FRACTION = 0.4;
 /** NDC x the pagoda centre sits at on a landscape frame (the right third). */
 export const HERO_RIGHT_BIAS = 0.42;
 /** How far the camera eye rises above the subject centre (metres). */
 export const HERO_EYE_RISE = 1.65;
+/**
+ * On a portrait screen the UI dock covers the bottom of the frame, so the
+ * look-at point drops below the subject to lift the pagoda and pond rim into
+ * the top half.
+ */
+export const PORTRAIT_TARGET_DROP = 4;
 
 /**
  * Direction from the target to the camera in plan: a three-quarter view from
@@ -97,7 +105,12 @@ export function frameFor(aspect: number, exploded: boolean): Framing {
   const safeAspect = Math.max(aspect, 1e-3);
   const tanH = tanV * safeAspect;
 
-  const fraction = exploded ? HERO_EXPLODED_FRACTION : HERO_HEIGHT_FRACTION;
+  const portrait = safeAspect < 1;
+  const fraction = exploded
+    ? HERO_EXPLODED_FRACTION
+    : portrait
+      ? PORTRAIT_HEIGHT_FRACTION
+      : HERO_HEIGHT_FRACTION;
   const distanceForHeight = height / (2 * fraction * tanV);
   const distanceForWidth = width / (2 * FRAME_MARGIN * tanH);
   // The box has depth, so its near corners project a little larger than the
@@ -105,7 +118,7 @@ export function frameFor(aspect: number, exploded: boolean): Framing {
   const distance = Math.max(distanceForHeight, distanceForWidth) * 1.12;
 
   // Push the target left (world -right) so the pagoda sits on the right third.
-  const bias = safeAspect >= 1 ? HERO_RIGHT_BIAS : 0;
+  const bias = portrait ? 0 : HERO_RIGHT_BIAS;
   const halfWidth = distance * tanH;
   const shift = bias * halfWidth;
   // Camera right for a view from (+x, -z) toward the origin is (-x, -z)/√2,
@@ -113,10 +126,15 @@ export function frameFor(aspect: number, exploded: boolean): Framing {
   const target = center.clone();
   target.x += shift * Math.SQRT1_2;
   target.z += shift * Math.SQRT1_2;
+  if (portrait && !exploded) {
+    // Look lower so the pagoda, pillar and pond rim rise above the dock. The
+    // exploded stack keeps the full frame so every lifted part still fits.
+    target.y = center.y - PORTRAIT_TARGET_DROP;
+  }
 
   const position = new THREE.Vector3(
     target.x + VIEW_DIRECTION_XZ.x * distance,
-    target.y + HERO_EYE_RISE,
+    center.y + HERO_EYE_RISE,
     target.z + VIEW_DIRECTION_XZ.y * distance,
   );
 

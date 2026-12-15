@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type JSX } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
+import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { SCENE } from "@/lib/theme";
@@ -55,6 +56,45 @@ function ShadowUpdater({ tier }: { tier: Tier }): null {
   return null;
 }
 
+/**
+ * Dev-only probe: after the scene settles, log how many meshes are actually
+ * drawn so the static-merge work can be verified against the draw-call budget.
+ */
+function PerfProbe(): null {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") {
+      return;
+    }
+    const timer = setTimeout(() => {
+      let meshes = 0;
+      let instanced = 0;
+      scene.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (mesh.isMesh && object.visible) {
+          if ((object as THREE.InstancedMesh).isInstancedMesh) {
+            instanced += 1;
+          } else {
+            meshes += 1;
+          }
+        }
+      });
+      // The main pass draws one call per visible mesh/instanced mesh; the
+      // composer's later passes add a handful more.
+      const sceneDrawCalls = meshes + instanced;
+      console.info(
+        `[perf] visible meshes=${meshes} instanced=${instanced} ` +
+          `sceneDrawCalls≈${sceneDrawCalls} lastPass=${gl.info.render.calls}`,
+      );
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [gl, scene]);
+
+  return null;
+}
+
 /** Phones and tablets start on the low tier until the monitor says otherwise. */
 function detectMobile(): boolean {
   if (typeof window === "undefined") {
@@ -103,6 +143,7 @@ export function Scene(): JSX.Element {
         <Landscape />
         <ChuaMotCot />
         <ShadowUpdater tier={tier} />
+        <PerfProbe />
         <Effects tier={tier} />
       </QualityContext.Provider>
       <CameraRig />

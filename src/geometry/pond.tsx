@@ -2,6 +2,7 @@
 
 import type {} from "@react-three/fiber";
 import { useMemo } from "react";
+import * as THREE from "three";
 import { MeshReflectorMaterial } from "@react-three/drei";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
@@ -157,7 +158,7 @@ export function pondLayout(b: Building): PondLayout {
 }
 
 /** Deep jade water tint from the "Nắng sớm" colour script (spec §10c). */
-export const WATER_JADE = "#2E5A50";
+export const WATER_JADE = "#236B60";
 
 /** Reflection buffer size on the high tier. The low tier turns reflection off. */
 export const WATER_REFLECTION_RESOLUTION = 256;
@@ -172,11 +173,48 @@ function WaterSurface({ side }: { side: number }) {
   const tier = useQualityTier();
   const reflective = reflectionsEnabled(tier);
 
+  // Low tier: a glossy physical jade with a view-angle sky gradient, so the
+  // far bank catches a bright warm sky while the near water stays deep jade.
+  // This is the tier most laptops run, so it has to carry the look.
+  const lowWater = useMemo(() => {
+    const sky = new THREE.Color("#BFD8D0");
+    const water = new THREE.MeshPhysicalMaterial({
+      color: WATER_JADE,
+      roughness: 0.06,
+      metalness: 0,
+      clearcoat: 1,
+      clearcoatRoughness: 0.03,
+      ior: 1.33,
+      envMapIntensity: 2.2,
+    });
+    water.onBeforeCompile = (shader) => {
+      shader.uniforms.uSky = { value: sky };
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+uniform vec3 uSky;`,
+        )
+        .replace(
+          "#include <opaque_fragment>",
+          `#include <opaque_fragment>
+float waterFresnel = pow(
+  1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0),
+  3.0
+);
+gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, waterFresnel * 0.55);`,
+        );
+    };
+    water.customProgramCacheKey = () => "timber-water-gradient-v1";
+    return water;
+  }, []);
+
   return (
     <mesh
       rotation={[-Math.PI / 2, 0, 0]}
       name="water"
       userData={{ noMerge: true }}
+      material={reflective ? undefined : lowWater}
     >
       <planeGeometry args={[side, side]} />
       {reflective ? (
@@ -192,19 +230,7 @@ function WaterSurface({ side }: { side: number }) {
           maxDepthThreshold={1.0}
           color={WATER_JADE}
         />
-      ) : (
-        // Low tier: a glossy physical jade that mirrors the procedural
-        // environment through its clearcoat, so it still reads as water
-        // instead of a flat mint plane.
-        <meshPhysicalMaterial
-          color={WATER_JADE}
-          roughness={0.12}
-          metalness={0}
-          clearcoat={1}
-          clearcoatRoughness={0.06}
-          envMapIntensity={1.6}
-        />
-      )}
+      ) : null}
     </mesh>
   );
 }

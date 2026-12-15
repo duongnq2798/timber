@@ -75,6 +75,13 @@ describe("frameFor", () => {
     expect(Math.abs(ndc.x)).toBeLessThan(0.05);
   });
 
+  it("lifts the pagoda above the mobile dock on a portrait frame", () => {
+    const camera = cameraFor(0.46, false);
+    const ndc = subjectCenter(false).clone().project(camera);
+    // The dock covers the bottom ~45%, so the pagoda centre must sit high.
+    expect(ndc.y).toBeGreaterThan(0.25);
+  });
+
   it("pulls back for the taller exploded stack", () => {
     const distance = (exploded: boolean): number => {
       const { position, target } = frameFor(1.6, exploded);

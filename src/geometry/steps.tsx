@@ -33,7 +33,7 @@ export function stepsSpec(b: Building): StepsSpec {
 }
 
 /** Height of the stair side wall above each tread's nosing. */
-export const STEP_WALL_HEIGHT = 0.9;
+export const STEP_WALL_HEIGHT = 0.15;
 /** Thin coping that caps each side wall. */
 export const STEP_COPING_HEIGHT = 0.06;
 export const STEP_COPING_OVERHANG = 0.03;
@@ -251,6 +251,18 @@ export function Steps() {
       >
         <boxGeometry args={layout.footing.size} />
       </mesh>
+
+      {/* Pale stone nosings give every tread and riser a readable edge. */}
+      {layout.steps.map((step) => (
+        <mesh
+          key={`nosing-${step.index}`}
+          position={[0, step.treadY - 0.02, step.zFront + 0.05]}
+          material={stone}
+          receiveShadow
+        >
+          <boxGeometry args={[layout.width + 0.06, 0.05, 0.14]} />
+        </mesh>
+      ))}
     </group>
   );
 }

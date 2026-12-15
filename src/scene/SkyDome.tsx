@@ -35,9 +35,10 @@ const FRAGMENT_SHADER = /* glsl */ `
 
     // A broad warm glow plus a soft disc where the morning sun sits.
     float sun = max(dot(dir, normalize(uSunDirection)), 0.0);
-    float glow = pow(sun, 4.0) * 0.34 + pow(sun, 48.0) * 0.55;
-    float disc = smoothstep(0.9985, 0.9995, sun);
-    sky += uSunColor * glow + uSunColor * disc * 0.9;
+    // A wide, soft warm wash plus a brighter core and disc at the sun.
+    float glow = pow(sun, 2.0) * 0.55 + pow(sun, 18.0) * 0.6;
+    float disc = smoothstep(0.9975, 0.9995, sun);
+    sky += uSunColor * glow + vec3(1.0, 0.94, 0.8) * disc * 1.6;
 
     gl_FragColor = vec4(sky, 1.0);
   }
@@ -50,11 +51,14 @@ const FRAGMENT_SHADER = /* glsl */ `
  */
 export function SkyDome({
   sunPosition,
+  glowPosition = sunPosition,
   horizon = SCENE.skyHorizon,
   zenith = SCENE.skyZenith,
   sunColor = SCENE.sunMorning,
 }: {
   sunPosition: [number, number, number];
+  /** Direction of the visible atmospheric glow; defaults to the key sun. */
+  glowPosition?: [number, number, number];
   horizon?: string;
   zenith?: string;
   sunColor?: string;
@@ -64,9 +68,9 @@ export function SkyDome({
       uHorizon: { value: new THREE.Color(horizon) },
       uZenith: { value: new THREE.Color(zenith) },
       uSunColor: { value: new THREE.Color(sunColor) },
-      uSunDirection: { value: new THREE.Vector3(...sunPosition).normalize() },
+      uSunDirection: { value: new THREE.Vector3(...glowPosition).normalize() },
     }),
-    [sunPosition, horizon, zenith, sunColor],
+    [glowPosition, horizon, zenith, sunColor],
   );
 
   return (

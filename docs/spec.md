@@ -112,6 +112,26 @@ The idea is the builder's own: to show Vietnamese culture and architecture to th
 - Wordmark: "Timber" in a serif display face, then "Mộc Bản" in the same line at the same height.
 - No Chinese characters (chữ Hán) in the wordmark. They would make it look Chinese and mirror the reference project's styling too closely.
 
+## 10b. Theme: "Đồng lúa" (user's choice, Dec 15)
+
+The look is taken from a photo the user chose: green rice fields, a red-earth path, nón lá, soft hazy daylight. This palette is used for the UI and the scene's surroundings. The building keeps its own true materials (stone, lim wood, red lacquer, terracotta tiles). The real site is in central Hà Nội, so the scene does **not** place rice fields around the pagoda as if they were fact. The palette sets the colour of the light, the lawn, the sky haze and the UI.
+
+| Token | Name | Hex | Use |
+|---|---|---|---|
+| `haze` | Sương sớm | #F3F1E4 | page background, sky haze, fog |
+| `straw` | Nón lá | #EADBB8 | cards, panels, caption card |
+| `riceRipe` | Lúa chín | #CFC75A | highlights, active timeline track |
+| `riceYoung` | Lúa non | #86B43C | primary colour, lawn around the pond |
+| `bank` | Bờ cỏ | #3E6E2B | borders, green text, secondary wordmark |
+| `earth` | Đất đỏ | #C4865C | buttons, timeline stops |
+| `earthDeep` | Đất thẫm | #9A5F40 | hover and pressed, white text on it |
+| `plum` | Áo tím | #6A2D5C | selection, focus ring, selected part |
+| `ink` | Mực | #26281C | body text |
+
+- **Default lighting:** soft, hazy daylight ("ngày sương"), not dusk. The sun is warm (#FFF3D6) and not harsh, and the fog takes the `haze` colour. Dusk stays as an option.
+- **Style:** airy, natural and calm, with generous space. Flat surfaces with thin borders in `bank` at low opacity. Corners are 10–12 px. Avoid glossy effects.
+- **Contrast:** `ink` on `haze`, `straw` or `riceYoung`; white on `earthDeep`; `haze` on `plum`. All reach WCAG AA.
+
 ## 11. Build toolchain (final)
 
 The coding agent routes every model call through Fireworks Nexus `auto`, and the implementer never grades its own work.

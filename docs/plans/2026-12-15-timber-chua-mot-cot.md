@@ -19,6 +19,7 @@
 - Nexus runtime: base URL `https://api.fireworks.ai/inference/v1`, model `"auto"` (the Pro plan rejects any other model), key from env `NEXUS_API_KEY`, read only on the server. The key never appears in client code, the repo, logs or responses.
 - Performance: 60 fps target and never below 30 fps on an ordinary laptop; first load under 5 s on broadband. Keep total triangle count under 300k and use no texture larger than 1024 px.
 - Respect `prefers-reduced-motion`: animations jump to their end state.
+- Theme "Đồng lúa" (spec §10b): UI and scene surroundings use only these tokens — haze #F3F1E4, straw #EADBB8, riceRipe #CFC75A, riceYoung #86B43C, bank #3E6E2B, earth #C4865C, earthDeep #9A5F40, plum #6A2D5C, ink #26281C. Building materials keep their own colours. Default lighting is hazy daylight (`day`); `dusk` is optional. No rice fields around the pagoda.
 - Third-party assets only with a permissive licence (CC0 or CC-BY), credited in `README.md`.
 - Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
@@ -203,7 +204,7 @@ export function getEras(): Era[];               // sorted by year
 export function getEra(id: string): Era;        // throws on unknown id
 export const DEFAULT_ERA_ID = 'today';
 // store.ts
-export type ViewState = { lang: Lang; eraId: string; exploded: boolean; selectedPart: PartId | null; lighting: 'dusk' | 'day' };
+export type ViewState = { lang: Lang; eraId: string; exploded: boolean; selectedPart: PartId | null; lighting: 'day' | 'dusk' };
 export const useView: UseBoundStore<StoreApi<ViewState & {
   setLang(l: Lang): void; setEra(id: string): void; toggleExploded(): void; selectPart(id: PartId | null): void; setLighting(l: 'dusk' | 'day'): void }>>;
 ```
@@ -224,7 +225,7 @@ export const useView: UseBoundStore<StoreApi<ViewState & {
 | today | 2026 | intact | true | The building as rebuilt in 1955 (nhandan-2010) |
 
 - Eras with `formDocumented: false` need a `formNote`. Example — vi: "Hình dáng công trình thời này chưa được ghi chép; mô hình hiển thị bản dựng lại năm 1955." en: "This era's exact form is not documented; the model shows the 1955 rebuild."
-- `destroyed` uses lighting `night`; `today` uses `dusk`.
+- `destroyed` uses lighting `night`; `today` uses `day`.
 - Do not say who set the 1954 charges: it is disputed.
 
 - [ ] **Step 1: Write the failing tests.**
@@ -235,7 +236,7 @@ export const useView: UseBoundStore<StoreApi<ViewState & {
     - Every era with `formDocumented === false` has `formNote.vi` and `formNote.en`.
     - No caption matches `/French|quân Pháp|thực dân Pháp/`: attribution is disputed.
   - `store.test.ts`:
-    - The defaults are `{lang:'vi', eraId:'today', exploded:false, selectedPart:null, lighting:'dusk'}`.
+    - The defaults are `{lang:'vi', eraId:'today', exploded:false, selectedPart:null, lighting:'day'}`.
     - `setEra('nope')` throws and leaves the state unchanged.
     - `toggleExploded` twice returns to false.
     - `setEra('destroyed')` sets `exploded` to false and `selectedPart` to null.
@@ -354,9 +355,10 @@ export function DauDao(): JSX.Element;   export function RidgeOrnament(): JSX.El
 ### Task 7: Scene, assembly and page shell
 
 **Files:**
-- Create: `src/scene/Scene.tsx`, `src/scene/ChuaMotCot.tsx`, `src/ui/Wordmark.tsx`, `src/ui/LangToggle.tsx`, `src/ui/WebGLNotice.tsx`
+- Create: `src/lib/theme.ts`, `src/scene/Scene.tsx`, `src/scene/ChuaMotCot.tsx`, `src/ui/Wordmark.tsx`, `src/ui/LangToggle.tsx`, `src/ui/WebGLNotice.tsx`
+- Modify: `src/app/globals.css` (CSS variables `--haze`, `--straw`, … from `theme.ts`, mapped into Tailwind's theme)
 - Modify: `src/app/page.tsx`, `src/app/layout.tsx`
-- Test: `tests/unit/assembly.test.ts`, `tests/unit/webgl-fallback.test.tsx`
+- Test: `tests/unit/assembly.test.ts`, `tests/unit/webgl-fallback.test.tsx`, `tests/unit/theme.test.ts`
 
 **Interfaces:**
 - Consumes: all part components (Tasks 4–6), `PARTS`, `EXPLODE_ORDER` (Task 2), `useView` (Task 3), `t` (Task 2).
@@ -367,6 +369,9 @@ export function visibleParts(structure: 'intact' | 'destroyed'): PartId[];  // d
 export function ChuaMotCot(): JSX.Element;  // reads useView, animates explodeT toward exploded ? 1 : 0
 export function Scene(): JSX.Element;       // Canvas + camera + lights + <ChuaMotCot/>
 export function hasWebGL(): boolean;
+// theme.ts
+export const PALETTE: { haze: '#F3F1E4'; straw: '#EADBB8'; riceRipe: '#CFC75A'; riceYoung: '#86B43C'; bank: '#3E6E2B'; earth: '#C4865C'; earthDeep: '#9A5F40'; plum: '#6A2D5C'; ink: '#26281C' };
+export function contrastRatio(a: string, b: string): number;   // WCAG 2.x
 ```
 
 - [ ] **Step 1: Write the failing tests.**
@@ -375,13 +380,14 @@ export function hasWebGL(): boolean;
     - `partPosition('roofTiles', 1)` equals `PARTS.roofTiles.explodeOffset`.
     - `visibleParts('destroyed')` equals `['pond','steps','pillar','struts']`.
   - `webgl-fallback.test.tsx`: with `hasWebGL` mocked to false, the page renders the wordmark, the `webgl.unavailable` string in Vietnamese, and no `canvas` element.
+  - `theme.test.ts`: `PALETTE` has exactly the 9 hex values of the Global Constraints. `contrastRatio(ink, haze)`, `(ink, straw)`, `(ink, riceYoung)`, `('#FFFFFF', earthDeep)` and `(haze, plum)` are all ≥ 4.5.
 - [ ] **Step 2:** Run `npm test`. Expected: FAIL.
 - [ ] **Step 3:** Implement.
   - **Scene:** perspective camera at about (14, 8, −14) looking at (0, 5, 0), with OrbitControls clamped above the water.
-  - **Lighting presets:** `dusk` is a warm low sun with an amber sky gradient; `day` is neutral. They are driven by `useView().lighting`, or by the era's lighting when the era is not `today`. Add soft shadows and a fog fade at the pond edge.
+  - **Lighting presets:** `day` (default) is soft hazy daylight: warm sun #FFF3D6 at a medium angle, a sky gradient from `haze` to a pale green-grey, and fog in `haze`. `dusk` is a warm low sun. Presets are driven by `useView().lighting`, or by the era's lighting when the era is not `today`. Add soft shadows. Put a `riceYoung` lawn ring outside the pond railing that fades into the fog. No rice fields.
   - **Animation:** `explodeT` eases over 0.8 s with `useFrame`. With `prefers-reduced-motion`, it jumps.
   - **Click:** clicking a part calls `selectPart(id)`.
-  - **Page:** Wordmark top-left ("Timber" serif + "Mộc Bản" on the same line, same height), LangToggle top-right, the scene filling the viewport. Load `Scene` with `next/dynamic` and `ssr: false`. If `hasWebGL()` is false, render `WebGLNotice` instead.
+  - **Page:** `haze` background, `ink` text. Wordmark top-left: "Timber" in `ink` and "Mộc Bản" in `bank`, a serif face, on the same line at the same height. LangToggle top-right with a thin `bank` outline. The scene fills the viewport. Buttons use `earth` with `earthDeep` on hover, cards use `straw`, and the focus ring and selection use `plum`. Load `Scene` with `next/dynamic` and `ssr: false`. If `hasWebGL()` is false, render `WebGLNotice` instead.
 - [ ] **Step 4:** Run `npm test && npm run typecheck && npm run build`, then `npm run dev`. Look at the page: the full building renders at dusk with no console errors.
 - [ ] **Step 5: Commit** `feat: scene assembly, lighting and page shell`.
 

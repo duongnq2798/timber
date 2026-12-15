@@ -38,6 +38,10 @@ afterEach(() => {
 });
 
 describe("BuildControls autoplay", () => {
+  beforeEach(() => {
+    useView.getState().setBuildTotal(1000);
+  });
+
   it("starts the build on the first visit of a session", () => {
     render(<BuildControls />);
     const { build } = useView.getState();
@@ -63,6 +67,17 @@ describe("BuildControls autoplay", () => {
     expect(
       window.sessionStorage.getItem("timber.build.autoplayed.v1"),
     ).toBe("1");
+  });
+
+  it("waits for the scene census before rendering or autoplaying", () => {
+    useView.getState().setBuildTotal(0);
+    const { container } = render(<BuildControls />);
+    expect(container.querySelector("section")).toBeNull();
+    expect(useView.getState().build.progress).toBe(1);
+    expect(useView.getState().build.playing).toBe(false);
+    expect(
+      window.sessionStorage.getItem("timber.build.autoplayed.v1"),
+    ).toBeNull();
   });
 });
 
@@ -97,6 +112,17 @@ describe("BuildControls readouts", () => {
       expect(value.en.length, `${key} en`).toBeGreaterThan(0);
     }
   });
+
+  it("derives the stage and scrubber from progress, not the piece count", () => {
+    // A scrub can land on a stage whose piece density is nothing like its
+    // share of the time; the readout must follow time.
+    useView.getState().setBuildProgress(0.7, 100);
+    render(<BuildControls />);
+
+    expect(screen.getByText("Lợp ngói")).toBeTruthy();
+    expect(screen.getByText("100 / 1 000 cấu kiện")).toBeTruthy();
+    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("700");
+  });
 });
 
 describe("BuildControls actions", () => {
@@ -117,21 +143,25 @@ describe("BuildControls actions", () => {
     expect(useView.getState().build.playing).toBe(false);
   });
 
-  it("collapses to a small Dựng lại button once the build ends", () => {
+  it("collapses to a small Dựng chùa button that expands the full panel", () => {
     useView.getState().setBuildProgress(1);
     render(<BuildControls />);
 
-    expect(
-      screen.queryByRole("button", { name: "Chạy" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Chạy" })).toBeNull();
     expect(screen.queryByRole("slider")).toBeNull();
-    const rebuild = screen.getByRole("button", { name: "Dựng lại" });
+    const expand = screen.getByRole("button", { name: "Dựng chùa" });
+    expect(expand.getAttribute("aria-expanded")).toBe("false");
 
-    fireEvent.click(rebuild);
-    expect(useView.getState().build).toMatchObject({
-      progress: 0,
-      playing: true,
-    });
+    fireEvent.click(expand);
+    expect(screen.getByRole("slider")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Chạy" })).toBeTruthy();
+    // Expanding alone must not start anything.
+    expect(useView.getState().build.progress).toBe(1);
+    expect(useView.getState().build.playing).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
+    expect(useView.getState().build.progress).toBe(0);
+    expect(useView.getState().build.playing).toBe(true);
   });
 
   it("resets to the empty stage", () => {
@@ -153,14 +183,21 @@ describe("BuildControls actions", () => {
     });
   });
 
-  it("scrubs to any step and pauses", () => {
+  it("scrubs to any step and pauses, keeping the thumb where it was dropped", () => {
     render(<BuildControls />);
-    const slider = screen.getByRole("slider");
+    const slider = screen.getByRole("slider") as HTMLInputElement;
     fireEvent.change(slider, { target: { value: "412" } });
     const { build } = useView.getState();
     expect(build.progress).toBeCloseTo(0.412, 10);
     expect(build.step).toBe(412);
     expect(build.playing).toBe(false);
+    // The thumb is positioned from progress, so it stays at 412 even if the
+    // driver later rewrites the piece count.
+    expect(slider.value).toBe("412");
+
+    fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
+    expect(useView.getState().build.playing).toBe(true);
+    expect(useView.getState().build.progress).toBeCloseTo(0.412, 10);
   });
 
   it("switches the playback speed", () => {

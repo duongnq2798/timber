@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type JSX } from "react";
+import { useEffect, useState, type JSX } from "react";
 import {
   buildString,
   formatCounter,
@@ -57,15 +57,21 @@ const ACTIVE =
   "focus-visible:outline-[#D4A24C]";
 
 /**
- * "Dựng chùa" controls: play/pause, reset, a scrubber over the piece counter,
- * and the 0.5x–4x speed switch. Autoplays the first time a session opens the
- * page, unless the visitor prefers reduced motion.
+ * "Dựng chùa" controls: play/pause, reset, a scrubber, the piece counter and
+ * the 0.5x–4x speed switch. Autoplays the first time a session opens the page,
+ * unless the visitor prefers reduced motion.
  *
- * It floats above the dock — centred over the scene on desktop, above the
- * mobile sheet on small screens — so it never overlaps the existing panels.
+ * The stage name and the scrubber follow `build.progress` (time); `step` only
+ * drives the counter, because piece density differs wildly between stages.
+ * Once the pagoda is complete the panel folds into a small "Dựng chùa" button
+ * that expands it again, so every control stays reachable.
+ *
+ * It floats bottom-right on desktop (clear of the timeline and parts rail) and
+ * above the mobile sheet on small screens.
  */
-export function BuildControls(): JSX.Element {
+export function BuildControls(): JSX.Element | null {
   const lang = useView((state) => state.lang);
+  const progress = useView((state) => state.build.progress);
   const playing = useView((state) => state.build.playing);
   const step = useView((state) => state.build.step);
   const total = useView((state) => state.build.total);
@@ -75,18 +81,28 @@ export function BuildControls(): JSX.Element {
   const toggleBuildPlaying = useView((state) => state.toggleBuildPlaying);
   const scrubBuild = useView((state) => state.scrubBuild);
   const setBuildSpeed = useView((state) => state.setBuildSpeed);
+  const [expanded, setExpanded] = useState(false);
 
+  // Wait for the scene's census: before it runs there is no piece count, and
+  // starting an animation nobody can drive would leave a dead Pause button.
   useEffect(() => {
+    if (total <= 0) {
+      return;
+    }
     const seen = hasAutoplayed();
     markAutoplayed();
     if (shouldAutoplay(seen, prefersReducedMotion())) {
       startBuild();
     }
-  }, [startBuild]);
+  }, [total, startBuild]);
 
-  const progress = total > 0 ? Math.min(1, step / total) : 1;
+  if (total <= 0) {
+    return null;
+  }
+
   const stage = stageAt(progress);
   const finished = !playing && progress >= 1;
+  const sliderValue = Math.round(progress * total);
 
   // Bottom-right on desktop, clear of the timeline and the parts rail; right
   // above the mobile sheet on phones.
@@ -94,15 +110,16 @@ export function BuildControls(): JSX.Element {
     "pointer-events-none absolute inset-x-0 bottom-[calc(46dvh+12px)] z-10 " +
     "flex justify-center px-3 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:block sm:px-0";
 
-  if (finished) {
+  if (finished && !expanded) {
     return (
       <div className={WRAP}>
         <button
           type="button"
-          onClick={startBuild}
+          onClick={() => setExpanded(true)}
+          aria-expanded={false}
           className={`pointer-events-auto px-3 py-1.5 ${GHOST} ${PANEL}`}
         >
-          {buildString("build.rebuild", lang)}
+          {buildString("build.replay", lang)}
         </button>
       </div>
     );
@@ -118,7 +135,10 @@ export function BuildControls(): JSX.Element {
           <h2 className="shrink-0 whitespace-nowrap font-serif text-sm tracking-[0.04em] text-[#F1E6D0]">
             {buildString("build.title", lang)}
           </h2>
-          <p className="min-w-0 flex-1 truncate text-xs text-[#A89F8E]" aria-live="polite">
+          <p
+            className="min-w-0 flex-1 truncate text-xs text-[#A89F8E]"
+            aria-live="polite"
+          >
             {stageString(stage.id, lang)}
           </p>
         </div>
@@ -139,13 +159,13 @@ export function BuildControls(): JSX.Element {
             {buildString("build.replay", lang)}
           </button>
 
-          {/* The speed switch needs room; on phones the slider is enough. */}
-          <div className="hidden items-center gap-1.5 sm:flex">
+          {/* A compact segmented speed switch, present on every viewport. */}
+          <div className="flex items-center gap-1.5">
             <span
-              className="mx-1 h-4 w-px bg-[rgba(255,226,180,0.2)]"
+              className="mx-0.5 hidden h-4 w-px bg-[rgba(255,226,180,0.2)] sm:block"
               aria-hidden
             />
-            <span className="text-[11px] text-[#A89F8E]">
+            <span className="hidden text-[11px] text-[#A89F8E] sm:inline">
               {buildString("build.speed", lang)}
             </span>
             {SPEEDS.map((value) => (
@@ -171,14 +191,13 @@ export function BuildControls(): JSX.Element {
             type="range"
             aria-label={buildString("build.scrub", lang)}
             min={0}
-            max={total > 0 ? total : 1}
+            max={total}
             step={1}
-            value={total > 0 ? step : 0}
-            disabled={total === 0}
+            value={sliderValue}
             onChange={(event) => {
               scrubBuild(progressForStep(Number(event.target.value), total));
             }}
-            className="h-1 w-full cursor-pointer accent-[#D4A24C] disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-1 w-full cursor-pointer accent-[#D4A24C]"
           />
         </label>
       </section>

@@ -56,8 +56,10 @@ export default function Home() {
         {webgl === false ? <WebGLNotice /> : <Scene />}
       </div>
 
-      {/* "Dựng chùa" (V5c): play/pause, scrubber, speed and the piece counter. */}
-      <BuildControls />
+      {/* "Dựng chùa" (V5c): play/pause, scrubber, speed and the piece counter.
+          Without WebGL there is no scene to assemble, so the panel is not
+          mounted at all. */}
+      {webgl === true ? <BuildControls /> : null}
 
       {/* Dock (V3d): parts rail, timeline bar, guide card / info panel, mobile sheet. */}
       <Dock />

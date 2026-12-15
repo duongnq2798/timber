@@ -54,6 +54,9 @@ const STAGE_SPEC: readonly {
   parts: readonly PartId[];
 }[] = [
   { id: "bank", seconds: 1.4, parts: ["pond"] },
+  // The water surface lives inside V5a's `Pond`; V5b owns the floor slab
+  // inside `FloorFrame`. Those windows drive their tagged sub-meshes, so no
+  // whole part drops in them.
   { id: "water", seconds: 1.0, parts: [] },
   { id: "pillar", seconds: 1.3, parts: ["pillar"] },
   { id: "struts", seconds: 1.2, parts: ["struts"] },

@@ -43,34 +43,34 @@ import {
 
 /*
  * The driver mutates live three.js objects (group positions, instance counts)
- * from the frame loop. That is the intended API for R3F, but the React
- * Compiler's immutability rule does not model it, so it is disabled here.
+ * from the frame loop. That is the intended API for R3F; the reveal helpers
+ * below are exported so that mutation can be unit tested.
  */
-/* eslint-disable react-hooks/immutability */
 
-type InstancedUnit = {
+export type InstancedUnit = {
   kind: "instanced";
   mesh: THREE.InstancedMesh;
   stage: StageId;
+  /** Allocated maximum, from `instanceMatrix.count`. */
   max: number;
 };
 
-type ObjectUnit = {
+export type ObjectUnit = {
   kind: "object";
   object: THREE.Object3D;
   stage: StageId;
 };
 
-type StaticUnit = {
+export type StaticUnit = {
   kind: "static";
   part: PartId;
   stage: StageId;
   count: number;
 };
 
-type Unit = InstancedUnit | ObjectUnit | StaticUnit;
+export type Unit = InstancedUnit | ObjectUnit | StaticUnit;
 
-type Census = { units: Unit[]; total: number };
+export type Census = { units: Unit[]; total: number };
 
 type AssemblyTag = { stage?: unknown; ordered?: unknown };
 
@@ -85,8 +85,12 @@ function tagStage(object: THREE.Object3D): StageId | null {
 /**
  * Count what can be revealed, before `mergeStaticSubtree` collapses the small
  * meshes: each visible mesh is one piece, each ordered instance is one piece.
+ *
+ * The instanced maximum comes from `instanceMatrix.count` (the allocated
+ * size), never from the live `count`: the driver raises `count` as pieces are
+ * laid, and a component may mount with `count = 0`.
  */
-function census(groups: Map<PartId, THREE.Group>): Census {
+export function census(groups: Map<PartId, THREE.Group>): Census {
   const units: Unit[] = [];
   let total = 0;
 
@@ -103,17 +107,17 @@ function census(groups: Map<PartId, THREE.Group>): Census {
       const instanced = object as THREE.InstancedMesh;
 
       if (instanced.isInstancedMesh) {
-        const count = Math.max(0, instanced.count);
-        if (count === 0) {
-          return;
-        }
+        const max = Math.max(
+          0,
+          instanced.instanceMatrix?.count ?? instanced.count,
+        );
         if (stage !== null) {
-          tagged.push({ kind: "instanced", mesh: instanced, stage, max: count });
-          total += count;
+          tagged.push({ kind: "instanced", mesh: instanced, stage, max });
+          total += max;
         } else {
-          // An untagged instanced mesh still represents `count` pieces; it
-          // joins its part's stage rather than disappearing from the counter.
-          statics += count;
+          // An untagged instanced mesh still represents `max` pieces; it joins
+          // its part's stage rather than disappearing from the counter.
+          statics += max;
         }
         return;
       }
@@ -146,6 +150,54 @@ function census(groups: Map<PartId, THREE.Group>): Census {
   });
 
   return { units, total };
+}
+
+/**
+ * Apply a progress to the census units: raise each tagged InstancedMesh's
+ * `count` along its ordered reveal, show tagged objects when their stage
+ * opens, and count landed static pieces. Returns how many pieces are visible.
+ *
+ * At progress 1 every instanced mesh is restored to its allocated maximum,
+ * which matters after the driver has lowered `count` for a scrub.
+ */
+export function applyReveal(
+  units: readonly Unit[],
+  progress: number,
+  reducedMotion: boolean,
+): number {
+  const locals = new Map<StageId, number>();
+  for (const stage of STAGES) {
+    locals.set(stage.id, stageLocal(progress, stage));
+  }
+
+  let revealed = 0;
+  for (const unit of units) {
+    const local = locals.get(unit.stage) ?? 0;
+    const instant = reducedMotion && local > 0;
+    switch (unit.kind) {
+      case "instanced": {
+        const count = revealCount(unit.max, instant ? 1 : local);
+        if (unit.mesh.count !== count) {
+          unit.mesh.count = count;
+        }
+        revealed += count;
+        break;
+      }
+      case "object": {
+        const visible = local > 0;
+        if (unit.object.visible !== visible) {
+          unit.object.visible = visible;
+        }
+        revealed += visible ? 1 : 0;
+        break;
+      }
+      case "static": {
+        revealed += instant || local >= DROP_FRACTION ? unit.count : 0;
+        break;
+      }
+    }
+  }
+  return revealed;
 }
 
 const AssemblyGroups = createContext<Map<PartId, THREE.Group> | null>(null);
@@ -291,34 +343,11 @@ function AssemblyDriver({
       return;
     }
 
-    let revealed = 0;
-    for (const unit of data.units) {
-      const local = locals.get(unit.stage) ?? 0;
-      const instant = reducedMotion.current && local > 0;
-      switch (unit.kind) {
-        case "instanced": {
-          const count = revealCount(unit.max, instant ? 1 : local);
-          if (unit.mesh.count !== count) {
-            unit.mesh.count = count;
-          }
-          revealed += count;
-          break;
-        }
-        case "object": {
-          const visible = local > 0;
-          if (unit.object.visible !== visible) {
-            unit.object.visible = visible;
-          }
-          revealed += visible ? 1 : 0;
-          break;
-        }
-        case "static": {
-          revealed +=
-            instant || local >= DROP_FRACTION ? unit.count : 0;
-          break;
-        }
-      }
-    }
+    const revealed = applyReveal(
+      data.units,
+      progress,
+      reducedMotion.current,
+    );
 
     // Write back at about 20 Hz (plus the final frame) so the counter and the
     // scrubber update without a React render on every animation frame.

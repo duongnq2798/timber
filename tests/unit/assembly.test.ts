@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import * as THREE from "three";
 import { PARTS, type PartId } from "@/geometry/parts";
+import { applyReveal, census } from "@/scene/Assembly";
 import {
   BUILD_DURATION_S,
   DROP_FRACTION,
@@ -19,6 +21,7 @@ import {
   stageIndexAt,
   stageLocal,
   stepForProgress,
+  type StageId,
 } from "@/scene/assembly";
 import {
   easeInOutCubic,
@@ -254,5 +257,115 @@ describe("reduced motion", () => {
   it("snaps the ease to its endpoints", () => {
     expect(easeOutCubic(0)).toBe(0);
     expect(easeOutCubic(1)).toBe(1);
+  });
+});
+
+describe("census and reveal driver", () => {
+  type PartScene = {
+    group: THREE.Group;
+    instanced: THREE.InstancedMesh;
+  };
+
+  function buildPart(
+    stage: StageId,
+    allocated: number,
+    current: number,
+    extraMeshes = 2,
+  ): PartScene {
+    const group = new THREE.Group();
+    const instanced = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshBasicMaterial(),
+      allocated,
+    );
+    instanced.userData.assembly = { stage, ordered: true };
+    instanced.count = current;
+    group.add(instanced);
+    for (let i = 0; i < extraMeshes; i += 1) {
+      group.add(
+        new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()),
+      );
+    }
+    return { group, instanced };
+  }
+
+  it("uses the allocated instance maximum even when count is zero", () => {
+    const { group } = buildPart("roofTiles", 12, 0);
+    const result = census(new Map<PartId, THREE.Group>([["roofTiles", group]]));
+
+    expect(result.total).toBe(14);
+    const instanced = result.units.find((unit) => unit.kind === "instanced");
+    expect(instanced?.kind === "instanced" ? instanced.max : null).toBe(12);
+  });
+
+  it("counts an untagged instanced mesh as static pieces of its part", () => {
+    const group = new THREE.Group();
+    group.add(
+      new THREE.InstancedMesh(
+        new THREE.BoxGeometry(),
+        new THREE.MeshBasicMaterial(),
+        7,
+      ),
+    );
+    const result = census(new Map<PartId, THREE.Group>([["columns", group]]));
+
+    expect(result.total).toBe(7);
+    expect(result.units).toEqual([
+      { kind: "static", part: "columns", stage: "columns", count: 7 },
+    ]);
+  });
+
+  it("reveals ordered instances through the stage and restores them at 1", () => {
+    const { group, instanced } = buildPart("roofTiles", 12, 0);
+    const result = census(new Map<PartId, THREE.Group>([["roofTiles", group]]));
+    const stage = getStage("roofTiles");
+
+    expect(applyReveal(result.units, 0, false)).toBe(0);
+    expect(instanced.count).toBe(0);
+
+    const half = stage.start + stage.duration / 2;
+    applyReveal(result.units, half, false);
+    expect(instanced.count).toBeGreaterThan(0);
+    expect(instanced.count).toBeLessThan(12);
+
+    // A scrub back down lowers count again, then progress 1 restores the max.
+    applyReveal(result.units, stage.start + stage.duration * 0.1, false);
+    expect(instanced.count).toBeLessThan(12);
+    expect(applyReveal(result.units, 1, false)).toBe(14);
+    expect(instanced.count).toBe(12);
+  });
+
+  it("reveals instantly when reduced motion is on", () => {
+    const { group, instanced } = buildPart("roofTiles", 12, 0);
+    const result = census(new Map<PartId, THREE.Group>([["roofTiles", group]]));
+    const stage = getStage("roofTiles");
+
+    applyReveal(result.units, stage.start + stage.duration * 0.01, true);
+    expect(instanced.count).toBe(12);
+  });
+
+  it("counts landed static pieces and shows tagged objects with their stage", () => {
+    const group = new THREE.Group();
+    const tagged = new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshBasicMaterial(),
+    );
+    tagged.userData.assembly = { stage: "water" };
+    group.add(tagged);
+    group.add(
+      new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()),
+    );
+
+    const result = census(new Map<PartId, THREE.Group>([["pond", group]]));
+    expect(result.total).toBe(2);
+
+    expect(applyReveal(result.units, 0, false)).toBe(0);
+    expect(tagged.visible).toBe(false);
+
+    const water = getStage("water");
+    expect(applyReveal(result.units, water.start + water.duration * 0.5, false)).toBe(2);
+    expect(tagged.visible).toBe(true);
+
+    expect(applyReveal(result.units, 1, false)).toBe(2);
   });
 });

@@ -12,7 +12,6 @@ export type BuildStringKey =
   | "build.pause"
   | "build.reset"
   | "build.replay"
-  | "build.rebuild"
   | "build.speed"
   | "build.scrub"
   | "build.progress"
@@ -38,7 +37,6 @@ export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
   "build.pause": { vi: "Dừng", en: "Pause" },
   "build.reset": { vi: "Đặt lại", en: "Reset" },
   "build.replay": { vi: "Dựng chùa", en: "Build again" },
-  "build.rebuild": { vi: "Dựng lại", en: "Build again" },
   "build.speed": { vi: "Tốc độ", en: "Speed" },
   "build.scrub": { vi: "Tiến trình dựng chùa", en: "Build progress" },
   "build.progress": { vi: "Tiến trình", en: "Progress" },

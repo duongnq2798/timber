@@ -76,3 +76,33 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/*
+ * A soft radial scrim behind the wordmark so the tagline stays legible over a
+ * bright or a dark sky. It is a gradient, not a box: it fades to nothing before
+ * its edges. page.tsx owns the header markup, so the title block is targeted by
+ * structure rather than a class.
+ */
+main > header > div:first-child {
+  position: relative;
+  isolation: isolate;
+}
+
+main > header > div:first-child::before {
+  content: "";
+  position: absolute;
+  inset: -2rem -4rem -1.75rem -2rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at top left,
+    rgba(11, 18, 48, 0.85) 0%,
+    rgba(11, 18, 48, 0.68) 55%,
+    rgba(11, 18, 48, 0) 100%
+  );
+}
+
+/* The tagline sits at full strength so it clears WCAG AA over the scrim. */
+main > header > div:first-child p {
+  color: var(--ui-text);
+}

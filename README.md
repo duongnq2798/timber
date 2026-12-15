@@ -32,9 +32,9 @@ technical foundation the rest of the app builds on.
   present, including 1954 (destroyed) and 1955 (rebuilt).
 - **Cited bilingual guide** — streamed answers in VI/EN with `[Fxx]` citation
   chips, first-token and total latency, and an offline fallback.
-
-**Roadmap:** the "Tham quan" guided tour (a one-button, seven-stop walk) is
-coming with V6a and is not on `main` yet.
+- **"Tham quan" guided tour** — an about 72 s tour of 8 stops with cited
+  captions, play/pause/skip, progress dots and Esc to exit; reduced motion
+  cuts between stops instead of flying.
 
 ## Quick start
 
@@ -101,6 +101,9 @@ flowchart LR
 - `src/scene/Scene.tsx` mounts the canvas; `Lighting.tsx` and `SkyDome.tsx`
   carry the đêm rằm stage, `Assembly.tsx` drives the build, and
   `ChuaMotCot.tsx` composes the parts and the exploded view.
+- `src/lib/tour.ts` holds the 8-stop tour script, timings and cues;
+  `src/scene/Tour.tsx` flies the camera and applies the timeline/explode cues,
+  and `src/ui/TourControls.tsx` renders the caption card and controls.
 - `src/lib/store.ts` (zustand) is the single source of UI state, including the
   shared `build` state the assembly and the lantern finale read.
 - `src/ui/Dock.tsx` lays out the parts rail, timeline and guide card so they
@@ -174,9 +177,9 @@ data/          cited facts, parameters, timeline and sources (JSON + markdown)
 docs/          submission draft, design spec, screenshots
 src/app/       Next.js App Router: the page and the guide API route
 src/geometry/  pure spec functions and procedural part components
-src/scene/     R3F scene: lighting, sky, water, lanterns, assembly, camera
-src/ui/        dock, timeline, build controls, guide panel, part lists
-src/lib/       zustand store, theme, i18n strings, guide retrieval
+src/scene/     R3F scene: lighting, sky, water, lanterns, assembly, tour, camera
+src/ui/        dock, timeline, build controls, guide panel, tour controls, part lists
+src/lib/       zustand store, theme, i18n strings, guide retrieval, tour script
 src/server/    guide prompt, fact parsing, Nexus client, fallback, rate limit
 tests/         Vitest unit tests (node + jsdom) and Playwright e2e
 scripts/       shot.mjs, the screenshot helper used by the visual review
@@ -185,13 +188,13 @@ scripts/       shot.mjs, the screenshot helper used by the visual review
 ## Testing
 
 ```bash
-npm test                        # Vitest: 350 tests in 42 files
+npm test                        # Vitest: 375 tests in 43 files
 npx playwright install chromium # one-time, before the e2e suite
 npm run test:e2e                # Playwright smoke, axe, screenshots
 ```
 
 - Unit tests cover the pure logic: geometry specs, assembly ordering and
-  timing, guide retrieval and stream parsing, i18n and store.
+  timing, tour timing, guide retrieval and stream parsing, i18n and store.
 - `tests/unit/bundle-secrets.test.ts` scans the built client bundle for the
   `NEXUS_API_KEY` value; CI builds with a sentinel key first so the scan is
   never skipped.

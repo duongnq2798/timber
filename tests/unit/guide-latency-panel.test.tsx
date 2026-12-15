@@ -54,9 +54,13 @@ describe("GuidePanel timing line", () => {
       streamed(
         [
           "Năm 1049 [F01].",
-          encodeGuideMeta({ firstTokenMs: 420, totalMs: 1210 }),
+          encodeGuideMeta({ firstTokenMs: 420, totalMs: 1210 }, "n-1"),
         ],
-        { "x-guide-source": "nexus", "x-guide-model": "Fireworks Nexus" },
+        {
+          "x-guide-source": "nexus",
+          "x-guide-model": "Fireworks Nexus",
+          "x-guide-meta-nonce": "n-1",
+        },
       ),
     );
 

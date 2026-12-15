@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Bilingual } from "@/lib/data/schema";
 import {
   encodeGuideMeta,
+  GUIDE_META_NONCE_HEADER,
   GUIDE_MODEL_DISPLAY,
   MAX_QUESTION_LENGTH,
   selectFacts,
@@ -110,8 +112,10 @@ export async function POST(request: Request): Promise<Response> {
 
   // The first token is already in hand (that also lets us fall back on an
   // early failure). Forward it, then stream every later token as it arrives
-  // and finish with a metadata record carrying both timings.
+  // and finish with a metadata record carrying both timings. The record is
+  // framed with a per-request nonce so model output cannot forge it.
   const firstTokenMs = Math.max(0, Date.now() - startedAt);
+  const nonce = randomUUID();
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -123,7 +127,9 @@ export async function POST(request: Request): Promise<Response> {
         if (next.done) {
           const totalMs = Math.max(0, Date.now() - startedAt);
           controller.enqueue(
-            encoder.encode(encodeGuideMeta({ firstTokenMs, totalMs })),
+            encoder.encode(
+              encodeGuideMeta({ firstTokenMs, totalMs }, nonce),
+            ),
           );
           controller.close();
         } else {
@@ -142,6 +148,9 @@ export async function POST(request: Request): Promise<Response> {
       "x-guide-source": "nexus",
       // A fixed, display-safe name: never an internal id or a key.
       "x-guide-model": GUIDE_MODEL_DISPLAY,
+      // Time to first token, and the nonce that frames the stream trailer.
+      "x-guide-latency-ms": String(firstTokenMs),
+      [GUIDE_META_NONCE_HEADER]: nonce,
     },
   });
 }

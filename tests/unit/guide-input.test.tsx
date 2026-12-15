@@ -45,8 +45,12 @@ describe("GuidePanel submit and errors", () => {
   it("submits the typed question on form submit (Enter)", async () => {
     fetchMock.mockResolvedValue(
       streamed(
-        ["Năm 1049 [F01].", encodeGuideMeta({ firstTokenMs: 40, totalMs: 90 })],
-        { "x-guide-source": "nexus", "x-guide-model": "Fireworks Nexus" },
+        ["Năm 1049 [F01].", encodeGuideMeta({ firstTokenMs: 40, totalMs: 90 }, "n-2")],
+        {
+          "x-guide-source": "nexus",
+          "x-guide-model": "Fireworks Nexus",
+          "x-guide-meta-nonce": "n-2",
+        },
       ),
     );
 
@@ -75,9 +79,10 @@ describe("GuidePanel submit and errors", () => {
 
   it("shows an error when a 200 response carries no answer", async () => {
     fetchMock.mockResolvedValue(
-      streamed([encodeGuideMeta({ firstTokenMs: 40, totalMs: 60 })], {
+      streamed([encodeGuideMeta({ firstTokenMs: 40, totalMs: 60 }, "n-3")], {
         "x-guide-source": "nexus",
         "x-guide-model": "Fireworks Nexus",
+        "x-guide-meta-nonce": "n-3",
       }),
     );
 

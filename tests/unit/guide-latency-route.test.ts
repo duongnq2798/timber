@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parseGuideStream } from "@/lib/guide";
+import { GUIDE_META_NONCE_HEADER, parseGuideStream } from "@/lib/guide";
 
 const { streamNexus } = vi.hoisted(() => ({ streamNexus: vi.fn() }));
 
@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 describe("guide streaming metadata", () => {
-  it("streams the answer and ends with first-token and total timings", async () => {
+  it("streams the answer, returns latency and a nonce, and ends with timings", async () => {
     const { POST } = await loadRoute();
     streamNexus.mockImplementation(async function* () {
       yield "Năm ";
@@ -40,14 +40,22 @@ describe("guide streaming metadata", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("x-guide-source")).toBe("nexus");
-    // Latency is no longer a header; it travels in the stream trailer.
-    expect(response.headers.get("x-guide-latency-ms")).toBeNull();
+
+    // Finding 3: first-token latency is also a header.
+    const latency = response.headers.get("x-guide-latency-ms");
+    expect(latency).not.toBeNull();
+    expect(Number.isFinite(Number(latency))).toBe(true);
+    expect(Number(latency)).toBeGreaterThanOrEqual(0);
 
     const model = response.headers.get("x-guide-model");
     expect(model).toBe("Fireworks Nexus");
     expect(model).not.toContain("test-key");
 
-    const parsed = parseGuideStream(await response.text());
+    const nonce = response.headers.get(GUIDE_META_NONCE_HEADER);
+    expect(nonce).not.toBeNull();
+    expect((nonce ?? "").length).toBeGreaterThan(0);
+
+    const parsed = parseGuideStream(await response.text(), nonce);
     expect(parsed.text).toBe("Năm 1049 [F01].");
     expect(parsed.timings.firstTokenMs).not.toBeNull();
     expect(parsed.timings.totalMs).not.toBeNull();
@@ -56,7 +64,7 @@ describe("guide streaming metadata", () => {
     );
   });
 
-  it("serves the plain fallback with no model or metadata", async () => {
+  it("serves the plain fallback with no model, nonce or latency", async () => {
     const { POST } = await loadRoute();
     delete process.env.NEXUS_API_KEY;
 
@@ -66,8 +74,10 @@ describe("guide streaming metadata", () => {
 
     expect(response.headers.get("x-guide-source")).toBe("fallback");
     expect(response.headers.get("x-guide-model")).toBeNull();
+    expect(response.headers.get("x-guide-latency-ms")).toBeNull();
+    expect(response.headers.get(GUIDE_META_NONCE_HEADER)).toBeNull();
 
-    const parsed = parseGuideStream(await response.text());
+    const parsed = parseGuideStream(await response.text(), null);
     expect(parsed.timings.totalMs).toBeNull();
     expect(parsed.text.trim().length).toBeGreaterThan(0);
   });

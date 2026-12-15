@@ -99,9 +99,12 @@ describe("POST /api/guide", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("x-guide-source")).toBe("nexus");
     // The body is the answer plus a trailing timing record.
-    expect(parseGuideStream(await response.text()).text).toBe(
-      "Năm 1049 [F01].",
-    );
+    expect(
+      parseGuideStream(
+        await response.text(),
+        response.headers.get("x-guide-meta-nonce"),
+      ).text,
+    ).toBe("Năm 1049 [F01].");
   });
 
   it("returns a bilingual 429 with retryAfterSec after the minute cap", async () => {

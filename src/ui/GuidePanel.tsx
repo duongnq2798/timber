@@ -13,6 +13,7 @@ import { getSources } from "@/lib/data/load";
 import {
   formatGuideOffline,
   formatGuideTimings,
+  GUIDE_META_NONCE_HEADER,
   parseGuideModel,
   parseGuideStream,
   MAX_QUESTION_LENGTH,
@@ -147,12 +148,14 @@ export function GuidePanel(): JSX.Element {
 
       setSource(response.headers.get("x-guide-source"));
       setModel(parseGuideModel(response.headers));
+      // Only a trailer framed with this per-request nonce is trusted.
+      const metaNonce = response.headers.get(GUIDE_META_NONCE_HEADER);
 
-      // Accumulate the raw stream, then show everything before the metadata
-      // marker. While tokens are still arriving there is no marker, so the
-      // visible answer grows token by token.
+      // Accumulate the raw stream, then show everything before the accepted
+      // trailer. While tokens are still arriving there is none, so the visible
+      // answer grows token by token.
       const applyRaw = (): void => {
-        const parsed = parseGuideStream(rawAnswer.current);
+        const parsed = parseGuideStream(rawAnswer.current, metaNonce);
         setAnswer(parsed.text);
         if (parsed.timings.totalMs !== null) {
           setTimings(parsed.timings);
@@ -162,7 +165,9 @@ export function GuidePanel(): JSX.Element {
       // A 200 with no content is still a failure the user must see, never
       // silence.
       const failIfEmpty = (): void => {
-        if (parseGuideStream(rawAnswer.current).text.trim().length === 0) {
+        if (
+          parseGuideStream(rawAnswer.current, metaNonce).text.trim().length === 0
+        ) {
           setError(t("guide.offline", lang));
         }
       };

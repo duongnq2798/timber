@@ -13,10 +13,14 @@ export const GUIDE_MODEL_DISPLAY = "Fireworks Nexus";
 
 /**
  * Marks the metadata record the route appends after the streamed answer. It
- * starts with a record separator so it cannot collide with prose; the client
- * splits it off before showing the text.
+ * starts with a record separator so it cannot collide with prose. A bare
+ * marker is never trusted as the trailer (model output could echo it); the
+ * real record is framed with a per-request nonce.
  */
 export const GUIDE_META_MARKER = "\n\u001eGUIDE_META\u001e";
+
+/** Response header carrying the per-request trailer nonce. */
+export const GUIDE_META_NONCE_HEADER = "x-guide-meta-nonce";
 
 export type GuideTimings = {
   /** Milliseconds from request to first token, or null when unknown. */
@@ -34,9 +38,11 @@ function readMs(value: unknown): number | null {
 }
 
 /** Append the timing record to the end of a streamed answer (server side). */
-export function encodeGuideMeta(timings: GuideTimings): string {
+export function encodeGuideMeta(timings: GuideTimings, nonce: string): string {
   return (
     GUIDE_META_MARKER +
+    nonce +
+    "\u001e" +
     JSON.stringify({
       firstTokenMs: timings.firstTokenMs,
       totalMs: timings.totalMs,
@@ -44,34 +50,68 @@ export function encodeGuideMeta(timings: GuideTimings): string {
   );
 }
 
-/**
- * Split the accumulated stream into the visible answer and its timing record.
- * While the answer is still streaming (no marker yet) the whole buffer is the
- * text; once the marker arrives the text is everything before it.
- */
-export function parseGuideStream(raw: string): {
-  text: string;
-  timings: GuideTimings;
-} {
-  const index = raw.indexOf(GUIDE_META_MARKER);
-  if (index < 0) {
-    return { text: raw, timings: NO_TIMINGS };
-  }
-  const text = raw.slice(0, index);
+function parseTimings(json: string): GuideTimings | null {
   try {
-    const value = JSON.parse(
-      raw.slice(index + GUIDE_META_MARKER.length),
-    ) as Record<string, unknown>;
+    const value = JSON.parse(json) as Record<string, unknown>;
     return {
-      text,
-      timings: {
-        firstTokenMs: readMs(value.firstTokenMs),
-        totalMs: readMs(value.totalMs),
-      },
+      firstTokenMs: readMs(value.firstTokenMs),
+      totalMs: readMs(value.totalMs),
     };
   } catch {
-    return { text, timings: NO_TIMINGS };
+    return null;
   }
+}
+
+// A marker line (marker plus whatever follows on that line) is stripped from
+// the visible answer, so a model that echoes the marker cannot show it or
+// forge timings.
+const MARKER_LINE = /\n\u001eGUIDE_META\u001e[^\n]*/gu;
+
+/** Drop a trailing partial marker so a chunk-split marker never flashes. */
+function stripTrailingPartialMarker(text: string): string {
+  const max = Math.min(text.length, GUIDE_META_MARKER.length - 1);
+  for (let length = max; length >= 2; length -= 1) {
+    if (GUIDE_META_MARKER.startsWith(text.slice(text.length - length))) {
+      return text.slice(0, text.length - length);
+    }
+  }
+  return text;
+}
+
+function cleanAnswerText(text: string): string {
+  return stripTrailingPartialMarker(text.replace(MARKER_LINE, ""));
+}
+
+/**
+ * Split the accumulated stream into the visible answer and its timing record.
+ *
+ * The record is accepted only when it is framed with the per-request nonce and
+ * is the true end of the buffer (the JSON after the frame parses to the end).
+ * Anything else — including a marker the model echoed inside its answer — is
+ * treated as answer text, with the marker stripped. While tokens are still
+ * arriving there is no accepted record, so the visible answer grows token by
+ * token.
+ */
+export function parseGuideStream(
+  raw: string,
+  nonce: string | null,
+): { text: string; timings: GuideTimings } {
+  let textEnd = raw.length;
+  let timings: GuideTimings = NO_TIMINGS;
+
+  if (nonce !== null && nonce.length > 0) {
+    const frame = `${GUIDE_META_MARKER}${nonce}\u001e`;
+    const index = raw.lastIndexOf(frame);
+    if (index >= 0) {
+      const parsed = parseTimings(raw.slice(index + frame.length));
+      if (parsed !== null) {
+        textEnd = index;
+        timings = parsed;
+      }
+    }
+  }
+
+  return { text: cleanAnswerText(raw.slice(0, textEnd)), timings };
 }
 
 type HeaderReader = { get(name: string): string | null };

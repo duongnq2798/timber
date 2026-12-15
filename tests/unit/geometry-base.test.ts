@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { getBuilding } from "@/lib/data/load";
-import { POND_BANK_THICKNESS, pondSpec } from "@/geometry/pond";
+import {
+  POND_BANK_THICKNESS,
+  POND_COPING_HEIGHT,
+  POND_RAILING_HEIGHT,
+  POND_RAILING_THICKNESS,
+  pondLayout,
+  pondSpec,
+} from "@/geometry/pond";
 import { pillarSpec } from "@/geometry/pillar";
 import { floorSpec } from "@/geometry/floor";
 import { strutsSpec } from "@/geometry/struts";
-import { stepsSpec } from "@/geometry/steps";
+import { STEP_WALL_HEIGHT, stepsLayout, stepsSpec } from "@/geometry/steps";
 
 const building = getBuilding();
 
@@ -13,6 +20,93 @@ describe("pondSpec", () => {
     const spec = pondSpec(building);
     expect(spec.side).toBeCloseTo(16, 6);
     expect(spec.bankHeight).toBeCloseTo(1.0, 6);
+  });
+});
+
+describe("pondLayout", () => {
+  const layout = pondLayout(building);
+
+  it("keeps the cited 16 m pond", () => {
+    expect(layout.side).toBe(16);
+  });
+
+  it("lowers and slims the railing to 0.6 m by 0.2 m", () => {
+    expect(layout.railingHeight).toBeCloseTo(POND_RAILING_HEIGHT, 6);
+    expect(layout.railingHeight).toBeCloseTo(0.6, 6);
+    expect(layout.rails.length).toBeGreaterThan(0);
+    for (const rail of layout.rails) {
+      expect(Math.min(rail.size[0], rail.size[2])).toBeCloseTo(
+        POND_RAILING_THICKNESS,
+        6,
+      );
+    }
+  });
+
+  it("gives the railing a balustrade rhythm of posts and openings", () => {
+    expect(layout.posts.length).toBeGreaterThan(layout.rails.length);
+    for (const post of layout.posts) {
+      expect(post.size[1]).toBeCloseTo(POND_RAILING_HEIGHT, 6);
+    }
+  });
+
+  it("caps every bank wall with a lighter stone coping", () => {
+    expect(layout.copings).toHaveLength(layout.banks.length);
+    const bankHeight = pondSpec(building).bankHeight;
+    for (const coping of layout.copings) {
+      expect(coping.position[1]).toBeCloseTo(
+        bankHeight + POND_COPING_HEIGHT / 2,
+        6,
+      );
+      expect(coping.size[1]).toBeCloseTo(POND_COPING_HEIGHT, 6);
+    }
+  });
+
+  it("keeps the stair gap in the -z railing", () => {
+    const backRails = layout.rails.filter((rail) => rail.position[2] < 0);
+    expect(backRails).toHaveLength(2);
+  });
+});
+
+describe("stepsLayout", () => {
+  const layout = stepsLayout(building);
+  const bankHeight = pondSpec(building).bankHeight;
+
+  it("keeps each side wall a constant height above its tread", () => {
+    for (const step of layout.steps) {
+      expect(layout.sideWallTopY(step.zFront) - step.treadY).toBeCloseTo(
+        STEP_WALL_HEIGHT,
+        6,
+      );
+    }
+  });
+
+  it("sits on the pond bank, with only the footing below the bank top", () => {
+    expect(layout.soffitY(layout.startZ)).toBeCloseTo(bankHeight, 6);
+    for (const step of layout.steps) {
+      expect(step.treadY).toBeGreaterThanOrEqual(bankHeight);
+    }
+    for (const z of [layout.startZ, layout.endZ]) {
+      expect(layout.soffitY(z)).toBeGreaterThanOrEqual(bankHeight - 1e-9);
+      expect(layout.sideWallTopY(z)).toBeGreaterThanOrEqual(bankHeight);
+    }
+    const footingBottom = layout.footing.position[1] - layout.footing.size[1] / 2;
+    expect(footingBottom).toBeLessThan(bankHeight);
+  });
+
+  it("follows the stair line instead of dropping to the water", () => {
+    // The sloped soffit rises one riser over every tread run.
+    expect(layout.soffitY(layout.endZ) - layout.soffitY(layout.startZ)).toBeCloseTo(
+      layout.riser * layout.count,
+      6,
+    );
+    expect(Math.min(...layout.steps.map((step) => step.treadY))).toBeGreaterThan(
+      bankHeight,
+    );
+  });
+
+  it("still has thirteen 1.4 m steps", () => {
+    expect(layout.count).toBe(13);
+    expect(layout.width).toBeCloseTo(1.4, 6);
   });
 });
 

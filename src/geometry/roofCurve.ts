@@ -69,6 +69,71 @@ export type RidgeOrnamentSpec = {
   dragonScaleY: number;
 };
 
+/** Base radius of an đầu đao: 0.18 m across, thick enough to read at distance. */
+export const DAU_DAO_BASE_RADIUS = 0.09;
+/** Radius at the curled tip, before the lacquered finial. */
+export const DAU_DAO_TIP_RADIUS = 0.02;
+
+/** Local sweep of one đầu đao: (outward distance, height above the hip end). */
+const DAU_DAO_PROFILE: [number, number][] = [
+  [0, 0],
+  [0.16, 0.05],
+  [0.31, 0.13],
+  [0.43, 0.25],
+  [0.5, 0.4],
+  [0.52, 0.56],
+  [0.5, 0.68],
+];
+
+export type DauDaoPiece = {
+  /** The hip end the piece grows out of. */
+  base: [number, number, number];
+  /** The highest point of the curl. */
+  tip: [number, number, number];
+  /** Horizontal unit vector pointing out of the corner. */
+  outward: [number, number, number];
+  /** Sweep samples in world space, from the base to the tip. */
+  points: [number, number, number][];
+  /** Tapered radius at each sample. */
+  radii: number[];
+  /** Index of the first sample that belongs to the lacquered tip. */
+  tipFrom: number;
+};
+
+const DAU_DAO_SIGNS: [number, number][] = [
+  [1, 1],
+  [1, -1],
+  [-1, -1],
+  [-1, 1],
+];
+
+/**
+ * Place the four đầu đao. Each piece starts exactly at its hip end
+ * (±eaveHalf, eaveY + cornerLift, ±eaveHalf), continues the hip's outward
+ * direction and curls up, tapering from a thick base to a fine lacquered tip.
+ */
+export function dauDaoSpec(spec: RoofSpec): DauDaoPiece[] {
+  const baseY = spec.eaveY + spec.cornerLift;
+  const root = Math.SQRT1_2;
+  const last = DAU_DAO_PROFILE.length - 1;
+
+  return DAU_DAO_SIGNS.map(([sx, sz]) => {
+    const base: [number, number, number] = [sx * spec.eaveHalf, baseY, sz * spec.eaveHalf];
+    const outward: [number, number, number] = [sx * root, 0, sz * root];
+    const points: [number, number, number][] = DAU_DAO_PROFILE.map(([d, y]) => [
+      base[0] + outward[0] * d,
+      base[1] + y,
+      base[2] + outward[2] * d,
+    ]);
+    const radii = DAU_DAO_PROFILE.map(
+      (_, index) =>
+        DAU_DAO_BASE_RADIUS +
+        (DAU_DAO_TIP_RADIUS - DAU_DAO_BASE_RADIUS) * (index / last),
+    );
+    return { base, tip: points[last], outward, points, radii, tipFrom: last - 2 };
+  });
+}
+
 /**
  * Size and place the ridge ornament from the cited `ridge.ornamentHeight`.
  * The moon's top sits exactly `ornamentHeight` above the ridge; the two

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getBuilding } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import {
+  dauDaoSpec,
   eaveLift,
   ridgeOrnamentSpec,
   roofSpec,
@@ -49,6 +50,32 @@ describe("roofSpec", () => {
       cornerLift: 0.5,
       ornamentHeight: 0.6,
     });
+  });
+});
+
+describe("dauDaoSpec", () => {
+  const spec = roofSpec(getBuilding());
+
+  it("has one piece per roof corner", () => {
+    expect(dauDaoSpec(spec)).toHaveLength(4);
+  });
+
+  it("grows each piece exactly out of its hip end", () => {
+    for (const piece of dauDaoSpec(spec)) {
+      const sx = Math.sign(piece.base[0]);
+      const sz = Math.sign(piece.base[2]);
+      expect(piece.base[0]).toBeCloseTo(sx * spec.eaveHalf, 6);
+      expect(piece.base[1]).toBeCloseTo(spec.eaveY + spec.cornerLift, 6);
+      expect(piece.base[2]).toBeCloseTo(sz * spec.eaveHalf, 6);
+      // The first sweep sample is the base itself.
+      expect(piece.points[0]).toEqual(piece.base);
+    }
+  });
+
+  it("curls each tip above its base", () => {
+    for (const piece of dauDaoSpec(spec)) {
+      expect(piece.tip[1]).toBeGreaterThan(piece.base[1]);
+    }
   });
 });
 

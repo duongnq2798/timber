@@ -7,6 +7,7 @@ export type MaterialId =
   | "terracotta"
   | "glazedGreenBrick"
   | "brick"
+  | "plasteredBrick"
   | "water";
 
 type MaterialSpec = {
@@ -22,6 +23,9 @@ const SPECS: Record<MaterialId, MaterialSpec> = {
   terracotta: { color: "#9c4a2f", roughness: 0.85 },
   glazedGreenBrick: { color: "#4f7a5a", roughness: 0.6 },
   brick: { color: "#8a4b36", roughness: 0.9 },
+  // Weathered, lime-washed brick for the outdoor stair: lighter and greyer
+  // than the structural `brick`, so the stair mass reads against the water.
+  plasteredBrick: { color: "#b08a70", roughness: 0.95 },
   water: { color: "#2e4a4f", roughness: 0.15, metalness: 0.1 },
 };
 

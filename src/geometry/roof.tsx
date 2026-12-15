@@ -5,7 +5,12 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { getBuilding } from "@/lib/data/load";
 import { material } from "./materials";
-import { eaveLift, roofSpec, type RoofSpec } from "./roofCurve";
+import {
+  dauDaoSpec,
+  eaveLift,
+  roofSpec,
+  type RoofSpec,
+} from "./roofCurve";
 
 const SEGMENTS_ALONG = 24;
 const SEGMENTS_SLOPE = 6;
@@ -203,49 +208,57 @@ export function RoofTiles() {
   );
 }
 
-function buildDauDaoGeometry(): THREE.ExtrudeGeometry {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.08, 0.34, 0.26, 0.6, 0.52, 0.72);
-  shape.quadraticCurveTo(0.72, 0.8, 0.78, 0.98);
-  shape.quadraticCurveTo(0.64, 0.86, 0.5, 0.84);
-  shape.bezierCurveTo(0.32, 0.8, 0.14, 0.58, 0.06, 0.3);
-  shape.quadraticCurveTo(0.02, 0.14, 0, 0);
-  return new THREE.ExtrudeGeometry(shape, {
-    depth: 0.07,
-    bevelEnabled: true,
-    bevelSize: 0.012,
-    bevelThickness: 0.012,
-    bevelSegments: 2,
-    curveSegments: 14,
-    steps: 1,
-  });
-}
+const UP = new THREE.Vector3(0, 1, 0);
 
-const DAU_DAO_CORNERS: { x: number; z: number; rotationY: number }[] = [
-  { x: 1, z: 1, rotationY: -Math.PI / 4 },
-  { x: 1, z: -1, rotationY: Math.PI / 4 },
-  { x: -1, z: -1, rotationY: (3 * Math.PI) / 4 },
-  { x: -1, z: 1, rotationY: (-3 * Math.PI) / 4 },
-];
-
-/** Four upswept corner pieces ending in a stylised dragon-head silhouette. */
+/**
+ * Four upswept corner pieces (đầu đao). Each is a tapered sweep that grows out
+ * of its hip end, continues the hip direction and curls up, terracotta with a
+ * red-lacquer tip.
+ */
 export function DauDao() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
-  const geometry = useMemo(() => buildDauDaoGeometry(), []);
-  const baseY = spec.eaveY + spec.cornerLift;
+  const pieces = useMemo(() => dauDaoSpec(spec), [spec]);
+  const terracotta = material("terracotta");
+  const redLacquer = material("redLacquer");
 
   return (
     <group name="dauDao">
-      {DAU_DAO_CORNERS.map((corner) => (
-        <mesh
-          key={`${corner.x}-${corner.z}`}
-          geometry={geometry}
-          material={material("redLacquer")}
-          position={[corner.x * spec.eaveHalf, baseY, corner.z * spec.eaveHalf]}
-          rotation={[0, corner.rotationY, 0]}
-          castShadow
-        />
+      {pieces.map((piece, pieceIndex) => (
+        <group key={pieceIndex}>
+          {piece.points.slice(0, -1).map((point, i) => {
+            const next = piece.points[i + 1];
+            const from = new THREE.Vector3(point[0], point[1], point[2]);
+            const to = new THREE.Vector3(next[0], next[1], next[2]);
+            const direction = to.clone().sub(from);
+            const length = direction.length();
+            const mid = from.clone().add(to).multiplyScalar(0.5);
+            const quaternion = new THREE.Quaternion().setFromUnitVectors(
+              UP,
+              direction.normalize(),
+            );
+            const tip = i >= piece.tipFrom;
+            return (
+              <mesh
+                key={i}
+                position={[mid.x, mid.y, mid.z]}
+                quaternion={quaternion}
+                material={tip ? redLacquer : terracotta}
+                castShadow
+              >
+                <cylinderGeometry
+                  args={[piece.radii[i + 1], piece.radii[i], length, 8]}
+                />
+              </mesh>
+            );
+          })}
+          <mesh
+            position={piece.tip}
+            material={redLacquer}
+            castShadow
+          >
+            <sphereGeometry args={[piece.radii[piece.radii.length - 1], 8, 6]} />
+          </mesh>
+        </group>
       ))}
     </group>
   );

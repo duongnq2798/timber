@@ -13,7 +13,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import {
   TOUR_STOPS,
   effectiveFlightMs,
-  stopPose,
+  stopPoseForViewport,
   tourFrameAction,
   useTour,
 } from "@/lib/tour";
@@ -44,7 +44,6 @@ export function Tour(): JSX.Element | null {
   const index = useTour((state) => state.index);
   const transition = useTour((state) => state.transition);
 
-  const aspect = size.width / Math.max(1, size.height);
   const reducedMotion = useRef(false);
   const elapsed = useRef(0);
   const fromPos = useRef(new THREE.Vector3());
@@ -83,7 +82,7 @@ export function Tour(): JSX.Element | null {
       return;
     }
     const stop = TOUR_STOPS[index];
-    const pose = stopPose(stop.id, aspect);
+    const pose = stopPoseForViewport(stop.id, size.width, size.height);
 
     fromPos.current.copy(camera.position);
     if (controls !== null) {
@@ -116,7 +115,15 @@ export function Tour(): JSX.Element | null {
         controls.target.copy(toTarget.current);
       }
     }
-  }, [active, index, transition, aspect, camera, controls]);
+  }, [
+    active,
+    index,
+    transition,
+    size.width,
+    size.height,
+    camera,
+    controls,
+  ]);
 
   useFrame((_, delta) => {
     if (!active) {

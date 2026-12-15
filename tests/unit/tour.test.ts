@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
+import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import { POND_RAILING_HEIGHT } from "@/geometry/pond";
+import { boxCorners, subjectBounds } from "@/scene/camera";
 import {
   TOUR_COPY,
 } from "@/lib/i18n/tour";
@@ -14,7 +16,9 @@ import {
   previousStopIndex,
   stopAtTime,
   stopPose,
+  stopPoseForViewport,
   totalTourMs,
+  tourBand,
   tourFrameAction,
   tourTimeline,
   useTour,
@@ -108,6 +112,64 @@ describe("tour timing", () => {
     expect(effectiveFlightMs(TOUR_STOPS[1], true)).toBe(0);
     expect(effectiveFlightMs(TOUR_STOPS[1], false)).toBe(
       TOUR_STOPS[1].flightMs,
+    );
+  });
+});
+
+describe("mobile band framing", () => {
+  const width = 375;
+  const height = 812;
+  const band = tourBand(width, height);
+
+  function projectSubject(
+    stopId: Parameters<typeof stopPoseForViewport>[0],
+    exploded: boolean,
+  ): THREE.Vector3[] {
+    const pose = stopPoseForViewport(stopId, width, height);
+    const camera = new THREE.PerspectiveCamera(
+      pose.fov,
+      width / height,
+      0.1,
+      5000,
+    );
+    camera.position.set(...pose.position);
+    camera.lookAt(new THREE.Vector3(...pose.target));
+    camera.updateMatrixWorld(true);
+    camera.updateProjectionMatrix();
+    return boxCorners(subjectBounds(exploded)).map((corner) =>
+      corner.clone().project(camera),
+    );
+  }
+
+  it("sits between the header and the caption card, above the collapsed sheet", () => {
+    expect(band.top).toBe(110);
+    expect(band.bottom).toBeGreaterThan(band.top);
+    // The tour collapses the mobile sheet to 150 px.
+    expect(band.bottom).toBeLessThan(height - 150);
+    expect(band.topNdc).toBeGreaterThan(band.bottomNdc);
+    expect(band.heightFraction).toBeGreaterThan(0.4);
+    expect(band.heightFraction).toBeLessThan(0.6);
+  });
+
+  it("fits the whole pagoda inside the band at 375x812", () => {
+    for (const ndc of projectSubject("today", false)) {
+      expect(ndc.y).toBeGreaterThanOrEqual(band.bottomNdc - 0.02);
+      expect(ndc.y).toBeLessThanOrEqual(band.topNdc + 0.02);
+      expect(Math.abs(ndc.x)).toBeLessThanOrEqual(0.95);
+    }
+  });
+
+  it("fits the exploded stack inside the band at 375x812", () => {
+    for (const ndc of projectSubject("joinery", true)) {
+      expect(ndc.y).toBeGreaterThanOrEqual(band.bottomNdc - 0.02);
+      expect(ndc.y).toBeLessThanOrEqual(band.topNdc + 0.02);
+      expect(Math.abs(ndc.x)).toBeLessThanOrEqual(0.95);
+    }
+  });
+
+  it("leaves desktop framing unchanged", () => {
+    expect(stopPoseForViewport("today", 1280, 800)).toEqual(
+      stopPose("today", 1.6),
     );
   });
 });

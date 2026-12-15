@@ -67,6 +67,28 @@ export function TourControls(): JSX.Element {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [active, stop]);
 
+  // On a narrow screen the exploded part labels are fixed-size pills whose
+  // column is taller than the visible band, so they would collide with the
+  // header. Hide them for the tour (the caption carries the parts and facts);
+  // the class hides any label that mounts later too.
+  useEffect(() => {
+    if (
+      !active ||
+      typeof window === "undefined" ||
+      window.innerWidth >= 768
+    ) {
+      return;
+    }
+    const sceneRoot = document.querySelector(
+      "div:has(> div > canvas)",
+    )?.parentElement;
+    if (!sceneRoot) {
+      return;
+    }
+    sceneRoot.classList.add("timber-tour-labels-hidden");
+    return () => sceneRoot.classList.remove("timber-tour-labels-hidden");
+  }, [active]);
+
   // While the tour runs, clear the parts rail and the explode control from the
   // stage (on mobile, the timeline tab takes their place), then restore them.
   useEffect(() => {
@@ -86,12 +108,56 @@ export function TourControls(): JSX.Element {
     const previousTabId = selectedTab?.id ?? null;
     document.getElementById("dock-tab-timeline")?.click();
 
+    // Collapse the mobile sheet to just the timeline so the scene has a tall
+    // visible band; the tab bar is hidden and the sheet keeps only its panel.
+    const sheet = document.querySelector<HTMLElement>(
+      '[data-dock-region="sheet"]',
+    );
+    const tabBar = sheet?.firstElementChild as HTMLElement | null;
+    const previousSheet = {
+      top: sheet?.style.top ?? "",
+      height: sheet?.style.height ?? "",
+      tabBarDisplay: tabBar?.style.display ?? "",
+    };
+    if (sheet !== null && sheet !== undefined) {
+      sheet.style.height = "150px";
+      sheet.style.top = `${Math.max(0, window.innerHeight - 150)}px`;
+    }
+    if (tabBar !== null && tabBar !== undefined) {
+      tabBar.style.display = "none";
+    }
+
+    // The "Dựng chùa" panel is not part of the tour stage.
+    const buildSection = document.querySelector<HTMLElement>(
+      'section[aria-label="Dựng chùa"], section[aria-label="Building the pagoda"]',
+    );
+    const buildButton = buildSection
+      ? null
+      : [...document.querySelectorAll<HTMLElement>("button")].find((button) =>
+          /^(Dựng chùa|Build again)$/.test((button.textContent ?? "").trim()),
+        ) ?? null;
+    const buildRoot = (buildSection ?? buildButton)?.parentElement ?? null;
+    const previousBuildDisplay = buildRoot?.style.display ?? "";
+    if (buildRoot !== null) {
+      buildRoot.style.display = "none";
+    }
+
     return () => {
       if (left !== null) {
         left.style.display = previousDisplay;
       }
       if (previousTabId !== null) {
         document.getElementById(previousTabId)?.click();
+      }
+      if (sheet !== null && sheet !== undefined) {
+        sheet.style.top = previousSheet.top;
+        sheet.style.height = previousSheet.height;
+      }
+      if (tabBar !== null && tabBar !== undefined) {
+        tabBar.style.display = previousSheet.tabBarDisplay;
+      }
+      if (buildRoot !== null) {
+        buildRoot.style.display = previousBuildDisplay;
       }
     };
   }, [active, interfaceHidden]);
@@ -119,7 +185,12 @@ export function TourControls(): JSX.Element {
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(46dvh+0.25rem)] z-20 flex justify-start px-3 sm:inset-x-auto sm:bottom-28 sm:left-6 sm:px-0">
+    <>
+      <style>{`@media (max-width: 767px) {
+        .timber-tour-labels-hidden button { display: none !important; }
+        .timber-tour-sheet-collapsed { bottom: 10rem !important; }
+      }`}</style>
+      <div className="timber-tour-sheet-collapsed pointer-events-none absolute inset-x-0 bottom-[calc(46dvh+0.25rem)] z-20 flex justify-start px-3 sm:inset-x-auto sm:bottom-28 sm:left-6 sm:px-0">
       <section
         className={PANEL}
         aria-label={copy.button}
@@ -209,6 +280,7 @@ export function TourControls(): JSX.Element {
           </button>
         ) : null}
       </section>
-    </div>
+      </div>
+    </>
   );
 }

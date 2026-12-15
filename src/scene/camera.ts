@@ -95,7 +95,20 @@ export function boxCorners(box: THREE.Box3): THREE.Vector3[] {
  * from the lower left; on a portrait frame the pagoda is centred so it never
  * clips. The subject's corners always stay within NDC ±0.95 on both axes.
  */
-export function frameFor(aspect: number, exploded: boolean): Framing {
+export type FrameOptions = {
+  /** Override the subject's target height fraction of the frame. */
+  heightFraction?: number;
+  /** Override the right-third bias (0 centres the subject). */
+  rightBias?: number;
+  /** Override the portrait look-at drop (0 keeps the subject centred). */
+  portraitDrop?: number;
+};
+
+export function frameFor(
+  aspect: number,
+  exploded: boolean,
+  options: FrameOptions = {},
+): Framing {
   const box = subjectBounds(exploded);
   const center = box.getCenter(new THREE.Vector3());
   const height = box.max.y - box.min.y;
@@ -106,14 +119,19 @@ export function frameFor(aspect: number, exploded: boolean): Framing {
   const tanH = tanV * safeAspect;
 
   const portrait = safeAspect < 1;
-  const fraction = exploded
-    ? HERO_EXPLODED_FRACTION
-    : portrait
-      ? PORTRAIT_HEIGHT_FRACTION
-      : HERO_HEIGHT_FRACTION;
+  const fraction =
+    options.heightFraction ??
+    (exploded
+      ? HERO_EXPLODED_FRACTION
+      : portrait
+        ? PORTRAIT_HEIGHT_FRACTION
+        : HERO_HEIGHT_FRACTION);
   const distanceForHeight = height / (2 * fraction * tanV);
   const distanceForWidth = width / (2 * FRAME_MARGIN * tanH);
-  const bias = portrait ? 0 : HERO_RIGHT_BIAS;
+  const bias = options.rightBias ?? (portrait ? 0 : HERO_RIGHT_BIAS);
+  const portraitDrop =
+    options.portraitDrop ??
+    (portrait && !exploded ? PORTRAIT_TARGET_DROP : 0);
 
   // Push the target left (world -right) so the pagoda sits on the right third.
   const buildFraming = (distance: number): Framing => {
@@ -124,9 +142,9 @@ export function frameFor(aspect: number, exploded: boolean): Framing {
     const target = center.clone();
     target.x += shift * Math.SQRT1_2;
     target.z += shift * Math.SQRT1_2;
-    if (portrait && !exploded) {
+    if (portraitDrop > 0) {
       // Look lower so the pagoda, pillar and pond rim rise above the dock.
-      target.y = center.y - PORTRAIT_TARGET_DROP;
+      target.y = center.y - portraitDrop;
     }
 
     const position = new THREE.Vector3(

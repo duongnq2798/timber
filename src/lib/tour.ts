@@ -5,7 +5,7 @@ import { getEra } from "@/lib/timeline";
 import type { PartId } from "@/geometry/parts";
 import { getFacts } from "@/server/guide/facts";
 import { useView } from "@/lib/store";
-import { frameFor, type Framing } from "@/scene/camera";
+import { FRAME_FOV, frameFor, type Framing } from "@/scene/camera";
 
 /**
  * The "Tham quan" guided tour: a short, cited script that drives the camera,
@@ -221,6 +221,179 @@ export function stopPose(id: TourStopId, aspect: number): TourPose {
       };
     }
   }
+}
+
+/** Below this width the dock becomes a bottom sheet and the tour bands. */
+export const TOUR_MOBILE_BREAKPOINT = 768;
+/** The header occupies roughly the top 110 px of the frame. */
+export const TOUR_BAND_HEADER_PX = 110;
+/** Conservative height of the tallest caption card (facts + CTA). */
+export const TOUR_CARD_MAX_HEIGHT_PX = 170;
+/** The tour collapses the mobile dock sheet to just the timeline. */
+const TOUR_SHEET_COLLAPSED_PX = 150;
+/** Space kept between the band and the sheet. */
+const TOUR_SHEET_GAP_PX = 8;
+
+export type TourBand = {
+  /** Top/bottom in CSS pixels. */
+  top: number;
+  bottom: number;
+  /** The same band in NDC y (−1..1, +1 at the top of the frame). */
+  topNdc: number;
+  bottomNdc: number;
+  centerNdc: number;
+  /** Band height as a fraction of the viewport height. */
+  heightFraction: number;
+};
+
+/**
+ * The mobile band between the header and the caption card. The card sits just
+ * above the dock sheet; using its tallest height keeps every stop clear.
+ */
+export function tourBand(width: number, height: number): TourBand {
+  void width;
+  const sheetHeight = TOUR_SHEET_COLLAPSED_PX;
+  const top = TOUR_BAND_HEADER_PX;
+  const cardTop =
+    height - sheetHeight - TOUR_SHEET_GAP_PX - TOUR_CARD_MAX_HEIGHT_PX;
+  const bottom = Math.max(top + 40, cardTop);
+  const topNdc = 1 - (2 * top) / Math.max(1, height);
+  const bottomNdc = 1 - (2 * bottom) / Math.max(1, height);
+  return {
+    top,
+    bottom,
+    topNdc,
+    bottomNdc,
+    centerNdc: (topNdc + bottomNdc) / 2,
+    heightFraction: (bottom - top) / Math.max(1, height),
+  };
+}
+
+/**
+ * Fit a full-frame pose into a screen band by moving the camera back and
+ * aiming below the subject, so the subject's centre lands on the band centre.
+ * Desktop poses are never passed through this.
+ */
+export function fitPoseToBand(
+  pose: TourPose,
+  band: TourBand,
+  fov: number = FRAME_FOV,
+): TourPose {
+  const target = new THREE.Vector3(...pose.target);
+  const position = new THREE.Vector3(...pose.position);
+  const dx = position.x - target.x;
+  const dz = position.z - target.z;
+  const horizontal = Math.hypot(dx, dz);
+  const dirX = horizontal > 1e-6 ? dx / horizontal : 1;
+  const dirZ = horizontal > 1e-6 ? dz / horizontal : 0;
+  const scale = 1 / Math.max(0.05, band.heightFraction);
+  const newHorizontal = horizontal * scale;
+  const tanV = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  // Move the look-at below the subject so the subject rises to the band centre.
+  const drop = band.centerNdc * tanV * newHorizontal;
+  return {
+    position: [
+      target.x + dirX * newHorizontal,
+      position.y,
+      target.z + dirZ * newHorizontal,
+    ],
+    target: [target.x, target.y - drop, target.z],
+    fov,
+  };
+}
+
+/**
+ * A mobile base pose that fills most of the frame with its subject, so the
+ * band fit maps it to most of the band. The wide stops frame the whole
+ * pagoda (or exploded stack) centred; the close stops sit at the distance
+ * that makes the pillar, lotus or remains fill the frame.
+ */
+function bandBasePose(id: TourStopId, aspect: number): TourPose {
+  const building = getBuilding();
+  const floorTop =
+    p(building, "pillar.height") + p(building, "floor.zoneHeight");
+  const wideOptions = { heightFraction: 0.85, rightBias: 0, portraitDrop: 0 };
+  const fromFrame = (exploded: boolean): TourPose => {
+    const framing = frameFor(aspect, exploded, wideOptions);
+    return {
+      position: framing.position,
+      target: framing.target,
+      fov: framing.fov,
+    };
+  };
+
+  switch (id) {
+    case "arrival":
+    case "founding":
+    case "rebuilt":
+      return fromFrame(false);
+    case "today":
+      // Its own wider closing pull-back, matching the desktop ending.
+      return scalePose(fromFrame(false), 1.45);
+    case "joinery":
+      return fromFrame(true);
+    case "legend": {
+      const target: [number, number, number] = [0, floorTop - 0.1, 0];
+      const distance = 7;
+      return {
+        position: [
+          target[0] + VIEW_DIRECTION_XZ.x * distance,
+          target[1] + 1.4,
+          target[2] + VIEW_DIRECTION_XZ.y * distance,
+        ],
+        target,
+        fov: FRAME_FOV,
+      };
+    }
+    case "pillar": {
+      const target: [number, number, number] = [
+        0,
+        p(building, "pillar.height") / 2,
+        0,
+      ];
+      const distance = 6.5;
+      return {
+        position: [
+          target[0] + PILLAR_VIEW_XZ.x * distance,
+          1.9,
+          target[2] + PILLAR_VIEW_XZ.y * distance,
+        ],
+        target,
+        fov: FRAME_FOV,
+      };
+    }
+    case "destroyed": {
+      const target: [number, number, number] = [0, 2.5, 0];
+      const distance = 7.5;
+      return {
+        position: [
+          target[0] + VIEW_DIRECTION_XZ.x * distance,
+          4.15,
+          target[2] + VIEW_DIRECTION_XZ.y * distance,
+        ],
+        target,
+        fov: FRAME_FOV,
+      };
+    }
+  }
+}
+
+/**
+ * The tour pose for a viewport. Desktop keeps the exact hero framing; narrow
+ * screens fit a band-sized composition inside the band between the header and
+ * the caption card.
+ */
+export function stopPoseForViewport(
+  id: TourStopId,
+  width: number,
+  height: number,
+): TourPose {
+  const aspect = width / Math.max(1, height);
+  if (width >= TOUR_MOBILE_BREAKPOINT) {
+    return stopPose(id, aspect);
+  }
+  const base = bandBasePose(id, aspect);
+  return fitPoseToBand(base, tourBand(width, height), base.fov);
 }
 
 export type TourEntry = {

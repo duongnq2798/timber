@@ -12,9 +12,10 @@ import {
 import { usePanelCollapsed } from "./panelState";
 
 const PANEL =
-  "pointer-events-auto w-[min(92vw,26rem)] rounded-[6px] border " +
-  "border-[rgba(255,226,180,0.14)] bg-[rgba(12,15,30,0.78)] p-3 " +
-  "text-[#F1E6D0] shadow-[0_10px_40px_rgba(0,0,0,0.45)] backdrop-blur-[8px]";
+  "pointer-events-auto w-full rounded-[6px] border " +
+  "border-[rgba(255,226,180,0.14)] bg-[rgba(12,15,30,0.78)] p-2 " +
+  "text-[#F1E6D0] shadow-[0_10px_40px_rgba(0,0,0,0.45)] backdrop-blur-[8px] " +
+  "sm:w-[26rem] sm:p-3";
 
 const GHOST =
   "rounded-[6px] border border-[rgba(255,226,180,0.28)] px-2.5 py-1 text-xs " +
@@ -62,6 +63,35 @@ export function TourControls(): JSX.Element {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [active, stop]);
 
+  // While the tour runs, clear the parts rail and the explode control from the
+  // stage (on mobile, the timeline tab takes their place), then restore them.
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+    const left = document.querySelector<HTMLElement>(
+      '[data-dock-region="left"]',
+    );
+    const previousDisplay = left?.style.display ?? "";
+    if (left !== null) {
+      left.style.display = "none";
+    }
+    const selectedTab = document.querySelector<HTMLElement>(
+      '[role="tab"][aria-selected="true"]',
+    );
+    const previousTabId = selectedTab?.id ?? null;
+    document.getElementById("dock-tab-timeline")?.click();
+
+    return () => {
+      if (left !== null) {
+        left.style.display = previousDisplay;
+      }
+      if (previousTabId !== null) {
+        document.getElementById(previousTabId)?.click();
+      }
+    };
+  }, [active]);
+
   if (!active) {
     return (
       <div className="pointer-events-none absolute inset-x-0 top-24 z-20 flex justify-center">
@@ -85,7 +115,7 @@ export function TourControls(): JSX.Element {
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-24 z-20 flex justify-center px-3">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(46dvh+0.25rem)] z-20 flex justify-start px-3 sm:inset-x-auto sm:bottom-28 sm:left-6 sm:px-0">
       <section
         className={PANEL}
         aria-label={copy.button}
@@ -105,7 +135,7 @@ export function TourControls(): JSX.Element {
           </button>
         </div>
 
-        <p className="mt-2 line-clamp-2 text-[13px] leading-snug text-[#F1E6D0]/90">
+        <p className="mt-1.5 line-clamp-1 text-[13px] leading-snug text-[#F1E6D0]/90 sm:mt-2 sm:line-clamp-2">
           {stopCopy.caption}
           {stopData.factIds.map((factId) => {
             const url = factSourceUrl(factId);
@@ -128,7 +158,7 @@ export function TourControls(): JSX.Element {
           })}
         </p>
 
-        <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="mt-2 flex items-center justify-between gap-2 sm:mt-3">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -164,7 +194,7 @@ export function TourControls(): JSX.Element {
         </div>
 
         {isLast ? (
-          <button type="button" className={`${GOLD} mt-3 w-full`} onClick={openGuide}>
+          <button type="button" className={`${GOLD} mt-2 w-full sm:mt-3`} onClick={openGuide}>
             {copy.askGuide}
           </button>
         ) : null}

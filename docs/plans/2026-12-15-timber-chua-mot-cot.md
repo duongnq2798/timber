@@ -357,6 +357,7 @@ export function DauDao(): JSX.Element;   export function RidgeOrnament(): JSX.El
 **Files:**
 - Create: `src/lib/theme.ts`, `src/scene/Scene.tsx`, `src/scene/ChuaMotCot.tsx`, `src/ui/Wordmark.tsx`, `src/ui/LangToggle.tsx`, `src/ui/WebGLNotice.tsx`
 - Modify: `src/app/globals.css` (CSS variables `--haze`, `--straw`, … from `theme.ts`, mapped into Tailwind's theme)
+- Modify: `src/app/layout.tsx`: replace the scaffold's Geist and Arial with `next/font/google` faces that cover the `vietnamese` subset. Use **Be Vietnam Pro** (400/500) for the UI and **Noto Serif** (400/500) for the wordmark and captions. Remove `Arial, Helvetica` from `globals.css`.
 - Modify: `src/app/page.tsx`, `src/app/layout.tsx`
 - Test: `tests/unit/assembly.test.ts`, `tests/unit/webgl-fallback.test.tsx`, `tests/unit/theme.test.ts`
 

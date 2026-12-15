@@ -1,29 +1,39 @@
 "use client";
 
-import type { JSX } from "react";
+import { useSyncExternalStore, type JSX } from "react";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { getEra } from "@/lib/timeline";
 
+// The client is always "mounted"; the server snapshot is false, so the first
+// client render matches the server and the real state arrives after hydration.
+const subscribeToMount = () => () => {};
+const getMountedSnapshot = () => true;
+const getServerMountedSnapshot = () => false;
+
 /**
  * One button that pulls the joinery apart and puts it back together. Disabled
  * in the destroyed era, where there is no pavilion left to explode, and while
- * the "Dựng chùa" assembly is still building.
+ * the "Dựng chùa" assembly is still building: exploding a half-built pagoda
+ * would mix two animations.
  */
 export function ExplodeToggle(): JSX.Element {
   const exploded = useView((state) => state.exploded);
   const lang = useView((state) => state.lang);
   const eraId = useView((state) => state.eraId);
+  const build = useView((state) => state.build);
   const toggleExploded = useView((state) => state.toggleExploded);
-  // V5c owns `build`; default to "finished" so this works before it lands.
-  const build = useView(
-    (state) =>
-      (state as { build?: { progress: number; playing: boolean } }).build,
+  // The store's autoplay state differs between the server (complete) and the
+  // first client render (empty, playing), so gate on mount to avoid a
+  // hydration mismatch on `disabled`.
+  const mounted = useSyncExternalStore(
+    subscribeToMount,
+    getMountedSnapshot,
+    getServerMountedSnapshot,
   );
 
   const destroyed = getEra(eraId).scene.structure === "destroyed";
-  const building =
-    build !== undefined && (build.playing || build.progress < 1);
+  const building = mounted && (build.playing || build.progress < 1);
   const disabled = destroyed || building;
 
   return (

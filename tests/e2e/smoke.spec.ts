@@ -53,6 +53,15 @@ async function awaitCanvas(page: Page) {
   await expect(page.locator("canvas")).toBeVisible({ timeout: 60_000 });
 }
 
+/**
+ * The explode toggle is disabled until the "Dựng chùa" build finishes. Under
+ * reduced motion the build starts complete, but wait explicitly so the tests
+ * do not depend on that shortcut (and would still pass with the animation on).
+ */
+async function awaitBuildFinished(page: Page) {
+  await expect(explodeButton(page)).toBeEnabled({ timeout: 60_000 });
+}
+
 test("loads quickly, renders the canvas and logs no console errors", async ({
   page,
 }) => {
@@ -82,12 +91,13 @@ test("exploded labels open the cited part panel and it closes", async ({
 }) => {
   await page.goto("/");
   await awaitCanvas(page);
+  await awaitBuildFinished(page);
 
   await explodeButton(page).click();
   await expect(explodeButton(page)).toHaveAttribute("aria-pressed", "true");
 
   const pillarLabel = sceneLabel(page, "Cột đá");
-  await expect(pillarLabel).toBeVisible();
+  await expect(pillarLabel).toBeVisible({ timeout: 30_000 });
   await pillarLabel.click();
 
   const dialog = page.getByRole("dialog");
@@ -101,6 +111,7 @@ test("exploded labels open the cited part panel and it closes", async ({
 test("rapid explode toggles settle on the last click", async ({ page }) => {
   await page.goto("/");
   await awaitCanvas(page);
+  await awaitBuildFinished(page);
 
   const toggle = explodeButton(page);
   const pillarLabel = sceneLabel(page, "Cột đá");
@@ -116,7 +127,7 @@ test("rapid explode toggles settle on the last click", async ({ page }) => {
   // Five toggles end exploded; give the 0.8 s animation time to settle.
   await page.waitForTimeout(1_500);
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(pillarLabel).toBeVisible();
+  await expect(pillarLabel).toBeVisible({ timeout: 30_000 });
 
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -159,11 +170,14 @@ test("switching to English mid-view keeps the era and translates the UI", async 
 }) => {
   await page.goto("/");
   await awaitCanvas(page);
+  await awaitBuildFinished(page);
   await closeGuide(page);
 
   await page.getByRole("button", { name: /^1955/ }).click();
   await explodeButton(page).click();
-  await sceneLabel(page, "Cột đá").click();
+  const pillarLabel = sceneLabel(page, "Cột đá");
+  await expect(pillarLabel).toBeVisible({ timeout: 30_000 });
+  await pillarLabel.click();
   await expect(page.getByRole("dialog")).toBeVisible();
 
   // The info sheet covers the top-right toggle on desktop; keyboard users can

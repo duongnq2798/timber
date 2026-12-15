@@ -1,6 +1,10 @@
 import { z } from "zod";
 import type { Bilingual } from "@/lib/data/schema";
-import { GUIDE_MODEL_DISPLAY, MAX_QUESTION_LENGTH } from "@/lib/guide";
+import {
+  encodeGuideMeta,
+  GUIDE_MODEL_DISPLAY,
+  MAX_QUESTION_LENGTH,
+} from "@/lib/guide";
 import { STRINGS } from "@/lib/i18n/strings";
 import { getFacts } from "@/server/guide/facts";
 import { buildMessages } from "@/server/guide/prompt";
@@ -101,6 +105,10 @@ export async function POST(request: Request): Promise<Response> {
     return fallbackResponse(trimmed, lang);
   }
 
+  // The first token is already in hand (that also lets us fall back on an
+  // early failure). Forward it, then stream every later token as it arrives
+  // and finish with a metadata record carrying both timings.
+  const firstTokenMs = Math.max(0, Date.now() - startedAt);
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -110,6 +118,10 @@ export async function POST(request: Request): Promise<Response> {
       try {
         const next = await iterator.next();
         if (next.done) {
+          const totalMs = Math.max(0, Date.now() - startedAt);
+          controller.enqueue(
+            encoder.encode(encodeGuideMeta({ firstTokenMs, totalMs })),
+          );
           controller.close();
         } else {
           controller.enqueue(encoder.encode(next.value));
@@ -120,14 +132,11 @@ export async function POST(request: Request): Promise<Response> {
     },
   });
 
-  const latencyMs = Math.max(0, Date.now() - startedAt);
-
   return new Response(stream, {
     status: 200,
     headers: {
       "content-type": "text/plain; charset=utf-8",
       "x-guide-source": "nexus",
-      "x-guide-latency-ms": String(latencyMs),
       // A fixed, display-safe name: never an internal id or a key.
       "x-guide-model": GUIDE_MODEL_DISPLAY,
     },

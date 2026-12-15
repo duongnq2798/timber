@@ -11,11 +11,12 @@ import {
 import type { Bilingual, Lang } from "@/lib/data/schema";
 import { getSources } from "@/lib/data/load";
 import {
-  formatGuideLatency,
   formatGuideOffline,
-  parseGuideLatency,
+  formatGuideTimings,
+  parseGuideModel,
+  parseGuideStream,
   MAX_QUESTION_LENGTH,
-  type GuideLatency,
+  type GuideTimings,
 } from "@/lib/guide";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
@@ -78,10 +79,12 @@ export function GuidePanel(): JSX.Element {
   const [answer, setAnswer] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [source, setSource] = useState<string | null>(null);
-  const [latency, setLatency] = useState<GuideLatency>({
-    latencyMs: null,
-    model: null,
+  const [timings, setTimings] = useState<GuideTimings>({
+    firstTokenMs: null,
+    totalMs: null,
   });
+  const [model, setModel] = useState<string | null>(null);
+  const rawAnswer = useRef("");
   const [error, setError] = useState<string | null>(null);
   const [retryAfterSec, setRetryAfterSec] = useState<number | null>(null);
   const [openCitation, setOpenCitation] = useState<string | null>(null);
@@ -106,7 +109,9 @@ export function GuidePanel(): JSX.Element {
     setError(null);
     setRetryAfterSec(null);
     setSource(null);
-    setLatency({ latencyMs: null, model: null });
+    setTimings({ firstTokenMs: null, totalMs: null });
+    setModel(null);
+    rawAnswer.current = "";
     setOpenCitation(null);
 
     try {
@@ -141,10 +146,22 @@ export function GuidePanel(): JSX.Element {
       }
 
       setSource(response.headers.get("x-guide-source"));
-      setLatency(parseGuideLatency(response.headers));
+      setModel(parseGuideModel(response.headers));
+
+      // Accumulate the raw stream, then show everything before the metadata
+      // marker. While tokens are still arriving there is no marker, so the
+      // visible answer grows token by token.
+      const applyRaw = (): void => {
+        const parsed = parseGuideStream(rawAnswer.current);
+        setAnswer(parsed.text);
+        if (parsed.timings.totalMs !== null) {
+          setTimings(parsed.timings);
+        }
+      };
 
       if (response.body === null) {
-        setAnswer(await response.text());
+        rawAnswer.current = await response.text();
+        applyRaw();
         return;
       }
 
@@ -153,12 +170,11 @@ export function GuidePanel(): JSX.Element {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        setAnswer((previous) => previous + decoder.decode(value, { stream: true }));
+        rawAnswer.current += decoder.decode(value, { stream: true });
+        applyRaw();
       }
-      const tail = decoder.decode();
-      if (tail.length > 0) {
-        setAnswer((previous) => previous + tail);
-      }
+      rawAnswer.current += decoder.decode();
+      applyRaw();
     } catch {
       setError(t("guide.offline", lang));
     } finally {
@@ -343,7 +359,7 @@ export function GuidePanel(): JSX.Element {
                 const meta =
                   source === "fallback"
                     ? formatGuideOffline(lang)
-                    : formatGuideLatency(latency, lang);
+                    : formatGuideTimings(timings, lang, model);
                 return meta === null ? null : (
                   <p className="mt-1.5 text-[12px] text-ui-muted">{meta}</p>
                 );

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { encodeGuideMeta } from "@/lib/guide";
 import { STRINGS } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { GuidePanel } from "@/ui/GuidePanel";
@@ -7,13 +8,15 @@ import { GuidePanel } from "@/ui/GuidePanel";
 const fetchMock = vi.fn();
 
 function streamed(
-  text: string,
+  chunks: string[],
   headers: Record<string, string>,
 ): Response {
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
-      controller.enqueue(encoder.encode(text));
+      for (const chunk of chunks) {
+        controller.enqueue(encoder.encode(chunk));
+      }
       controller.close();
     },
   });
@@ -45,27 +48,33 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("GuidePanel latency line", () => {
-  it("shows the latency and model under a Nexus answer", async () => {
+describe("GuidePanel timing line", () => {
+  it("shows first-token and total timings after a streamed Nexus answer", async () => {
     fetchMock.mockResolvedValue(
-      streamed("Năm 1049 [F01].", {
-        "x-guide-source": "nexus",
-        "x-guide-latency-ms": "620",
-        "x-guide-model": "Fireworks Nexus",
-      }),
+      streamed(
+        [
+          "Năm 1049 [F01].",
+          encodeGuideMeta({ firstTokenMs: 420, totalMs: 1210 }),
+        ],
+        { "x-guide-source": "nexus", "x-guide-model": "Fireworks Nexus" },
+      ),
     );
 
     render(<GuidePanel />);
     await ask("Chùa xây năm nào?");
 
     expect(
-      await screen.findByText("Trả lời trong 0,62 s · Fireworks Nexus"),
+      await screen.findByText(
+        "Chữ đầu sau 0,42 s · xong trong 1,21 s · Fireworks Nexus",
+      ),
     ).toBeTruthy();
+    // The metadata marker never leaks into the visible answer.
+    expect(screen.queryByText(/GUIDE_META/)).toBeNull();
   });
 
   it("shows the offline line when the fallback answered", async () => {
     fetchMock.mockResolvedValue(
-      streamed("Năm 1049 [F01].", { "x-guide-source": "fallback" }),
+      streamed(["Năm 1049 [F01]."], { "x-guide-source": "fallback" }),
     );
 
     render(<GuidePanel />);

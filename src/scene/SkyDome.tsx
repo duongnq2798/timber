@@ -38,7 +38,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     // Deep indigo dome: #2A2D58 at the horizon to #0B1230 overhead.
     float up = clamp(dir.y, 0.0, 1.0);
     vec3 sky = mix(uHorizon, uZenith, smoothstep(0.0, 0.68, up));
-    sky = mix(sky, uHorizon, smoothstep(0.0, -0.2, dir.y));
+    sky = mix(sky, uHorizon, 1.0 - smoothstep(-0.2, 0.0, dir.y));
 
     // A low plum glow band just above the horizon on the moon side.
     vec2 flatDir = normalize(vec2(dir.x, dir.z) + 1e-5);

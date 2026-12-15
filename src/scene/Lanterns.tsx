@@ -16,6 +16,7 @@ import { useView } from "@/lib/store";
 import { dauDaoSpec, roofSpec } from "@/geometry/roofCurve";
 import { LOTUS_SEED, lotusLayout, mulberry32 } from "@/geometry/lotus";
 import { POND_RAILING_HEIGHT } from "@/geometry/pond";
+import { reflectionsEnabled, useQualityTier } from "./quality";
 
 /** Twelve hoa đăng drift on the pond. */
 export const FLOATING_LANTERN_COUNT = 12;
@@ -438,6 +439,7 @@ function FloatingLanterns(): JSX.Element {
 
 /** A few small lanterns on the pond railing corners, always lit. */
 function RailingLanterns(): JSX.Element {
+  const progress = useBuildProgress();
   const positions = useMemo(() => {
     const building = getBuilding();
     const half = p(building, "pond.side") / 2 - 0.15;
@@ -497,16 +499,21 @@ function RailingLanterns(): JSX.Element {
     const dummy = new THREE.Object3D();
     const warm = new THREE.Color("#FFB45A");
     positions.forEach((position, index) => {
+      const factor = lanternLightFactor(progress, index, positions.length);
       dummy.position.set(...position);
       dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, 1, 1);
+      dummy.scale.setScalar(0.001 + factor * 0.999);
       dummy.updateMatrix();
       mesh.current?.setMatrixAt(index, dummy.matrix);
     });
     glintPositions.forEach((position, index) => {
+      // The two extra near-water glints light with the last railing lantern.
+      const source = Math.min(index, positions.length - 1);
+      const factor = lanternLightFactor(progress, source, positions.length);
+      const scale = 0.001 + factor * 2.3;
       dummy.position.set(...position);
       dummy.rotation.set(-Math.PI / 2, 0, 0);
-      dummy.scale.set(2.3, 2.3, 1);
+      dummy.scale.set(scale, scale, 1);
       dummy.updateMatrix();
       glints.current?.setMatrixAt(index, dummy.matrix);
       glints.current?.setColorAt(index, warm);
@@ -520,7 +527,7 @@ function RailingLanterns(): JSX.Element {
         glints.current.instanceColor.needsUpdate = true;
       }
     }
-  }, [positions, glintPositions]);
+  }, [positions, glintPositions, progress]);
 
   return (
     <>
@@ -591,12 +598,15 @@ function PagodaReflection(): JSX.Element {
 
 /** Hanging lanterns and drifting hoa đăng; both fade in at the finale. */
 export function Lanterns(): JSX.Element {
+  const tier = useQualityTier();
   return (
     <>
       <HangingLanterns />
       <FloatingLanterns />
       <RailingLanterns />
-      <PagodaReflection />
+      {/* The fake reflection only exists on the low tier; the high tier has
+          the real planar reflector. */}
+      {reflectionsEnabled(tier) ? null : <PagodaReflection />}
     </>
   );
 }

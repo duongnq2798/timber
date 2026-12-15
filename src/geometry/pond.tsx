@@ -231,7 +231,7 @@ float moonPerp = abs(dot(waterRel, vec2(-uMoonDir.y, uMoonDir.x)));
 float moonRipple = 0.72 + 0.28 * sin(moonAlong * 5.0 + 1.0);
 float moonStreak =
   exp(-moonPerp * moonPerp * 1.8) *
-  smoothstep(7.4, 0.8, abs(moonAlong - 0.8)) *
+  (1.0 - smoothstep(0.8, 7.4, abs(moonAlong - 0.8))) *
   moonRipple;
 gl_FragColor.rgb += uMoonColor * moonStreak * 0.6;`,
         );

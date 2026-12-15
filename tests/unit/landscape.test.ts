@@ -15,11 +15,16 @@ import {
   lotusLayout,
 } from "@/geometry/lotus";
 import {
+  BAMBOO_MAX_COUNT,
+  BAMBOO_MIN_COUNT,
+  BAMBOO_MIN_RADIUS,
   HERO_CONE_RAD,
   TREE_MAX_COUNT,
   TREE_MAX_RADIUS,
   TREE_MIN_COUNT,
   TREE_MIN_RADIUS,
+  TREE_TONES,
+  bambooCulms,
   inHeroView,
   treeClusters,
 } from "@/scene/Landscape";
@@ -112,13 +117,28 @@ describe("lotusLayout", () => {
 describe("treeClusters", () => {
   const clusters = treeClusters(20261215);
 
-  it("gives 10 to 16 clusters on a 14 to 30 m ring", () => {
+  it("gives 12 to 18 clusters on a 20 to 45 m ring", () => {
     expect(clusters.length).toBeGreaterThanOrEqual(TREE_MIN_COUNT);
     expect(clusters.length).toBeLessThanOrEqual(TREE_MAX_COUNT);
     for (const cluster of clusters) {
       const distance = Math.hypot(cluster.x, cluster.z);
       expect(distance).toBeGreaterThanOrEqual(TREE_MIN_RADIUS);
       expect(distance).toBeLessThanOrEqual(TREE_MAX_RADIUS);
+    }
+  });
+
+  it("makes trees 4 to 9 m tall with a 1.4 to 2.6 m canopy", () => {
+    for (const cluster of clusters) {
+      expect(cluster.height).toBeGreaterThanOrEqual(4);
+      expect(cluster.height).toBeLessThanOrEqual(9);
+      expect(cluster.radius).toBeGreaterThanOrEqual(1.4);
+      expect(cluster.radius).toBeLessThanOrEqual(2.6);
+    }
+  });
+
+  it("draws each canopy from the three palette tones", () => {
+    for (const cluster of clusters) {
+      expect(TREE_TONES).toContain(cluster.canopy);
     }
   });
 
@@ -149,5 +169,32 @@ describe("treeClusters", () => {
   it("is deterministic for a seed and varies across seeds", () => {
     expect(treeClusters(7)).toEqual(treeClusters(7));
     expect(treeClusters(7)).not.toEqual(treeClusters(8));
+  });
+});
+
+describe("bambooCulms", () => {
+  const culms = bambooCulms(20261215);
+  const lawnInner = pondSide / 2 + 0.6;
+
+  it("gives 3 to 5 slender culms just off the lawn edge", () => {
+    expect(culms.length).toBeGreaterThanOrEqual(BAMBOO_MIN_COUNT);
+    expect(culms.length).toBeLessThanOrEqual(BAMBOO_MAX_COUNT);
+    for (const culm of culms) {
+      const distance = Math.hypot(culm.x, culm.z);
+      expect(distance).toBeGreaterThanOrEqual(BAMBOO_MIN_RADIUS);
+      expect(distance).toBeGreaterThan(lawnInner);
+      expect(culm.radius).toBeLessThan(0.1);
+      expect(culm.height).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("never stands in the hero view cone", () => {
+    for (const culm of culms) {
+      expect(inHeroView(culm.x, culm.z)).toBe(false);
+    }
+  });
+
+  it("is deterministic for a seed", () => {
+    expect(bambooCulms(7)).toEqual(bambooCulms(7));
   });
 });

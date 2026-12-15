@@ -29,16 +29,17 @@ type MaterialSpec = {
  * neutral or brightness-only where possible so these hues stay in charge.
  */
 const SPECS: Record<MaterialId, MaterialSpec> = {
-  stone: { color: "#9A968C", roughness: 0.9 },
-  limWood: { color: "#6B4428", roughness: 0.8 },
-  redLacquer: { color: "#9B2B1F", roughness: 0.5 },
-  terracotta: { color: "#A0522D", roughness: 0.85 },
-  glazedGreenBrick: { color: "#4F7A5A", roughness: 0.6 },
-  brick: { color: "#8A4B36", roughness: 0.9 },
+  stone: { color: "#A39B8C", roughness: 0.88 },
+  limWood: { color: "#7A4B2A", roughness: 0.78 },
+  // Rich, saturated lacquer: the warm note the cool jade and greens sit against.
+  redLacquer: { color: "#A62A1C", roughness: 0.42 },
+  terracotta: { color: "#BC5A2E", roughness: 0.8 },
+  glazedGreenBrick: { color: "#3E7A52", roughness: 0.55 },
+  brick: { color: "#93472F", roughness: 0.88 },
   // Weathered, lime-washed brick for the outdoor stair: lighter and greyer
   // than the structural `brick`, so the stair mass reads against the water.
-  plasteredBrick: { color: "#B08A70", roughness: 0.95 },
-  water: { color: "#2E4A4F", roughness: 0.15, metalness: 0.1 },
+  plasteredBrick: { color: "#B58B6C", roughness: 0.95 },
+  water: { color: "#3E7A6C", roughness: 0.15, metalness: 0.1 },
 };
 
 /** One fixed seed per texture, so the scene looks the same on every load. */
@@ -158,10 +159,11 @@ function createRedLacquer(): THREE.MeshPhysicalMaterial {
   const sheen = stoneNoise(SEEDS.lacquerRough);
   return new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(SPECS.redLacquer.color),
-    roughness: 0.42,
+    roughness: 0.4,
     metalness: 0,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.35,
+    clearcoat: 0.75,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 1.1,
     map: wear,
     roughnessMap: sheen,
   });

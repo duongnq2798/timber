@@ -32,13 +32,17 @@ describe("Đồng lúa theme", () => {
 
   it("exposes the scene sky, sun and Nắng sớm colours", () => {
     expect(SCENE).toEqual({
-      skyHorizon: "#C9D6BD",
-      skyZenith: "#DCE3D0",
+      skyHorizon: "#F6E2B8",
+      skyZenith: "#A9C6C8",
       sunDay: "#FFF3D6",
       sunDusk: "#FFB86B",
       sunMorning: "#FFD9A0",
-      shadowTint: "#4A5A5E",
-      hazeWarm: "#EAD9B8",
+      shadowTint: "#3E5A5C",
+      hazeWarm: "#EFE3C8",
+      lawnDeep: "#8FB04A",
+      lawnLight: "#A9BF5A",
+      pathEarth: "#C4865C",
+      pathEdge: "#A8714E",
     });
   });
 });

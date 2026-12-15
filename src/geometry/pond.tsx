@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { MeshReflectorMaterial } from "@react-three/drei";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
+import { reflectionsEnabled, useQualityTier } from "@/scene/quality";
 import { material } from "./materials";
 
 /** Thickness of the brick bank that rings the pond (shared with the stair run). */
@@ -155,59 +156,50 @@ export function pondLayout(b: Building): PondLayout {
   };
 }
 
-/** Quality tiers the water can render at; wired to the performance monitor later. */
-export type WaterQuality = "high" | "low";
-
-/** Jade water tint from the "Nắng sớm" colour script (spec §10c). */
-export const WATER_JADE = "#2F5D55";
+/** Brighter jade water tint from the "Nắng sớm" colour script (spec §10c). */
+export const WATER_JADE = "#3E7A6C";
 
 /** Reflection buffer size on the high tier. The low tier turns reflection off. */
-export const WATER_REFLECTION_RESOLUTION = 512;
+export const WATER_REFLECTION_RESOLUTION = 256;
 
 /**
- * Reflective pond surface. On the high tier a blurred planar reflection shows
- * the pagoda and sky; on the low tier it falls back to a plain jade plane so
- * the reflection pass costs nothing.
+ * Reflective pond surface. On the high tier a fairly clear planar reflection
+ * shows the pagoda and the warm sky; on the low tier it falls back to a plain
+ * jade plane so the reflection pass costs nothing. The tier is read from the
+ * quality context so the performance monitor can switch it off live.
  */
-function WaterSurface({
-  side,
-  quality = "high",
-}: {
-  side: number;
-  quality?: WaterQuality;
-}) {
+function WaterSurface({ side }: { side: number }) {
+  const tier = useQualityTier();
+  const reflective = reflectionsEnabled(tier);
+
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} name="water">
       <planeGeometry args={[side, side]} />
-      {quality === "high" ? (
+      {reflective ? (
         <MeshReflectorMaterial
           resolution={WATER_REFLECTION_RESOLUTION}
-          blur={[300, 100]}
-          mixBlur={1}
-          mixStrength={1.2}
-          roughness={0.6}
-          metalness={0.1}
-          depthScale={0.4}
-          minDepthThreshold={0.4}
-          maxDepthThreshold={1.4}
+          blur={[160, 70]}
+          mixBlur={0.75}
+          mixStrength={1.15}
+          roughness={0.45}
+          metalness={0}
+          depthScale={0.2}
+          minDepthThreshold={0.2}
+          maxDepthThreshold={1.0}
           color={WATER_JADE}
         />
       ) : (
         <meshStandardMaterial
           color={WATER_JADE}
-          roughness={0.6}
-          metalness={0.1}
+          roughness={0.35}
+          metalness={0.05}
         />
       )}
     </mesh>
   );
 }
 
-export function Pond({
-  quality = "high",
-}: {
-  quality?: WaterQuality;
-} = {}) {
+export function Pond() {
   const building = getBuilding();
   const layout = useMemo(() => pondLayout(building), [building]);
 
@@ -217,7 +209,7 @@ export function Pond({
 
   return (
     <group name="pond">
-      <WaterSurface side={layout.side} quality={quality} />
+      <WaterSurface side={layout.side} />
 
       {layout.banks.map(({ position, size }) => (
         <mesh

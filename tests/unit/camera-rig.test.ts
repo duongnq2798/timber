@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { FRAME_FOV, frameFor } from "@/scene/camera";
-import { buildingBounds } from "@/geometry/extents";
+import {
+  FRAME_FOV,
+  HERO_EYE_RISE,
+  boxCorners,
+  frameFor,
+  subjectBounds,
+} from "@/scene/camera";
 import {
   LABEL_GAP,
   explodedLabelAnchors,
@@ -9,20 +14,6 @@ import {
 } from "@/scene/labels";
 
 const ASPECTS = [0.46, 1.0, 1.6, 2.2];
-
-function corners(exploded: boolean): THREE.Vector3[] {
-  const box = buildingBounds(exploded);
-  const { min, max } = box;
-  const result: THREE.Vector3[] = [];
-  for (const x of [min.x, max.x]) {
-    for (const y of [min.y, max.y]) {
-      for (const z of [min.z, max.z]) {
-        result.push(new THREE.Vector3(x, y, z));
-      }
-    }
-  }
-  return result;
-}
 
 function cameraFor(aspect: number, exploded: boolean): THREE.PerspectiveCamera {
   const framing = frameFor(aspect, exploded);
@@ -34,19 +25,23 @@ function cameraFor(aspect: number, exploded: boolean): THREE.PerspectiveCamera {
   return camera;
 }
 
+function subjectCenter(exploded: boolean): THREE.Vector3 {
+  return subjectBounds(exploded).getCenter(new THREE.Vector3());
+}
+
 describe("frameFor", () => {
   it("returns the shared field of view", () => {
     expect(frameFor(1, false).fov).toBe(FRAME_FOV);
   });
 
-  it("frames the whole building inside NDC ±0.92 for every aspect", () => {
+  it("keeps the pagoda subject inside NDC ±0.95 for every aspect", () => {
     for (const aspect of ASPECTS) {
       for (const exploded of [false, true]) {
         const camera = cameraFor(aspect, exploded);
-        for (const corner of corners(exploded)) {
+        for (const corner of boxCorners(subjectBounds(exploded))) {
           const ndc = corner.clone().project(camera);
-          expect(Math.abs(ndc.x)).toBeLessThanOrEqual(0.92 + 1e-6);
-          expect(Math.abs(ndc.y)).toBeLessThanOrEqual(0.92 + 1e-6);
+          expect(Math.abs(ndc.x)).toBeLessThanOrEqual(0.95 + 1e-6);
+          expect(Math.abs(ndc.y)).toBeLessThanOrEqual(0.95 + 1e-6);
           expect(ndc.z).toBeGreaterThanOrEqual(-1);
           expect(ndc.z).toBeLessThanOrEqual(1);
         }
@@ -61,6 +56,25 @@ describe("frameFor", () => {
     expect(position[1]).toBeGreaterThan(target[1]);
   });
 
+  it("keeps the hero eye between 5 and 7 metres", () => {
+    const { position } = frameFor(1.6, false);
+    expect(position[1]).toBeGreaterThanOrEqual(5);
+    expect(position[1]).toBeLessThanOrEqual(7);
+  });
+
+  it("puts the pagoda on the right third of a landscape frame", () => {
+    const camera = cameraFor(1.6, false);
+    const ndc = subjectCenter(false).clone().project(camera);
+    expect(ndc.x).toBeGreaterThan(0.2);
+    expect(ndc.x).toBeLessThan(0.45);
+  });
+
+  it("centres the pagoda on a portrait frame", () => {
+    const camera = cameraFor(0.46, false);
+    const ndc = subjectCenter(false).clone().project(camera);
+    expect(Math.abs(ndc.x)).toBeLessThan(0.05);
+  });
+
   it("pulls back for the taller exploded stack", () => {
     const distance = (exploded: boolean): number => {
       const { position, target } = frameFor(1.6, exploded);
@@ -71,6 +85,16 @@ describe("frameFor", () => {
       );
     };
     expect(distance(true)).toBeGreaterThan(distance(false));
+  });
+
+  it("raises the eye with the exploded subject centre", () => {
+    const flat = frameFor(1.6, false);
+    const exploded = frameFor(1.6, true);
+    expect(exploded.position[1] - exploded.target[1]).toBeCloseTo(
+      HERO_EYE_RISE,
+      6,
+    );
+    expect(flat.position[1] - flat.target[1]).toBeCloseTo(HERO_EYE_RISE, 6);
   });
 
   it("is deterministic", () => {

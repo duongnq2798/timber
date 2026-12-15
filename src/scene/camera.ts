@@ -1,5 +1,8 @@
 import * as THREE from "three";
-import { buildingBounds } from "@/geometry/extents";
+import { getBuilding } from "@/lib/data/load";
+import { PARTS, type PartId } from "@/geometry/parts";
+import { partBaseTops } from "@/geometry/extents";
+import { roofSpec } from "@/geometry/roofCurve";
 
 export type Vec3 = [number, number, number];
 
@@ -7,17 +10,26 @@ export type Vec3 = [number, number, number];
 export const FRAME_FOV = 42;
 
 /**
- * Fit the building's bounding box into NDC ±`FRAME_MARGIN`, leaving roughly
- * 8% of the frame as breathing room on the tightest axis.
+ * Horizontal breathing room used when the subject's width, not its height,
+ * decides the distance. Mirrors the old whole-building fit guarantee.
  */
 export const FRAME_MARGIN = 0.92;
 
+/** Height of the pagoda subject as a fraction of the frame, in the hero shot. */
+export const HERO_HEIGHT_FRACTION = 0.46;
+/** The exploded stack is tall; fit it with a little more room. */
+export const HERO_EXPLODED_FRACTION = 0.82;
+/** NDC x the pagoda centre sits at on a landscape frame (the right third). */
+export const HERO_RIGHT_BIAS = 0.3;
+/** How far the camera eye rises above the subject centre (metres). */
+export const HERO_EYE_RISE = 1.65;
+
 /**
- * Direction from the target to the camera: a three-quarter view from the
- * stair side (-z), so the stairs face the viewer and the đầu đao read against
- * the sky.
+ * Direction from the target to the camera in plan: a three-quarter view from
+ * the stair side (-z) and the +x side, so the stairs face the viewer and the
+ * đầu đao read against the sky.
  */
-export const VIEW_DIRECTION: Vec3 = [1, 0.55, -1];
+const VIEW_DIRECTION_XZ = new THREE.Vector2(1, -1).normalize();
 
 export type Framing = {
   position: Vec3;
@@ -25,7 +37,33 @@ export type Framing = {
   fov: number;
 };
 
-function boxCorners(box: THREE.Box3): THREE.Vector3[] {
+/**
+ * The pagoda as the hero subject: the pavilion and its sweeping corners from
+ * the waterline to the ridge ornament. The pond and the long stair are
+ * deliberately outside this box, so they lead the eye in rather than shrinking
+ * the building.
+ */
+export function subjectBounds(exploded: boolean): THREE.Box3 {
+  const building = getBuilding();
+  const roof = roofSpec(building);
+  // The eave square plus the outward sweep of the đầu đao.
+  const half = roof.eaveHalf + 0.75;
+  let top = roof.ridgeY + roof.ornamentHeight;
+
+  if (exploded) {
+    const tops = partBaseTops();
+    for (const id of Object.keys(tops) as PartId[]) {
+      top = Math.max(top, tops[id] + PARTS[id].explodeOffset[1]);
+    }
+  }
+
+  return new THREE.Box3(
+    new THREE.Vector3(-half, 0, -half),
+    new THREE.Vector3(half, top, half),
+  );
+}
+
+export function boxCorners(box: THREE.Box3): THREE.Vector3[] {
   const { min, max } = box;
   const corners: THREE.Vector3[] = [];
   for (const x of [min.x, max.x]) {
@@ -39,35 +77,49 @@ function boxCorners(box: THREE.Box3): THREE.Vector3[] {
 }
 
 /**
- * A camera placement that frames the full building for a given viewport
- * aspect, including the đầu đao tips and, when exploded, the raised roof.
+ * A camera placement that makes the pagoda the hero for a given viewport
+ * aspect.
  *
- * The camera sits along `VIEW_DIRECTION` from the box centre. Its distance is
- * the smallest one that keeps every box corner within NDC ±`FRAME_MARGIN` on
- * both axes, so a tall exploded stack and a wide portrait view both fit.
+ * The camera sits on the stair side at three-quarters, at a low eye height,
+ * and the distance is chosen so the pagoda fills `HERO_HEIGHT_FRACTION` of the
+ * frame height (or fits fully when exploded). On a landscape frame the target
+ * is pushed left so the pagoda lands on the right third and the stair leads in
+ * from the lower left; on a portrait frame the pagoda is centred so it never
+ * clips. The subject's corners always stay within NDC ±0.95 on both axes.
  */
 export function frameFor(aspect: number, exploded: boolean): Framing {
-  const box = buildingBounds(exploded);
-  const target = box.getCenter(new THREE.Vector3());
-
-  const dir = new THREE.Vector3(...VIEW_DIRECTION).normalize();
-  const worldUp = new THREE.Vector3(0, 1, 0);
-  const right = new THREE.Vector3().crossVectors(worldUp, dir).normalize();
-  const up = new THREE.Vector3().crossVectors(dir, right).normalize();
+  const box = subjectBounds(exploded);
+  const center = box.getCenter(new THREE.Vector3());
+  const height = box.max.y - box.min.y;
+  const width = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
 
   const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
-  const tanH = tanV * Math.max(aspect, 1e-3);
+  const safeAspect = Math.max(aspect, 1e-3);
+  const tanH = tanV * safeAspect;
 
-  let distance = 0;
-  for (const corner of boxCorners(box)) {
-    const rel = corner.sub(target);
-    const along = rel.dot(dir);
-    const needX = Math.abs(rel.dot(right)) / (FRAME_MARGIN * tanH);
-    const needY = Math.abs(rel.dot(up)) / (FRAME_MARGIN * tanV);
-    distance = Math.max(distance, along + Math.max(needX, needY));
-  }
+  const fraction = exploded ? HERO_EXPLODED_FRACTION : HERO_HEIGHT_FRACTION;
+  const distanceForHeight = height / (2 * fraction * tanV);
+  const distanceForWidth = width / (2 * FRAME_MARGIN * tanH);
+  // The box has depth, so its near corners project a little larger than the
+  // flat height/width estimate; this safety factor keeps every corner in frame.
+  const distance = Math.max(distanceForHeight, distanceForWidth) * 1.07;
 
-  const position = target.clone().addScaledVector(dir, distance);
+  // Push the target left (world -right) so the pagoda sits on the right third.
+  const bias = safeAspect >= 1 ? HERO_RIGHT_BIAS : 0;
+  const halfWidth = distance * tanH;
+  const shift = bias * halfWidth;
+  // Camera right for a view from (+x, -z) toward the origin is (-x, -z)/√2,
+  // so moving the target along +x,+z pushes the subject to screen-right.
+  const target = center.clone();
+  target.x += shift * Math.SQRT1_2;
+  target.z += shift * Math.SQRT1_2;
+
+  const position = new THREE.Vector3(
+    target.x + VIEW_DIRECTION_XZ.x * distance,
+    target.y + HERO_EYE_RISE,
+    target.z + VIEW_DIRECTION_XZ.y * distance,
+  );
+
   return {
     position: [position.x, position.y, position.z],
     target: [target.x, target.y, target.z],

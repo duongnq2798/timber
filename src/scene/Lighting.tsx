@@ -8,11 +8,11 @@ import {
   Environment,
   Lightformer,
   RandomizedLight,
-  Sky,
 } from "@react-three/drei";
 import { useView } from "@/lib/store";
 import { getEra } from "@/lib/timeline";
 import { PALETTE, SCENE } from "@/lib/theme";
+import { SkyDome } from "./SkyDome";
 
 export type LightingPreset = "day" | "dusk" | "night";
 
@@ -60,13 +60,6 @@ export function resolveLighting(
   return era.scene.lighting === "dusk" ? "dusk" : "day";
 }
 
-type SkyParams = {
-  turbidity: number;
-  rayleigh: number;
-  mieCoefficient: number;
-  mieDirectionalG: number;
-};
-
 type Preset = {
   sunColor: string;
   sunIntensity: number;
@@ -79,7 +72,8 @@ type Preset = {
   fogColor: string;
   fogNear: number;
   fogFar: number;
-  sky: SkyParams;
+  skyHorizon: string;
+  skyZenith: string;
   shadowColor: string;
   shadowOpacity: number;
   keyColor: string;
@@ -91,60 +85,54 @@ type Preset = {
 };
 
 /**
- * Three lighting presets share one rig: a warm key, a cool sky fill and a warm
- * ground bounce. Only the values change between eras; the components stay put
- * so the crossfade in `useFrame` never remounts the scene.
+ * Three lighting presets share one rig: a warm golden key, a cool sky fill and
+ * a warm ground bounce. Only the values change between eras; the components
+ * stay put so the crossfade in `useFrame` never remounts the scene.
  */
 const PRESETS: Record<LightingPreset, Preset> = {
   day: {
     sunColor: SCENE.sunMorning,
-    sunIntensity: 3.0,
-    sunPosition: sunVector(200),
+    sunIntensity: 4.2,
+    // Behind the pagoda from the hero camera: the low sun rims the đầu đao
+    // and drops a warm glow into the sky above the roof.
+    sunPosition: sunVector(258),
     ambientColor: SCENE.shadowTint,
-    ambientIntensity: 0.35,
-    hemisphereSky: SCENE.shadowTint,
-    hemisphereGround: PALETTE.bank,
-    hemisphereIntensity: 0.55,
+    ambientIntensity: 0.4,
+    hemisphereSky: SCENE.skyZenith,
+    hemisphereGround: "#C9A46A",
+    hemisphereIntensity: 0.85,
     fogColor: SCENE.hazeWarm,
-    fogNear: 26,
-    fogFar: 78,
-    sky: {
-      turbidity: 9,
-      rayleigh: 2.4,
-      mieCoefficient: 0.02,
-      mieDirectionalG: 0.9,
-    },
+    fogNear: 35,
+    fogFar: 110,
+    skyHorizon: SCENE.skyHorizon,
+    skyZenith: SCENE.skyZenith,
     shadowColor: SCENE.shadowTint,
-    shadowOpacity: 0.62,
+    shadowOpacity: 0.55,
     keyColor: SCENE.sunMorning,
-    keyIntensity: 3.2,
-    fillColor: "#BCD4D8",
-    fillIntensity: 0.8,
-    groundColor: SCENE.hazeWarm,
-    groundIntensity: 0.5,
+    keyIntensity: 4.0,
+    fillColor: SCENE.skyZenith,
+    fillIntensity: 1.25,
+    groundColor: "#D9B98A",
+    groundIntensity: 0.6,
   },
   dusk: {
     sunColor: SCENE.sunDusk,
-    sunIntensity: 2.4,
+    sunIntensity: 3.0,
     sunPosition: sunVector(250, 8),
-    ambientColor: "#3E4A55",
-    ambientIntensity: 0.4,
+    ambientColor: "#4A5560",
+    ambientIntensity: 0.35,
     hemisphereSky: "#6E7A86",
     hemisphereGround: PALETTE.earthDeep,
-    hemisphereIntensity: 0.5,
+    hemisphereIntensity: 0.55,
     fogColor: "#C99B72",
-    fogNear: 22,
-    fogFar: 70,
-    sky: {
-      turbidity: 14,
-      rayleigh: 3,
-      mieCoefficient: 0.03,
-      mieDirectionalG: 0.95,
-    },
+    fogNear: 28,
+    fogFar: 95,
+    skyHorizon: "#F0B87A",
+    skyZenith: "#7E8FA6",
     shadowColor: "#3A4450",
     shadowOpacity: 0.55,
     keyColor: SCENE.sunDusk,
-    keyIntensity: 2.8,
+    keyIntensity: 3.0,
     fillColor: "#7A8EA6",
     fillIntensity: 0.9,
     groundColor: PALETTE.earth,
@@ -152,28 +140,24 @@ const PRESETS: Record<LightingPreset, Preset> = {
   },
   night: {
     sunColor: "#AFC3D8",
-    sunIntensity: 0.5,
+    sunIntensity: 0.6,
     sunPosition: sunVector(120, 38),
     ambientColor: "#2A3540",
-    ambientIntensity: 0.22,
+    ambientIntensity: 0.25,
     hemisphereSky: "#26323E",
     hemisphereGround: "#141A1C",
-    hemisphereIntensity: 0.3,
+    hemisphereIntensity: 0.35,
     fogColor: "#1B232B",
-    fogNear: 18,
-    fogFar: 60,
-    sky: {
-      turbidity: 2,
-      rayleigh: 0.6,
-      mieCoefficient: 0.005,
-      mieDirectionalG: 0.6,
-    },
+    fogNear: 24,
+    fogFar: 90,
+    skyHorizon: "#26323E",
+    skyZenith: "#101A26",
     shadowColor: "#101820",
     shadowOpacity: 0.5,
     keyColor: "#8FA6C0",
-    keyIntensity: 0.8,
+    keyIntensity: 0.9,
     fillColor: "#2E4256",
-    fillIntensity: 0.6,
+    fillIntensity: 0.7,
     groundColor: "#26323A",
     groundIntensity: 0.4,
   },
@@ -297,7 +281,7 @@ export function Lighting(): JSX.Element {
       <directionalLight
         ref={sun}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-14}
         shadow-camera-right={14}
         shadow-camera-top={18}
@@ -335,26 +319,24 @@ export function Lighting(): JSX.Element {
         />
       </Environment>
 
-      {/* Hazy morning sky that the warm fog blends the distance into. */}
-      <Sky
-        distance={4500}
+      {/* Warm-horizon / cool-zenith sky with a soft sun glow. */}
+      <SkyDome
         sunPosition={settings.sunPosition}
-        turbidity={settings.sky.turbidity}
-        rayleigh={settings.sky.rayleigh}
-        mieCoefficient={settings.sky.mieCoefficient}
-        mieDirectionalG={settings.sky.mieDirectionalG}
+        horizon={settings.skyHorizon}
+        zenith={settings.skyZenith}
+        sunColor={settings.sunColor}
       />
-      <fog ref={fog} attach="fog" args={[SCENE.hazeWarm, 26, 78]} />
+      <fog ref={fog} attach="fog" args={[SCENE.hazeWarm, 35, 110]} />
 
-      {/* Soft contact shadows accumulated once per lighting preset. */}
+      {/* Soft contact shadows accumulated once per lighting preset, then frozen. */}
       <AccumulativeShadows
         key={preset}
         temporal
-        frames={60}
+        frames={40}
         alphaTest={0.85}
         opacity={settings.shadowOpacity}
         scale={50}
-        resolution={1024}
+        resolution={512}
         color={settings.shadowColor}
         position={[0, 0.02, 0]}
       >
@@ -365,7 +347,7 @@ export function Lighting(): JSX.Element {
           intensity={1}
           position={settings.sunPosition}
           bias={0.001}
-          mapSize={512}
+          mapSize={256}
         />
       </AccumulativeShadows>
     </>

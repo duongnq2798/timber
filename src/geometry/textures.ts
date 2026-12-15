@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SCENE } from "@/lib/theme";
 
 /**
  * Procedural material textures for the "Nắng sớm" visual direction.
@@ -131,6 +132,52 @@ export function woodGrain(seed: number): THREE.DataTexture {
       data[offset] = clampByte(value);
       data[offset + 1] = clampByte(value * 0.95);
       data[offset + 2] = clampByte(value * 0.84);
+      data[offset + 3] = 255;
+    }
+  }
+  return makeTexture(data, THREE.SRGBColorSpace);
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const value = hex.replace(/^#/, "");
+  return [
+    Number.parseInt(value.slice(0, 2), 16),
+    Number.parseInt(value.slice(2, 4), 16),
+    Number.parseInt(value.slice(4, 6), 16),
+  ];
+}
+
+/**
+ * Warm yellow-green lawn cover, varying between `SCENE.lawnDeep` and
+ * `SCENE.lawnLight` with broad patches, a medium mottle and a fine grain.
+ * Used as the ground's colour map, so the ground reads as living grass that
+ * fades into the warm haze rather than a flat fill.
+ */
+export function lawnCover(seed: number): THREE.DataTexture {
+  const size = TEXTURE_SIZE;
+  const broad = fbm(size, seed);
+  const patch = valueNoise(size, 16, seed + 5);
+  const fine = valueNoise(size, 64, seed + 9);
+  const deep = hexToRgb(SCENE.lawnDeep);
+  const light = hexToRgb(SCENE.lawnLight);
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const index = y * size + x;
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          0.5 +
+            (broad[index] - 0.5) * 1.1 +
+            (patch[index] - 0.5) * 0.5 +
+            (fine[index] - 0.5) * 0.12,
+        ),
+      );
+      const offset = index * 4;
+      data[offset] = clampByte(deep[0] + (light[0] - deep[0]) * t);
+      data[offset + 1] = clampByte(deep[1] + (light[1] - deep[1]) * t);
+      data[offset + 2] = clampByte(deep[2] + (light[2] - deep[2]) * t);
       data[offset + 3] = 255;
     }
   }

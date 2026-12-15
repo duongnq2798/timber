@@ -3,6 +3,7 @@ import type * as THREE from "three";
 import {
   TEXTURE_SIZE,
   brickPattern,
+  lawnCover,
   mossMask,
   normalFromHeightMap,
   stoneNoise,
@@ -27,6 +28,7 @@ const generators: { name: string; make: (seed: number) => THREE.DataTexture }[] 
     { name: "brickPattern", make: brickPattern },
     { name: "tileNormal", make: tileNormal },
     { name: "mossMask", make: mossMask },
+    { name: "lawnCover", make: lawnCover },
   ];
 
 describe("procedural textures", () => {
@@ -119,6 +121,17 @@ describe("procedural textures", () => {
     }
     expect(min).toBeLessThan(40);
     expect(max).toBeGreaterThan(210);
+  });
+
+  it("keeps the lawn between the two warm greens", () => {
+    const data = bytes(lawnCover(17));
+    // Every pixel is a green with more green than red and more red than blue.
+    for (let i = 0; i < data.length; i += 4 * 53) {
+      expect(data[i + 1]).toBeGreaterThan(data[i]);
+      expect(data[i]).toBeGreaterThan(data[i + 2]);
+      expect(data[i]).toBeGreaterThanOrEqual(0x8f - 1);
+      expect(data[i + 1]).toBeLessThanOrEqual(0xbf + 1);
+    }
   });
 
   it("derives a normal map from an existing height map", () => {

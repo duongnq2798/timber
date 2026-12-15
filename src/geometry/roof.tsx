@@ -6,74 +6,55 @@ import * as THREE from "three";
 import { getBuilding } from "@/lib/data/load";
 import { material } from "./materials";
 import {
+  TILE_RADIUS,
   dauDaoSpec,
-  eaveLift,
+  fasciaLayout,
+  pointOnFace,
+  rafterLayout,
+  roofFaces,
+  roofNoseLayout,
   roofSpec,
+  roofTileLayout,
+  type FasciaPlacement,
+  type RafterPlacement,
+  type RoofFace,
   type RoofSpec,
+  type TilePlacement,
 } from "./roofCurve";
 
 const SEGMENTS_ALONG = 24;
 const SEGMENTS_SLOPE = 6;
-const TILE_ROWS_PER_FACE = 15;
-const TILE_RADIUS = 0.07;
 
-type RoofFace = {
-  /** Eave edge, u = -1 end. */
-  eaveStart: THREE.Vector3;
-  /** Eave edge, u = +1 end. */
-  eaveEnd: THREE.Vector3;
-  /** Ridge edge, u = -1 end (collapses to a point on the side faces). */
-  ridgeStart: THREE.Vector3;
-  /** Ridge edge, u = +1 end. */
-  ridgeEnd: THREE.Vector3;
+type Transform = {
+  position: [number, number, number];
+  quaternion: [number, number, number, number];
+  scale: [number, number, number];
 };
 
-/** The four hip faces, wound so their vertex normals point outwards. */
-function roofFaces(spec: RoofSpec): RoofFace[] {
-  const { eaveY, eaveHalf: h, ridgeY, ridgeHalf: r } = spec;
-  return [
-    // front (+z)
-    {
-      eaveStart: new THREE.Vector3(-h, eaveY, h),
-      eaveEnd: new THREE.Vector3(h, eaveY, h),
-      ridgeStart: new THREE.Vector3(-r, ridgeY, 0),
-      ridgeEnd: new THREE.Vector3(r, ridgeY, 0),
-    },
-    // back (-z)
-    {
-      eaveStart: new THREE.Vector3(h, eaveY, -h),
-      eaveEnd: new THREE.Vector3(-h, eaveY, -h),
-      ridgeStart: new THREE.Vector3(r, ridgeY, 0),
-      ridgeEnd: new THREE.Vector3(-r, ridgeY, 0),
-    },
-    // right (+x)
-    {
-      eaveStart: new THREE.Vector3(h, eaveY, h),
-      eaveEnd: new THREE.Vector3(h, eaveY, -h),
-      ridgeStart: new THREE.Vector3(r, ridgeY, 0),
-      ridgeEnd: new THREE.Vector3(r, ridgeY, 0),
-    },
-    // left (-x)
-    {
-      eaveStart: new THREE.Vector3(-h, eaveY, -h),
-      eaveEnd: new THREE.Vector3(-h, eaveY, h),
-      ridgeStart: new THREE.Vector3(-r, ridgeY, 0),
-      ridgeEnd: new THREE.Vector3(-r, ridgeY, 0),
-    },
-  ];
-}
-
-function pointOnFace(
-  face: RoofFace,
-  s: number,
-  t: number,
-  cornerLift: number,
-): THREE.Vector3 {
-  const u = -1 + 2 * s;
-  const eave = face.eaveStart.clone().lerp(face.eaveEnd, s);
-  eave.y += eaveLift(u, cornerLift);
-  const ridge = face.ridgeStart.clone().lerp(face.ridgeEnd, s);
-  return eave.lerp(ridge, t);
+/** Fill an InstancedMesh from a pure layout, keeping the layout's order. */
+function fillInstances(
+  mesh: THREE.InstancedMesh,
+  placements: Transform[],
+  offset: (placement: Transform) => [number, number, number] = () => [0, 0, 0],
+): void {
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const quaternion = new THREE.Quaternion();
+  const scale = new THREE.Vector3();
+  placements.forEach((placement, index) => {
+    position.set(...placement.position);
+    quaternion.set(...placement.quaternion);
+    scale.set(...placement.scale);
+    const local = offset(placement);
+    if (local[0] !== 0 || local[1] !== 0 || local[2] !== 0) {
+      position.add(
+        new THREE.Vector3(...local).applyQuaternion(quaternion),
+      );
+    }
+    matrix.compose(position, quaternion, scale);
+    mesh.setMatrixAt(index, matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
 }
 
 /**
@@ -124,94 +105,112 @@ function buildRoofSurface(spec: RoofSpec, yOffset: number): THREE.BufferGeometry
   return geometry;
 }
 
-/**
- * Ridged courses of terracotta ngói mũi hài tiles laid down each roof face,
- * each closed by a rounded nose at the eave. The courses follow the same
- * eave lift and slope as the roof surface, so they track the roof curve.
- */
-function buildTileRows(spec: RoofSpec): THREE.Group {
-  const geometry = new THREE.CylinderGeometry(
+/** Half-round ngói mũi hài tile body, one unit long up the slope. */
+function buildTileGeometry(): THREE.CylinderGeometry {
+  return new THREE.CylinderGeometry(
     TILE_RADIUS,
     TILE_RADIUS,
     1,
-    8,
+    7,
     1,
     false,
     0,
     Math.PI,
   );
-  const count = roofFaces(spec).length * TILE_ROWS_PER_FACE;
+}
+
+/**
+ * The eave-course noses: a small ball caps the lower end of every first-row
+ * tile, the "mũi hài" that names the tile.
+ */
+function buildNoseInstances(
+  spec: RoofSpec,
+  materialRef: THREE.Material,
+): THREE.InstancedMesh {
+  const noses = roofNoseLayout(spec);
+  const geometry = new THREE.SphereGeometry(TILE_RADIUS * 1.06, 7, 5);
+  const mesh = new THREE.InstancedMesh(geometry, materialRef, noses.length);
+  fillInstances(mesh, noses, (placement) => [
+    0,
+    -placement.scale[1] / 2 + TILE_RADIUS * 0.15,
+    0,
+  ]);
+  mesh.castShadow = true;
+  mesh.name = "tileNoses";
+  mesh.userData.assembly = { stage: "roofTiles", ordered: true };
+  return mesh;
+}
+
+/**
+ * Individual tiles as instanced rows laid eave to ridge, plus the rounded
+ * noses on the eave course. Both keep the layout order so V5c can reveal them
+ * by raising `count`.
+ */
+function buildTileRows(spec: RoofSpec): THREE.Group {
   const terracotta = material("terracotta");
-  const courses = new THREE.InstancedMesh(geometry, terracotta, count);
-  const noses = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(TILE_RADIUS * 1.05, 8, 6),
+  const tiles = roofTileLayout(spec);
+  const courses = new THREE.InstancedMesh(
+    buildTileGeometry(),
     terracotta,
-    count,
+    tiles.length,
   );
-
-  const matrix = new THREE.Matrix4();
-  const basis = new THREE.Matrix4();
-  const quaternion = new THREE.Quaternion();
-  const scale = new THREE.Vector3(1, 1, 1);
-  let index = 0;
-
-  for (const face of roofFaces(spec)) {
-    const eaveDir = face.eaveEnd.clone().sub(face.eaveStart).normalize();
-    for (let k = 0; k < TILE_ROWS_PER_FACE; k += 1) {
-      const s = (k + 0.5) / TILE_ROWS_PER_FACE;
-      const eave = pointOnFace(face, s, 0, spec.cornerLift);
-      const ridge = pointOnFace(face, s, 1, spec.cornerLift);
-      const slope = ridge.clone().sub(eave);
-      const length = slope.length();
-      const slopeDir = slope.clone().normalize();
-      // The half-cylinder bulges toward its local +x, so aim that outwards.
-      const outward = new THREE.Vector3()
-        .crossVectors(eaveDir, slopeDir)
-        .normalize();
-      const tangent = new THREE.Vector3()
-        .crossVectors(outward, slopeDir)
-        .normalize();
-      basis.makeBasis(outward, slopeDir, tangent);
-      quaternion.setFromRotationMatrix(basis);
-
-      const position = eave.clone().add(ridge).multiplyScalar(0.5);
-      position.addScaledVector(outward, TILE_RADIUS * 0.55);
-      scale.set(1, length, 1);
-      matrix.compose(position, quaternion, scale);
-      courses.setMatrixAt(index, matrix);
-
-      // A slightly elongated ball caps the eave end of each course: the
-      // rounded "nose" that gives ngói mũi hài its name.
-      const nose = eave.clone().addScaledVector(outward, TILE_RADIUS * 0.55);
-      nose.addScaledVector(slopeDir, -TILE_RADIUS * 0.1);
-      scale.set(1, 1.45, 1);
-      matrix.compose(nose, quaternion, scale);
-      noses.setMatrixAt(index, matrix);
-
-      index += 1;
-    }
-  }
-
-  courses.instanceMatrix.needsUpdate = true;
-  noses.instanceMatrix.needsUpdate = true;
+  fillInstances(courses, tiles);
   courses.castShadow = true;
   courses.receiveShadow = true;
-  noses.castShadow = true;
+  courses.name = "tileCourses";
+  courses.userData.assembly = { stage: "roofTiles", ordered: true };
 
   const group = new THREE.Group();
   group.name = "tileCourses";
-  group.add(courses, noses);
+  group.add(courses, buildNoseInstances(spec, terracotta));
   return group;
 }
 
-/** The rafter frame and the ridge beam. */
+/**
+ * Visible rafter tails (rui) under the eaves. They are one instanced mesh so
+ * the extra detail costs a single draw call.
+ */
+function buildRafters(spec: RoofSpec): THREE.InstancedMesh {
+  const rafters: RafterPlacement[] = rafterLayout(spec);
+  const mesh = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.06, 1, 0.09),
+    material("limWood"),
+    rafters.length,
+  );
+  fillInstances(mesh, rafters);
+  mesh.castShadow = true;
+  mesh.name = "rafters";
+  mesh.userData.assembly = { stage: "roofFrame", ordered: true };
+  return mesh;
+}
+
+/** Fascia boards closing the eave edge, following the upswept curve. */
+function buildFascia(spec: RoofSpec): THREE.InstancedMesh {
+  const fascia: FasciaPlacement[] = fasciaLayout(spec);
+  const mesh = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 0.12, 0.05),
+    material("limWood"),
+    fascia.length,
+  );
+  fillInstances(mesh, fascia);
+  mesh.castShadow = true;
+  mesh.name = "fascia";
+  mesh.userData.assembly = { stage: "roofFrame", ordered: true };
+  return mesh;
+}
+
+/** The rafter frame, fascia boards and the ridge beam. */
 export function RoofFrame() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
   const surface = useMemo(() => buildRoofSurface(spec, 0), [spec]);
+  const rafters = useMemo(() => buildRafters(spec), [spec]);
+  const fascia = useMemo(() => buildFascia(spec), [spec]);
 
   return (
     <group name="roofFrame">
       <mesh geometry={surface} material={material("limWood")} castShadow receiveShadow />
+      <primitive object={rafters} />
+      <primitive object={fascia} />
       <mesh
         position={[0, spec.ridgeY, 0]}
         material={material("limWood")}
@@ -243,13 +242,13 @@ const UP = new THREE.Vector3(0, 1, 0);
 /**
  * Four upswept corner pieces (đầu đao). Each is a tapered sweep that grows out
  * of its hip end, continues the hip direction and curls up, terracotta with a
- * red-lacquer tip.
+ * gold tip.
  */
 export function DauDao() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
   const pieces = useMemo(() => dauDaoSpec(spec), [spec]);
   const terracotta = material("terracotta");
-  const redLacquer = material("redLacquer");
+  const gold = material("gold");
 
   return (
     <group name="dauDao">
@@ -272,7 +271,7 @@ export function DauDao() {
                 key={i}
                 position={[mid.x, mid.y, mid.z]}
                 quaternion={quaternion}
-                material={tip ? redLacquer : terracotta}
+                material={tip ? gold : terracotta}
                 castShadow
               >
                 <cylinderGeometry
@@ -283,7 +282,7 @@ export function DauDao() {
           })}
           <mesh
             position={piece.tip}
-            material={redLacquer}
+            material={gold}
             castShadow
           >
             <sphereGeometry args={[piece.radii[piece.radii.length - 1], 8, 6]} />
@@ -293,3 +292,5 @@ export function DauDao() {
     </group>
   );
 }
+
+export type { RoofFace, TilePlacement };

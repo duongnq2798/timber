@@ -34,6 +34,14 @@ export function FloorFrame() {
     { position: [-half + beam / 2, beamY, 0], size: [beam, beamHeight, side] },
   ];
 
+  // Closely spaced joists under the deck, visible between the frame beams.
+  const joistCount = 7;
+  const joistY = topY - thickness - 0.06;
+  const joists = Array.from({ length: joistCount }, (_, index) => {
+    const z = -half + ((index + 0.5) * side) / joistCount;
+    return { position: [0, joistY, z] as [number, number, number], size: [side, 0.1, 0.06] as [number, number, number] };
+  });
+
   return (
     <group name="floorFrame">
       <mesh position={[0, topY - thickness / 2, 0]} material={limWood}>
@@ -41,6 +49,11 @@ export function FloorFrame() {
       </mesh>
       {beams.map(({ position, size }) => (
         <mesh key={position.join(",")} position={position} material={limWood}>
+          <boxGeometry args={size} />
+        </mesh>
+      ))}
+      {joists.map(({ position, size }) => (
+        <mesh key={`joist-${position[2]}`} position={position} material={limWood}>
           <boxGeometry args={size} />
         </mesh>
       ))}

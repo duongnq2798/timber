@@ -1,9 +1,12 @@
 import * as THREE from "three";
 import {
   brickPattern,
+  lacquerGrain,
   mossMask,
   normalFromHeightMap,
+  stoneMasonry,
   stoneNoise,
+  tileAlbedo,
   tileNormal,
   woodGrain,
 } from "./textures";
@@ -12,6 +15,7 @@ export type MaterialId =
   | "stone"
   | "limWood"
   | "redLacquer"
+  | "gold"
   | "terracotta"
   | "glazedGreenBrick"
   | "brick"
@@ -25,22 +29,27 @@ type MaterialSpec = {
 };
 
 /**
- * Base colours retuned to the "Nắng sớm" colour script. The texture maps are
- * neutral or brightness-only where possible so these hues stay in charge.
+ * Base colours retuned to the "Đêm rằm" colour script: warm red lacquer and
+ * gold against a deep indigo night. The texture maps are neutral or
+ * brightness-only where possible so these hues stay in charge.
  */
 const SPECS: Record<MaterialId, MaterialSpec> = {
-  // Pale, cool limestone for the pillar, copings and stair nosings.
-  stone: { color: "#D0CDC2", roughness: 0.85 },
-  limWood: { color: "#7A4B2A", roughness: 0.78 },
+  // Dressed limestone for the pillar, copings and stair nosings.
+  stone: { color: "#8E8A80", roughness: 0.85 },
+  // Aged timber: dark enough to sit under the lanterns without going black.
+  limWood: { color: "#5C3A26", roughness: 0.74 },
   // Rich, saturated lacquer: the warm note the cool jade and greens sit against.
-  redLacquer: { color: "#A62A1C", roughness: 0.42 },
-  terracotta: { color: "#BC5A2E", roughness: 0.8 },
-  glazedGreenBrick: { color: "#3E7A52", roughness: 0.55 },
-  brick: { color: "#93472F", roughness: 0.88 },
-  // Weathered, lime-washed brick for the outdoor stair and pond bank: a pale
-  // warm beige, so the mass reads light against the water instead of heavy.
-  plasteredBrick: { color: "#C2AB88", roughness: 0.95 },
-  water: { color: "#3E7A6C", roughness: 0.15, metalness: 0.1 },
+  redLacquer: { color: "#9E2B25", roughness: 0.4 },
+  // Gilded accents: beam trim and the ridge ornament.
+  gold: { color: "#D4A24C", roughness: 0.32, metalness: 0.8 },
+  // Old fired-clay tiles; must read warm under lantern light.
+  terracotta: { color: "#5A2E22", roughness: 0.78 },
+  glazedGreenBrick: { color: "#2E5446", roughness: 0.55 },
+  brick: { color: "#4A2A20", roughness: 0.88 },
+  // Weathered, lime-washed brick for the outdoor stair and pond bank: a warm
+  // grey that still reads against the dark water instead of glowing.
+  plasteredBrick: { color: "#6B6154", roughness: 0.95 },
+  water: { color: "#07121A", roughness: 0.15, metalness: 0.1 },
 };
 
 /** One fixed seed per texture, so the scene looks the same on every load. */
@@ -48,14 +57,16 @@ const SEEDS = {
   wood: 101,
   stone: 211,
   stoneGrain: 223,
+  stoneMasonry: 241,
   brick: 307,
   tile: 401,
+  tileAlbedo: 419,
   moss: 509,
-  lacquerWear: 601,
+  lacquerGrain: 607,
   lacquerRough: 613,
 } as const;
 
-const MOSS_COLOR = new THREE.Color("#6E7A45");
+const MOSS_COLOR = new THREE.Color("#4F5A3A");
 /** World-space height (metres) of the damp band at the waterline. */
 const MOSS_LINE = 0.55;
 const MOSS_FADE = 0.35;
@@ -88,7 +99,7 @@ function createLimWood(): THREE.MeshStandardMaterial {
  * pillar foot, the coping, the stair) instead of following per-part UVs.
  */
 function createStone(): THREE.MeshStandardMaterial {
-  const variation = stoneNoise(SEEDS.stone);
+  const variation = stoneMasonry(SEEDS.stoneMasonry);
   const grain = stoneNoise(SEEDS.stoneGrain);
   const moss = mossMask(SEEDS.moss);
   const material = new THREE.MeshStandardMaterial({
@@ -156,28 +167,46 @@ diffuseColor.rgb = mix(
 
 /** Red lacquer with a clearcoat and a faint, uneven wear in the sheen. */
 function createRedLacquer(): THREE.MeshPhysicalMaterial {
-  const wear = stoneNoise(SEEDS.lacquerWear);
+  const grain = lacquerGrain(SEEDS.lacquerGrain);
+  const grainNormal = normalFromHeightMap(grain, 4);
   const sheen = stoneNoise(SEEDS.lacquerRough);
   return new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(SPECS.redLacquer.color),
-    roughness: 0.4,
+    roughness: 0.38,
     metalness: 0,
-    clearcoat: 0.75,
-    clearcoatRoughness: 0.22,
-    envMapIntensity: 1.1,
-    map: wear,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 1.15,
+    map: grain,
+    normalMap: grainNormal,
+    normalScale: new THREE.Vector2(0.35, 0.35),
     roughnessMap: sheen,
+  });
+}
+
+/** Warm gilded brass for the beam trim and the ridge ornament. */
+function createGold(): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(SPECS.gold.color),
+    roughness: SPECS.gold.roughness,
+    metalness: SPECS.gold.metalness,
+    // A whisper of self-light keeps the gold legible in the indigo shadows.
+    emissive: new THREE.Color("#3A2606"),
+    emissiveIntensity: 0.55,
+    envMapIntensity: 1.4,
   });
 }
 
 function createTerracotta(): THREE.MeshStandardMaterial {
   const normal = tileNormal(SEEDS.tile);
+  const albedo = tileAlbedo(SEEDS.tileAlbedo);
   // The roof surface spans one UV unit per face while the tile courses are
   // fifteen rows wide, so repeat the eight-ridge pattern twice to line up.
   normal.repeat.set(2, 1);
   return new THREE.MeshStandardMaterial({
     color: new THREE.Color(SPECS.terracotta.color),
     roughness: SPECS.terracotta.roughness,
+    map: albedo,
     normalMap: normal,
     normalScale: new THREE.Vector2(0.7, 0.7),
   });
@@ -204,6 +233,8 @@ function create(id: MaterialId): THREE.MeshStandardMaterial {
       return createStone();
     case "redLacquer":
       return createRedLacquer();
+    case "gold":
+      return createGold();
     case "terracotta":
       return createTerracotta();
     case "brick":

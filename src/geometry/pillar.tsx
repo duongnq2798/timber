@@ -24,7 +24,7 @@ export function pillarSpec(b: Building): PillarSpec {
 }
 
 export function Pillar() {
-  const { radius, blocks } = pillarSpec(getBuilding());
+  const { radius, height, blocks } = pillarSpec(getBuilding());
   const stone = material("stone");
 
   return (
@@ -43,6 +43,13 @@ export function Pillar() {
       {/* A shallow collar marks the joint between the two stone blocks. */}
       <mesh position={[0, blocks[0]?.y1 ?? 0, 0]} material={stone}>
         <cylinderGeometry args={[radius * 1.03, radius * 1.03, 0.04, 32]} />
+      </mesh>
+      {/* A moulded plinth at the waterline and a capital under the struts. */}
+      <mesh position={[0, 0.12, 0]} material={stone}>
+        <cylinderGeometry args={[radius * 1.16, radius * 1.2, 0.24, 32]} />
+      </mesh>
+      <mesh position={[0, height - 0.1, 0]} material={stone}>
+        <cylinderGeometry args={[radius * 1.14, radius * 1.06, 0.2, 32]} />
       </mesh>
     </group>
   );

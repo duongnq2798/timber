@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
-import { pavilionSpec } from "@/geometry/pavilion";
+import {
+  balusterLayout,
+  bracketLayout,
+  pavilionSpec,
+} from "@/geometry/pavilion";
 
 const building = getBuilding();
 const spec = pavilionSpec(building);
@@ -66,5 +70,51 @@ describe("pavilionSpec", () => {
       expect(Math.abs(z1)).toBe(1.5);
       expect(Math.abs(z2)).toBe(1.5);
     }
+  });
+});
+
+describe("bracketLayout", () => {
+  it("puts one carved bracket at every column head", () => {
+    const brackets = bracketLayout(spec);
+    expect(brackets).toHaveLength(spec.columns.length);
+    expect(brackets).toHaveLength(8);
+  });
+
+  it("points each bracket radially away from the centre", () => {
+    for (const bracket of bracketLayout(spec)) {
+      expect(Math.hypot(...bracket.outward)).toBeCloseTo(1, 6);
+      expect(Number.isFinite(bracket.rotationY)).toBe(true);
+      expect(bracket.position[1]).toBeCloseTo(spec.eaveY - 0.06, 6);
+      // A Y rotation of theta sends local +x to (cos, 0, -sin).
+      expect(Math.cos(bracket.rotationY)).toBeCloseTo(bracket.outward[0], 6);
+      expect(-Math.sin(bracket.rotationY)).toBeCloseTo(bracket.outward[1], 6);
+    }
+  });
+});
+
+describe("balusterLayout", () => {
+  const half = 1.72;
+  const baseY = spec.baseY;
+  const balusters = balusterLayout(building, half, baseY);
+
+  it("replaces the box posts with many turned balusters", () => {
+    expect(balusters.length).toBeGreaterThan(30);
+    expect(balusters.length).toBeGreaterThan(8);
+  });
+
+  it("stands every baluster on the floor at the rail height", () => {
+    for (const baluster of balusters) {
+      expect(baluster.position[1]).toBe(baseY);
+      expect(baluster.scale[1]).toBeCloseTo(0.42, 6);
+    }
+  });
+
+  it("leaves the middle of the entrance side open", () => {
+    const entrance = balusters.filter(
+      (baluster) =>
+        Math.abs(baluster.position[2] + half) < 1e-6 &&
+        Math.abs(baluster.position[0]) < 0.29,
+    );
+    expect(entrance).toHaveLength(0);
   });
 });

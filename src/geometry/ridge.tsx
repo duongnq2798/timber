@@ -68,7 +68,7 @@ export function RidgeOrnament() {
     [ornament],
   );
   const dragon = useMemo(() => buildDragonGeometry(), []);
-  const ornamentMaterial = material("redLacquer");
+  const ornamentMaterial = material("gold");
   const dragonScale: [number, number, number] = [
     ornament.dragonScaleX,
     ornament.dragonScaleY,

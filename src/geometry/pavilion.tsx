@@ -2,6 +2,7 @@
 
 import { useMemo, type JSX } from "react";
 import type {} from "@react-three/fiber";
+import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "@/geometry/materials";
@@ -78,10 +79,93 @@ export function pavilionSpec(b: Building): PavilionSpec {
   return { columns, baseY, eaveY, beams };
 }
 
+export type BracketPlacement = {
+  /** Column head the bracket springs from. */
+  position: [number, number, number];
+  /** Rotation about Y so the arm points away from the pavilion centre. */
+  rotationY: number;
+  /** Direction the bracket reaches, as a unit XZ vector. */
+  outward: [number, number];
+};
+
+/**
+ * Carved bẩy/kẻ brackets, one at every column head, each reaching out under
+ * the eave. The arm points radially away from the centre so the four corners
+ * and four mid-sides all read correctly.
+ */
+export function bracketLayout(spec: PavilionSpec): BracketPlacement[] {
+  return spec.columns.map(({ pos }) => {
+    const [x, z] = pos;
+    const length = Math.hypot(x, z) || 1;
+    const outward: [number, number] = [x / length, z / length];
+    // A Y rotation of theta sends local +x to (cos, 0, -sin).
+    const rotationY = Math.atan2(-outward[1], outward[0]);
+    return {
+      position: [x, spec.eaveY - 0.06, z],
+      rotationY,
+      outward,
+    };
+  });
+}
+
+/**
+ * One carved bracket, drawn as a curved extruded profile: a vertical cheek
+ * against the column that sweeps out and up into a thin arm under the beam.
+ */
+function buildBracketGeometry(): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -0.12);
+  shape.lineTo(0.3, -0.12);
+  shape.quadraticCurveTo(0.4, -0.1, 0.42, 0.02);
+  shape.lineTo(0.44, 0.12);
+  shape.lineTo(0.34, 0.14);
+  shape.quadraticCurveTo(0.3, 0.0, 0.16, -0.02);
+  shape.lineTo(0, -0.02);
+  shape.closePath();
+  return new THREE.ExtrudeGeometry(shape, {
+    depth: 0.09,
+    bevelEnabled: true,
+    bevelSize: 0.006,
+    bevelThickness: 0.006,
+    bevelSegments: 1,
+    curveSegments: 6,
+    steps: 1,
+  });
+}
+
 export function Columns(): JSX.Element {
   const spec = useMemo(() => pavilionSpec(getBuilding()), []);
   const height = spec.eaveY - spec.baseY;
   const redLacquer = material("redLacquer");
+
+  const brackets = useMemo(() => {
+    const geometry = buildBracketGeometry();
+    geometry.translate(0, 0, -0.045);
+    const placements = bracketLayout(spec);
+    const mesh = new THREE.InstancedMesh(
+      geometry,
+      redLacquer,
+      placements.length,
+    );
+    const matrix = new THREE.Matrix4();
+    const quaternion = new THREE.Quaternion();
+    const scale = new THREE.Vector3(1, 1, 1);
+    const position = new THREE.Vector3();
+    placements.forEach((placement, index) => {
+      position.set(...placement.position);
+      quaternion.setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        placement.rotationY,
+      );
+      matrix.compose(position, quaternion, scale);
+      mesh.setMatrixAt(index, matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = true;
+    mesh.name = "brackets";
+    mesh.userData.assembly = { stage: "columns", ordered: true };
+    return mesh;
+  }, [spec, redLacquer]);
 
   return (
     <group name="columns">
@@ -98,6 +182,7 @@ export function Columns(): JSX.Element {
           </mesh>
         );
       })}
+      <primitive object={brackets} />
     </group>
   );
 }
@@ -105,6 +190,7 @@ export function Columns(): JSX.Element {
 export function Beams(): JSX.Element {
   const spec = useMemo(() => pavilionSpec(getBuilding()), []);
   const limWood = material("limWood");
+  const gold = material("gold");
   const beamHeight = 0.16;
   const beamDepth = 0.12;
 
@@ -120,12 +206,28 @@ export function Beams(): JSX.Element {
           (beam.from[1] + beam.to[1]) / 2,
           (beam.from[2] + beam.to[2]) / 2,
         ];
+        // The trim sits proud of the beam's outer face.
+        const outwardX = alongX ? 0 : Math.sign(mid[0]);
+        const outwardZ = alongX ? Math.sign(mid[2]) : 0;
+        const trim: Vec3 = [
+          mid[0] + outwardX * (beamDepth / 2 + 0.004),
+          mid[1] + beamHeight / 2 - 0.028,
+          mid[2] + outwardZ * (beamDepth / 2 + 0.004),
+        ];
         return (
-          <mesh key={index} position={mid} material={limWood} castShadow>
-            <boxGeometry
-              args={alongX ? [length, beamHeight, beamDepth] : [beamDepth, beamHeight, length]}
-            />
-          </mesh>
+          <group key={index}>
+            <mesh position={mid} material={limWood} castShadow>
+              <boxGeometry
+                args={alongX ? [length, beamHeight, beamDepth] : [beamDepth, beamHeight, length]}
+              />
+            </mesh>
+            {/* A thin gold line runs along every beam, catching the lanterns. */}
+            <mesh position={trim} material={gold}>
+              <boxGeometry
+                args={alongX ? [length, 0.018, 0.012] : [0.012, 0.018, length]}
+              />
+            </mesh>
+          </group>
         );
       })}
     </group>
@@ -167,6 +269,94 @@ function LatticePanel({ width, height }: { width: number; height: number }): JSX
   );
 }
 
+export type BalusterPlacement = {
+  position: [number, number, number];
+  /** Horizontal radius scale; corner posts are a little stouter. */
+  scale: [number, number, number];
+  side: number;
+};
+
+/**
+ * Turned balusters around the railing, spaced along each side and skipping the
+ * entrance gap in the middle of the −z side. Corner posts are included and
+ * scaled up slightly. Pure, so the count and rhythm can be unit tested.
+ */
+export function balusterLayout(
+  building: Building,
+  half: number,
+  baseY: number,
+): BalusterPlacement[] {
+  const railHeight = 0.42;
+  const spacing = 0.24;
+  const gap = 0.6;
+  const sides: { from: [number, number]; to: [number, number] }[] = [
+    { from: [-half, -half], to: [half, -half] },
+    { from: [half, -half], to: [half, half] },
+    { from: [half, half], to: [-half, half] },
+    { from: [-half, half], to: [-half, -half] },
+  ];
+
+  const placements: BalusterPlacement[] = [];
+  sides.forEach((side, sideIndex) => {
+    const [x0, z0] = side.from;
+    const [x1, z1] = side.to;
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    const segments: { start: number; end: number }[] =
+      sideIndex === 0
+        ? [
+            { start: 0, end: length / 2 - gap / 2 },
+            { start: length / 2 + gap / 2, end: length },
+          ]
+        : [{ start: 0, end: length }];
+
+    for (const segment of segments) {
+      const span = segment.end - segment.start;
+      const count = Math.max(1, Math.round(span / spacing));
+      for (let index = 0; index < count; index += 1) {
+        const along = segment.start + ((index + 0.5) / count) * span;
+        const t = along / length;
+        placements.push({
+          position: [
+            x0 + (x1 - x0) * t,
+            baseY,
+            z0 + (z1 - z0) * t,
+          ],
+          scale: [1, railHeight, 1],
+          side: sideIndex,
+        });
+      }
+    }
+
+    // A turned corner post at the far end of each side.
+    placements.push({
+      position: [x1, baseY, z1],
+      scale: [1.35, railHeight, 1.35],
+      side: sideIndex,
+    });
+  });
+
+  return placements;
+}
+
+/** Unit-height turned baluster profile: square foot, narrow waist, capital. */
+function buildBalusterGeometry(): THREE.LatheGeometry {
+  const profile: [number, number][] = [
+    [0.03, 0],
+    [0.05, 0.02],
+    [0.045, 0.1],
+    [0.028, 0.32],
+    [0.022, 0.5],
+    [0.03, 0.62],
+    [0.046, 0.72],
+    [0.04, 0.9],
+    [0.055, 1],
+  ];
+  return new THREE.LatheGeometry(
+    profile.map(([radius, y]) => new THREE.Vector2(radius, y)),
+    8,
+  );
+}
+
 function Railing({ half, baseY }: { half: number; baseY: number }): JSX.Element {
   const limWood = material("limWood");
   const railHeight = 0.42;
@@ -180,6 +370,30 @@ function Railing({ half, baseY }: { half: number; baseY: number }): JSX.Element 
     { from: [half, half], to: [-half, half] },
     { from: [-half, half], to: [-half, -half] },
   ];
+
+  const balusters = useMemo(() => {
+    const placements = balusterLayout(getBuilding(), half, baseY);
+    const mesh = new THREE.InstancedMesh(
+      buildBalusterGeometry(),
+      limWood,
+      placements.length,
+    );
+    const matrix = new THREE.Matrix4();
+    const quaternion = new THREE.Quaternion();
+    const position = new THREE.Vector3();
+    const scale = new THREE.Vector3();
+    placements.forEach((placement, index) => {
+      position.set(...placement.position);
+      scale.set(...placement.scale);
+      matrix.compose(position, quaternion, scale);
+      mesh.setMatrixAt(index, matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = true;
+    mesh.name = "balusters";
+    mesh.userData.assembly = { stage: "walls", ordered: true };
+    return mesh;
+  }, [half, baseY, limWood]);
 
   return (
     <group name="railing">
@@ -211,20 +425,7 @@ function Railing({ half, baseY }: { half: number; baseY: number }): JSX.Element 
           </mesh>
         ));
       })}
-      {[
-        [-half, -half],
-        [half, -half],
-        [half, half],
-        [-half, half],
-        [0, -half],
-        [half, 0],
-        [0, half],
-        [-half, 0],
-      ].map(([x, z]) => (
-        <mesh key={`post-${x}-${z}`} position={[x, baseY + railHeight / 2, z]} material={limWood} castShadow>
-          <boxGeometry args={[post * 1.2, railHeight, post * 1.2]} />
-        </mesh>
-      ))}
+      <primitive object={balusters} />
     </group>
   );
 }

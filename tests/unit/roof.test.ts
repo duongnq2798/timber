@@ -2,10 +2,18 @@ import { describe, expect, it } from "vitest";
 import { getBuilding } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import {
+  FASCIA_SEGMENTS_PER_FACE,
+  RAFTERS_PER_FACE,
+  TILES_PER_FACE,
+  TILE_ROWS,
   dauDaoSpec,
   eaveLift,
+  fasciaLayout,
+  rafterLayout,
   ridgeOrnamentSpec,
+  roofNoseLayout,
   roofSpec,
+  roofTileLayout,
 } from "@/geometry/roofCurve";
 
 describe("eaveLift", () => {
@@ -75,6 +83,79 @@ describe("dauDaoSpec", () => {
   it("curls each tip above its base", () => {
     for (const piece of dauDaoSpec(spec)) {
       expect(piece.tip[1]).toBeGreaterThan(piece.base[1]);
+    }
+  });
+});
+
+describe("roofTileLayout", () => {
+  const spec = roofSpec(getBuilding());
+  const tiles = roofTileLayout(spec);
+
+  it("lays individual tiles in rows on all four faces", () => {
+    expect(tiles).toHaveLength(4 * TILE_ROWS * TILES_PER_FACE);
+    // Dense enough to read as individual tiles, not painted courses.
+    expect(TILE_ROWS * TILES_PER_FACE).toBeGreaterThan(200);
+  });
+
+  it("orders the instances eave to ridge, row by row", () => {
+    let previousRow = -1;
+    let previousFace = -1;
+    let previousColumn = -1;
+    for (const tile of tiles) {
+      expect(tile.row).toBeGreaterThanOrEqual(previousRow);
+      if (tile.row !== previousRow) {
+        expect(tile.row).toBe(previousRow + 1);
+        previousRow = tile.row;
+        previousFace = -1;
+        previousColumn = -1;
+      }
+      expect(tile.face).toBeGreaterThanOrEqual(previousFace);
+      if (tile.face === previousFace) {
+        expect(tile.column).toBeGreaterThan(previousColumn);
+      } else {
+        previousFace = tile.face;
+      }
+      previousColumn = tile.column;
+    }
+    expect(previousRow).toBe(TILE_ROWS - 1);
+  });
+
+  it("starts at the eave course and finishes at the ridge", () => {
+    expect(tiles[0].slope).toBeCloseTo(0.5 / TILE_ROWS, 12);
+    expect(tiles[tiles.length - 1].slope).toBeCloseTo(
+      1 - 0.5 / TILE_ROWS,
+      12,
+    );
+    for (const tile of tiles) {
+      expect(tile.position.every(Number.isFinite)).toBe(true);
+      expect(tile.scale[1]).toBeGreaterThan(0);
+    }
+  });
+
+  it("caps the eave course with one rounded nose per tile", () => {
+    const noses = roofNoseLayout(spec);
+    expect(noses).toHaveLength(4 * TILES_PER_FACE);
+    expect(noses.every((nose) => nose.row === 0)).toBe(true);
+  });
+});
+
+describe("roof timber detail", () => {
+  const spec = roofSpec(getBuilding());
+
+  it("instances visible rafters under every eave", () => {
+    const rafters = rafterLayout(spec);
+    expect(rafters).toHaveLength(4 * RAFTERS_PER_FACE);
+    for (const rafter of rafters) {
+      expect(rafter.scale[1]).toBeGreaterThan(0.5);
+      expect(rafter.position.every(Number.isFinite)).toBe(true);
+    }
+  });
+
+  it("follows each curved eave with short fascia segments", () => {
+    const fascia = fasciaLayout(spec);
+    expect(fascia).toHaveLength(4 * FASCIA_SEGMENTS_PER_FACE);
+    for (const segment of fascia) {
+      expect(segment.scale[0]).toBeGreaterThan(0);
     }
   });
 });

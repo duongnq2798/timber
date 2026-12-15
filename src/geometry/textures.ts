@@ -117,6 +117,24 @@ function makeTexture(
  * base colour (#6B4428), so the grain reads without washing the timber out.
  */
 export function woodGrain(seed: number): THREE.DataTexture {
+  return grainTexture(seed, 46, 238, 78);
+}
+
+/**
+ * Finer, darker grain for the lacquer: the same figure as `woodGrain` but with
+ * tighter rings and a deeper trough, so a clearcoat over the red base catches a
+ * subtle sheen instead of reading as flat paint.
+ */
+export function lacquerGrain(seed: number): THREE.DataTexture {
+  return grainTexture(seed, 64, 232, 96);
+}
+
+function grainTexture(
+  seed: number,
+  rings: number,
+  base: number,
+  depth: number,
+): THREE.DataTexture {
   const size = TEXTURE_SIZE;
   const warp = fbm(size, seed);
   const fine = fbm(size, seed + 11);
@@ -125,9 +143,10 @@ export function woodGrain(seed: number): THREE.DataTexture {
     for (let x = 0; x < size; x += 1) {
       const index = y * size + x;
       const along = y / size;
-      const ring = 0.5 + 0.5 * Math.sin((along * 46 + warp[index] * 7) * Math.PI);
+      const ring =
+        0.5 + 0.5 * Math.sin((along * rings + warp[index] * 7) * Math.PI);
       const streak = Math.pow(ring, 3);
-      const value = 238 - streak * 78 + (fine[index] - 0.5) * 22;
+      const value = base - streak * depth + (fine[index] - 0.5) * 22;
       const offset = index * 4;
       data[offset] = clampByte(value);
       data[offset + 1] = clampByte(value * 0.95);
@@ -204,6 +223,76 @@ export function stoneNoise(seed: number): THREE.DataTexture {
       data[offset] = clampByte(value);
       data[offset + 1] = clampByte(value * 0.99);
       data[offset + 2] = clampByte(value * 0.95);
+      data[offset + 3] = 255;
+    }
+  }
+  return makeTexture(data, THREE.SRGBColorSpace);
+}
+
+/**
+ * Cut stone laid in courses: the mottled `stoneNoise` field crossed by darker
+ * mortar joints. Horizontal courses run every eighth of the texture, with
+ * staggered vertical joints, so a plain cylinder or coping reads as blocks of
+ * dressed stone rather than a smooth drum.
+ */
+export function stoneMasonry(seed: number): THREE.DataTexture {
+  const size = TEXTURE_SIZE;
+  const mottle = fbm(size, seed);
+  const grain = valueNoise(size, 64, seed + 7);
+  const course = size / 8;
+  const joint = size / 4;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    const row = Math.floor(y / course);
+    const rowOffset = (row % 2) * (joint / 2);
+    const yWithin = y % course;
+    for (let x = 0; x < size; x += 1) {
+      const index = y * size + x;
+      const xWithin = (x + rowOffset) % joint;
+      const isJoint = yWithin < 3 || xWithin < 2;
+      let value = 224 + (mottle[index] - 0.5) * 44 + (grain[index] - 0.5) * 14;
+      if (isJoint) {
+        value -= 58;
+      }
+      const offset = index * 4;
+      data[offset] = clampByte(value);
+      data[offset + 1] = clampByte(value * 0.99);
+      data[offset + 2] = clampByte(value * 0.95);
+      data[offset + 3] = 255;
+    }
+  }
+  return makeTexture(data, THREE.SRGBColorSpace);
+}
+
+/**
+ * Colour map for the fired-clay roof tiles: a warm clay field, mottled by the
+ * kiln, darkened along every tile edge. The darkening at the UV border makes
+ * each instanced tile read as a separate ngói mũi hài even where the geometry
+ * has no visible joint.
+ */
+export function tileAlbedo(seed: number): THREE.DataTexture {
+  const size = TEXTURE_SIZE;
+  const mottle = fbm(size, seed);
+  const grain = valueNoise(size, 48, seed + 3);
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const index = y * size + x;
+      const u = x / size;
+      const v = y / size;
+      // Distance to the nearest UV edge, normalised to 0..1 in the middle.
+      const edge = Math.min(
+        Math.min(u, 1 - u),
+        Math.min(v, 1 - v),
+      ) * 2;
+      const edgeDarken = Math.pow(Math.max(0, 1 - edge / 0.18), 2);
+      let value =
+        232 + (mottle[index] - 0.5) * 34 + (grain[index] - 0.5) * 14;
+      value -= edgeDarken * 70;
+      const offset = index * 4;
+      data[offset] = clampByte(value);
+      data[offset + 1] = clampByte(value * 0.92);
+      data[offset + 2] = clampByte(value * 0.86);
       data[offset + 3] = 255;
     }
   }

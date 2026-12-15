@@ -3,13 +3,17 @@ import type * as THREE from "three";
 import {
   TEXTURE_SIZE,
   brickPattern,
+  lacquerGrain,
   lawnCover,
   mossMask,
   normalFromHeightMap,
+  stoneMasonry,
   stoneNoise,
+  tileAlbedo,
   tileNormal,
   woodGrain,
 } from "@/geometry/textures";
+import { SCENE } from "@/lib/theme";
 
 function bytes(texture: THREE.DataTexture): Uint8Array {
   return texture.image.data as Uint8Array;
@@ -24,9 +28,12 @@ function pixel(texture: THREE.DataTexture, index: number): number[] {
 const generators: { name: string; make: (seed: number) => THREE.DataTexture }[] =
   [
     { name: "woodGrain", make: woodGrain },
+    { name: "lacquerGrain", make: lacquerGrain },
     { name: "stoneNoise", make: stoneNoise },
+    { name: "stoneMasonry", make: stoneMasonry },
     { name: "brickPattern", make: brickPattern },
     { name: "tileNormal", make: tileNormal },
+    { name: "tileAlbedo", make: tileAlbedo },
     { name: "mossMask", make: mossMask },
     { name: "lawnCover", make: lawnCover },
   ];
@@ -123,15 +130,40 @@ describe("procedural textures", () => {
     expect(max).toBeGreaterThan(210);
   });
 
-  it("keeps the lawn between the two warm greens", () => {
+  it("keeps the lawn between the two scene greens", () => {
+    const parse = (hex: string) => [
+      Number.parseInt(hex.slice(1, 3), 16),
+      Number.parseInt(hex.slice(3, 5), 16),
+      Number.parseInt(hex.slice(5, 7), 16),
+    ];
+    const deep = parse(SCENE.lawnDeep);
+    const light = parse(SCENE.lawnLight);
     const data = bytes(lawnCover(17));
-    // Every pixel is a green with more green than red and more red than blue.
     for (let i = 0; i < data.length; i += 4 * 53) {
+      // Every pixel is a green with more green than red and more red than blue.
       expect(data[i + 1]).toBeGreaterThan(data[i]);
       expect(data[i]).toBeGreaterThan(data[i + 2]);
-      expect(data[i]).toBeGreaterThanOrEqual(0x8f - 1);
-      expect(data[i + 1]).toBeLessThanOrEqual(0xbf + 1);
+      for (let channel = 0; channel < 3; channel += 1) {
+        const low = Math.min(deep[channel], light[channel]) - 2;
+        const high = Math.max(deep[channel], light[channel]) + 2;
+        expect(data[i + channel]).toBeGreaterThanOrEqual(low);
+        expect(data[i + channel]).toBeLessThanOrEqual(high);
+      }
     }
+  });
+
+  it("darkens the tile albedo at the tile edges", () => {
+    const size = TEXTURE_SIZE;
+    const data = bytes(tileAlbedo(21));
+    let edge = 0;
+    let middle = 0;
+    for (let i = 0; i < 64; i += 1) {
+      edge += data[(i * 4 + 0) * 4] + data[(i * 4 + size - 1) * 4];
+      middle +=
+        data[(i * 4 + size / 2) * 4] +
+        data[((size / 2) * size + i * 4) * 4];
+    }
+    expect(edge).toBeLessThan(middle);
   });
 
   it("derives a normal map from an existing height map", () => {

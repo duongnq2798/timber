@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Bilingual } from "@/lib/data/schema";
+import { MAX_QUESTION_LENGTH } from "@/lib/guide";
 import { STRINGS } from "@/lib/i18n/strings";
 import { getFacts } from "@/server/guide/facts";
 import { buildMessages } from "@/server/guide/prompt";
@@ -9,8 +10,6 @@ import { fallbackAnswer } from "@/server/guide/fallback";
 
 // Route handlers run on the Node.js runtime by default. The explicit
 // `runtime = "nodejs"` segment config is rejected while `cacheComponents` is on.
-
-const MAX_QUESTION_LENGTH = 500;
 
 const GuideRequestSchema = z.object({
   question: z.string().trim().min(1).max(MAX_QUESTION_LENGTH),

@@ -22,6 +22,7 @@ const ALL_KEYS: StringKey[] = [
   "guide.notCovered",
   "guide.suggested",
   "guide.badInput",
+  "guide.noSource",
 ];
 
 const CJK = /[一-鿿]/;

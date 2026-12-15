@@ -89,7 +89,7 @@ describe("GuidePanel", () => {
     render(<GuidePanel />);
     await submit("Chùa xây năm nào?");
 
-    expect(await screen.findByText(/Năm 1049/)).toBeTruthy();
+    expect((await screen.findAllByText(/Năm 1049/)).length).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/guide",
       expect.objectContaining({
@@ -104,14 +104,19 @@ describe("GuidePanel", () => {
 
     render(<GuidePanel />);
     await submit("Chùa xây năm nào?");
-    await screen.findByText(/Năm 1049/);
+    await screen.findAllByText(/Năm 1049/);
 
     fireEvent.click(screen.getByRole("button", { name: "[F01]" }));
 
     const fact = getFacts().find((candidate) => candidate.id === "F01");
     expect(fact).toBeDefined();
     for (const sourceId of fact!.sourceIds) {
-      expect(await screen.findByText(getSource(sourceId).title)).toBeTruthy();
+      const source = getSource(sourceId);
+      const link = await screen.findByText(source.title);
+      expect(link.tagName).toBe("A");
+      expect(link.getAttribute("href")).toBe(source.url);
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     }
   });
 
@@ -135,7 +140,7 @@ describe("GuidePanel", () => {
     controlled.send("Năm 1049 [F01].");
     controlled.finish();
 
-    expect(await screen.findByText(/Năm 1049/)).toBeTruthy();
+    expect((await screen.findAllByText(/Năm 1049/)).length).toBeGreaterThan(0);
     await waitFor(() => {
       expect(askButton().disabled).toBe(false);
     });
@@ -157,7 +162,9 @@ describe("GuidePanel", () => {
       screen.getByRole("button", { name: STRINGS["guide.ask"].en }),
     );
 
-    expect(await screen.findByText("Invalid question.")).toBeTruthy();
+    expect(
+      (await screen.findAllByText("Invalid question.")).length,
+    ).toBeGreaterThan(0);
   });
 
   it("shows the retry time on a 429 response", async () => {
@@ -191,6 +198,33 @@ describe("GuidePanel", () => {
         body: JSON.stringify({ question: suggestion, lang: "vi" }),
       }),
     );
-    expect(await screen.findByText(/Năm 1049/)).toBeTruthy();
+    expect((await screen.findAllByText(/Năm 1049/)).length).toBeGreaterThan(0);
+  });
+
+  it("shows the offline-answers note for fallback responses", async () => {
+    fetchMock.mockResolvedValue(
+      streamedResponse("Năm 1049 [F01].", "fallback"),
+    );
+
+    render(<GuidePanel />);
+    await submit("Chùa xây năm nào?");
+
+    expect(
+      await screen.findByText(STRINGS["guide.offline"].vi),
+    ).toBeTruthy();
+  });
+
+  it("shows a no-source note when a cited fact is unknown", async () => {
+    fetchMock.mockResolvedValue(streamedResponse("Chi tiết [F99]."));
+
+    render(<GuidePanel />);
+    await submit("Chi tiết?");
+
+    await screen.findAllByText(/Chi tiết/);
+    fireEvent.click(screen.getByRole("button", { name: "[F99]" }));
+
+    expect(
+      await screen.findByText(STRINGS["guide.noSource"].vi),
+    ).toBeTruthy();
   });
 });

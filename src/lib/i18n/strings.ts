@@ -20,7 +20,8 @@ export type StringKey =
   | "guide.offline"
   | "guide.notCovered"
   | "guide.suggested"
-  | "guide.badInput";
+  | "guide.badInput"
+  | "guide.noSource";
 
 export const STRINGS: Record<StringKey, Bilingual> = {
   "app.tagline": {
@@ -102,6 +103,10 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "guide.badInput": {
     vi: "Câu hỏi không hợp lệ: vui lòng nhập từ 1 đến 500 ký tự.",
     en: "Invalid question: please enter between 1 and 500 characters.",
+  },
+  "guide.noSource": {
+    vi: "Không tìm thấy nguồn cho thông tin này.",
+    en: "No source found for this fact.",
   },
 };
 

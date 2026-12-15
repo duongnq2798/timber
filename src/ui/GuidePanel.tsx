@@ -1,20 +1,26 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type JSX, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type JSX,
+  type ReactNode,
+} from "react";
 import type { Bilingual, Lang } from "@/lib/data/schema";
 import { getSources } from "@/lib/data/load";
+import { MAX_QUESTION_LENGTH } from "@/lib/guide";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { getFacts } from "@/server/guide/facts";
 import { suggestedQuestions } from "@/server/guide/fallback";
 
-const MAX_QUESTION_LENGTH = 500;
-
-// Facts and their source ids are public (the key is not), so the citation map
+// Facts and their sources are public (the key is not), so the citation map
 // can be built from the parsed fact file at build time and shipped to the
 // client.
 const FACT_SOURCES = new Map(getFacts().map((fact) => [fact.id, fact.sourceIds]));
-const SOURCE_TITLES = new Map(getSources().map((source) => [source.id, source.title]));
+const SOURCES = new Map(getSources().map((source) => [source.id, source]));
 
 type Segment =
   | { kind: "text"; value: string }
@@ -61,6 +67,15 @@ export function GuidePanel(): JSX.Element {
   const [retryAfterSec, setRetryAfterSec] = useState<number | null>(null);
   const [openCitation, setOpenCitation] = useState<string | null>(null);
   const inFlight = useRef(false);
+  const answerRef = useRef<HTMLDivElement>(null);
+
+  // Move focus to the answer region once a run settles, so keyboard and screen
+  // reader users land on the result instead of losing focus to the body.
+  useEffect(() => {
+    if (!streaming && (answer.length > 0 || error !== null)) {
+      answerRef.current?.focus();
+    }
+  }, [streaming, answer, error]);
 
   async function ask(raw: string): Promise<void> {
     const trimmed = raw.trim();
@@ -86,12 +101,19 @@ export function GuidePanel(): JSX.Element {
           error?: Bilingual | string;
           retryAfterSec?: number;
         } = {};
+        let parsedJson = false;
         try {
           payload = (await response.json()) as typeof payload;
+          parsedJson = true;
         } catch {
-          // Keep the default bilingual message when the body is not JSON.
+          // Non-JSON error body: treated as an offline/service failure below.
         }
-        setError(errorMessage(payload.error, lang));
+
+        if (response.status >= 500 || !parsedJson) {
+          setError(t("guide.offline", lang));
+        } else {
+          setError(errorMessage(payload.error, lang));
+        }
         setRetryAfterSec(
           typeof payload.retryAfterSec === "number" ? payload.retryAfterSec : null,
         );
@@ -158,11 +180,30 @@ export function GuidePanel(): JSX.Element {
               <span className="block font-medium text-bank">
                 {t("info.sources", lang)}
               </span>
-              {sourceIds.map((id) => (
-                <span key={id} className="block">
-                  {SOURCE_TITLES.get(id) ?? id}
+              {sourceIds.length === 0 ? (
+                <span className="block text-ink/60">
+                  {t("guide.noSource", lang)}
                 </span>
-              ))}
+              ) : (
+                sourceIds.map((id) => {
+                  const cited = SOURCES.get(id);
+                  return cited === undefined ? (
+                    <span key={id} className="block">
+                      {id}
+                    </span>
+                  ) : (
+                    <a
+                      key={id}
+                      href={cited.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block underline decoration-bank/50 underline-offset-2 hover:text-bank focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+                    >
+                      {cited.title}
+                    </a>
+                  );
+                })
+              )}
             </span>
           ) : null}
         </span>
@@ -235,8 +276,9 @@ export function GuidePanel(): JSX.Element {
             </div>
 
             <div
-              aria-live="polite"
-              className="min-h-[3.5rem] rounded-lg border border-bank/20 bg-white/50 px-3 py-2 text-sm leading-relaxed text-ink/90"
+              ref={answerRef}
+              tabIndex={-1}
+              className="min-h-[3.5rem] rounded-lg border border-bank/20 bg-white/50 px-3 py-2 text-sm leading-relaxed text-ink/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-plum"
             >
               {source === "fallback" ? (
                 <p className="mb-1 text-xs italic text-bank/80">
@@ -244,12 +286,16 @@ export function GuidePanel(): JSX.Element {
                 </p>
               ) : null}
               {error !== null ? (
-                <p role="alert" className="text-plum">
+                <p className="text-plum">
                   {error}
                   {retryAfterSec !== null ? ` (${retryAfterSec}s)` : ""}
                 </p>
               ) : null}
               {renderAnswer()}
+              {/* Announce only the settled result, never each streamed chunk. */}
+              <p aria-live="polite" aria-atomic="true" className="sr-only">
+                {streaming ? "" : (error ?? answer)}
+              </p>
             </div>
           </div>
         ) : null}

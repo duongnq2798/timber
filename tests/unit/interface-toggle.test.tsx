@@ -4,6 +4,8 @@ import { PARTS } from "@/geometry/parts";
 import { STRINGS } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { Dock } from "@/ui/Dock";
+import { FocusToggle } from "@/ui/FocusToggle";
+import { resetInterfaceHidden } from "@/ui/interfaceState";
 import {
   PANEL_STORAGE_KEY,
   resetPanelState,
@@ -28,10 +30,21 @@ const regions = (): (Element | null)[] => [
   document.querySelector('[data-dock-region="sheet"]'),
 ];
 
+/** The header toggle and the dock together, as the page renders them. */
+function renderUi(): void {
+  render(
+    <>
+      <FocusToggle />
+      <Dock />
+    </>,
+  );
+}
+
 beforeEach(() => {
   useView.setState({ lang: "vi", selectedPart: null, exploded: false });
   window.localStorage.clear();
   resetPanelState();
+  resetInterfaceHidden();
   setViewport(1280, 800);
 });
 
@@ -41,7 +54,7 @@ afterEach(() => {
 
 describe("hide interface (H)", () => {
   it("hides every panel and restores them with H", () => {
-    render(<Dock />);
+    renderUi();
     expect(regions().some((region) => region !== null)).toBe(true);
 
     fireEvent.keyDown(window, { key: "h" });
@@ -56,7 +69,8 @@ describe("hide interface (H)", () => {
   });
 
   it("ignores H while typing in the guide input", () => {
-    render(<Dock />);
+    setPanelCollapsed("guide", false);
+    renderUi();
     const input = screen.getByLabelText(STRINGS["guide.placeholder"].vi);
 
     fireEvent.keyDown(input, { key: "h" });
@@ -64,8 +78,8 @@ describe("hide interface (H)", () => {
     expect(document.querySelector('[data-dock-region="left"]')).not.toBeNull();
   });
 
-  it("toggles from the focus button", () => {
-    render(<Dock />);
+  it("toggles from the header focus button", () => {
+    renderUi();
 
     fireEvent.click(
       screen.getByRole("button", { name: STRINGS["interface.hide"].vi }),
@@ -90,7 +104,7 @@ describe("panel collapse", () => {
 
   it("collapses a panel to a pill and expands it on click", () => {
     setPanelCollapsed("parts", true);
-    render(<Dock />);
+    renderUi();
 
     expect(
       screen.queryByRole("button", { name: PARTS.pillar.label.vi }),
@@ -106,7 +120,7 @@ describe("panel collapse", () => {
 
   it("starts parts and guide collapsed below 1024 px", () => {
     setViewport(390, 844);
-    render(<Dock />);
+    renderUi();
 
     // Mobile sheet shows the parts tab; the parts chips are collapsed away.
     expect(document.querySelector('[data-dock-region="sheet"]')).not.toBeNull();

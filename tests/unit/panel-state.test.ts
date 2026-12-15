@@ -7,7 +7,7 @@ import {
 } from "@/ui/panelState";
 
 describe("panel collapse defaults", () => {
-  it("collapses parts and guide below the breakpoint and keeps the timeline open", () => {
+  it("collapses the guide everywhere and the parts rail on narrow screens", () => {
     expect(defaultCollapsed(COLLAPSE_BREAKPOINT - 1)).toEqual({
       parts: true,
       timeline: false,
@@ -16,12 +16,12 @@ describe("panel collapse defaults", () => {
     expect(defaultCollapsed(COLLAPSE_BREAKPOINT)).toEqual({
       parts: false,
       timeline: false,
-      guide: false,
+      guide: true,
     });
     expect(defaultCollapsed(1280)).toEqual({
       parts: false,
       timeline: false,
-      guide: false,
+      guide: true,
     });
   });
 });

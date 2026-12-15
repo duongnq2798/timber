@@ -143,25 +143,12 @@ describe("Dock", () => {
     expect(document.querySelector('[data-dock-region="sheet"]')).toBeNull();
   });
 
-  it("opens the guide by default on desktop and collapses it to a pill", () => {
+  it("starts with the guide collapsed on desktop and opens it from the pill", () => {
     render(<Dock />);
 
-    // At 1280 px every panel starts open.
-    expect(
-      screen.getByLabelText(STRINGS["guide.placeholder"].vi),
-    ).toBeTruthy();
-
-    const right = document.querySelector(
-      '[data-dock-region="right"]',
-    ) as HTMLElement;
-    fireEvent.click(
-      within(right).getByRole("button", {
-        name: STRINGS["panel.collapse"].vi,
-      }),
-    );
+    // The guide never covers the pagoda on load; it starts as a pill.
     expect(screen.queryByLabelText(STRINGS["guide.placeholder"].vi)).toBeNull();
 
-    // The pill expands the guide again.
     fireEvent.click(
       screen.getByRole("button", { name: STRINGS["guide.title"].vi }),
     );

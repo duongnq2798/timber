@@ -4,6 +4,7 @@ import { encodeGuideMeta } from "@/lib/guide";
 import { STRINGS } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { GuidePanel } from "@/ui/GuidePanel";
+import { resetPanelState, setPanelCollapsed } from "@/ui/panelState";
 
 const fetchMock = vi.fn();
 
@@ -39,6 +40,9 @@ async function ask(question: string): Promise<void> {
 
 beforeEach(() => {
   useView.setState({ lang: "vi" });
+  window.localStorage.clear();
+  resetPanelState();
+  setPanelCollapsed("guide", false);
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });

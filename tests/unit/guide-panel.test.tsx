@@ -6,6 +6,7 @@ import { getFacts } from "@/server/guide/facts";
 import { getSource } from "@/lib/data/load";
 import { suggestedQuestions } from "@/server/guide/fallback";
 import { GuidePanel } from "@/ui/GuidePanel";
+import { resetPanelState, setPanelCollapsed } from "@/ui/panelState";
 
 const fetchMock = vi.fn();
 
@@ -73,6 +74,10 @@ async function submit(question: string): Promise<void> {
 
 beforeEach(() => {
   useView.setState({ lang: "vi" });
+  // The guide starts collapsed; these tests exercise the open panel.
+  window.localStorage.clear();
+  resetPanelState();
+  setPanelCollapsed("guide", false);
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });

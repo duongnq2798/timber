@@ -12,8 +12,8 @@ import { useView } from "@/lib/store";
 import { DOCK, dockLayout, type Rect } from "./dockLayout";
 import { ExplodeToggle } from "./ExplodeToggle";
 import { GuidePanel } from "./GuidePanel";
-import { EyeIcon, EyeOffIcon } from "./icons";
 import { InfoPanel } from "./InfoPanel";
+import { toggleInterfaceHidden, useInterfaceHidden } from "./interfaceState";
 import { usePanelCollapsed } from "./panelState";
 import { PartsList } from "./PartsList";
 import { Timeline } from "./Timeline";
@@ -62,7 +62,9 @@ export function Dock(): JSX.Element {
   const { collapsed: guideCollapsed, setCollapsed: setGuideCollapsed } =
     usePanelCollapsed("guide");
   const [tab, setTab] = useState<Tab>("parts");
-  const [hidden, setHidden] = useState(false);
+  // The header "Hide interface" toggle owns the button; the Dock only reads the
+  // shared value and listens for the H shortcut.
+  const hidden = useInterfaceHidden();
 
   // H toggles the focus mode, except while typing in a field.
   useEffect(() => {
@@ -82,7 +84,7 @@ export function Dock(): JSX.Element {
       }
       if (event.key === "h" || event.key === "H") {
         event.preventDefault();
-        setHidden((value) => !value);
+        toggleInterfaceHidden();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -97,25 +99,8 @@ export function Dock(): JSX.Element {
     [width, height, rightOpen],
   );
 
-  const floatingToggle = (
-    <button
-      type="button"
-      onClick={() => setHidden((value) => !value)}
-      aria-pressed={hidden}
-      aria-label={t(hidden ? "interface.show" : "interface.hide", lang)}
-      className="panel-surface pointer-events-auto fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-md px-3 py-2 text-[13px] font-medium text-ui-text transition-colors hover:border-ui-gold/60 hover:text-ui-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
-    >
-      {hidden ? (
-        <EyeOffIcon className="text-ui-gold" />
-      ) : (
-        <EyeIcon className="text-ui-gold" />
-      )}
-      <span>{t(hidden ? "interface.show" : "interface.hide", lang)}</span>
-    </button>
-  );
-
   if (hidden) {
-    return floatingToggle;
+    return <></>;
   }
 
   if (layout.mode === "mobile" && layout.sheet !== null) {
@@ -167,15 +152,6 @@ export function Dock(): JSX.Element {
                 );
               })}
             </div>
-            <button
-              type="button"
-              onClick={() => setHidden(true)}
-              aria-pressed={false}
-              aria-label={t("interface.hide", lang)}
-              className="shrink-0 rounded-md p-1.5 text-ui-muted transition-colors hover:text-ui-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
-            >
-              <EyeIcon />
-            </button>
           </div>
 
           <div
@@ -243,8 +219,6 @@ export function Dock(): JSX.Element {
       >
         {selectedPart !== null ? <InfoPanel inline /> : <GuidePanel />}
       </div>
-
-      {floatingToggle}
     </>
   );
 }

@@ -20,10 +20,13 @@ export const PANEL_STORAGE_KEY = "timber.dock.panels";
 /** Below this width the parts and guide panels start collapsed. */
 export const COLLAPSE_BREAKPOINT = 1024;
 
-/** The default collapse state for a viewport width. */
+/**
+ * The default collapse state for a viewport width. The guide starts collapsed
+ * at every width so it never covers the pagoda; the parts rail collapses only
+ * on narrow screens and the timeline stays open.
+ */
 export function defaultCollapsed(width: number): PanelCollapsed {
-  const narrow = width < COLLAPSE_BREAKPOINT;
-  return { parts: narrow, timeline: false, guide: narrow };
+  return { parts: width < COLLAPSE_BREAKPOINT, timeline: false, guide: true };
 }
 
 /** Parse a stored value, ignoring anything that is not a valid panel record. */

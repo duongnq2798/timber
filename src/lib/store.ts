@@ -43,6 +43,8 @@ type ViewActions = {
   resetBuild(): void;
   scrubBuild(progress: number): void;
   setBuildSpeed(speed: BuildSpeed): void;
+  /** Apply the client-only build state once, right after mount. */
+  hydrateBuild(): void;
 };
 
 export const DEFAULT_BUILD: BuildState = {
@@ -89,6 +91,9 @@ function clientBuildState(): BuildState {
   return initialBuildState(seen, reducedMotion);
 }
 
+/** Guards `hydrateBuild` so it runs at most once per client session. */
+let buildHydrated = false;
+
 function clamp01(value: number): number {
   if (Number.isNaN(value)) {
     return 0;
@@ -107,7 +112,10 @@ export const useView = create<ViewState & ViewActions>((set, get) => ({
   exploded: false,
   selectedPart: null,
   lighting: "day",
-  build: clientBuildState(),
+  // The server and the first client render must agree, so start from the
+  // completed build; the client-only state (sessionStorage / reduced motion)
+  // is applied by `hydrateBuild` right after mount.
+  build: { ...DEFAULT_BUILD },
   buildSpeed: 1,
 
   setLang: (lang) => set({ lang }),
@@ -202,4 +210,12 @@ export const useView = create<ViewState & ViewActions>((set, get) => ({
     }),
 
   setBuildSpeed: (buildSpeed) => set({ buildSpeed }),
+
+  hydrateBuild: () => {
+    if (buildHydrated) {
+      return;
+    }
+    buildHydrated = true;
+    set({ build: clientBuildState() });
+  },
 }));

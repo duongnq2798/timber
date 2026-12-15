@@ -14,6 +14,7 @@ import {
   pickTier,
   type Tier,
 } from "./quality";
+import { Landscape } from "./Landscape";
 
 export { hasWebGL } from "@/ui/WebGLNotice";
 
@@ -65,6 +66,7 @@ export function Scene(): JSX.Element {
       <QualityContext.Provider value={tier}>
         <Lighting />
         <Lawn />
+        <Landscape />
         <ChuaMotCot />
         <Effects tier={tier} />
       </QualityContext.Provider>

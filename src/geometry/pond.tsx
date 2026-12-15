@@ -1,8 +1,8 @@
 "use client";
 
 import type {} from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
-import * as THREE from "three";
+import { useMemo } from "react";
+import { MeshReflectorMaterial } from "@react-three/drei";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "./materials";
@@ -155,83 +155,69 @@ export function pondLayout(b: Building): PondLayout {
   };
 }
 
-type Pad = { x: number; z: number; scale: number };
+/** Quality tiers the water can render at; wired to the performance monitor later. */
+export type WaterQuality = "high" | "low";
 
-function lotusPads(side: number): Pad[] {
-  const half = side / 2;
-  const pads: Pad[] = [];
-  for (let index = 0; index < 32; index += 1) {
-    const angle = index * 2.399963;
-    const radius = 2.4 + (((index * 7) % 11) * (half - 3.2)) / 11;
-    const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius;
-    // Keep the stair approach clear.
-    if (z < -1.4 && Math.abs(x) < 1.3) {
-      continue;
-    }
-    pads.push({ x, z, scale: 0.7 + ((index * 3) % 5) * 0.12 });
-  }
-  return pads;
+/** Jade water tint from the "Nắng sớm" colour script (spec §10c). */
+export const WATER_JADE = "#2F5D55";
+
+/** Reflection buffer size on the high tier. The low tier turns reflection off. */
+export const WATER_REFLECTION_RESOLUTION = 512;
+
+/**
+ * Reflective pond surface. On the high tier a blurred planar reflection shows
+ * the pagoda and sky; on the low tier it falls back to a plain jade plane so
+ * the reflection pass costs nothing.
+ */
+function WaterSurface({
+  side,
+  quality = "high",
+}: {
+  side: number;
+  quality?: WaterQuality;
+}) {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} name="water">
+      <planeGeometry args={[side, side]} />
+      {quality === "high" ? (
+        <MeshReflectorMaterial
+          resolution={WATER_REFLECTION_RESOLUTION}
+          blur={[300, 100]}
+          mixBlur={1}
+          mixStrength={1.2}
+          roughness={0.6}
+          metalness={0.1}
+          depthScale={0.4}
+          minDepthThreshold={0.4}
+          maxDepthThreshold={1.4}
+          color={WATER_JADE}
+        />
+      ) : (
+        <meshStandardMaterial
+          color={WATER_JADE}
+          roughness={0.6}
+          metalness={0.1}
+        />
+      )}
+    </mesh>
+  );
 }
 
-const BUDS: { x: number; z: number }[] = [
-  { x: 3.2, z: 2.1 },
-  { x: -4.1, z: 1.4 },
-  { x: 2.6, z: -3.4 },
-  { x: -2.9, z: -2.8 },
-  { x: 5.2, z: -1.2 },
-];
-
-export function Pond() {
+export function Pond({
+  quality = "high",
+}: {
+  quality?: WaterQuality;
+} = {}) {
   const building = getBuilding();
   const layout = useMemo(() => pondLayout(building), [building]);
 
-  const pads = useMemo(() => lotusPads(layout.side), [layout.side]);
-  const padsRef = useRef<THREE.InstancedMesh>(null);
-  const padGeometry = useMemo(() => new THREE.CircleGeometry(0.34, 16), []);
-  const padMaterial = material("glazedGreenBrick");
-  const waterMaterial = material("water");
   const brickMaterial = material("brick");
   const copingMaterial = material("stone");
   const railMaterial = material("glazedGreenBrick");
-  const budMaterial = material("terracotta");
-
-  useLayoutEffect(() => {
-    const mesh = padsRef.current;
-    if (mesh === null) {
-      return;
-    }
-    const dummy = new THREE.Object3D();
-    pads.forEach((pad, index) => {
-      dummy.position.set(pad.x, 0.02, pad.z);
-      dummy.rotation.set(-Math.PI / 2, 0, 0);
-      dummy.scale.setScalar(pad.scale);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(index, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [pads]);
 
   return (
     <group name="pond">
-      <mesh rotation={[-Math.PI / 2, 0, 0]} material={waterMaterial}>
-        <planeGeometry args={[layout.side, layout.side]} />
-      </mesh>
-
-      <instancedMesh
-        ref={padsRef}
-        args={[padGeometry, padMaterial, pads.length]}
-      />
-
-      {BUDS.map((bud) => (
-        <mesh
-          key={`${bud.x}:${bud.z}`}
-          position={[bud.x, 0.17, bud.z]}
-          material={budMaterial}
-        >
-          <coneGeometry args={[0.12, 0.35, 8]} />
-        </mesh>
-      ))}
+      <WaterSurface side={layout.side} quality={quality} />
 
       {layout.banks.map(({ position, size }) => (
         <mesh

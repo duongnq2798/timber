@@ -1,0 +1,171 @@
+{
+  "id": "chua-mot-cot",
+  "name": {
+    "vi": "Chùa Một Cột",
+    "en": "One Pillar Pagoda"
+  },
+  "params": {
+    "pillar.diameter": {
+      "value": 1.2,
+      "unit": "m",
+      "sourceIds": ["nhandan-2010", "tienphong-2012", "hanoi-capital-2010", "bpl-pillar"],
+      "status": "sourced"
+    },
+    "pillar.height": {
+      "value": 4.0,
+      "unit": "m",
+      "sourceIds": ["nhandan-2010", "tienphong-2012", "hanoi-capital-2010"],
+      "status": "sourced"
+    },
+    "pillar.blocks": {
+      "value": 2,
+      "unit": "count",
+      "sourceIds": ["nhandan-2010", "bpl-pillar"],
+      "status": "sourced"
+    },
+    "pavilion.side": {
+      "value": 3.0,
+      "unit": "m",
+      "sourceIds": ["nhandan-2010", "tienphong-2012", "hanoi-capital-2010", "vi-wiki-mot-cot"],
+      "status": "sourced"
+    },
+    "pavilion.floorToEave": {
+      "value": 2.2,
+      "unit": "m",
+      "sourceIds": ["bpl-2021"],
+      "status": "sourced"
+    },
+    "pavilion.columns": {
+      "value": 8,
+      "unit": "count",
+      "sourceIds": ["nhandan-2010"],
+      "status": "sourced"
+    },
+    "struts.count": {
+      "value": 8,
+      "unit": "count",
+      "sourceIds": ["nhandan-2010"],
+      "status": "sourced"
+    },
+    "struts.rootDrop": {
+      "value": 0.9,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "hocquard-1884"],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
+        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    },
+    "floor.zoneHeight": {
+      "value": 0.7,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo"],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
+        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    },
+    "floor.side": {
+      "value": 3.6,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo"],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
+        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    },
+    "roof.slopes": {
+      "value": 4,
+      "unit": "count",
+      "sourceIds": ["nhandan-2010", "bpl-2021"],
+      "status": "sourced"
+    },
+    "roof.cornerCount": {
+      "value": 4,
+      "unit": "count",
+      "sourceIds": ["nhandan-2010", "bpl-2021"],
+      "status": "sourced"
+    },
+    "roof.eaveSide": {
+      "value": 4.2,
+      "unit": "m",
+      "sourceIds": ["bpl-2021"],
+      "status": "estimated",
+      "note": {
+        "vi": "Con số 4,2 m của BPL2021 được đọc ở đây là chiều rộng mái hiên; con số 3 m là lưới cột.",
+        "en": "BPL2021's 4.2 m figure is read here as the eave width; the 3 m figure is the column grid."
+      }
+    },
+    "roof.height": {
+      "value": 1.6,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo"],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
+        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    },
+    "roof.cornerLift": {
+      "value": 0.5,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo"],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
+        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    },
+    "roof.ridgeLength": {
+      "value": 1.2,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo"],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
+        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    },
+    "ridge.ornamentHeight": {
+      "value": 0.6,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-2021"],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
+        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    },
+    "steps.count": {
+      "value": 13,
+      "unit": "count",
+      "sourceIds": ["nhandan-2010", "bpl-2021"],
+      "status": "sourced"
+    },
+    "steps.width": {
+      "value": 1.4,
+      "unit": "m",
+      "sourceIds": ["nhandan-2010", "bpl-2021"],
+      "status": "sourced"
+    },
+    "pond.side": {
+      "value": 16,
+      "unit": "m",
+      "sourceIds": ["bpl-pillar"],
+      "status": "sourced"
+    },
+    "pond.bankHeight": {
+      "value": 1.0,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo"],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
+        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    }
+  }
+}

@@ -47,7 +47,8 @@ export function getEras(): Era[] {
       .parse(timelineJson)
       .sort((a, b) => a.year - b.year);
   }
-  return erasCache;
+  // Return a copy so callers cannot mutate the shared cache.
+  return [...erasCache];
 }
 
 export function getEra(id: string): Era {

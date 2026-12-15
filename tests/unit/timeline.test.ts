@@ -22,6 +22,17 @@ describe("timeline eras", () => {
     expect(getEra("destroyed").scene.structure).toBe("destroyed");
   });
 
+  it("uses night lighting for the destroyed era and day for today", () => {
+    expect(getEra("destroyed").scene.lighting).toBe("night");
+    expect(getEra("today").scene.lighting).toBe("day");
+  });
+
+  it("returns a copy that callers cannot use to mutate the cache", () => {
+    const eras = getEras();
+    eras.length = 0;
+    expect(getEras().length).toBe(10);
+  });
+
   it("gives every undocumented era a bilingual form note", () => {
     for (const era of getEras()) {
       if (!era.formDocumented) {

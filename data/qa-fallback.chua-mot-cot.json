@@ -1,0 +1,98 @@
+[
+  {
+    "id": "founding-year",
+    "question": {
+      "vi": "Chùa Một Cột được xây dựng năm nào?",
+      "en": "When was the One Pillar Pagoda built?"
+    },
+    "answer": {
+      "vi": "Chùa Diên Hựu, tiền thân của Chùa Một Cột, được dựng vào năm 1049 dưới thời vua Lý Thái Tông.",
+      "en": "Dien Huu Pagoda, the predecessor of the One Pillar Pagoda, was founded in 1049 under King Ly Thai Tong."
+    },
+    "factIds": ["F01"]
+  },
+  {
+    "id": "lotus-legend",
+    "question": {
+      "vi": "Truyền thuyết hoa sen của chùa là gì?",
+      "en": "What is the lotus legend of the pagoda?"
+    },
+    "answer": {
+      "vi": "Vua Lý Thái Tông mơ thấy Quan Âm ngồi trên đài sen dẫn vua lên; nhà sư Thiền Tuệ khuyên dựng cột đá giữa hồ với tòa sen trên đỉnh, theo đúng giấc mơ.",
+      "en": "King Ly Thai Tong dreamed of Quan Am on a lotus throne leading him up; the monk Thien Tue advised building a stone pillar in a pond with a lotus pavilion on top, as in the dream."
+    },
+    "factIds": ["F02"]
+  },
+  {
+    "id": "pillar-size",
+    "question": {
+      "vi": "Cột đá của chùa lớn cỡ nào?",
+      "en": "How big is the stone pillar?"
+    },
+    "answer": {
+      "vi": "Cột đá có đường kính 1,2 m và cao 4 m tính từ mặt nước, không kể phần chôn dưới đất; cột ghép từ hai khối đá nối khít.",
+      "en": "The stone pillar is 1.2 m in diameter and 4 m tall above the water, not counting the buried part; it is two stone blocks joined tightly."
+    },
+    "factIds": ["F14", "F15", "F16"]
+  },
+  {
+    "id": "destruction-1954",
+    "question": {
+      "vi": "Chuyện gì xảy ra với chùa năm 1954?",
+      "en": "What happened to the pagoda in 1954?"
+    },
+    "answer": {
+      "vi": "Đêm 11 tháng 9 năm 1954, chùa bị đặt mìn: mọi thứ phía trên sàn bị phá hủy, còn cột đá và một số dầm sống sót. Ai đặt thuốc nổ thì vẫn còn tranh cãi.",
+      "en": "On the night of 11 September 1954 the pagoda was mined: everything above the floor was destroyed, while the stone pillar and some beams survived. Who set the charges remains disputed."
+    },
+    "factIds": ["F09", "F10"]
+  },
+  {
+    "id": "rebuild-1955",
+    "question": {
+      "vi": "Chùa được xây lại năm nào và do ai?",
+      "en": "When and by whom was the pagoda rebuilt?"
+    },
+    "answer": {
+      "vi": "Chùa được xây lại năm 1955 theo thiết kế thời Nguyễn, dưới sự giám sát của kiến trúc sư Nguyễn Bá Lăng.",
+      "en": "The pagoda was rebuilt in 1955 to the Nguyen-era design, supervised by architect Nguyen Ba Lang."
+    },
+    "factIds": ["F11"]
+  },
+  {
+    "id": "dau-dao",
+    "question": {
+      "vi": "Đầu đao trên mái chùa là gì?",
+      "en": "What are the dau dao roof corners?"
+    },
+    "answer": {
+      "vi": "Đầu đao là bốn góc mái uốn cong của mái bốn dốc; mỗi góc được tạo hình đầu rồng.",
+      "en": "Dau dao are the four upturned corners of the four-slope roof; each corner is modelled as a dragon head."
+    },
+    "factIds": ["F23"]
+  },
+  {
+    "id": "joinery",
+    "question": {
+      "vi": "Kết cấu gỗ của chùa có dùng đinh không?",
+      "en": "Does the timber frame use nails?"
+    },
+    "answer": {
+      "vi": "Khung gỗ dùng mộng (mortise-tenon) khít đến mức không cần chêm; không có tài liệu nói tới đinh kim loại.",
+      "en": "The timber frame uses mortise-and-tenon joints tight enough to need no wedges; the sources mention no metal nails."
+    },
+    "factIds": ["F33"]
+  },
+  {
+    "id": "linh-chieu",
+    "question": {
+      "vi": "Hồ Linh Chiểu là gì?",
+      "en": "What is Linh Chieu Pond?"
+    },
+    "answer": {
+      "vi": "Hồ Linh Chiểu là hồ có tòa sen, được nạo vét và đặt tên vào năm 1105 thời Lý Nhân Tông; hồ vuông, mỗi cạnh khoảng 16 m.",
+      "en": "Linh Chieu Pond is the lotus-pavilion pond, dredged and named in 1105 under Ly Nhan Tong; it is square, about 16 m per side."
+    },
+    "factIds": ["F04", "F27"]
+  }
+]

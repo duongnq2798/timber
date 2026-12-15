@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { getFacts } from "@/server/guide/facts";
+import { buildMessages } from "@/server/guide/prompt";
+import { STRINGS } from "@/lib/i18n/strings";
+import type { Lang } from "@/lib/data/schema";
+
+const QUESTION = "Chùa Một Cột được xây năm nào?";
+
+describe.each(["vi", "en"] as Lang[])("buildMessages in %s", (lang) => {
+  const facts = getFacts();
+  const messages = buildMessages(QUESTION, lang, facts);
+  const system = messages.find((message) => message.role === "system");
+  const user = messages.find((message) => message.role === "user");
+
+  it("contains every fact id", () => {
+    expect(system).toBeDefined();
+    for (const fact of facts) {
+      expect(system?.content).toContain(fact.id);
+    }
+  });
+
+  it("contains both rule phrases", () => {
+    expect(system?.content).toContain("only from the facts");
+    expect(system?.content).toContain(STRINGS["guide.notCovered"][lang]);
+  });
+
+  it("puts the question in the user message", () => {
+    expect(user?.content).toContain(QUESTION);
+  });
+
+  it("never mentions the API key", () => {
+    for (const message of messages) {
+      expect(message.content).not.toContain("NEXUS_API_KEY");
+    }
+  });
+});

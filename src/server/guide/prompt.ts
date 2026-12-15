@@ -1,0 +1,40 @@
+import type { Lang } from "@/lib/data/schema";
+import { STRINGS } from "@/lib/i18n/strings";
+import type { Fact } from "./facts";
+
+export type GuideMessage = {
+  role: "system" | "user";
+  content: string;
+};
+
+export function buildMessages(
+  question: string,
+  lang: Lang,
+  facts: Fact[],
+): GuideMessage[] {
+  const language = lang === "vi" ? "Vietnamese" : "English";
+  const factLines = facts
+    .map(
+      (fact) =>
+        `[${fact.id}] vi: ${fact.vi} | en: ${fact.en} (sources: ${fact.sourceIds.join(", ")})`,
+    )
+    .join("\n");
+
+  const system = [
+    "You are the guide for Chùa Một Cột (the One Pillar Pagoda) in Hanoi.",
+    "Answer only from the facts below.",
+    "Cite fact ids in square brackets, like [F03].",
+    `Reply in ${language}.`,
+    `If no fact answers the question, reply with exactly: ${STRINGS["guide.notCovered"][lang]}`,
+    "Never guess numbers.",
+    "Stay under 120 words.",
+    "",
+    "Facts:",
+    factLines,
+  ].join("\n");
+
+  return [
+    { role: "system", content: system },
+    { role: "user", content: question },
+  ];
+}

@@ -27,7 +27,15 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        // A touch-capable device reports a coarse pointer, so the scene starts
+        // on its low quality tier instead of compiling the high-tier shaders
+        // under SwiftShader. The dock layout is width-based, so the desktop UI
+        // under test is unchanged. The screenshot test opts back into the high
+        // tier so the committed captures keep their quality.
+        hasTouch: true,
+      },
     },
   ],
   webServer: {

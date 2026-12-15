@@ -23,19 +23,26 @@ function guide(page: Page) {
   return page.getByRole("region", { name: "Hướng dẫn viên" });
 }
 
-/** The guide card is collapsed by default; open it before using its form. */
+/**
+ * The guide collapses to a pill; its card (and question form) only exists once
+ * expanded. At the desktop test viewport it starts expanded, so this is a
+ * no-op there.
+ */
 async function openGuide(page: Page) {
-  const toggle = guide(page).getByRole("button", { name: "Hướng dẫn viên" });
-  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
-    await toggle.click();
+  const pill = guide(page).getByRole("button", {
+    name: "Hỏi hướng dẫn viên",
+    exact: true,
+  });
+  if (await pill.isVisible()) {
+    await pill.click();
   }
 }
 
-/** The guide sheet overlaps the timeline's right end on narrow desktops. */
+/** Collapse the guide card so it cannot overlap the timeline's right end. */
 async function closeGuide(page: Page) {
-  const toggle = guide(page).getByRole("button", { name: "Hướng dẫn viên" });
-  if ((await toggle.getAttribute("aria-expanded")) === "true") {
-    await toggle.click();
+  const collapse = guide(page).getByRole("button", { name: "Thu gọn" });
+  if (await collapse.isVisible()) {
+    await collapse.click();
   }
 }
 
@@ -156,6 +163,9 @@ test("dragging the timeline to 1049 shows its note and 1954 disables explode", a
   await page.mouse.up();
 
   await expect(page.getByText("1049", { exact: true })).toBeVisible();
+  // The undocumented-form note lives in the caption's disclosure, which starts
+  // closed in V5d.
+  await page.locator("summary").filter({ hasText: "1049" }).click();
   await expect(
     page.getByText(/không có tư liệu đo đạc/),
   ).toBeVisible();
@@ -242,22 +252,31 @@ test("has no serious or critical accessibility violations", async ({
   ).toEqual([]);
 });
 
-test("captures screenshots at the three supported widths", async ({
-  page,
-}) => {
-  const directory = path.join(process.cwd(), "docs", "screenshots");
-  mkdirSync(directory, { recursive: true });
+// The captures document the high-quality scene, so this test opts out of the
+// touch device the other tests use to start on the low tier.
+test.describe("screenshots", () => {
+  test.use({ hasTouch: false });
 
-  const viewports = [
-    { width: 1440, height: 900, name: "desktop-1440x900.png" },
-    { width: 1024, height: 768, name: "tablet-1024x768.png" },
-    { width: 390, height: 844, name: "mobile-390x844.png" },
-  ];
+  test("captures screenshots at the three supported widths", async ({
+    page,
+  }) => {
+    const directory = path.join(process.cwd(), "docs", "screenshots");
+    mkdirSync(directory, { recursive: true });
 
-  for (const viewport of viewports) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto("/");
-    await awaitCanvas(page);
-    await page.screenshot({ path: path.join(directory, viewport.name) });
-  }
+    const viewports = [
+      { width: 1440, height: 900, name: "desktop-1440x900.png" },
+      { width: 1024, height: 768, name: "tablet-1024x768.png" },
+      { width: 390, height: 844, name: "mobile-390x844.png" },
+    ];
+
+    for (const viewport of viewports) {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await page.goto("/");
+      await awaitCanvas(page);
+      await page.screenshot({ path: path.join(directory, viewport.name) });
+    }
+  });
 });

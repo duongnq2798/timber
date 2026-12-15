@@ -274,7 +274,8 @@ export function GuidePanel(): JSX.Element {
           type="button"
           onClick={() => setOpen(() => true)}
           aria-expanded={false}
-          aria-label={t("guide.title", lang)}
+          // The accessible name must contain the visible pill text.
+          aria-label={t("guide.pill", lang)}
           className="panel-surface inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-ui-gold transition-colors hover:border-ui-gold/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
         >
           <GuideIcon />
@@ -295,7 +296,8 @@ export function GuidePanel(): JSX.Element {
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          aria-label={t("panel.collapse", lang)}
+          // Keep the visible "Hướng dẫn viên" in the accessible name.
+          aria-label={`${t("guide.title", lang)} – ${t("panel.collapse", lang)}`}
           className="flex w-full items-center justify-between gap-2 border-b border-ui-border px-4 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ui-gold"
         >
           <span className="font-serif text-sm font-medium tracking-[0.04em] text-ui-text">

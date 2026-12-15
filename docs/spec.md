@@ -132,6 +132,39 @@ The look is taken from a photo the user chose: green rice fields, a red-earth pa
 - **Style:** airy, natural and calm, with generous space. Flat surfaces with thin borders in `bank` at low opacity. Corners are 10–12 px. Avoid glossy effects.
 - **Contrast:** `ink` on `haze`, `straw` or `riceYoung`; white on `earthDeep`; `haze` on `plum`. All reach WCAG AA.
 
+## 10c. Visual direction: "Nắng sớm" (Dec 15)
+
+**Why.** The user saw the first full render and said it is not yet "wow" and that its colour and colour harmony fall short of Tekton. They want the look to be clearly better than Tekton. They left the direction to Claude.
+
+**Approaches considered.**
+- **A. Cinematic "Nắng sớm" (chosen).** Low golden morning sun through haze, real-looking lim wood, stone and tiles, a pond that reflects the pagoda, lotus and trees, and a film-like colour grade. It keeps the Đồng lúa theme and wins on visual quality. The cost is performance work.
+- **B. Lacquer painting (sơn mài).** Black, red lacquer and gold leaf. Very distinctive, but it drops the theme the user chose.
+- **C. Silk ink painting.** Soft and calm, but less striking.
+
+Claude chose A because it keeps the user's theme, matches the photo the user picked, and gives the biggest jump in perceived quality.
+
+**Diagnosis of the first render.** Materials were single flat colours. There was no image-based lighting or soft occlusion, and no colour grade. The water was a flat dark plane. UI panels covered nearly half the scene.
+
+**Rules.**
+- **Colour script.** The red lacquer (warm) sits against jade water and green trees (cool). Highlights are warm gold (#FFD9A0); shadows are cool blue-green, never black. Saturation is highest on the pagoda and drops with distance through warm haze.
+- **Light.** Golden morning sun at about 25° elevation from the stair side (back-left of the camera), so the đầu đao cut a rim light. Image-based fill comes from procedural light formers, not an HDRI file. The static scene uses accumulated soft shadows.
+- **Materials.** All procedural, generated in code with no texture files:
+  - lim wood with grain and a normal map;
+  - lacquer with clearcoat;
+  - stone with variation and moss at the waterline;
+  - ngói mũi hài tile courses;
+  - brick with a mortar pattern.
+- **Water.** A reflective pond showing the pagoda and sky, tinted jade, with lotus leaves of varied size and a few pink lotus flowers.
+- **Landscape.** Low-poly tree clusters (đa, bàng) around the site fading into the haze. No rice fields, because the real site is in Hà Nội.
+- **Post-processing.** Ambient occlusion, a subtle bloom on the sun and highlights, AgX tone mapping, a gentle warm-shadow/cool-light grade, a vignette and SMAA.
+- **Composition.**
+  - The pagoda is the hero, on the thirds.
+  - The camera slowly orbits when idle, except under reduced motion.
+  - The camera re-frames for the exploded view and for portrait screens.
+  - UI sits in a compact dock that never overlaps itself and covers at most about 25% of a 1280×800 view.
+- **Performance.** Quality tiers via a performance monitor. On the low tier, AO and reflections are off and the DPR is capped. Targets are 60 fps on a mid laptop and 30 fps on a mid phone.
+- **Check.** Fixed-camera screenshots, at desktop and mobile size, are reviewed by eye after each merge.
+
 ## 11. Build toolchain (final)
 
 The coding agent routes every model call through Fireworks Nexus `auto`, and the implementer never grades its own work.
@@ -158,7 +191,7 @@ The coding agent routes every model call through Fireworks Nexus `auto`, and the
 - Time-box the setup to half a day. If a Nexus-routed polecat has not finished one real task by then, fall back to Claude Code subagents for that day and keep the WSL setup for later.
 - Run Paperclip in WSL, not on Windows: on Windows it gives every local request board access.
 - Keep Paperclip bound to loopback only (no `--bind lan`).
-- Run at most 3 polecats, because the Pro quota pauses turns when it runs out.
+- Run at most 5 polecats at once (raised from 3 on Dec 15 after waves of 4 ran without quota pauses).
 
 **Not used, and why:**
 - **Codex AutoRunner:** doesn't drive Claude Code. It is only useful if Codex were the main agent.

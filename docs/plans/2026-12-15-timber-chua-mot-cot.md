@@ -574,6 +574,80 @@ export function fallbackAnswer(question: string, lang: Lang): { text: string; fa
 
 ---
 
+### Visual overhaul "Nắng sớm" (spec §10c): tasks V3a–V3d
+
+Every V3 task follows the colour script and rules of spec §10c. The cited dimensions stay exactly as they are; only the look changes.
+- **Allowed new dependencies:** `@react-three/postprocessing` and `postprocessing` (MIT).
+- **No external textures, HDRIs or models.**
+- **Every task keeps all existing tests passing.**
+- **Every task adds a `scripts/shot.mjs` run** (V3a creates the script): a Playwright screenshot of `/` at 1280×800 and 390×844 with a fixed camera, saved to `docs/shots/<task>-{desktop,mobile}.png` and committed.
+
+### Task V3a: Light, sky, post-processing and quality tiers
+**Files:**
+- Create: `src/scene/Lighting.tsx`, `src/scene/Effects.tsx`, `src/scene/quality.ts`, `scripts/shot.mjs`
+- Modify: `src/scene/Scene.tsx`, `src/lib/theme.ts` (SCENE gains `sunMorning` '#FFD9A0', `shadowTint`, `hazeWarm`), `package.json`
+- Test: `tests/unit/quality.test.ts`
+
+**Requirements:**
+- **Sun:** golden morning sun at an elevation of 25°±3°, placed so the stair side faces the camera and the đầu đao catch rim light.
+- **Fill:** drei `Environment` built from `Lightformer`s (warm key, cool sky fill, ground bounce). No file is loaded.
+- **Shadows and sky:** `AccumulativeShadows` with `RandomizedLight`, frames 60 and temporal. Replace the gradient with drei `Sky` tuned to hazy morning, with warm fog matching it.
+- **Effects** (via `EffectComposer`): N8AO, Bloom (luminanceThreshold 0.9, intensity 0.25 or less), ToneMapping AgX, a grade with warm shadows and cool lights (HueSaturation or BrightnessContrast and a ColorDepth-free LUT-less approach), Vignette (offset 0.3, darkness 0.45) and SMAA.
+- **Quality tiers:** `quality.ts` exports `type Tier = 'high' | 'low'` and `pickTier(fps: number, isMobile: boolean): Tier`. Test: below 40 fps gives low; mobile starts low. Wire it to drei `PerformanceMonitor`. The low tier disables AO and reflections and caps DPR at 1.25.
+- **Era lighting:** era lighting (`night`, `dusk`) still works through the same presets.
+
+### Task V3b: Procedural materials
+**Files:**
+- Create: `src/geometry/textures.ts`
+- Modify: `src/geometry/materials.ts`, `src/geometry/roof.tsx` (tile courses only)
+- Test: `tests/unit/textures.test.ts`
+
+**Requirements:**
+- **Texture functions:** `textures.ts` exports pure functions returning `THREE.DataTexture`, seeded and deterministic:
+  - `woodGrain(seed)`
+  - `stoneNoise(seed)`
+  - `brickPattern(seed)`
+  - `tileNormal(seed)`
+  - `mossMask(seed)`
+- **Tests:** same seed gives an identical buffer; size 256 or less; values in range.
+- **Materials:**
+  - limWood has grain colour and a normal map.
+  - redLacquer is `MeshPhysicalMaterial` (clearcoat 0.6, clearcoatRoughness 0.35) with subtle wear.
+  - Stone varies and has moss near the waterline (the pillar foot).
+  - Brick and plasteredBrick show a mortar pattern.
+  - Terracotta roof reads as ngói mũi hài courses following the roof curve.
+- **Base colours** are retuned to the colour script: lacquer #9B2B1F, aged lim #6B4428, stone #9A968C, tile #A0522D.
+- `material(id)` keeps its signature.
+
+### Task V3c: Water, lotus and landscape
+**Files:**
+- Create: `src/scene/Landscape.tsx`, `src/geometry/lotus.tsx`
+- Modify: `src/geometry/pond.tsx` (water surface only), `src/scene/Scene.tsx` (one mount line for `<Landscape/>`)
+- Test: `tests/unit/landscape.test.ts`
+
+**Requirements:**
+- **Water:** drei `MeshReflectorMaterial` (blur [300,100], resolution 512 on high and off on low, mixStrength 1.2, a jade tint about #2F5D55, roughness 0.6).
+- **Lotus:** `lotusLayout(seed, pondSide)` gives 40–70 leaves of radius 0.25–0.6 m, none overlapping the pillar or stairs, plus 6–10 pink flowers (#E8A0B4 to #F4C6D2). Instanced.
+- **Trees:** `treeClusters(seed)` places 10–16 low-poly clusters on a ring of radius 14–30 m outside the lawn ring, never in the camera's hero view cone over the stair. Canopy greens from the palette, darker cool trunks.
+- **Tests:** counts and ranges, no overlap with the pillar or stair footprint, determinism.
+
+### Task V3d: Composition, camera rig and UI dock (replaces V2)
+**Files:**
+- Create: `src/scene/CameraRig.tsx`, `src/ui/Dock.tsx`
+- Modify: `src/scene/Scene.tsx` (camera only), `src/app/page.tsx`, `src/ui/InfoPanel.tsx`, `src/ui/Timeline.tsx`, `src/ui/GuidePanel.tsx`, `src/ui/PartsList.tsx`, `src/ui/ExplodeToggle.tsx` (layout classes only)
+- Test: `tests/unit/camera-rig.test.ts`, `tests/unit/dock.test.tsx`
+
+**Requirements:**
+- **Framing:** `frameFor(aspect: number, exploded: boolean): { position: Vec3; target: Vec3; fov: number }` frames the full building, including the đầu đao tips and the exploded roof, with about 8% margin. Test at aspects 0.46, 1.0, 1.6 and 2.2, exploded and not, by projecting the bounding box corners with a three PerspectiveCamera: all inside NDC ±0.92.
+- **Idle orbit:** about 3°/s after 6 s of no input; stops on input; off under reduced motion.
+- **Dock:**
+  - On desktop, a left rail holds Parts and Explode, the timeline is a slim bottom bar across the free width, and the guide is a collapsible right card closed by default (open on click).
+  - The InfoPanel replaces the guide card position when open.
+  - Nothing overlaps: a test checks with mocked rects that the bounding rects do not intersect at 1280×800, 1024×768 and 390×844.
+  - Panels cover 25% of the view or less on desktop.
+  - On mobile, a bottom sheet with tabs (Bộ phận, Dòng thời gian, Hỏi đáp).
+- **Labels:** exploded labels must not overlap. Use the drei `Html` `occlude` option or vertical stagger, tested with a simple rect check.
+
 ## Execution with Gas Town
 
 - **Beads:** each task is one bead in rig `timber`, titled `T<n>: <task name>`, with its body pointing at this file and the task number. Dependencies:

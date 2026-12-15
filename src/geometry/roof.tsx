@@ -199,16 +199,55 @@ function buildFascia(spec: RoofSpec): THREE.InstancedMesh {
   return mesh;
 }
 
+/**
+ * Four hip ridges (ống mái) capping the lines where the faces meet. They hide
+ * the tile grid's overlap at the hips and read as a rounded roll under the
+ * corner sweep.
+ */
+function buildHipCaps(spec: RoofSpec): THREE.Mesh[] {
+  const { eaveHalf: h, eaveY, ridgeY, ridgeHalf: r, cornerLift } = spec;
+  const cornerY = eaveY + cornerLift;
+  const hips: [THREE.Vector3, THREE.Vector3][] = [
+    [new THREE.Vector3(r, ridgeY, 0), new THREE.Vector3(h, cornerY, h)],
+    [new THREE.Vector3(r, ridgeY, 0), new THREE.Vector3(h, cornerY, -h)],
+    [new THREE.Vector3(-r, ridgeY, 0), new THREE.Vector3(-h, cornerY, h)],
+    [new THREE.Vector3(-r, ridgeY, 0), new THREE.Vector3(-h, cornerY, -h)],
+  ];
+  const terracotta = material("terracotta");
+  return hips.map(([from, to], index) => {
+    const direction = to.clone().sub(from);
+    const length = direction.length();
+    const mid = from.clone().add(to).multiplyScalar(0.5);
+    const quaternion = new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      direction.normalize(),
+    );
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.085, 0.085, length, 8),
+      terracotta,
+    );
+    mesh.position.copy(mid);
+    mesh.quaternion.copy(quaternion);
+    mesh.castShadow = true;
+    mesh.name = `hipCap-${index}`;
+    return mesh;
+  });
+}
+
 /** The rafter frame, fascia boards and the ridge beam. */
 export function RoofFrame() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
   const surface = useMemo(() => buildRoofSurface(spec, 0), [spec]);
+  // A closed timber soffit just under the shell so the eave is not see-through
+  // from below; the interior glow then lights it.
+  const soffit = useMemo(() => buildRoofSurface(spec, -0.02), [spec]);
   const rafters = useMemo(() => buildRafters(spec), [spec]);
   const fascia = useMemo(() => buildFascia(spec), [spec]);
 
   return (
     <group name="roofFrame">
       <mesh geometry={surface} material={material("limWood")} castShadow receiveShadow />
+      <mesh geometry={soffit} material={material("soffit")} receiveShadow />
       <primitive object={rafters} />
       <primitive object={fascia} />
       <mesh
@@ -228,11 +267,15 @@ export function RoofTiles() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
   const surface = useMemo(() => buildRoofSurface(spec, 0.04), [spec]);
   const tiles = useMemo(() => buildTileRows(spec), [spec]);
+  const hips = useMemo(() => buildHipCaps(spec), [spec]);
 
   return (
     <group name="roofTiles">
       <mesh geometry={surface} material={material("terracotta")} castShadow receiveShadow />
       <primitive object={tiles} />
+      {hips.map((hip) => (
+        <primitive key={hip.name} object={hip} />
+      ))}
     </group>
   );
 }

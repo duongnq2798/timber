@@ -114,19 +114,19 @@ export function bracketLayout(spec: PavilionSpec): BracketPlacement[] {
  */
 function buildBracketGeometry(): THREE.ExtrudeGeometry {
   const shape = new THREE.Shape();
-  shape.moveTo(0, -0.12);
-  shape.lineTo(0.3, -0.12);
-  shape.quadraticCurveTo(0.4, -0.1, 0.42, 0.02);
-  shape.lineTo(0.44, 0.12);
-  shape.lineTo(0.34, 0.14);
-  shape.quadraticCurveTo(0.3, 0.0, 0.16, -0.02);
-  shape.lineTo(0, -0.02);
+  shape.moveTo(0, -0.17);
+  shape.lineTo(0.3, -0.17);
+  shape.quadraticCurveTo(0.45, -0.13, 0.47, 0.02);
+  shape.lineTo(0.49, 0.15);
+  shape.lineTo(0.36, 0.18);
+  shape.quadraticCurveTo(0.33, 0.0, 0.18, -0.03);
+  shape.lineTo(0, -0.03);
   shape.closePath();
   return new THREE.ExtrudeGeometry(shape, {
-    depth: 0.09,
+    depth: 0.13,
     bevelEnabled: true,
-    bevelSize: 0.006,
-    bevelThickness: 0.006,
+    bevelSize: 0.008,
+    bevelThickness: 0.008,
     bevelSegments: 1,
     curveSegments: 6,
     steps: 1,
@@ -140,7 +140,7 @@ export function Columns(): JSX.Element {
 
   const brackets = useMemo(() => {
     const geometry = buildBracketGeometry();
-    geometry.translate(0, 0, -0.045);
+    geometry.translate(0, 0, -0.065);
     const placements = bracketLayout(spec);
     const mesh = new THREE.InstancedMesh(
       geometry,

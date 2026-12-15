@@ -196,7 +196,8 @@ export function Steps() {
     [layout],
   );
 
-  const plasteredBrick = material("plasteredBrick");
+  // The whole stair is dressed stone: the same weathered grey as the pillar,
+  // with the masonry mortar lines coming from the shared stone map.
   const stone = material("stone");
 
   const { startZ, endZ } = layout;
@@ -215,7 +216,7 @@ export function Steps() {
       {/* Sloped stair mass: stepped top, straight soffit. */}
       <mesh
         geometry={body}
-        material={plasteredBrick}
+        material={stone}
         position={[layout.width / 2, 0, 0]}
         rotation={[0, -Math.PI / 2, 0]}
         castShadow
@@ -226,7 +227,7 @@ export function Steps() {
         <group key={side}>
           <mesh
             geometry={wall}
-            material={plasteredBrick}
+            material={stone}
             position={[x + STEP_WALL_THICKNESS / 2, 0, 0]}
             rotation={[0, -Math.PI / 2, 0]}
             castShadow
@@ -246,7 +247,7 @@ export function Steps() {
 
       <mesh
         position={layout.footing.position}
-        material={plasteredBrick}
+        material={stone}
         receiveShadow
       >
         <boxGeometry args={layout.footing.size} />

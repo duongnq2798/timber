@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SCENE } from "@/lib/theme";
 import {
   brickPattern,
   lacquerGrain,
@@ -16,6 +17,7 @@ export type MaterialId =
   | "limWood"
   | "redLacquer"
   | "gold"
+  | "soffit"
   | "terracotta"
   | "glazedGreenBrick"
   | "brick"
@@ -34,22 +36,26 @@ type MaterialSpec = {
  * brightness-only where possible so these hues stay in charge.
  */
 const SPECS: Record<MaterialId, MaterialSpec> = {
-  // Dressed limestone for the pillar, copings and stair nosings.
-  stone: { color: "#8E8A80", roughness: 0.85 },
+  // Dressed limestone for the pillar, stair and copings; the palette token is
+  // owned by V5a's SCENE block so both tasks stay in step.
+  stone: { color: SCENE.stone, roughness: 0.9 },
   // Aged timber: dark enough to sit under the lanterns without going black.
   limWood: { color: "#5C3A26", roughness: 0.74 },
   // Rich, saturated lacquer: the warm note the cool jade and greens sit against.
-  redLacquer: { color: "#9E2B25", roughness: 0.4 },
+  redLacquer: { color: SCENE.lacquerRed, roughness: 0.4 },
   // Gilded accents: beam trim and the ridge ornament.
-  gold: { color: "#D4A24C", roughness: 0.32, metalness: 0.8 },
+  gold: { color: SCENE.gold, roughness: 0.32, metalness: 0.8 },
+  // Warm timber underside of the roof. Double-sided so the eave soffit reads
+  // from below and catches the interior glow.
+  soffit: { color: "#6E4A2C", roughness: 0.82 },
   // Old fired-clay tiles; must read warm under lantern light.
-  terracotta: { color: "#5A2E22", roughness: 0.78 },
+  terracotta: { color: SCENE.roofTile, roughness: 0.78 },
   glazedGreenBrick: { color: "#2E5446", roughness: 0.55 },
   brick: { color: "#4A2A20", roughness: 0.88 },
-  // Weathered, lime-washed brick for the outdoor stair and pond bank: a warm
-  // grey that still reads against the dark water instead of glowing.
+  // Weathered stone-grey brick for the pond bank: still reads against the
+  // dark water instead of glowing.
   plasteredBrick: { color: "#6B6154", roughness: 0.95 },
-  water: { color: "#07121A", roughness: 0.15, metalness: 0.1 },
+  water: { color: SCENE.waterDark, roughness: 0.15, metalness: 0.1 },
 };
 
 /** One fixed seed per texture, so the scene looks the same on every load. */
@@ -66,7 +72,7 @@ const SEEDS = {
   lacquerRough: 613,
 } as const;
 
-const MOSS_COLOR = new THREE.Color("#4F5A3A");
+const MOSS_COLOR = new THREE.Color(SCENE.moss);
 /** World-space height (metres) of the damp band at the waterline. */
 const MOSS_LINE = 0.55;
 const MOSS_FADE = 0.35;
@@ -82,13 +88,13 @@ function baseMaterial(id: MaterialId): THREE.MeshStandardMaterial {
 
 function createLimWood(): THREE.MeshStandardMaterial {
   const grain = woodGrain(SEEDS.wood);
-  const normal = normalFromHeightMap(grain, 7);
+  const normal = normalFromHeightMap(grain, 4);
   return new THREE.MeshStandardMaterial({
     color: new THREE.Color(SPECS.limWood.color),
     roughness: SPECS.limWood.roughness,
     map: grain,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.5, 0.5),
+    normalScale: new THREE.Vector2(0.28, 0.28),
   });
 }
 
@@ -168,7 +174,7 @@ diffuseColor.rgb = mix(
 /** Red lacquer with a clearcoat and a faint, uneven wear in the sheen. */
 function createRedLacquer(): THREE.MeshPhysicalMaterial {
   const grain = lacquerGrain(SEEDS.lacquerGrain);
-  const grainNormal = normalFromHeightMap(grain, 4);
+  const grainNormal = normalFromHeightMap(grain, 2);
   const sheen = stoneNoise(SEEDS.lacquerRough);
   return new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(SPECS.redLacquer.color),
@@ -179,8 +185,22 @@ function createRedLacquer(): THREE.MeshPhysicalMaterial {
     envMapIntensity: 1.15,
     map: grain,
     normalMap: grainNormal,
-    normalScale: new THREE.Vector2(0.35, 0.35),
+    normalScale: new THREE.Vector2(0.14, 0.14),
     roughnessMap: sheen,
+  });
+}
+
+/**
+ * The roof soffit: warm timber seen from below the eave. Double-sided so the
+ * same surface closes the roof shell from underneath and catches the interior
+ * glow, which is the scene's hero effect.
+ */
+function createSoffit(): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(SPECS.soffit.color),
+    roughness: SPECS.soffit.roughness,
+    metalness: 0,
+    side: THREE.DoubleSide,
   });
 }
 
@@ -235,6 +255,8 @@ function create(id: MaterialId): THREE.MeshStandardMaterial {
       return createRedLacquer();
     case "gold":
       return createGold();
+    case "soffit":
+      return createSoffit();
     case "terracotta":
       return createTerracotta();
     case "brick":

@@ -152,7 +152,6 @@ export function Scene(): JSX.Element {
           const next = pickTier(fps, isMobile);
           setTier((current) => (current === next ? current : next));
         }}
-        onDecline={() => setTier("low")}
       />
       <DevStats />
       <QualityContext.Provider value={tier}>

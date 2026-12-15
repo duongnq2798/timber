@@ -16,11 +16,11 @@ export const FRAME_FOV = 42;
 export const FRAME_MARGIN = 0.92;
 
 /** Height of the pagoda subject as a fraction of the frame, in the hero shot. */
-export const HERO_HEIGHT_FRACTION = 0.54;
+export const HERO_HEIGHT_FRACTION = 0.7;
 /** The exploded stack is tall; fit it with a little more room. */
 export const HERO_EXPLODED_FRACTION = 0.82;
 /** Portrait leaves more headroom so the whole pagoda sits above the dock. */
-export const PORTRAIT_HEIGHT_FRACTION = 0.4;
+export const PORTRAIT_HEIGHT_FRACTION = 0.34;
 /** NDC x the pagoda centre sits at on a landscape frame (the right third). */
 export const HERO_RIGHT_BIAS = 0.42;
 /** How far the camera eye rises above the subject centre (metres). */
@@ -30,7 +30,7 @@ export const HERO_EYE_RISE = 1.65;
  * look-at point drops below the subject to lift the pagoda and pond rim into
  * the top half.
  */
-export const PORTRAIT_TARGET_DROP = 4;
+export const PORTRAIT_TARGET_DROP = 9;
 
 /**
  * Direction from the target to the camera in plan: a three-quarter view from
@@ -113,34 +113,66 @@ export function frameFor(aspect: number, exploded: boolean): Framing {
       : HERO_HEIGHT_FRACTION;
   const distanceForHeight = height / (2 * fraction * tanV);
   const distanceForWidth = width / (2 * FRAME_MARGIN * tanH);
-  // The box has depth, so its near corners project a little larger than the
-  // flat height/width estimate; this safety factor keeps every corner in frame.
-  const distance = Math.max(distanceForHeight, distanceForWidth) * 1.12;
+  const bias = portrait ? 0 : HERO_RIGHT_BIAS;
 
   // Push the target left (world -right) so the pagoda sits on the right third.
-  const bias = portrait ? 0 : HERO_RIGHT_BIAS;
-  const halfWidth = distance * tanH;
-  const shift = bias * halfWidth;
-  // Camera right for a view from (+x, -z) toward the origin is (-x, -z)/√2,
-  // so moving the target along +x,+z pushes the subject to screen-right.
-  const target = center.clone();
-  target.x += shift * Math.SQRT1_2;
-  target.z += shift * Math.SQRT1_2;
-  if (portrait && !exploded) {
-    // Look lower so the pagoda, pillar and pond rim rise above the dock. The
-    // exploded stack keeps the full frame so every lifted part still fits.
-    target.y = center.y - PORTRAIT_TARGET_DROP;
+  const buildFraming = (distance: number): Framing => {
+    const halfWidth = distance * tanH;
+    const shift = bias * halfWidth;
+    // Camera right for a view from (+x, -z) toward the origin is (-x, -z)/√2,
+    // so moving the target along +x,+z pushes the subject to screen-right.
+    const target = center.clone();
+    target.x += shift * Math.SQRT1_2;
+    target.z += shift * Math.SQRT1_2;
+    if (portrait && !exploded) {
+      // Look lower so the pagoda, pillar and pond rim rise above the dock.
+      target.y = center.y - PORTRAIT_TARGET_DROP;
+    }
+
+    const position = new THREE.Vector3(
+      target.x + VIEW_DIRECTION_XZ.x * distance,
+      center.y + HERO_EYE_RISE,
+      target.z + VIEW_DIRECTION_XZ.y * distance,
+    );
+
+    return {
+      position: [position.x, position.y, position.z],
+      target: [target.x, target.y, target.z],
+      fov: FRAME_FOV,
+    };
+  };
+
+  // The box has depth, so its near corners project larger than the flat
+  // estimate. Iterate the distance until every corner fits the frame.
+  let distance = Math.max(distanceForHeight, distanceForWidth);
+  const corners = boxCorners(box);
+  for (let iteration = 0; iteration < 14; iteration += 1) {
+    const framing = buildFraming(distance);
+    const camera = new THREE.PerspectiveCamera(
+      FRAME_FOV,
+      safeAspect,
+      0.1,
+      5000,
+    );
+    camera.position.set(...framing.position);
+    camera.lookAt(new THREE.Vector3(...framing.target));
+    camera.updateMatrixWorld(true);
+    camera.updateProjectionMatrix();
+
+    let ratio = 0;
+    for (const corner of corners) {
+      const ndc = corner.clone().project(camera);
+      ratio = Math.max(
+        ratio,
+        Math.abs(ndc.y) / 0.949,
+        Math.abs(ndc.x) / 0.949,
+      );
+    }
+    if (ratio <= 1.00001) {
+      break;
+    }
+    distance *= ratio;
   }
 
-  const position = new THREE.Vector3(
-    target.x + VIEW_DIRECTION_XZ.x * distance,
-    center.y + HERO_EYE_RISE,
-    target.z + VIEW_DIRECTION_XZ.y * distance,
-  );
-
-  return {
-    position: [position.x, position.y, position.z],
-    target: [target.x, target.y, target.z],
-    fov: FRAME_FOV,
-  };
+  return buildFraming(distance);
 }

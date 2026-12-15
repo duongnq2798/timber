@@ -230,7 +230,7 @@ float moonStreak =
   exp(-moonPerp * moonPerp * 1.8) *
   smoothstep(7.4, 0.8, abs(moonAlong - 0.8)) *
   moonRipple;
-gl_FragColor.rgb += uMoonColor * moonStreak * 0.45;`,
+gl_FragColor.rgb += uMoonColor * moonStreak * 0.6;`,
         );
     };
     water.customProgramCacheKey = () => "timber-water-moonpath-v1";

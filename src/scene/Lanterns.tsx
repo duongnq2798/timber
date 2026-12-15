@@ -15,6 +15,7 @@ import { SCENE } from "@/lib/theme";
 import { useView } from "@/lib/store";
 import { dauDaoSpec, roofSpec } from "@/geometry/roofCurve";
 import { LOTUS_SEED, lotusLayout, mulberry32 } from "@/geometry/lotus";
+import { POND_RAILING_HEIGHT } from "@/geometry/pond";
 
 /** Twelve hoa đăng drift on the pond. */
 export const FLOATING_LANTERN_COUNT = 12;
@@ -122,10 +123,10 @@ function buildPetalGeometry(): THREE.BufferGeometry {
   const count = 8;
   for (let i = 0; i < count; i += 1) {
     const angle = (i / count) * Math.PI * 2;
-    const petal = new THREE.SphereGeometry(0.075, 6, 4);
+    const petal = new THREE.SphereGeometry(0.11, 6, 4);
     petal.scale(0.55, 1.6, 0.28);
     petal.rotateX(Math.PI * 0.32);
-    petal.translate(Math.cos(angle) * 0.075, 0.03, Math.sin(angle) * 0.075);
+    petal.translate(Math.cos(angle) * 0.11, 0.04, Math.sin(angle) * 0.11);
     petal.rotateY(angle);
     petals.push(petal);
   }
@@ -133,11 +134,51 @@ function buildPetalGeometry(): THREE.BufferGeometry {
   return merged ?? new THREE.SphereGeometry(0.12, 8, 6);
 }
 
+/** Soft radial falloff used for the warm glints on the water. */
+function radialGlowTexture(): THREE.DataTexture {
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = ((x + 0.5) / size) * 2 - 1;
+      const dy = ((y + 0.5) / size) * 2 - 1;
+      const radius = Math.min(1, Math.hypot(dx, dy));
+      const alpha = Math.pow(1 - radius, 2.2);
+      const offset = (y * size + x) * 4;
+      data[offset] = 255;
+      data[offset + 1] = 255;
+      data[offset + 2] = 255;
+      data[offset + 3] = Math.round(alpha * 255);
+    }
+  }
+  const texture = new THREE.DataTexture(
+    data,
+    size,
+    size,
+    THREE.RGBAFormat,
+    THREE.UnsignedByteType,
+  );
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function makeGlowMaterial(): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({
+    map: radialGlowTexture(),
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+    opacity: 0.8,
+  });
+}
+
 function HangingLanterns(): JSX.Element {
   const lanterns = useMemo(() => hangingLanterns(), []);
   const progress = useBuildProgress();
   const bodies = useRef<THREE.InstancedMesh>(null);
   const cords = useRef<THREE.InstancedMesh>(null);
+  const glints = useRef<THREE.InstancedMesh>(null);
   const lights = useRef<(THREE.PointLight | null)[]>([]);
 
   const bodyGeometry = useMemo(
@@ -167,6 +208,8 @@ function HangingLanterns(): JSX.Element {
       }),
     [],
   );
+  const glintGeometry = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+  const glintMaterial = useMemo(() => makeGlowMaterial(), []);
 
   useLayoutEffect(() => {
     const dummy = new THREE.Object3D();
@@ -186,9 +229,22 @@ function HangingLanterns(): JSX.Element {
       const midY = (ay + y + 0.17) / 2;
       const length = Math.max(0.001, ay - (y + 0.17));
       dummy.position.set((ax + x) / 2, midY, (az + z) / 2);
+      dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, length, 1);
       dummy.updateMatrix();
       cordMesh?.setMatrixAt(index, dummy.matrix);
+
+      // Warm glint on the water beneath each hanging lantern.
+      const glintScale = 0.001 + factor * 2.6;
+      dummy.position.set(x, 0.025, z);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.scale.set(glintScale, glintScale, 1);
+      dummy.updateMatrix();
+      glints.current?.setMatrixAt(index, dummy.matrix);
+      glints.current?.setColorAt(
+        index,
+        new THREE.Color(SCENE.lantern),
+      );
     });
 
     if (bodyMesh !== null) {
@@ -196,6 +252,12 @@ function HangingLanterns(): JSX.Element {
     }
     if (cordMesh !== null) {
       cordMesh.instanceMatrix.needsUpdate = true;
+    }
+    if (glints.current !== null) {
+      glints.current.instanceMatrix.needsUpdate = true;
+      if (glints.current.instanceColor !== null) {
+        glints.current.instanceColor.needsUpdate = true;
+      }
     }
 
     let pointIndex = 0;
@@ -224,6 +286,12 @@ function HangingLanterns(): JSX.Element {
         args={[cordGeometry, cordMaterial, lanterns.length]}
         frustumCulled={false}
       />
+      <instancedMesh
+        ref={glints}
+        args={[glintGeometry, glintMaterial, lanterns.length]}
+        frustumCulled={false}
+        renderOrder={2}
+      />
       {lanterns
         .filter((lantern) => lantern.pointLight)
         .map((lantern, index) => (
@@ -248,6 +316,7 @@ function FloatingLanterns(): JSX.Element {
   const progress = useBuildProgress();
   const petals = useRef<THREE.InstancedMesh>(null);
   const cores = useRef<THREE.InstancedMesh>(null);
+  const glints = useRef<THREE.InstancedMesh>(null);
   const reducedMotion = useRef(false);
   const elapsed = useRef(0);
 
@@ -260,7 +329,7 @@ function FloatingLanterns(): JSX.Element {
 
   const petalGeometry = useMemo(() => buildPetalGeometry(), []);
   const coreGeometry = useMemo(
-    () => new THREE.SphereGeometry(0.045, 8, 6),
+    () => new THREE.SphereGeometry(0.07, 8, 6),
     [],
   );
   const petalMaterial = useMemo(
@@ -285,6 +354,19 @@ function FloatingLanterns(): JSX.Element {
       }),
     [],
   );
+  const glintGeometry = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+  const glintMaterial = useMemo(() => makeGlowMaterial(), []);
+
+  useLayoutEffect(() => {
+    const warm = new THREE.Color("#FFB45A");
+    const mesh = glints.current;
+    lanterns.forEach((_, index) => {
+      mesh?.setColorAt(index, warm);
+    });
+    if (mesh !== null && mesh.instanceColor !== null) {
+      mesh.instanceColor.needsUpdate = true;
+    }
+  }, [lanterns]);
 
   useFrame((_, delta) => {
     if (!reducedMotion.current) {
@@ -311,6 +393,14 @@ function FloatingLanterns(): JSX.Element {
       dummy.scale.setScalar(Math.max(0.0001, scale));
       dummy.updateMatrix();
       cores.current?.setMatrixAt(index, dummy.matrix);
+
+      // Soft warm halo on the water beneath each hoa đăng.
+      const glintScale = Math.max(0.0001, factor * lantern.scale * 2.1);
+      dummy.position.set(x, 0.025, z);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.scale.set(glintScale, glintScale, 1);
+      dummy.updateMatrix();
+      glints.current?.setMatrixAt(index, dummy.matrix);
     });
 
     if (petals.current !== null) {
@@ -318,6 +408,9 @@ function FloatingLanterns(): JSX.Element {
     }
     if (cores.current !== null) {
       cores.current.instanceMatrix.needsUpdate = true;
+    }
+    if (glints.current !== null) {
+      glints.current.instanceMatrix.needsUpdate = true;
     }
   });
 
@@ -333,6 +426,115 @@ function FloatingLanterns(): JSX.Element {
         args={[coreGeometry, coreMaterial, lanterns.length]}
         frustumCulled={false}
       />
+      <instancedMesh
+        ref={glints}
+        args={[glintGeometry, glintMaterial, lanterns.length]}
+        frustumCulled={false}
+        renderOrder={2}
+      />
+    </group>
+  );
+}
+
+/** A few small lanterns on the pond railing corners, always lit. */
+function RailingLanterns(): JSX.Element {
+  const positions = useMemo(() => {
+    const building = getBuilding();
+    const half = p(building, "pond.side") / 2 - 0.15;
+    const y =
+      p(building, "pond.bankHeight") + POND_RAILING_HEIGHT + 0.16;
+    return [
+      [-half, y, -half],
+      [half, y, -half],
+      [half, y, half],
+      [-half, y, half],
+    ] as [number, number, number][];
+  }, []);
+
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const geometry = useMemo(
+    () => new THREE.SphereGeometry(0.13, 10, 8),
+    [],
+  );
+  const material = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color(SCENE.lantern),
+        emissive: new THREE.Color(SCENE.lantern),
+        emissiveIntensity: 2.6,
+        roughness: 0.6,
+        metalness: 0,
+      }),
+    [],
+  );
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D();
+    positions.forEach((position, index) => {
+      dummy.position.set(...position);
+      dummy.updateMatrix();
+      mesh.current?.setMatrixAt(index, dummy.matrix);
+    });
+    if (mesh.current !== null) {
+      mesh.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [positions]);
+
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[geometry, material, positions.length]}
+      frustumCulled={false}
+    />
+  );
+}
+
+/**
+ * A fake reflection of the warmly lit pagoda on the low-tier water: a soft
+ * warm smear running from the pillar base toward the camera.
+ */
+function PagodaReflection(): JSX.Element {
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+        uniforms: {
+          uColor: { value: new THREE.Color(SCENE.interiorGlow) },
+        },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uColor;
+          varying vec2 vUv;
+          void main() {
+            float across = abs(vUv.x - 0.5) * 2.0;
+            float along = vUv.y;
+            float body = 1.0 - smoothstep(0.15, 1.0, across);
+            float vertical =
+              exp(-pow((along - 0.62) * 3.0, 2.0)) *
+              smoothstep(0.0, 0.18, along);
+            float ripple = 0.78 + 0.22 * sin(along * 38.0);
+            gl_FragColor = vec4(uColor, body * vertical * ripple * 0.3);
+          }
+        `,
+      }),
+    [],
+  );
+
+  return (
+    <group position={[1.6, 0.012, -1.6]} rotation={[0, -Math.PI / 4, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} name="pagoda-reflection">
+        <planeGeometry args={[4.2, 9]} />
+        <primitive object={material} attach="material" />
+      </mesh>
     </group>
   );
 }
@@ -343,6 +545,8 @@ export function Lanterns(): JSX.Element {
     <>
       <HangingLanterns />
       <FloatingLanterns />
+      <RailingLanterns />
+      <PagodaReflection />
     </>
   );
 }

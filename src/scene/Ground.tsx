@@ -125,7 +125,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uFar, groundFar * 0.6);`,
   const moundMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: SCENE.silhouette,
+        color: "#182036",
         roughness: 1,
         metalness: 0,
       }),

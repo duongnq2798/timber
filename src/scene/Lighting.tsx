@@ -16,9 +16,9 @@ export const SUN_ELEVATION_DEG = 25;
  * The moonlight direction is high and to the left (brief V5); the visible
  * disc sits lower so it actually reads in the hero frame.
  */
-export const MOON_ELEVATION_DEG = 30;
-export const MOON_DISC_ELEVATION_DEG = 11;
-export const MOON_AZIMUTH_DEG = 342;
+export const MOON_ELEVATION_DEG = 35;
+export const MOON_DISC_ELEVATION_DEG = 15;
+export const MOON_AZIMUTH_DEG = 295;
 
 /**
  * Direction from the origin to a light, built from an azimuth and elevation in
@@ -102,15 +102,16 @@ type Preset = {
  */
 const PRESETS: Record<LightingPreset, Preset> = {
   demRam: {
-    // The moon is the only shadow caster: cool, 0.6, high-left of the hero.
+    // The moon is the only shadow caster: cool, ~0.6, high behind the pagoda
+    // so it backlights the roof and its halo frames the đầu đao.
     sunColor: SCENE.moonLight,
-    sunIntensity: 0.6,
+    sunIntensity: 0.7,
     sunPosition: sunVector(MOON_AZIMUTH_DEG, MOON_ELEVATION_DEG),
     ambientColor: "#141A34",
-    ambientIntensity: 0.22,
+    ambientIntensity: 0.3,
     hemisphereSky: SCENE.nightHorizon,
     hemisphereGround: SCENE.groundNight,
-    hemisphereIntensity: 0.28,
+    hemisphereIntensity: 0.4,
     fogColor: SCENE.fog,
     fogNear: 30,
     fogFar: 120,
@@ -123,23 +124,23 @@ const PRESETS: Record<LightingPreset, Preset> = {
     fillColor: SCENE.nightHorizon,
     fillIntensity: 0.4,
     groundColor: SCENE.interiorGlow,
-    groundIntensity: 0.35,
+    groundIntensity: 0.5,
     horizonColor: SCENE.duskGlow,
     horizonIntensity: 0.5,
     frontColor: SCENE.moonLight,
     frontIntensity: 0.2,
     glowColor: SCENE.duskGlow,
     eaveLight: {
-      position: [2.7, 6.3, -2.7],
+      position: [2.7, 6.4, -2.7],
       color: SCENE.interiorGlow,
-      intensity: 22,
-      distance: 15,
+      intensity: 34,
+      distance: 12,
     },
     interiorLight: {
-      position: [0, 5.7, 0],
+      position: [0, 5.8, 0],
       color: SCENE.interiorGlow,
-      intensity: 16,
-      distance: 10,
+      intensity: 26,
+      distance: 9,
     },
   },
   day: {
@@ -359,6 +360,13 @@ export function Lighting(): JSX.Element {
         shadow-bias={-0.0005}
       />
 
+      {/* Cool camera-side rim so the bank and railing separate from the dark. */}
+      <directionalLight
+        position={[16, 9, -16]}
+        intensity={0.3}
+        color={SCENE.moonLight}
+      />
+
       {/* Warm key under the camera-side eave and inside the pavilion. */}
       {settings.eaveLight ? (
         <pointLight
@@ -393,8 +401,8 @@ export function Lighting(): JSX.Element {
           form="ring"
           intensity={settings.groundIntensity}
           color={settings.groundColor}
-          position={[0, 5, 0]}
-          scale={6}
+          position={[0, 6.4, 0]}
+          scale={5}
           target={[0, 0, 0]}
         />
         <Lightformer

@@ -7,6 +7,12 @@ export type GuideMessage = {
   content: string;
 };
 
+const DELIMITER_TAG = /<\/?\s*question\s*\/?>/gi;
+
+function neutraliseDelimiters(text: string): string {
+  return text.replace(DELIMITER_TAG, "");
+}
+
 export function buildMessages(
   question: string,
   lang: Lang,
@@ -37,6 +43,11 @@ export function buildMessages(
 
   return [
     { role: "system", content: system },
-    { role: "user", content: `<question>\n${question}\n</question>` },
+    {
+      role: "user",
+      // Neutralise any delimiter tags the user may have written so the
+      // question cannot break out of the <question> wrapper.
+      content: `<question>\n${neutraliseDelimiters(question)}\n</question>`,
+    },
   ];
 }

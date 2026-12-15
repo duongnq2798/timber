@@ -448,10 +448,15 @@ function RailingLanterns(): JSX.Element {
       [half, y, -half],
       [half, y, half],
       [-half, y, half],
+      // Two on the near (−z) railing, either side of the stair, to lift the
+      // near bank on portrait screens.
+      [-2.5, y, -half],
+      [2.5, y, -half],
     ] as [number, number, number][];
   }, []);
 
   const mesh = useRef<THREE.InstancedMesh>(null);
+  const glints = useRef<THREE.InstancedMesh>(null);
   const geometry = useMemo(
     () => new THREE.SphereGeometry(0.13, 10, 8),
     [],
@@ -467,25 +472,70 @@ function RailingLanterns(): JSX.Element {
       }),
     [],
   );
+  const glintGeometry = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+  const glintMaterial = useMemo(() => makeGlowMaterial(), []);
+  // Glints on the water: one inside each railing lantern, plus two on the near
+  // water so the portrait foreground is not black.
+  const glintPositions = useMemo(
+    () =>
+      [
+        ...positions.map(
+          (position) =>
+            [position[0] * 0.9, 0.024, position[2] * 0.9] as [
+              number,
+              number,
+              number,
+            ],
+        ),
+        [-2.2, 0.024, -5.5] as [number, number, number],
+        [2.2, 0.024, -5.5] as [number, number, number],
+      ],
+    [positions],
+  );
 
   useLayoutEffect(() => {
     const dummy = new THREE.Object3D();
+    const warm = new THREE.Color("#FFB45A");
     positions.forEach((position, index) => {
       dummy.position.set(...position);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       mesh.current?.setMatrixAt(index, dummy.matrix);
+    });
+    glintPositions.forEach((position, index) => {
+      dummy.position.set(...position);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.scale.set(2.3, 2.3, 1);
+      dummy.updateMatrix();
+      glints.current?.setMatrixAt(index, dummy.matrix);
+      glints.current?.setColorAt(index, warm);
     });
     if (mesh.current !== null) {
       mesh.current.instanceMatrix.needsUpdate = true;
     }
-  }, [positions]);
+    if (glints.current !== null) {
+      glints.current.instanceMatrix.needsUpdate = true;
+      if (glints.current.instanceColor !== null) {
+        glints.current.instanceColor.needsUpdate = true;
+      }
+    }
+  }, [positions, glintPositions]);
 
   return (
-    <instancedMesh
-      ref={mesh}
-      args={[geometry, material, positions.length]}
-      frustumCulled={false}
-    />
+    <>
+      <instancedMesh
+        ref={mesh}
+        args={[geometry, material, positions.length]}
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={glints}
+        args={[glintGeometry, glintMaterial, glintPositions.length]}
+        frustumCulled={false}
+        renderOrder={2}
+      />
+    </>
   );
 }
 

@@ -163,7 +163,7 @@ export function pondLayout(b: Building): PondLayout {
 export const WATER_DARK = SCENE.waterDark;
 
 /** Reflection buffer size on the high tier. The low tier fakes the moon path. */
-export const WATER_REFLECTION_RESOLUTION = 256;
+export const WATER_REFLECTION_RESOLUTION = 128;
 
 /** Horizontal direction toward the moon, used for the fake moon path. */
 const MOON_DIRECTION = new THREE.Vector2(
@@ -196,6 +196,9 @@ function WaterSurface({ side }: { side: number }) {
       specularIntensity: 0.1,
       ior: 1.33,
       envMapIntensity: 0,
+      // A whisper of indigo so the near water is not pure black on mobile.
+      emissive: new THREE.Color("#050B12"),
+      emissiveIntensity: 1,
     });
     water.onBeforeCompile = (shader) => {
       shader.uniforms.uMoonDir = { value: MOON_DIRECTION.clone() };
@@ -248,8 +251,10 @@ gl_FragColor.rgb += uMoonColor * moonStreak * 0.6;`,
       {reflective ? (
         <MeshReflectorMaterial
           resolution={WATER_REFLECTION_RESOLUTION}
-          blur={[80, 40]}
-          mixBlur={0.5}
+          // No blur pass on the reflection: the night mirror is dark enough
+          // that a crisp 128 px reflection reads well and costs less.
+          blur={[0, 0]}
+          mixBlur={0}
           mixStrength={1.6}
           roughness={0.15}
           metalness={0.1}

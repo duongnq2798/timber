@@ -6,13 +6,12 @@ import {
   BrightnessContrast,
   EffectComposer,
   HueSaturation,
-  N8AO,
   SMAA,
   ToneMapping,
   Vignette,
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { aoEnabled, type Tier } from "./quality";
+import type { Tier } from "./quality";
 
 /**
  * Neutral tone mapping keeps the scene's own colour instead of AgX's grey
@@ -21,24 +20,15 @@ import { aoEnabled, type Tier } from "./quality";
 export const EXPOSURE = 1.0;
 
 /**
- * The "Đêm rằm" grade: half-resolution ambient occlusion on the high tier, a
- * strong mipmap bloom that carries the lanterns and the moon, neutral tone
- * mapping at exposure 1.0, a light warm/cool push and a vignette that sinks
- * the edges into the night. Bloom stays on both tiers — it is the lantern
- * effect — while AO is dropped on the low tier.
+ * The "Đêm rằm" grade: a strong mipmap bloom that carries the lanterns and
+ * the moon, neutral tone mapping at exposure 1.0, a light warm/cool push and a
+ * vignette that sinks the edges into the night. AO is dropped: at night it is
+ * barely visible and the full-screen pass was the biggest remaining cost.
  */
 export function Effects({ tier }: { tier: Tier }): JSX.Element {
+  void tier;
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      {aoEnabled(tier) ? (
-        <N8AO
-          aoRadius={1.5}
-          intensity={1.7}
-          distanceFalloff={1.0}
-          quality="performance"
-          halfRes
-        />
-      ) : null}
       <Bloom
         luminanceThreshold={0.8}
         luminanceSmoothing={0.2}

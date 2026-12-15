@@ -70,6 +70,9 @@ export function Ground(): JSX.Element {
       map: texture,
       roughness: 1,
       metalness: 0,
+      // A whisper of moonlight so the near ground is not pure black.
+      emissive: new THREE.Color("#050A08"),
+      emissiveIntensity: 1,
     });
     const far = new THREE.Color(LAWN_FAR);
     material.onBeforeCompile = (shader) => {

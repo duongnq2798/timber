@@ -124,7 +124,7 @@ const PRESETS: Record<LightingPreset, Preset> = {
     fillColor: SCENE.nightHorizon,
     fillIntensity: 0.4,
     groundColor: SCENE.interiorGlow,
-    groundIntensity: 0.5,
+    groundIntensity: 0.35,
     horizonColor: SCENE.duskGlow,
     horizonIntensity: 0.5,
     frontColor: SCENE.moonLight,
@@ -133,13 +133,13 @@ const PRESETS: Record<LightingPreset, Preset> = {
     eaveLight: {
       position: [2.7, 6.4, -2.7],
       color: SCENE.interiorGlow,
-      intensity: 34,
-      distance: 12,
+      intensity: 22,
+      distance: 10,
     },
     interiorLight: {
       position: [0, 5.8, 0],
       color: SCENE.interiorGlow,
-      intensity: 26,
+      intensity: 28,
       distance: 9,
     },
   },
@@ -363,7 +363,7 @@ export function Lighting(): JSX.Element {
       {/* Cool camera-side rim so the bank and railing separate from the dark. */}
       <directionalLight
         position={[16, 9, -16]}
-        intensity={0.3}
+        intensity={0.8}
         color={SCENE.moonLight}
       />
 

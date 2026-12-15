@@ -9,7 +9,7 @@ import {
 } from "react";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
-import { dockLayout, type Rect } from "./dockLayout";
+import { DOCK, dockLayout, type Rect } from "./dockLayout";
 import { ExplodeToggle } from "./ExplodeToggle";
 import { GuidePanel } from "./GuidePanel";
 import { InfoPanel } from "./InfoPanel";
@@ -80,7 +80,7 @@ export function Dock(): JSX.Element {
         <div
           data-dock-region="sheet"
           style={rectStyle(layout.sheet)}
-          className="pointer-events-auto z-10 flex flex-col rounded-t-2xl border-t border-bank/30 bg-straw/95 shadow-[0_-8px_30px_rgba(38,40,28,0.12)] backdrop-blur-sm"
+          className="panel-surface pointer-events-auto z-10 flex flex-col rounded-t-xl"
         >
           <div
             role="tablist"
@@ -98,7 +98,7 @@ export function Dock(): JSX.Element {
                   aria-selected={active}
                   aria-controls={`dock-panel-${item.id}`}
                   onClick={() => setTab(item.id)}
-                  className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
+                  className={`flex-1 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
                     active
                       ? "bg-bank text-haze"
                       : "bg-haze/60 text-ink hover:bg-haze"
@@ -147,15 +147,22 @@ export function Dock(): JSX.Element {
       <div
         data-dock-region="left"
         style={rectStyle(layout.left)}
-        className="pointer-events-auto z-10 flex flex-col gap-3 overflow-y-auto"
+        className="pointer-events-auto z-10 flex flex-col gap-2.5"
       >
         <ExplodeToggle />
         <PartsList />
       </div>
 
+      {/* The timeline is anchored to the bottom edge so its expandable detail
+          grows upward instead of forcing a scrollbar in a fixed box. */}
       <div
         data-dock-region="timeline"
-        style={rectStyle(layout.timeline)}
+        style={{
+          position: "absolute",
+          left: layout.timeline.x,
+          width: layout.timeline.width,
+          bottom: DOCK.margin,
+        }}
         className="pointer-events-auto z-10"
       >
         <Timeline />

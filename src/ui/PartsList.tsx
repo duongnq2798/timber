@@ -20,12 +20,12 @@ export function PartsList(): JSX.Element {
   return (
     <section
       aria-label={t("parts.label", lang)}
-      className="w-full rounded-[10px] border border-bank/40 bg-straw/90 p-3 backdrop-blur-sm"
+      className="panel-surface w-full rounded-xl p-2.5"
     >
-      <h2 className="font-serif text-xs font-medium uppercase tracking-wider text-bank">
+      <h2 className="font-serif text-[13px] font-medium uppercase tracking-wider text-bank">
         {t("parts.label", lang)}
       </h2>
-      <ul className="mt-2 flex flex-wrap gap-1.5">
+      <ul className="mt-1.5 flex flex-wrap gap-1">
         {PART_ORDER.map((id) => {
           const selected = selectedPart === id;
           return (
@@ -34,10 +34,10 @@ export function PartsList(): JSX.Element {
                 type="button"
                 onClick={() => selectPart(id)}
                 aria-pressed={selected}
-                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
+                className={`rounded-full border px-2 py-0.5 text-[13px] font-medium leading-[18px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
                   selected
                     ? "border-plum bg-plum text-haze"
-                    : "border-bank/40 bg-haze/60 text-ink hover:border-bank hover:bg-haze"
+                    : "border-bank/30 bg-haze/60 text-ink hover:border-bank hover:bg-haze"
                 }`}
               >
                 {PARTS[id].label[lang]}

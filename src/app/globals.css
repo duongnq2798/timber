@@ -32,4 +32,19 @@ body {
   background: var(--haze);
   color: var(--ink);
   font-family: var(--font-sans);
+  /* Body copy sits at 15 px; small labels opt up to 13 px and the wordmark to 28/32. */
+  font-size: 15px;
+}
+
+/*
+ * The shared surface for every floating panel in the dock: straw at 92%, a thin
+ * bank border at 25%, a soft 1 px inner highlight and no heavy drop shadow.
+ * Corner radius is left to each panel (all use a 12 px radius) so the mobile
+ * bottom sheet can round only its top edge.
+ */
+.panel-surface {
+  background-color: color-mix(in srgb, var(--straw) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bank) 25%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+  backdrop-filter: blur(8px);
 }

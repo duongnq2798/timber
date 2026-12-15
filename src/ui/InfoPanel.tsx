@@ -66,10 +66,10 @@ export function InfoPanel({ inline = false }: InfoPanelProps = {}): JSX.Element 
 type InfoPanelSheetProps = { partId: PartId; inline: boolean };
 
 const SHEET_CLASS =
-  "absolute inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-xl border-t border-bank/30 bg-straw/95 p-5 shadow-[0_-8px_30px_rgba(38,40,28,0.12)] backdrop-blur-sm md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[24rem] md:rounded-none md:border-l md:border-t-0 md:shadow-[-8px_0_30px_rgba(38,40,28,0.12)]";
+  "panel-surface absolute inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-xl p-4 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[24rem] md:rounded-none";
 
 const INLINE_CLASS =
-  "h-full w-full overflow-y-auto border-l border-bank/30 bg-straw/95 p-5 backdrop-blur-sm";
+  "panel-surface h-full w-full overflow-y-auto rounded-xl p-4";
 
 /**
  * The sheet itself. Mounted only while a part is selected, so its effect can
@@ -123,7 +123,7 @@ function InfoPanelSheet({ partId, inline }: InfoPanelSheetProps): JSX.Element {
           >
             {part.label[lang]}
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-ink/75">
+          <p className="mt-1 text-[15px] leading-relaxed text-ink/75">
             {part.description[lang]}
           </p>
         </div>
@@ -131,7 +131,7 @@ function InfoPanelSheet({ partId, inline }: InfoPanelSheetProps): JSX.Element {
           type="button"
           onClick={() => selectPart(null)}
           aria-label={t("info.close", lang)}
-          className="shrink-0 rounded-[10px] border border-bank/40 px-3 py-1 text-xs font-medium text-bank transition-colors hover:bg-haze focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+          className="shrink-0 rounded-[10px] border border-bank/40 px-3 py-1 text-[13px] font-medium text-bank transition-colors hover:bg-haze focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
         >
           {t("info.close", lang)}
         </button>
@@ -148,26 +148,26 @@ function InfoPanelSheet({ partId, inline }: InfoPanelSheetProps): JSX.Element {
               className="border-t border-bank/15 pt-3 first:border-t-0 first:pt-0"
             >
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-sm text-ink/80">{PARAM_LABELS[key][lang]}</dt>
-                <dd className="text-sm font-medium tabular-nums text-ink">
+                <dt className="text-[13px] text-ink/80">{PARAM_LABELS[key][lang]}</dt>
+                <dd className="text-[13px] font-medium tabular-nums text-ink">
                   {formatValue(param.value, param.unit)}
                 </dd>
               </div>
 
               {estimated ? (
                 <>
-                  <p className="mt-1 inline-block rounded-full bg-earth/20 px-2 py-0.5 text-xs font-medium text-earthDeep">
+                  <p className="mt-1 inline-block rounded-full bg-earth/20 px-2 py-0.5 text-[13px] font-medium text-earthDeep">
                     {t("info.estimated", lang)}
                   </p>
                   {param.note ? (
-                    <p className="mt-1 text-xs leading-relaxed text-ink/60">
+                    <p className="mt-1 text-[13px] leading-relaxed text-ink/60">
                       {param.note[lang]}
                     </p>
                   ) : null}
                 </>
               ) : null}
 
-              <p className="mt-1 text-xs leading-relaxed text-ink/60">
+              <p className="mt-1 text-[13px] leading-relaxed text-ink/60">
                 <span className="font-medium">{t("info.sources", lang)}: </span>
                 {param.sourceIds.map((id, index) => {
                   const source = getSource(id);

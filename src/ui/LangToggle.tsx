@@ -16,7 +16,7 @@ export function LangToggle(): JSX.Element {
     <div
       role="group"
       aria-label={t("lang.switch", lang)}
-      className="flex overflow-hidden rounded-[10px] border border-bank/60 bg-haze/70 text-sm font-medium backdrop-blur-sm"
+      className="flex overflow-hidden rounded-xl border border-bank/25 bg-haze/70 text-[13px] font-medium backdrop-blur-sm"
     >
       {LANGS.map((code) => {
         const active = code === lang;

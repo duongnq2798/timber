@@ -16,6 +16,7 @@ const ALL_KEYS: StringKey[] = [
   "timeline.label",
   "timeline.formUndocumented",
   "guide.title",
+  "guide.pill",
   "guide.placeholder",
   "guide.ask",
   "guide.offline",

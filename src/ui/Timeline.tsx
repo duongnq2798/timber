@@ -106,45 +106,58 @@ export function Timeline(): JSX.Element {
   return (
     <section
       onKeyDown={handleKeyDown}
-      className="h-full overflow-y-auto rounded-2xl border border-bank/30 bg-straw/95 p-3 text-ink shadow-lg backdrop-blur-sm sm:p-4"
+      className="panel-surface rounded-xl px-3 py-2 text-ink"
     >
-      <div className="flex items-baseline gap-3">
-        <span className="font-serif text-2xl leading-none text-plum">
-          {era.year}
-        </span>
-        <h2 className="text-sm font-medium text-bank">{era.label[lang]}</h2>
-      </div>
+      {/* A slim single row: year, era, a one-line caption and a disclosure for
+          the full caption and sources. The stops sit on a thin track below. */}
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-baseline gap-2.5 [&::-webkit-details-marker]:hidden">
+          <span className="shrink-0 font-serif text-[18px] leading-none text-plum">
+            {era.year}
+          </span>
+          <span className="shrink-0 text-[13px] font-medium text-bank">
+            {era.label[lang]}
+          </span>
+          <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[13px] leading-[18px] text-ink/85 group-open:overflow-visible group-open:whitespace-normal">
+            {era.caption[lang]}
+          </span>
+          <span
+            aria-hidden
+            className="shrink-0 text-[13px] leading-none text-bank/70 transition-transform group-open:rotate-180"
+          >
+            ▾
+          </span>
+        </summary>
 
-      <p className="mt-2 text-sm leading-relaxed text-ink/90">
-        {era.caption[lang]}
-      </p>
+        <div className="mt-1.5 space-y-1">
+          {!era.formDocumented && (
+            <p className="text-[13px] leading-relaxed text-earth-deep">
+              {t("timeline.formUndocumented", lang)}
+            </p>
+          )}
 
-      {!era.formDocumented && (
-        <p className="mt-2 text-xs leading-relaxed text-earth-deep">
-          {t("timeline.formUndocumented", lang)}
-        </p>
-      )}
-
-      <ul
-        aria-label={t("info.sources", lang)}
-        className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs"
-      >
-        {era.sourceIds.map((id) => {
-          const source = getSource(id);
-          return (
-            <li key={id}>
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-bank underline decoration-bank/40 underline-offset-2 hover:text-plum focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
-              >
-                {source.title}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+          <ul
+            aria-label={t("info.sources", lang)}
+            className="flex flex-wrap gap-x-4 gap-y-0.5 text-[13px]"
+          >
+            {era.sourceIds.map((id) => {
+              const source = getSource(id);
+              return (
+                <li key={id}>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-bank underline decoration-bank/40 underline-offset-2 hover:text-plum focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+                  >
+                    {source.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </details>
 
       <div
         ref={trackRef}
@@ -152,7 +165,7 @@ export function Timeline(): JSX.Element {
         onPointerMove={handlePointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className="relative mt-4 flex h-6 touch-none select-none items-center"
+        className="relative mt-2 flex h-5 touch-none select-none items-center"
       >
         <div
           role="slider"

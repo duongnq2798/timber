@@ -196,7 +196,7 @@ export function GuidePanel({
             [{factId}]
           </button>
           {expanded ? (
-            <span className="mt-1 block rounded-md border border-bank/30 bg-haze px-2 py-1.5 text-xs leading-relaxed text-ink/80">
+            <span className="mt-1 block rounded-md border border-bank/30 bg-haze px-2 py-1.5 text-[13px] leading-relaxed text-ink/80">
               <span className="block font-medium text-bank">
                 {t("info.sources", lang)}
               </span>
@@ -231,19 +231,39 @@ export function GuidePanel({
     });
   }
 
+  // Collapsed, the guide is a single pill; the card only appears once opened.
+  if (!open) {
+    return (
+      <section
+        aria-label={t("guide.title", lang)}
+        className="pointer-events-auto flex h-full w-full items-start justify-end"
+      >
+        <button
+          type="button"
+          onClick={() => setOpen(() => true)}
+          aria-expanded={false}
+          aria-label={t("guide.title", lang)}
+          className="panel-surface rounded-full px-4 py-1.5 text-[13px] font-medium text-bank transition-colors hover:border-bank/50 hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+        >
+          {t("guide.pill", lang)}
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-label={t("guide.title", lang)}
       className="pointer-events-auto flex h-full w-full flex-col"
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-bank/40 bg-haze/95 text-ink shadow-lg backdrop-blur-sm">
+      <div className="panel-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl text-ink">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between gap-2 bg-straw/70 px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-plum"
+          className="flex w-full items-center justify-between gap-2 border-b border-bank/15 bg-straw/50 px-4 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-plum"
         >
-          <span className="font-serif text-sm font-medium text-ink">
+          <span className="font-serif text-[13px] font-medium text-ink">
             {t("guide.title", lang)}
           </span>
           <span aria-hidden className="text-bank">
@@ -265,19 +285,19 @@ export function GuidePanel({
                 placeholder={t("guide.placeholder", lang)}
                 maxLength={MAX_QUESTION_LENGTH}
                 disabled={streaming}
-                className="min-w-0 flex-1 rounded-lg border border-bank/40 bg-white/70 px-3 py-1.5 text-sm text-ink placeholder:text-ink/50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-plum disabled:opacity-60"
+                className="min-w-0 flex-1 rounded-lg border border-bank/40 bg-white/70 px-3 py-1.5 text-[15px] text-ink placeholder:text-ink/50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-plum disabled:opacity-60"
               />
               <button
                 type="submit"
                 disabled={streaming}
-                className="rounded-lg bg-bank px-3 py-1.5 text-sm font-medium text-haze hover:bg-bank/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:opacity-60"
+                className="rounded-lg bg-bank px-3 py-1.5 text-[15px] font-medium text-haze hover:bg-bank/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:opacity-60"
               >
                 {t("guide.ask", lang)}
               </button>
             </form>
 
             <div>
-              <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-bank/80">
+              <p className="mb-1.5 text-[13px] font-medium uppercase tracking-wide text-bank/80">
                 {t("guide.suggested", lang)}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -287,7 +307,7 @@ export function GuidePanel({
                     type="button"
                     onClick={() => askSuggestion(suggestion)}
                     disabled={streaming}
-                    className="rounded-full border border-bank/40 bg-straw/60 px-2.5 py-1 text-left text-xs leading-snug text-ink hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:opacity-60"
+                    className="rounded-full border border-bank/40 bg-straw/60 px-2.5 py-1 text-left text-[13px] leading-snug text-ink hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:opacity-60"
                   >
                     {suggestion}
                   </button>
@@ -298,10 +318,10 @@ export function GuidePanel({
             <div
               ref={answerRef}
               tabIndex={-1}
-              className="min-h-[3.5rem] rounded-lg border border-bank/20 bg-white/50 px-3 py-2 text-sm leading-relaxed text-ink/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-plum"
+              className="min-h-[3.5rem] rounded-lg border border-bank/20 bg-white/50 px-3 py-2 text-[15px] leading-relaxed text-ink/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-plum"
             >
               {source === "fallback" ? (
-                <p className="mb-1 text-xs italic text-bank/80">
+                <p className="mb-1 text-[13px] italic text-bank/80">
                   {t("guide.offline", lang)}
                 </p>
               ) : null}

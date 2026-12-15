@@ -30,7 +30,7 @@ import { RidgeOrnament } from "@/geometry/ridge";
 import { useView } from "@/lib/store";
 import { AssembledPart, AssemblyScope } from "./Assembly";
 import { mergeStaticSubtree } from "./mergeStatic";
-import { LABEL_OFFSET, separateLabelYs, type LabelAnchor } from "./labels";
+import { LABEL_OFFSET } from "./labels";
 
 /** Base position [0,0,0] plus the part's explode offset scaled by `explodeT`. */
 export function partPosition(id: PartId, explodeT: number): Vec3 {
@@ -47,6 +47,123 @@ export function easeInOutCubic(t: number): number {
   return clamped < 0.5
     ? 4 * clamped ** 3
     : 1 - (-2 * clamped + 2) ** 3 / 2;
+}
+
+/** Label pill metrics used for screen-space overlap avoidance, in CSS px. */
+export const LABEL_PILL_HEIGHT_PX = 28;
+const LABEL_CHAR_WIDTH_PX = 7.2;
+const LABEL_PILL_PADDING_PX = 22;
+/** Extra clearance between two pills, absorbing text-metric estimation error. */
+export const LABEL_GAP_PX = 8;
+
+/** Approximate on-screen size of a label pill for the given text. */
+export function labelPillSize(label: string): { width: number; height: number } {
+  return {
+    width: Math.round(label.length * LABEL_CHAR_WIDTH_PX + LABEL_PILL_PADDING_PX),
+    height: LABEL_PILL_HEIGHT_PX,
+  };
+}
+
+export type ScreenLabel = {
+  id: PartId;
+  /** World-space point the pill is centred on. */
+  anchor: [number, number, number];
+  /** Pill size in CSS pixels. */
+  size: { width: number; height: number };
+};
+
+export type ScreenSize = { width: number; height: number };
+
+type PixelRect = { x: number; y: number; width: number; height: number };
+
+function rectsOverlap(a: PixelRect, b: PixelRect): boolean {
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  );
+}
+
+function projectToPixels(
+  point: [number, number, number],
+  camera: THREE.Camera,
+  viewport: ScreenSize,
+): { x: number; y: number } {
+  const ndc = new THREE.Vector3(...point).project(camera);
+  return {
+    x: (ndc.x * 0.5 + 0.5) * viewport.width,
+    y: (-ndc.y * 0.5 + 0.5) * viewport.height,
+  };
+}
+
+/**
+ * Resolve exploded labels so their pills never overlap on screen.
+ *
+ * Each label hangs above its part and the camera is the one `frameFor` places.
+ * We project every anchor, then walk from the lowest pill upward, raising a
+ * label in world Y until its screen rectangle clears the pills already placed
+ * (plus `gapPx`). A label only ever moves up, so it never drops below the part
+ * it names. Returns the resolved world Y for each part.
+ */
+export function placeLabelsOnScreen(
+  labels: ScreenLabel[],
+  camera: THREE.Camera,
+  viewport: ScreenSize,
+  gapPx: number = LABEL_GAP_PX,
+): Map<PartId, number> {
+  const items = labels.map((label) => {
+    const at = projectToPixels(label.anchor, camera, viewport);
+    const oneMetreUp = projectToPixels(
+      [label.anchor[0], label.anchor[1] + 1, label.anchor[2]],
+      camera,
+      viewport,
+    );
+    return {
+      label,
+      at,
+      screenY: at.y,
+      pxPerMetre: Math.max(1e-6, Math.abs(at.y - oneMetreUp.y)),
+    };
+  });
+
+  // Lowest on screen first: screen Y grows downward, so larger Y is lower.
+  items.sort((a, b) => b.at.y - a.at.y);
+
+  const placed: PixelRect[] = [];
+  const resolved = new Map<PartId, number>();
+
+  for (const item of items) {
+    const { width, height } = item.label.size;
+    const rectAt = (screenY: number): PixelRect => ({
+      x: item.at.x - width / 2,
+      y: screenY - height / 2,
+      width,
+      height,
+    });
+
+    let rect = rectAt(item.screenY);
+    let guard = 0;
+    for (;;) {
+      const hits = placed.filter((other) => rectsOverlap(other, rect));
+      if (hits.length === 0) break;
+      // Clear the highest pill we collide with, plus the gap.
+      const top = Math.min(...hits.map((other) => other.y));
+      const lift = rect.y + rect.height - (top - gapPx);
+      if (lift <= 0.5 || guard >= 64) break;
+      guard += 1;
+      item.screenY -= lift;
+      rect = rectAt(item.screenY);
+    }
+
+    placed.push(rect);
+    resolved.set(
+      item.label.id,
+      item.label.anchor[1] + (item.at.y - item.screenY) / item.pxPerMetre,
+    );
+  }
+
+  return resolved;
 }
 
 const DESTROYED_PARTS: PartId[] = ["pond", "steps", "pillar", "struts"];
@@ -219,7 +336,6 @@ function PartAnnotations({
           <Html
             center
             occlude
-            distanceFactor={14}
             // Keep scene annotations under the page controls (z-10 and up) so
             // an exploded label can never intercept a button.
             zIndexRange={[5, 0]}
@@ -284,7 +400,7 @@ export function ChuaMotCot(): JSX.Element {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const target = exploded ? 1 : 0;
     if (reducedMotion.current) {
       explodeT.current = target;
@@ -317,10 +433,9 @@ export function ChuaMotCot(): JSX.Element {
       return;
     }
 
-    // Collect the labels' desired heights, push them apart, then place each
-    // label above its part. Labels stack in one screen column when exploded,
-    // so the vertical separation is what keeps them readable.
-    const anchors: LabelAnchor[] = [];
+    // Collect each label's anchor and push the pills apart in screen space so
+    // no two overlap at any viewport aspect, then place each above its part.
+    const labels: ScreenLabel[] = [];
     const placement = new Map<PartId, { x: number; z: number; baseY: number }>();
     labelBoxes.current.forEach((box, id) => {
       const group = groups.current.get(id);
@@ -329,13 +444,18 @@ export function ChuaMotCot(): JSX.Element {
       }
       box.getCenter(scratch);
       placement.set(id, { x: scratch.x, z: scratch.z, baseY: group.position.y });
-      anchors.push({
+      labels.push({
         id,
-        desiredY: group.position.y + box.max.y + LABEL_OFFSET,
+        anchor: [
+          scratch.x,
+          group.position.y + box.max.y + LABEL_OFFSET,
+          scratch.z,
+        ],
+        size: labelPillSize(PARTS[id].label[lang]),
       });
     });
 
-    const resolved = separateLabelYs(anchors);
+    const resolved = placeLabelsOnScreen(labels, state.camera, state.size);
     placement.forEach(({ x, z, baseY }, id) => {
       const label = labelGroups.current.get(id);
       const y = resolved.get(id);

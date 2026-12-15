@@ -15,6 +15,7 @@ export type StringKey =
   | "timeline.label"
   | "timeline.formUndocumented"
   | "guide.title"
+  | "guide.pill"
   | "guide.placeholder"
   | "guide.ask"
   | "guide.offline"
@@ -81,6 +82,10 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "guide.title": {
     vi: "Hướng dẫn viên",
     en: "Guide",
+  },
+  "guide.pill": {
+    vi: "Hỏi hướng dẫn viên",
+    en: "Ask the guide",
   },
   "guide.placeholder": {
     vi: "Hỏi về Chùa Một Cột…",

@@ -27,6 +27,22 @@ export const PALETTE: {
 
 export type PaletteToken = keyof typeof PALETTE;
 
+/**
+ * Scene-only colours derived from the "Đồng lúa" brief: the sky gradient and
+ * the two sun tints. Kept next to PALETTE so no scene colour is hard-coded.
+ */
+export const SCENE: {
+  skyHorizon: "#C9D6BD";
+  skyZenith: "#DCE3D0";
+  sunDay: "#FFF3D6";
+  sunDusk: "#FFB86B";
+} = {
+  skyHorizon: "#C9D6BD",
+  skyZenith: "#DCE3D0",
+  sunDay: "#FFF3D6",
+  sunDusk: "#FFB86B",
+};
+
 function parseHex(hex: string): [number, number, number] {
   const value = hex.trim().replace(/^#/, "");
   const expanded =

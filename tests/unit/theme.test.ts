@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PALETTE, contrastRatio } from "@/lib/theme";
+import { PALETTE, SCENE, contrastRatio } from "@/lib/theme";
 
 describe("Đồng lúa theme", () => {
   it("exposes exactly the nine palette tokens from the constraints", () => {
@@ -28,5 +28,14 @@ describe("Đồng lúa theme", () => {
     expect(contrastRatio(PALETTE.haze, PALETTE.plum)).toBeGreaterThanOrEqual(
       4.5,
     );
+  });
+
+  it("exposes the scene sky and sun colours", () => {
+    expect(SCENE).toEqual({
+      skyHorizon: "#C9D6BD",
+      skyZenith: "#DCE3D0",
+      sunDay: "#FFF3D6",
+      sunDusk: "#FFB86B",
+    });
   });
 });

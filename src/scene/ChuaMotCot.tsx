@@ -20,6 +20,17 @@ export function partPosition(id: PartId, explodeT: number): Vec3 {
   return [x * explodeT, y * explodeT, z * explodeT];
 }
 
+/**
+ * Cubic ease-in-out applied to the linear explode progress, so the parts
+ * start and stop gently instead of snapping into motion.
+ */
+export function easeInOutCubic(t: number): number {
+  const clamped = Math.min(1, Math.max(0, t));
+  return clamped < 0.5
+    ? 4 * clamped ** 3
+    : 1 - (-2 * clamped + 2) ** 3 / 2;
+}
+
 const DESTROYED_PARTS: PartId[] = ["pond", "steps", "pillar", "struts"];
 
 /**
@@ -80,7 +91,7 @@ export function ChuaMotCot(): JSX.Element {
       explodeT.current += Math.sign(remaining) * step;
     }
     groups.current.forEach((group, id) => {
-      group.position.set(...partPosition(id, explodeT.current));
+      group.position.set(...partPosition(id, easeInOutCubic(explodeT.current)));
     });
   });
 

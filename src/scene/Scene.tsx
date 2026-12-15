@@ -7,7 +7,7 @@ import { GradientTexture, OrbitControls } from "@react-three/drei";
 import { getBuilding, p } from "@/lib/data/load";
 import { useView } from "@/lib/store";
 import { getEra } from "@/lib/timeline";
-import { PALETTE } from "@/lib/theme";
+import { PALETTE, SCENE } from "@/lib/theme";
 import { ChuaMotCot } from "./ChuaMotCot";
 
 export { hasWebGL } from "@/ui/WebGLNotice";
@@ -28,9 +28,6 @@ function resolveLighting(
     : "day";
 }
 
-const HORIZON = "#DCE3D0";
-const HORIZON_GREEN = "#C9D6BD";
-
 function Sky(): JSX.Element {
   return (
     <mesh scale={120} renderOrder={-1}>
@@ -43,7 +40,7 @@ function Sky(): JSX.Element {
       >
         <GradientTexture
           stops={[0, 0.5, 1]}
-          colors={[HORIZON_GREEN, HORIZON, PALETTE.haze]}
+          colors={[SCENE.skyHorizon, SCENE.skyZenith, PALETTE.haze]}
           size={512}
         />
       </meshBasicMaterial>
@@ -65,7 +62,7 @@ function Lighting(): JSX.Element {
       <ambientLight intensity={dusk ? 0.25 : 0.4} />
       <directionalLight
         position={dusk ? [12, 5, 10] : [10, 16, 8]}
-        color={dusk ? "#FFB86B" : "#FFF3D6"}
+        color={dusk ? SCENE.sunDusk : SCENE.sunDay}
         intensity={dusk ? 1.7 : 2.2}
         castShadow
         shadow-mapSize={[1024, 1024]}

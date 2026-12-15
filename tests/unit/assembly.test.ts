@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PARTS } from "@/geometry/parts";
-import { partPosition, visibleParts } from "@/scene/ChuaMotCot";
+import {
+  easeInOutCubic,
+  partPosition,
+  visibleParts,
+} from "@/scene/ChuaMotCot";
 
 describe("scene assembly", () => {
   it("leaves a part at the origin when it is not exploded", () => {
@@ -37,5 +41,29 @@ describe("scene assembly", () => {
         "ridgeOrnament",
       ]),
     );
+  });
+});
+
+describe("explode easing", () => {
+  it("pins both ends so a jump still lands exactly exploded", () => {
+    expect(easeInOutCubic(0)).toBe(0);
+    expect(easeInOutCubic(1)).toBe(1);
+  });
+
+  it("is symmetric about the midpoint", () => {
+    expect(easeInOutCubic(0.5)).toBe(0.5);
+    expect(easeInOutCubic(0.25)).toBeCloseTo(0.0625, 10);
+    expect(easeInOutCubic(0.75)).toBeCloseTo(0.9375, 10);
+    expect(easeInOutCubic(0.25) + easeInOutCubic(0.75)).toBeCloseTo(1, 10);
+  });
+
+  it("eases in and out rather than moving linearly", () => {
+    expect(easeInOutCubic(0.1)).toBeLessThan(0.1);
+    expect(easeInOutCubic(0.9)).toBeGreaterThan(0.9);
+  });
+
+  it("clamps inputs outside 0..1", () => {
+    expect(easeInOutCubic(-1)).toBe(0);
+    expect(easeInOutCubic(2)).toBe(1);
   });
 });

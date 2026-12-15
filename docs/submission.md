@@ -18,15 +18,17 @@ rebuild.
 from cited parameters. A visitor can assemble the pagoda piece by piece on a
 moonlit stage, pull the joinery apart, walk the timeline from 1049 to today,
 and ask a guide that answers only from a curated, sourced fact file. Every
-claim carries a source id; estimates and disputed points are labelled as such.
-The 3D model is procedural — no third-party assets.
+claim carries a source id; estimated parameters are labelled, the timeline
+marks eras whose form is undocumented, and the guide flags points the record
+leaves disputed. The 3D model is procedural — no third-party assets.
 
 ## Track and weights
 
 - **Track:** Indie.
-- **Weights:** Open + closed. The repository and the procedural model are open
-  source under MIT; the language models used through Fireworks Nexus are
-  closed-weight and accessed through the API.
+- **Weights:** Open + closed. Fireworks Nexus `auto` routes between open-weight
+  models (for example Kimi, GLM and DeepSeek on Fireworks) and closed-weight
+  models (Claude). The exact mix of models used is shown in the Nexus dashboard
+  screenshot attached to the submission.
 
 ## Coding agent and model
 
@@ -34,6 +36,10 @@ The 3D model is procedural — no third-party assets.
 - **Model option:** Fireworks Nexus `auto`. Every coding and review request from
   the build agents was routed through Nexus `auto`; the app's runtime guide
   calls Nexus `auto` as well.
+- **Coordination (not through Nexus):** a separate desktop Claude Code session
+  (Claude Opus 5.5) planned the tasks, captured the real-GPU screenshots,
+  measured fps and guide latency, and merged reviewed branches. It wrote no
+  product code.
 
 ## How the Nexus activity connects to the project
 
@@ -75,10 +81,10 @@ Screen recording, no cuts inside the interactions:
 
 1. Open the app. It assembles itself on the đêm rằm night stage — pause the
    build with the counter visible, scrub to the middle, then let it finish.
-2. Press **Tách kết cấu** to explode the joinery; click **Cột đá** and read the
-   cited description.
-3. Move the timeline to **1954** (destroyed) and then **1955** (rebuilt); point
-   out the disputed attribution note.
+2. Press **Tách kết cấu** to explode the joinery; click **Cột đá** and read its
+   cited parameters.
+3. Move the timeline to **1954** (destroyed) and then **1955** (rebuilt); say
+   that who set the 1954 charges is disputed, and ask the guide about it.
 4. Open **Hướng dẫn viên** and type a real question: *"Cột đá cao bao nhiêu?"*
    Let the answer stream. Click the `[F15]` chip to open its sources, then read
    the latency line ("Chữ đầu sau … s · Fireworks Nexus").
@@ -89,10 +95,10 @@ Screen recording, no cuts inside the interactions:
 
 > "My favorite thing about Fireworks Nexus is `auto`: I could point every
 > coding agent and the runtime guide at one model name and let Nexus pick.
-> A concrete example — when the guide's first token was slow, the reviewer
-> traced it to sending the whole fact file on every request. We added retrieval
-> so only the relevant facts go into the prompt; the latency line in the app
-> made the improvement visible."
+> A concrete example — the coordinator measured the guide's first-token time
+> from the browser. It was about 1.5 to 1.9 seconds before we added retrieval,
+> and about 1.1 seconds after, because only the relevant facts go into the
+> prompt now. The latency line in the app makes that visible."
 
 ### 5. Close — 2:50–3:00
 

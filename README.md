@@ -4,16 +4,19 @@ A bilingual (Vietnamese/English) 3D reconstruction of **Chùa Một Cột** — 
 Nội's One Pillar Pagoda — rebuilt piece by piece on a moonlit night, from cited
 historical parameters.
 
-![Timber · Mộc Bản at 1280×800](docs/shots/hero-desktop.png)
+![Timber · Mộc Bản on the đêm rằm night stage](docs/shots/hero-desktop.jpg)
+
+<!-- TODO(coordinator): replace docs/shots/hero-desktop.jpg with the final
+     real-GPU hero shot (same filename or update the path above). -->
 
 ## What it is
 
 Timber · Mộc Bản is a web app for anyone who wants to understand a Vietnamese
 landmark rather than just see a photo of it: visitors planning a trip, students
 studying Lý-dynasty architecture, and the diaspora reconnecting with a place
-they know by name. Every historical and dimensional claim carries a source id,
-and where the record is disputed or undocumented, the app says so instead of
-inventing a detail.
+they know by name. Every historical and dimensional claim carries a source id.
+The guide flags points the record leaves disputed, and the timeline marks the
+eras whose exact form is undocumented, rather than inventing a detail.
 
 The 3D model is generated procedurally from the cited parameters in `data/` —
 there are no third-party 3D assets.
@@ -25,17 +28,23 @@ there are no third-party 3D assets.
   on the pond. Night is the default look for every era.
 - **"Dựng chùa" assembly** — a 20-second piece-by-piece build, from pond bank
   to ridge ornament, with play/pause, a scrubber, 0.5×–4× speed and a live
-  counter ("1 462 / 1 624 cấu kiện"). Roof tiles and rafters are instanced and
-  revealed row by row; a finished build folds into a single "Dựng chùa" button.
+  counter ("1 462 / 1 624 cấu kiện"). Roof tiles are instanced and laid row by
+  row; the rafters and fascia follow the roof-frame stage. A finished build
+  folds into a single "Dựng chùa" button.
 - **Exploded joinery** — pull the pavilion apart and inspect each part; every
-  part is labelled in both languages with a cited description.
+  part is labelled in both languages with its cited parameters.
 - **Timeline 1049 → today** — ten eras from the Diên Hựu founding to the
-  present, including the 1954 destruction and the 1955 rebuild. Undocumented
-  forms are marked as such.
+  present, including the 1954 destruction and the 1955 rebuild. Eras whose
+  exact form is undocumented are marked as such.
 - **Cited bilingual guide** — ask a question in Vietnamese or English and get a
   streamed answer grounded in a curated fact file. Each `[Fxx]` citation is a
   chip that opens the sources behind it; the answer shows first-token and total
   latency. Without a key, the guide answers offline from canned, sourced text.
+- **"Tham quan" guided tour** — a one-button, seven-stop tour of the legend,
+  the 1049 founding, the single pillar, the joinery, 1954–55 and today, with
+  bilingual captions and source links. *(Coming with V6a.)*
+  <!-- TODO(coordinator): remove "(Coming with V6a.)" once V6a is merged and
+       verify the tour copy against src/lib/tour.ts. -->
 
 ## How it uses Fireworks Nexus
 
@@ -47,7 +56,8 @@ with the core founding/legend/rebuild facts), builds a system prompt that
 forbids guessing and requires `[Fxx]` citations, and calls **Fireworks Nexus**:
 
 - base URL `https://api.fireworks.ai/inference/v1`
-- model **`auto`**
+- model **`auto`** — Nexus routes each request across open-weight models (for
+  example Kimi, GLM and DeepSeek on Fireworks) and closed-weight models (Claude)
 - key read from `NEXUS_API_KEY`, server-side only — never sent to the browser
 
 The answer **streams** token by token. The route measures **time to first
@@ -66,10 +76,11 @@ offline". Requests are rate-limited per visitor and per day.
 ### To build it
 
 Every line of product code in this repository was written by **Claude Code**
-agents (Gas Town "polecats"), each routed through **Fireworks Nexus `auto`**. A
-separate Nexus reviewer agent reviewed every change before merge, returning
-either `REQUEST_CHANGES` with findings or `APPROVE`. A desktop Claude Code
-session coordinated the agents, checked real-GPU screenshots and merged.
+agents (Gas Town "polecats"), whose requests were routed through **Fireworks
+Nexus `auto`**. A separate Nexus reviewer agent reviewed every change before
+merge, returning either `REQUEST_CHANGES` with findings or `APPROVE`. A desktop
+Claude Code session coordinated the agents, checked real-GPU screenshots and
+merged.
 
 ## Measured numbers
 
@@ -105,8 +116,9 @@ independent of the scene: the client panel talks only to the Next.js route.
   file, one fact per line with its source ids.
 
 The procedural model is an **interpretation of cited parameters, not a
-survey**. No public measured drawing exists; total height and the pillar's
-buried depth are not published, and the app marks those gaps.
+survey**. No public measured drawing exists; the fact file records that the
+total height and the pillar's buried depth are not published (F13), and the
+guide will say so when asked.
 
 ## Run locally
 
@@ -132,15 +144,19 @@ npm run test:e2e  # Playwright smoke, accessibility and screenshots
 
 ## AI assistance disclosure
 
-- Product code: written by Claude Code agents (Gas Town polecats) using
-  Anthropic Claude models selected by Fireworks Nexus `auto`.
-- Review: a separate Claude Code reviewer agent, also routed through Nexus,
+- **Product code:** written by Claude Code agents (Gas Town polecats) whose
+  requests were routed through Fireworks Nexus `auto`, which selected among the
+  models it routes — open-weight (for example Kimi, GLM and DeepSeek) and
+  closed-weight Claude models.
+- **Review:** a separate Claude Code reviewer agent, also routed through Nexus,
   reviewed each merge.
-- Coordination: a desktop Claude Code session coordinated the agents and
-  reviewed the real-GPU screenshots.
-- No prior work: this project started on **15 December 2026**; everything in
+- **Coordination:** a separate desktop Claude Code session running **Claude Opus
+  5.5**, not routed through Nexus, acted as coordinator. It planned the tasks,
+  captured the real-GPU screenshots, measured fps and guide latency, and merged
+  reviewed branches. It wrote no product code.
+- **No prior work:** this project started on **15 December 2026**; everything in
   the repository was produced for this submission.
-- Third-party libraries: Next.js, React, three.js, React Three Fiber, drei,
+- **Third-party libraries:** Next.js, React, three.js, React Three Fiber, drei,
   `@react-three/postprocessing`/postprocessing, zustand, zod, the OpenAI Node
   SDK (used only to call the Nexus API), and Tailwind CSS; tests use Vitest,
   Testing Library, Playwright and axe-core.

@@ -5,16 +5,14 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { getBuilding } from "@/lib/data/load";
 import { material } from "./materials";
-import { roofSpec } from "./roofCurve";
+import { ridgeOrnamentSpec, roofSpec } from "./roofCurve";
 
 /**
  * The flaming moon disc (mặt nguyệt) that the two dragons face. A spiked,
  * even star reads as the ring of flames around the disc.
  */
-function buildMoonGeometry(): THREE.ExtrudeGeometry {
+function buildMoonGeometry(outer: number, inner: number): THREE.ExtrudeGeometry {
   const spikes = 8;
-  const outer = 0.22;
-  const inner = 0.13;
   const shape = new THREE.Shape();
   for (let i = 0; i < spikes * 2; i += 1) {
     const angle = (i / (spikes * 2)) * Math.PI * 2;
@@ -64,31 +62,40 @@ function buildDragonGeometry(): THREE.ExtrudeGeometry {
 /** Lưỡng long chầu nguyệt: two dragons facing a flaming moon at the ridge. */
 export function RidgeOrnament() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
-  const moon = useMemo(() => buildMoonGeometry(), []);
+  const ornament = useMemo(() => ridgeOrnamentSpec(spec), [spec]);
+  const moon = useMemo(
+    () => buildMoonGeometry(ornament.moonOuter, ornament.moonInner),
+    [ornament],
+  );
   const dragon = useMemo(() => buildDragonGeometry(), []);
   const ornamentMaterial = material("redLacquer");
-
-  const dragonY = spec.ridgeY + 0.02;
+  const dragonScale: [number, number, number] = [
+    ornament.dragonScaleX,
+    ornament.dragonScaleY,
+    ornament.dragonScaleY,
+  ];
 
   return (
     <group name="ridgeOrnament">
       <mesh
         geometry={moon}
         material={ornamentMaterial}
-        position={[0, spec.ridgeY + 0.3, -0.025]}
+        position={[0, ornament.moonCenterY, -0.025]}
         castShadow
       />
       <mesh
         geometry={dragon}
         material={ornamentMaterial}
-        position={[-0.3, dragonY, -0.025]}
+        position={[-ornament.dragonBaseX, ornament.dragonBaseY, -0.025]}
+        scale={dragonScale}
         castShadow
       />
       <mesh
         geometry={dragon}
         material={ornamentMaterial}
-        position={[0.3, dragonY, 0.025]}
+        position={[ornament.dragonBaseX, ornament.dragonBaseY, 0.025]}
         rotation={[0, Math.PI, 0]}
+        scale={dragonScale}
         castShadow
       />
     </group>

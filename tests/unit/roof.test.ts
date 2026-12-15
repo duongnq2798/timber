@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { getBuilding } from "@/lib/data/load";
-import { eaveLift, roofSpec } from "@/geometry/roofCurve";
+import type { Building } from "@/lib/data/schema";
+import {
+  eaveLift,
+  ridgeOrnamentSpec,
+  roofSpec,
+} from "@/geometry/roofCurve";
 
 describe("eaveLift", () => {
   it("is flat at the middle of the eave", () => {
@@ -42,6 +47,39 @@ describe("roofSpec", () => {
       ridgeY: 8.5,
       ridgeHalf: 0.6,
       cornerLift: 0.5,
+      ornamentHeight: 0.6,
     });
+  });
+});
+
+describe("ridgeOrnamentSpec", () => {
+  it("tops out exactly ridge.ornamentHeight above the ridge", () => {
+    const spec = roofSpec(getBuilding());
+    const ornament = ridgeOrnamentSpec(spec);
+    expect(ornament.moonTopY).toBeCloseTo(spec.ridgeY + spec.ornamentHeight, 12);
+    expect(ornament.moonTopY).toBeCloseTo(9.1, 12);
+  });
+
+  it("follows a changed ornamentHeight instead of a hard-coded size", () => {
+    const building = getBuilding();
+    const taller: Building = {
+      ...building,
+      params: {
+        ...building.params,
+        "ridge.ornamentHeight": {
+          ...building.params["ridge.ornamentHeight"],
+          value: 0.9,
+        },
+      },
+    };
+    const spec = roofSpec(taller);
+    const ornament = ridgeOrnamentSpec(spec);
+    expect(ornament.moonTopY).toBeCloseTo(spec.ridgeY + 0.9, 12);
+  });
+
+  it("places the dragons at the ends of the ridge", () => {
+    const spec = roofSpec(getBuilding());
+    expect(ridgeOrnamentSpec(spec).dragonBaseX).toBe(spec.ridgeHalf);
+    expect(ridgeOrnamentSpec(spec).dragonBaseX).toBe(0.6);
   });
 });

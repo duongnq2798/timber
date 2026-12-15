@@ -208,8 +208,10 @@ npm run test:e2e                # Playwright smoke, axe, screenshots
 
 ## Troubleshooting
 
-- **`npm ci` fails on Node < 24** — the engines field requires Node 24; use
-  `nvm use` (`.nvmrc` is checked in).
+- **Node < 24 gives an `EBADENGINE` warning, then fails later** — the engines
+  field requires Node 24. Without engine-strict, `npm ci` only warns; the
+  failure shows up at `npm run dev` or `npm run build`. Use `nvm use`
+  (`.nvmrc` is checked in).
 - **A notice replaces the 3D scene** — the browser could not create a WebGL
   context; the timeline and the guide still work.
 - **The scene feels slow** — phones and tablets start on the low quality tier,

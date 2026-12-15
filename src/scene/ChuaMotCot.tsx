@@ -1,9 +1,19 @@
 "use client";
 
-import { useEffect, useRef, type ComponentType, type JSX } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  type ComponentType,
+  type JSX,
+} from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import * as THREE from "three";
 import type { Group } from "three";
+import { getBuilding, p } from "@/lib/data/load";
 import { PARTS, type PartId } from "@/geometry/parts";
+import { strutsSpec } from "@/geometry/struts";
+import { getEra } from "@/lib/timeline";
 import { Pond } from "@/geometry/pond";
 import { Steps } from "@/geometry/steps";
 import { Pillar, type Vec3 } from "@/geometry/pillar";
@@ -60,6 +70,68 @@ const PART_COMPONENTS: Record<PartId, ComponentType> = {
 };
 
 const EXPLODE_DURATION_S = 0.8;
+const VISIBILITY_DURATION_S = 0.6;
+const CHARRED = "#2b231d";
+
+/**
+ * The burnt remains of the 1954 destruction: charred ends on the strut tips
+ * and a few beam fragments lying on the former floor area. No fire or
+ * explosion — just what the sources say was left behind.
+ */
+function DestroyedRemains(): JSX.Element {
+  const building = getBuilding();
+  const { tips } = useMemo(() => strutsSpec(building), [building]);
+  const charred = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: CHARRED, roughness: 0.95 }),
+    [],
+  );
+
+  const floorY = tips[0]?.[1] ?? p(building, "pillar.height");
+  const spread = p(building, "pavilion.side") / 2;
+
+  const fragments = useMemo(() => {
+    const layout = [
+      { x: 0.9, z: 0.6, rot: 0.5, len: 1.1 },
+      { x: -1.0, z: 0.9, rot: -0.7, len: 0.9 },
+      { x: 0.3, z: -1.1, rot: 1.2, len: 1.3 },
+      { x: -0.7, z: -0.5, rot: -1.1, len: 0.8 },
+      { x: 1.2, z: -0.4, rot: 0.2, len: 1.0 },
+    ];
+    return layout.map((fragment) => ({
+      position: [
+        fragment.x * spread * 0.5,
+        floorY + 0.08,
+        fragment.z * spread * 0.5,
+      ] as [number, number, number],
+      rotation: [0, fragment.rot, 0] as [number, number, number],
+      size: [fragment.len, 0.12, 0.16] as [number, number, number],
+    }));
+  }, [floorY, spread]);
+
+  return (
+    <group name="destroyed-remains">
+      {tips.map((tip, index) => (
+        <mesh
+          key={`char-${index}`}
+          position={[tip[0], tip[1] + 0.04, tip[2]]}
+          material={charred}
+        >
+          <sphereGeometry args={[0.11, 8, 8]} />
+        </mesh>
+      ))}
+      {fragments.map((fragment, index) => (
+        <mesh
+          key={`fragment-${index}`}
+          position={fragment.position}
+          rotation={fragment.rotation}
+          material={charred}
+        >
+          <boxGeometry args={fragment.size} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
 
 /**
  * Assembles the parts bottom to top, animates the exploded view and lets a
@@ -69,9 +141,14 @@ const EXPLODE_DURATION_S = 0.8;
 export function ChuaMotCot(): JSX.Element {
   const exploded = useView((state) => state.exploded);
   const selectPart = useView((state) => state.selectPart);
+  const eraId = useView((state) => state.eraId);
+
+  const structure = getEra(eraId).scene.structure;
+  const shown = useMemo(() => new Set(visibleParts(structure)), [structure]);
 
   const groups = useRef(new Map<PartId, Group>());
   const explodeT = useRef(0);
+  const visibleT = useRef(new Map<PartId, number>());
   const reducedMotion = useRef(false);
 
   useEffect(() => {
@@ -92,6 +169,22 @@ export function ChuaMotCot(): JSX.Element {
     }
     groups.current.forEach((group, id) => {
       group.position.set(...partPosition(id, easeInOutCubic(explodeT.current)));
+
+      // Parts appear and disappear with the era: scale in or out over 0.6 s.
+      const target = shown.has(id) ? 1 : 0;
+      const current = visibleT.current.get(id) ?? target;
+      let next = target;
+      if (!reducedMotion.current) {
+        const remaining = target - current;
+        const step = Math.min(
+          Math.abs(remaining),
+          delta / VISIBILITY_DURATION_S,
+        );
+        next = current + Math.sign(remaining) * step;
+      }
+      visibleT.current.set(id, next);
+      group.scale.setScalar(easeInOutCubic(next));
+      group.visible = next > 0;
     });
   });
 
@@ -121,6 +214,7 @@ export function ChuaMotCot(): JSX.Element {
           </group>
         );
       })}
+      {structure === "destroyed" && <DestroyedRemains />}
     </group>
   );
 }

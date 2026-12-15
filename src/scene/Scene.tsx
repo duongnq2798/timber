@@ -1,8 +1,8 @@
 "use client";
 
-import type { JSX } from "react";
+import { useEffect, useMemo, useRef, type JSX } from "react";
 import * as THREE from "three";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { GradientTexture, OrbitControls } from "@react-three/drei";
 import { getBuilding, p } from "@/lib/data/load";
 import { useView } from "@/lib/store";
@@ -48,22 +48,86 @@ function Sky(): JSX.Element {
   );
 }
 
+const LIGHTING_FADE_S = 0.6;
+
 function Lighting(): JSX.Element {
   const eraId = useView((state) => state.eraId);
   const lighting = useView((state) => state.lighting);
   const preset = resolveLighting(eraId, lighting);
   const dusk = preset === "dusk";
 
+  const hemisphere = useRef<THREE.HemisphereLight>(null);
+  const ambient = useRef<THREE.AmbientLight>(null);
+  const sun = useRef<THREE.DirectionalLight>(null);
+  const reducedMotion = useRef(false);
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    reducedMotion.current =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
+
+  const target = useMemo(
+    () => ({
+      hemisphere: dusk ? 0.35 : 0.7,
+      ambient: dusk ? 0.25 : 0.4,
+      sun: dusk ? 1.7 : 2.2,
+      position: new THREE.Vector3(...(dusk ? [12, 5, 10] : [10, 16, 8])),
+      color: new THREE.Color(dusk ? SCENE.sunDusk : SCENE.sunDay),
+    }),
+    [dusk],
+  );
+
+  // Crossfade the lights whenever the era changes. The first frame snaps to
+  // the target so the scene does not start from three.js defaults.
+  useFrame((_, delta) => {
+    const hemisphereLight = hemisphere.current;
+    const ambientLight = ambient.current;
+    const sunLight = sun.current;
+    if (hemisphereLight === null || ambientLight === null || sunLight === null) {
+      return;
+    }
+
+    if (!initialized.current) {
+      hemisphereLight.intensity = target.hemisphere;
+      ambientLight.intensity = target.ambient;
+      sunLight.intensity = target.sun;
+      sunLight.position.copy(target.position);
+      sunLight.color.copy(target.color);
+      initialized.current = true;
+      return;
+    }
+
+    const t = reducedMotion.current
+      ? 1
+      : Math.min(1, delta / LIGHTING_FADE_S);
+    hemisphereLight.intensity = THREE.MathUtils.lerp(
+      hemisphereLight.intensity,
+      target.hemisphere,
+      t,
+    );
+    ambientLight.intensity = THREE.MathUtils.lerp(
+      ambientLight.intensity,
+      target.ambient,
+      t,
+    );
+    sunLight.intensity = THREE.MathUtils.lerp(
+      sunLight.intensity,
+      target.sun,
+      t,
+    );
+    sunLight.position.lerp(target.position, t);
+    sunLight.color.lerp(target.color, t);
+  });
+
   return (
     <>
-      <hemisphereLight
-        args={[PALETTE.haze, PALETTE.bank, dusk ? 0.35 : 0.7]}
-      />
-      <ambientLight intensity={dusk ? 0.25 : 0.4} />
+      <hemisphereLight ref={hemisphere} args={[PALETTE.haze, PALETTE.bank]} />
+      <ambientLight ref={ambient} />
       <directionalLight
-        position={dusk ? [12, 5, 10] : [10, 16, 8]}
-        color={dusk ? SCENE.sunDusk : SCENE.sunDay}
-        intensity={dusk ? 1.7 : 2.2}
+        ref={sun}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-14}

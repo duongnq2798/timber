@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { LangToggle } from "@/ui/LangToggle";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
+import { Timeline } from "@/ui/Timeline";
 import { Wordmark } from "@/ui/Wordmark";
 
 const Scene = dynamic(() => import("@/scene/Scene").then((mod) => mod.Scene), {
@@ -52,6 +53,13 @@ export default function Home() {
 
       <div className="absolute inset-0">
         {webgl === false ? <WebGLNotice /> : <Scene />}
+      </div>
+
+      {/* Timeline (T9) — kept in its own block so parallel tasks merge cleanly. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6">
+        <div className="pointer-events-auto mx-auto w-full max-w-2xl">
+          <Timeline />
+        </div>
       </div>
     </main>
   );

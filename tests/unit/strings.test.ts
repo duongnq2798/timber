@@ -9,6 +9,7 @@ const ALL_KEYS: StringKey[] = [
   "lighting.day",
   "explode.open",
   "explode.close",
+  "explode.building",
   "parts.label",
   "info.estimated",
   "info.sources",

@@ -5,6 +5,8 @@ import { getSource } from "@/lib/data/load";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { getEras } from "@/lib/timeline";
+import { ChevronIcon, MinusIcon, TimelineIcon } from "./icons";
+import { usePanelCollapsed } from "./panelState";
 
 /**
  * Horizontal slider over the building's eras. The caption card above the
@@ -23,6 +25,9 @@ export function Timeline(): JSX.Element {
     eras.findIndex((candidate) => candidate.id === eraId),
   );
   const era = eras[index];
+
+  const { collapsed: panelCollapsed, toggle: togglePanel } =
+    usePanelCollapsed("timeline");
 
   const trackRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -103,6 +108,21 @@ export function Timeline(): JSX.Element {
     }
   };
 
+  if (panelCollapsed) {
+    return (
+      <button
+        type="button"
+        onClick={togglePanel}
+        aria-expanded={false}
+        className="panel-surface inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-medium text-ui-text transition-colors hover:border-ui-gold/60 hover:text-ui-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
+      >
+        <TimelineIcon className="text-ui-gold" />
+        <span>{t("timeline.label", lang)}</span>
+        <ChevronIcon className="text-ui-muted" />
+      </button>
+    );
+  }
+
   return (
     <section
       onKeyDown={handleKeyDown}
@@ -110,7 +130,8 @@ export function Timeline(): JSX.Element {
     >
       {/* A slim single row: year, era, a one-line caption and a disclosure for
           the full caption and sources. The stops sit on a thin track below. */}
-      <details className="group">
+      <div className="flex items-start gap-2">
+        <details className="group min-w-0 flex-1">
         <summary className="flex cursor-pointer list-none items-baseline gap-2.5 [&::-webkit-details-marker]:hidden">
           <span className="shrink-0 font-serif text-[18px] leading-none text-ui-gold">
             {era.year}
@@ -157,7 +178,17 @@ export function Timeline(): JSX.Element {
             })}
           </ul>
         </div>
-      </details>
+        </details>
+        <button
+          type="button"
+          onClick={togglePanel}
+          aria-expanded={true}
+          aria-label={t("panel.collapse", lang)}
+          className="shrink-0 rounded p-1 text-ui-muted transition-colors hover:text-ui-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
+        >
+          <MinusIcon />
+        </button>
+      </div>
 
       <div
         ref={trackRef}

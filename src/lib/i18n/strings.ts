@@ -24,7 +24,10 @@ export type StringKey =
   | "guide.badInput"
   | "guide.noSource"
   | "dock.label"
-  | "dock.guideTab";
+  | "dock.guideTab"
+  | "panel.collapse"
+  | "interface.hide"
+  | "interface.show";
 
 export const STRINGS: Record<StringKey, Bilingual> = {
   "app.tagline": {
@@ -122,6 +125,18 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "dock.guideTab": {
     vi: "Hỏi đáp",
     en: "Ask",
+  },
+  "panel.collapse": {
+    vi: "Thu gọn",
+    en: "Collapse",
+  },
+  "interface.hide": {
+    vi: "Thu gọn giao diện",
+    en: "Hide interface",
+  },
+  "interface.show": {
+    vi: "Hiện giao diện",
+    en: "Show interface",
   },
 };
 

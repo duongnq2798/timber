@@ -66,10 +66,10 @@ export function InfoPanel({ inline = false }: InfoPanelProps = {}): JSX.Element 
 type InfoPanelSheetProps = { partId: PartId; inline: boolean };
 
 const SHEET_CLASS =
-  "panel-surface absolute inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-md p-4 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[24rem] md:rounded-none";
+  "no-scrollbar panel-surface absolute inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-md p-4 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[24rem] md:rounded-none";
 
 const INLINE_CLASS =
-  "panel-surface h-full w-full overflow-y-auto rounded-md p-4";
+  "no-scrollbar panel-surface h-full w-full overflow-y-auto rounded-md p-4";
 
 /**
  * The sheet itself. Mounted only while a part is selected, so its effect can

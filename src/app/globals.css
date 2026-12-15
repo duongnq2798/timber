@@ -66,3 +66,13 @@ body {
   border: 1px solid var(--ui-border);
   backdrop-filter: blur(8px);
 }
+
+/* Scrolls when needed but never shows scrollbar chrome. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -26,6 +26,9 @@ const ALL_KEYS: StringKey[] = [
   "guide.noSource",
   "dock.label",
   "dock.guideTab",
+  "panel.collapse",
+  "interface.hide",
+  "interface.show",
 ];
 
 const CJK = /[一-鿿]/;

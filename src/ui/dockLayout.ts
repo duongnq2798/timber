@@ -28,12 +28,14 @@ export type DockLayout = {
 export const DOCK = {
   margin: 16,
   gap: 12,
+  /** Space kept clear at the top so no panel overlaps the title block. */
+  headerClearance: 104,
   leftWidth: 184,
   leftHeight: 384,
   rightWidth: 300,
   rightTop: 72,
   collapsedGuideHeight: 44,
-  openGuideHeight: 400,
+  openGuideHeight: 280,
   timelineHeight: 84,
   mobileBreakpoint: 768,
   sheetMaxHeight: 380,
@@ -74,19 +76,30 @@ export function dockLayout(
     };
   }
 
-  const left: Rect = {
-    x: DOCK.margin,
-    y: Math.round((height - DOCK.leftHeight) / 2),
-    width: DOCK.leftWidth,
-    height: DOCK.leftHeight,
-  };
-
   const timelineX = DOCK.margin + DOCK.leftWidth + DOCK.gap;
   const timeline: Rect = {
     x: timelineX,
     y: height - DOCK.margin - DOCK.timelineHeight,
     width: width - timelineX - DOCK.margin - DOCK.rightWidth - DOCK.gap,
     height: DOCK.timelineHeight,
+  };
+
+  // Keep the rail clear of the title block at the top and of the timeline at
+  // the bottom; on short viewports it shrinks and scrolls (without a visible
+  // scrollbar) rather than overlapping either.
+  const leftTop = Math.max(
+    DOCK.headerClearance,
+    Math.round((height - DOCK.leftHeight) / 2),
+  );
+  const leftHeight = Math.max(
+    DOCK.collapsedGuideHeight,
+    Math.min(DOCK.leftHeight, timeline.y - DOCK.gap - leftTop),
+  );
+  const left: Rect = {
+    x: DOCK.margin,
+    y: leftTop,
+    width: DOCK.leftWidth,
+    height: leftHeight,
   };
 
   const rightX = width - DOCK.margin - DOCK.rightWidth;

@@ -4,12 +4,15 @@ import { getSource } from "@/lib/data/load";
 import { STRINGS } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { getEra } from "@/lib/timeline";
+import { resetPanelState } from "@/ui/panelState";
 import { Timeline } from "@/ui/Timeline";
 
 beforeEach(() => {
   act(() => {
     useView.setState({ lang: "vi", eraId: "today", exploded: false });
   });
+  window.localStorage.clear();
+  resetPanelState();
 });
 
 afterEach(() => {
@@ -19,7 +22,10 @@ afterEach(() => {
 describe("Timeline", () => {
   it("renders one stop for every era", () => {
     render(<Timeline />);
-    expect(screen.getAllByRole("button")).toHaveLength(10);
+    const stops = screen
+      .getAllByRole("button")
+      .filter((button) => button.hasAttribute("aria-pressed"));
+    expect(stops).toHaveLength(10);
   });
 
   it("moves one era per arrow key and stays put at the ends", () => {

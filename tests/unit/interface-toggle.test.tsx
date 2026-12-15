@@ -1,0 +1,120 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { PARTS } from "@/geometry/parts";
+import { STRINGS } from "@/lib/i18n/strings";
+import { useView } from "@/lib/store";
+import { Dock } from "@/ui/Dock";
+import {
+  PANEL_STORAGE_KEY,
+  resetPanelState,
+  setPanelCollapsed,
+} from "@/ui/panelState";
+
+function setViewport(width: number, height: number): void {
+  Object.defineProperty(window, "innerWidth", {
+    configurable: true,
+    value: width,
+  });
+  Object.defineProperty(window, "innerHeight", {
+    configurable: true,
+    value: height,
+  });
+}
+
+const regions = (): (Element | null)[] => [
+  document.querySelector('[data-dock-region="left"]'),
+  document.querySelector('[data-dock-region="timeline"]'),
+  document.querySelector('[data-dock-region="right"]'),
+  document.querySelector('[data-dock-region="sheet"]'),
+];
+
+beforeEach(() => {
+  useView.setState({ lang: "vi", selectedPart: null, exploded: false });
+  window.localStorage.clear();
+  resetPanelState();
+  setViewport(1280, 800);
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("hide interface (H)", () => {
+  it("hides every panel and restores them with H", () => {
+    render(<Dock />);
+    expect(regions().some((region) => region !== null)).toBe(true);
+
+    fireEvent.keyDown(window, { key: "h" });
+    expect(regions().every((region) => region === null)).toBe(true);
+    // The toggle itself stays available.
+    expect(
+      screen.getByRole("button", { name: STRINGS["interface.show"].vi }),
+    ).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: "h" });
+    expect(document.querySelector('[data-dock-region="left"]')).not.toBeNull();
+  });
+
+  it("ignores H while typing in the guide input", () => {
+    render(<Dock />);
+    const input = screen.getByLabelText(STRINGS["guide.placeholder"].vi);
+
+    fireEvent.keyDown(input, { key: "h" });
+
+    expect(document.querySelector('[data-dock-region="left"]')).not.toBeNull();
+  });
+
+  it("toggles from the focus button", () => {
+    render(<Dock />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: STRINGS["interface.hide"].vi }),
+    );
+    expect(document.querySelector('[data-dock-region="left"]')).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: STRINGS["interface.show"].vi }),
+    );
+    expect(document.querySelector('[data-dock-region="left"]')).not.toBeNull();
+  });
+});
+
+describe("panel collapse", () => {
+  it("persists the parts state to localStorage", () => {
+    setPanelCollapsed("parts", true);
+
+    const stored = window.localStorage.getItem(PANEL_STORAGE_KEY);
+    expect(stored).not.toBeNull();
+    expect(JSON.parse(stored!)).toMatchObject({ parts: true });
+  });
+
+  it("collapses a panel to a pill and expands it on click", () => {
+    setPanelCollapsed("parts", true);
+    render(<Dock />);
+
+    expect(
+      screen.queryByRole("button", { name: PARTS.pillar.label.vi }),
+    ).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: STRINGS["parts.label"].vi }),
+    );
+    expect(
+      screen.getByRole("button", { name: PARTS.pillar.label.vi }),
+    ).toBeTruthy();
+  });
+
+  it("starts parts and guide collapsed below 1024 px", () => {
+    setViewport(390, 844);
+    render(<Dock />);
+
+    // Mobile sheet shows the parts tab; the parts chips are collapsed away.
+    expect(document.querySelector('[data-dock-region="sheet"]')).not.toBeNull();
+    expect(
+      screen.queryByRole("button", { name: PARTS.pillar.label.vi }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: STRINGS["parts.label"].vi }),
+    ).toBeTruthy();
+  });
+});

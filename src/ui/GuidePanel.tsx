@@ -21,6 +21,8 @@ import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { getFacts } from "@/server/guide/facts";
 import { suggestedQuestions } from "@/server/guide/fallback";
+import { ChevronIcon, GuideIcon } from "./icons";
+import { usePanelCollapsed } from "./panelState";
 
 // Facts and their sources are public (the key is not), so the citation map
 // can be built from the parsed fact file at build time and shipped to the
@@ -57,33 +59,20 @@ function errorMessage(error: Bilingual | string | undefined, lang: Lang): string
   return typeof error === "string" ? error : error[lang];
 }
 
-type GuidePanelProps = {
-  /** Uncontrolled initial state. Defaults to open for standalone use. */
-  defaultOpen?: boolean;
-  /** Controlled open state. Omit to let the panel manage itself. */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-};
-
 /**
  * Collapsible guide panel: a question box, suggested questions, a streamed
- * answer and `[Fxx]` chips that reveal the sources behind a fact.
+ * answer and `[Fxx]` chips that reveal the sources behind a fact. It collapses
+ * to a single pill so the scene can take the screen.
  */
-export function GuidePanel({
-  defaultOpen = true,
-  open: controlledOpen,
-  onOpenChange,
-}: GuidePanelProps = {}): JSX.Element {
+export function GuidePanel(): JSX.Element {
   const lang = useView((state) => state.lang);
-
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const open = controlledOpen ?? uncontrolledOpen;
+  const { collapsed: panelCollapsed, toggle: togglePanel } =
+    usePanelCollapsed("guide");
+  const open = !panelCollapsed;
   const setOpen = (updater: (value: boolean) => boolean): void => {
-    const next = updater(open);
-    if (controlledOpen === undefined) {
-      setUncontrolledOpen(next);
+    if (updater(open) !== open) {
+      togglePanel();
     }
-    onOpenChange?.(next);
   };
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -255,9 +244,11 @@ export function GuidePanel({
           onClick={() => setOpen(() => true)}
           aria-expanded={false}
           aria-label={t("guide.title", lang)}
-          className="panel-surface rounded-full px-4 py-2 text-sm font-medium text-ui-gold transition-colors hover:border-ui-gold/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
+          className="panel-surface inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-ui-gold transition-colors hover:border-ui-gold/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-gold"
         >
-          {t("guide.pill", lang)}
+          <GuideIcon />
+          <span>{t("guide.pill", lang)}</span>
+          <ChevronIcon className="text-ui-muted" />
         </button>
       </section>
     );
@@ -273,6 +264,7 @@ export function GuidePanel({
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
+          aria-label={t("panel.collapse", lang)}
           className="flex w-full items-center justify-between gap-2 border-b border-ui-border px-4 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ui-gold"
         >
           <span className="font-serif text-sm font-medium tracking-[0.04em] text-ui-text">
@@ -284,7 +276,7 @@ export function GuidePanel({
         </button>
 
         {open ? (
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+          <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
             <form onSubmit={handleSubmit} className="flex gap-2">
               <label htmlFor="guide-question" className="sr-only">
                 {t("guide.placeholder", lang)}

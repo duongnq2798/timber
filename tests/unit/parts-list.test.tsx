@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { PARTS } from "@/geometry/parts";
 import { useView } from "@/lib/store";
+import { resetPanelState } from "@/ui/panelState";
 import { PartsList } from "@/ui/PartsList";
 
 afterEach(() => {
@@ -10,13 +11,18 @@ afterEach(() => {
 
 beforeEach(() => {
   useView.setState({ lang: "vi", selectedPart: null });
+  window.localStorage.clear();
+  resetPanelState();
 });
 
 describe("PartsList", () => {
   it("lists every part as a button with its Vietnamese name", () => {
     render(<PartsList />);
 
-    expect(screen.getAllByRole("button")).toHaveLength(12);
+    const partButtons = screen
+      .getAllByRole("button")
+      .filter((button) => button.hasAttribute("aria-pressed"));
+    expect(partButtons).toHaveLength(12);
     expect(
       screen.getByRole("button", { name: PARTS.pillar.label.vi }),
     ).toBeTruthy();

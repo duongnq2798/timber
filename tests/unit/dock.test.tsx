@@ -4,6 +4,7 @@ import { PARTS } from "@/geometry/parts";
 import { STRINGS } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
 import { Dock } from "@/ui/Dock";
+import { resetPanelState } from "@/ui/panelState";
 import {
   DOCK,
   dockLayout,
@@ -87,6 +88,17 @@ describe("dockLayout", () => {
     expect(open.right!.height).toBeGreaterThan(closed.right!.height);
     expect(rectsIntersect(open.right!, open.timeline!)).toBe(false);
   });
+
+  it("keeps the parts rail clear of the title block on a short window", () => {
+    for (const guideOpen of [false, true]) {
+      const layout = dockLayout(857, 436, guideOpen);
+      expect(layout.left!.y).toBeGreaterThanOrEqual(DOCK.headerClearance);
+      expect(layout.left!.y + layout.left!.height).toBeLessThanOrEqual(
+        layout.timeline!.y,
+      );
+      expect(rectsIntersect(layout.left!, layout.timeline!)).toBe(false);
+    }
+  });
 });
 
 describe("Dock", () => {
@@ -110,6 +122,8 @@ describe("Dock", () => {
       selectedPart: null,
       exploded: false,
     });
+    window.localStorage.clear();
+    resetPanelState();
     setViewport(1280, 800);
   });
 
@@ -129,15 +143,28 @@ describe("Dock", () => {
     expect(document.querySelector('[data-dock-region="sheet"]')).toBeNull();
   });
 
-  it("starts with the guide card collapsed and opens it on click", () => {
+  it("opens the guide by default on desktop and collapses it to a pill", () => {
     render(<Dock />);
 
+    // At 1280 px every panel starts open.
+    expect(
+      screen.getByLabelText(STRINGS["guide.placeholder"].vi),
+    ).toBeTruthy();
+
+    const right = document.querySelector(
+      '[data-dock-region="right"]',
+    ) as HTMLElement;
+    fireEvent.click(
+      within(right).getByRole("button", {
+        name: STRINGS["panel.collapse"].vi,
+      }),
+    );
     expect(screen.queryByLabelText(STRINGS["guide.placeholder"].vi)).toBeNull();
 
+    // The pill expands the guide again.
     fireEvent.click(
       screen.getByRole("button", { name: STRINGS["guide.title"].vi }),
     );
-
     expect(
       screen.getByLabelText(STRINGS["guide.placeholder"].vi),
     ).toBeTruthy();
@@ -171,18 +198,30 @@ describe("Dock", () => {
     expect(screen.getByRole("tablist")).toBeTruthy();
     expect(screen.getAllByRole("tab")).toHaveLength(3);
 
-    // The parts tab is active by default, so the part buttons are present.
+    // Below 1024 px the parts panel starts collapsed: a pill, not the chips.
+    expect(
+      screen.queryByRole("button", { name: PARTS.pillar.label.vi }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: STRINGS["parts.label"].vi }),
+    );
     expect(
       screen.getByRole("button", { name: PARTS.pillar.label.vi }),
     ).toBeTruthy();
 
+    // The timeline stays open.
     fireEvent.click(
       screen.getByRole("tab", { name: STRINGS["timeline.label"].vi }),
     );
     expect(screen.getByRole("slider")).toBeTruthy();
 
+    // The guide also starts collapsed and expands from its pill.
     fireEvent.click(
       screen.getByRole("tab", { name: STRINGS["dock.guideTab"].vi }),
+    );
+    expect(screen.queryByLabelText(STRINGS["guide.placeholder"].vi)).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: STRINGS["guide.title"].vi }),
     );
     expect(
       screen.getByLabelText(STRINGS["guide.placeholder"].vi),

@@ -86,26 +86,41 @@ export function BuildControls(): JSX.Element {
 
   const progress = total > 0 ? Math.min(1, step / total) : 1;
   const stage = stageAt(progress);
+  const finished = !playing && progress >= 1;
+
+  // Bottom-right on desktop, clear of the timeline and the parts rail; right
+  // above the mobile sheet on phones.
+  const WRAP =
+    "pointer-events-none absolute inset-x-0 bottom-[calc(46dvh+12px)] z-10 " +
+    "flex justify-center px-3 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:block sm:px-0";
+
+  if (finished) {
+    return (
+      <div className={WRAP}>
+        <button
+          type="button"
+          onClick={startBuild}
+          className={`pointer-events-auto px-3 py-1.5 ${GHOST} ${PANEL}`}
+        >
+          {buildString("build.rebuild", lang)}
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(46dvh+12px)] z-10 flex justify-center px-3 sm:bottom-[172px] sm:px-4">
+    <div className={WRAP}>
       <section
         aria-label={buildString("build.title", lang)}
-        className={`pointer-events-auto w-[min(94vw,460px)] p-2.5 sm:p-3 ${PANEL}`}
+        className={`pointer-events-auto w-[min(94vw,460px)] p-2.5 sm:w-[300px] sm:p-3 ${PANEL}`}
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="hidden font-serif text-sm tracking-[0.04em] text-[#F1E6D0] sm:block">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="shrink-0 whitespace-nowrap font-serif text-sm tracking-[0.04em] text-[#F1E6D0]">
             {buildString("build.title", lang)}
           </h2>
-          <p
-            className="min-w-0 flex-1 truncate text-xs text-[#A89F8E] sm:flex-none"
-            aria-live="polite"
-          >
+          <p className="min-w-0 flex-1 truncate text-xs text-[#A89F8E]" aria-live="polite">
             {stageString(stage.id, lang)}
           </p>
-          <span className="shrink-0 text-[11px] tabular-nums text-[#A89F8E]">
-            {formatCounter(step, total, lang)}
-          </span>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -149,9 +164,12 @@ export function BuildControls(): JSX.Element {
         </div>
 
         <label className="mt-2 flex items-center gap-2">
-          <span className="sr-only">{buildString("build.scrub", lang)}</span>
+          <span className="shrink-0 text-[11px] tabular-nums text-[#A89F8E]">
+            {formatCounter(step, total, lang)}
+          </span>
           <input
             type="range"
+            aria-label={buildString("build.scrub", lang)}
             min={0}
             max={total > 0 ? total : 1}
             step={1}

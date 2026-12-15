@@ -103,20 +103,35 @@ describe("BuildControls actions", () => {
   beforeEach(() => {
     window.sessionStorage.setItem("timber.build.autoplayed.v1", "1");
     useView.getState().setBuildTotal(1000);
-    useView.getState().setBuildProgress(1);
+    useView.getState().setBuildProgress(0.4);
   });
 
-  it("plays, pauses and restarts from the end", () => {
+  it("plays and pauses from mid-build", () => {
     render(<BuildControls />);
     fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
-    expect(useView.getState().build).toMatchObject({
-      progress: 0,
-      playing: true,
-    });
+    expect(useView.getState().build.playing).toBe(true);
+    expect(useView.getState().build.progress).toBeCloseTo(0.4, 10);
     expect(screen.getByRole("button", { name: "Dừng" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Dừng" }));
     expect(useView.getState().build.playing).toBe(false);
+  });
+
+  it("collapses to a small Dựng lại button once the build ends", () => {
+    useView.getState().setBuildProgress(1);
+    render(<BuildControls />);
+
+    expect(
+      screen.queryByRole("button", { name: "Chạy" }),
+    ).toBeNull();
+    expect(screen.queryByRole("slider")).toBeNull();
+    const rebuild = screen.getByRole("button", { name: "Dựng lại" });
+
+    fireEvent.click(rebuild);
+    expect(useView.getState().build).toMatchObject({
+      progress: 0,
+      playing: true,
+    });
   });
 
   it("resets to the empty stage", () => {

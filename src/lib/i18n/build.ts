@@ -12,6 +12,7 @@ export type BuildStringKey =
   | "build.pause"
   | "build.reset"
   | "build.replay"
+  | "build.rebuild"
   | "build.speed"
   | "build.scrub"
   | "build.progress"
@@ -21,6 +22,7 @@ export type BuildStringKey =
   | "stage.struts"
   | "stage.floorFrame"
   | "stage.floor"
+  | "stage.steps"
   | "stage.columns"
   | "stage.beams"
   | "stage.walls"
@@ -36,6 +38,7 @@ export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
   "build.pause": { vi: "Dừng", en: "Pause" },
   "build.reset": { vi: "Đặt lại", en: "Reset" },
   "build.replay": { vi: "Dựng chùa", en: "Build again" },
+  "build.rebuild": { vi: "Dựng lại", en: "Build again" },
   "build.speed": { vi: "Tốc độ", en: "Speed" },
   "build.scrub": { vi: "Tiến trình dựng chùa", en: "Build progress" },
   "build.progress": { vi: "Tiến trình", en: "Progress" },
@@ -45,6 +48,7 @@ export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
   "stage.struts": { vi: "Cánh gỗ đỡ", en: "Wooden struts" },
   "stage.floorFrame": { vi: "Khung sàn", en: "Floor frame" },
   "stage.floor": { vi: "Lát sàn", en: "Laying the floor" },
+  "stage.steps": { vi: "Xây bậc thang", en: "Laying the stairs" },
   "stage.columns": { vi: "Dựng cột gỗ", en: "Raising the columns" },
   "stage.beams": { vi: "Lên dầm", en: "Setting the beams" },
   "stage.walls": { vi: "Vách và lan can", en: "Walls and railing" },
@@ -62,6 +66,7 @@ const STAGE_KEY: Record<StageId, BuildStringKey> = {
   struts: "stage.struts",
   floorFrame: "stage.floorFrame",
   floor: "stage.floor",
+  steps: "stage.steps",
   columns: "stage.columns",
   beams: "stage.beams",
   walls: "stage.walls",

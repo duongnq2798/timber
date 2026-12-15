@@ -97,6 +97,7 @@ describe("build ordering", () => {
       "struts",
       "floorFrame",
       "floor",
+      "steps",
       "columns",
       "beams",
       "walls",
@@ -120,6 +121,13 @@ describe("build ordering", () => {
 
   it("takes about 20 s at 1x", () => {
     expect(BUILD_DURATION_S).toBe(20);
+  });
+
+  it("lays the stairs right after the floor, not with the pond bank", () => {
+    const order = STAGES.map((stage) => stage.id);
+    expect(PART_STAGE.steps).toBe("steps");
+    expect(order.indexOf("steps")).toBe(order.indexOf("floor") + 1);
+    expect(getStage("bank").parts).not.toContain("steps");
   });
 
   it("drops every part in exactly one stage", () => {

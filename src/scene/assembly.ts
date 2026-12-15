@@ -19,6 +19,7 @@ export type StageId =
   | "struts"
   | "floorFrame"
   | "floor"
+  | "steps"
   | "columns"
   | "beams"
   | "walls"
@@ -52,17 +53,19 @@ const STAGE_SPEC: readonly {
   seconds: number;
   parts: readonly PartId[];
 }[] = [
-  { id: "bank", seconds: 1.4, parts: ["pond", "steps"] },
+  { id: "bank", seconds: 1.4, parts: ["pond"] },
   { id: "water", seconds: 1.0, parts: [] },
   { id: "pillar", seconds: 1.3, parts: ["pillar"] },
   { id: "struts", seconds: 1.2, parts: ["struts"] },
   { id: "floorFrame", seconds: 1.0, parts: ["floorFrame"] },
   { id: "floor", seconds: 0.8, parts: [] },
+  // The stairs belong to the platform, so they land right after the floor.
+  { id: "steps", seconds: 0.8, parts: ["steps"] },
   { id: "columns", seconds: 1.3, parts: ["columns"] },
   { id: "beams", seconds: 1.0, parts: ["beams"] },
   { id: "walls", seconds: 1.3, parts: ["walls"] },
   { id: "roofFrame", seconds: 1.5, parts: ["roofFrame"] },
-  { id: "roofTiles", seconds: 4.8, parts: ["roofTiles"] },
+  { id: "roofTiles", seconds: 4.0, parts: ["roofTiles"] },
   { id: "dauDao", seconds: 1.0, parts: ["dauDao"] },
   { id: "ridge", seconds: 1.0, parts: ["ridgeOrnament"] },
   { id: "lanterns", seconds: 1.4, parts: [] },
@@ -91,7 +94,7 @@ const STAGE_BY_ID = new Map<StageId, Stage>(
 /** Which stage drops a part in. Every part belongs to exactly one stage. */
 export const PART_STAGE: Record<PartId, StageId> = {
   pond: "bank",
-  steps: "bank",
+  steps: "steps",
   pillar: "pillar",
   struts: "struts",
   floorFrame: "floorFrame",

@@ -149,8 +149,9 @@ describe("Dock", () => {
     // The guide never covers the pagoda on load; it starts as a pill.
     expect(screen.queryByLabelText(STRINGS["guide.placeholder"].vi)).toBeNull();
 
+    // The pill's accessible name is its visible text ("Hỏi hướng dẫn viên").
     fireEvent.click(
-      screen.getByRole("button", { name: STRINGS["guide.title"].vi }),
+      screen.getByRole("button", { name: STRINGS["guide.pill"].vi }),
     );
     expect(
       screen.getByLabelText(STRINGS["guide.placeholder"].vi),

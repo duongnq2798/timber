@@ -129,7 +129,7 @@ describe("panel collapse", () => {
     // The guide must never open by itself and cover the pagoda.
     expect(screen.queryByLabelText(STRINGS["guide.placeholder"].vi)).toBeNull();
     expect(
-      screen.getByRole("button", { name: STRINGS["guide.title"].vi }),
+      screen.getByRole("button", { name: STRINGS["guide.pill"].vi }),
     ).toBeTruthy();
   });
 

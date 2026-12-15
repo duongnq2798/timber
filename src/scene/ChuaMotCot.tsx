@@ -219,7 +219,9 @@ function PartAnnotations({
             center
             occlude
             distanceFactor={14}
-            zIndexRange={[20, 0]}
+            // Keep scene annotations under the page controls (z-10 and up) so
+            // an exploded label can never intercept a button.
+            zIndexRange={[5, 0]}
             style={{ pointerEvents: "auto" }}
           >
             <button

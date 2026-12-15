@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { PerformanceMonitor } from "@react-three/drei";
+import { PerformanceMonitor, Stats } from "@react-three/drei";
 import { SCENE } from "@/lib/theme";
 import { useView } from "@/lib/store";
 import { ChuaMotCot } from "./ChuaMotCot";
@@ -105,6 +105,20 @@ function detectMobile(): boolean {
 }
 
 /**
+ * Development-only frame counter, enabled with `?stats` on the page URL. It is
+ * compiled out of production builds so the perf overlay never ships.
+ */
+function DevStats(): JSX.Element | null {
+  if (process.env.NODE_ENV !== "development") {
+    return null;
+  }
+  const enabled =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("stats");
+  return enabled ? <Stats /> : null;
+}
+
+/**
  * The full viewport scene: a low three-quarter hero camera on the stair side,
  * the "Nắng sớm" morning light, the baked soft shadows, the post grade, the
  * unbroken lawn with its red-earth path, and the landscape fading into the
@@ -137,6 +151,7 @@ export function Scene(): JSX.Element {
         }}
         onDecline={() => setTier("low")}
       />
+      <DevStats />
       <QualityContext.Provider value={tier}>
         <Lighting />
         <Ground />

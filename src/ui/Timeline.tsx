@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX, KeyboardEvent } from "react";
+import { useRef, type JSX, type KeyboardEvent, type PointerEvent } from "react";
 import { getSource } from "@/lib/data/load";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
@@ -23,6 +23,56 @@ export function Timeline(): JSX.Element {
     eras.findIndex((candidate) => candidate.id === eraId),
   );
   const era = eras[index];
+
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+
+  /** The era stop nearest to a pointer position, clamped to the track. */
+  const eraIndexAt = (clientX: number): number => {
+    const track = trackRef.current;
+    if (track === null) {
+      return index;
+    }
+    const rect = track.getBoundingClientRect();
+    if (rect.width === 0) {
+      return index;
+    }
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    return Math.round(ratio * (eras.length - 1));
+  };
+
+  const moveTo = (clientX: number): void => {
+    const next = eraIndexAt(clientX);
+    if (eras[next].id !== eraId) {
+      setEra(eras[next].id);
+    }
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>): void => {
+    if (event.pointerType === "mouse" && event.button !== 0) {
+      return;
+    }
+    dragging.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    moveTo(event.clientX);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>): void => {
+    if (dragging.current) {
+      moveTo(event.clientX);
+    }
+  };
+
+  const endDrag = (event: PointerEvent<HTMLDivElement>): void => {
+    if (!dragging.current) {
+      return;
+    }
+    dragging.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    moveTo(event.clientX);
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     switch (event.key) {
@@ -96,7 +146,14 @@ export function Timeline(): JSX.Element {
         })}
       </ul>
 
-      <div className="relative mt-4 flex h-6 items-center">
+      <div
+        ref={trackRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        className="relative mt-4 flex h-6 touch-none select-none items-center"
+      >
         <div
           role="slider"
           tabIndex={0}

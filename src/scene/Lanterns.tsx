@@ -16,6 +16,7 @@ import { useView } from "@/lib/store";
 import { dauDaoSpec, roofSpec } from "@/geometry/roofCurve";
 import { LOTUS_SEED, lotusLayout, mulberry32 } from "@/geometry/lotus";
 import { POND_RAILING_HEIGHT } from "@/geometry/pond";
+import { getEra } from "@/lib/timeline";
 import { reflectionsEnabled, useQualityTier } from "./quality";
 
 /** Twelve hoa đăng drift on the pond. */
@@ -41,6 +42,17 @@ export type FloatingLantern = {
 
 /** A slice of the store owned by V5c; read defensively so V5a works alone. */
 type BuildSlice = { build?: { progress: number } };
+
+/**
+ * The hanging lanterns are carried by the roof and eaves, so they only exist
+ * while those parts do. In the 1954 "destroyed" era they would float in
+ * mid-air; the pond lanterns (railing and hoa đăng) stay.
+ */
+export function hangingLanternsVisible(
+  structure: "intact" | "destroyed",
+): boolean {
+  return structure === "intact";
+}
 
 /**
  * Hanging lanterns at the four đầu đao tips plus one under the eave at the
@@ -174,9 +186,11 @@ function makeGlowMaterial(): THREE.MeshBasicMaterial {
   });
 }
 
-function HangingLanterns(): JSX.Element {
+function HangingLanterns(): JSX.Element | null {
   const lanterns = useMemo(() => hangingLanterns(), []);
   const progress = useBuildProgress();
+  const eraId = useView((state) => state.eraId);
+  const structure = getEra(eraId).scene.structure;
   const bodies = useRef<THREE.InstancedMesh>(null);
   const cords = useRef<THREE.InstancedMesh>(null);
   const glints = useRef<THREE.InstancedMesh>(null);
@@ -273,7 +287,12 @@ function HangingLanterns(): JSX.Element {
           8 * lanternLightFactor(progress, index, lanterns.length);
       }
     });
-  }, [lanterns, progress]);
+  }, [lanterns, progress, structure]);
+
+  // No roof, no hanging lanterns: in the destroyed era they would float.
+  if (!hangingLanternsVisible(structure)) {
+    return null;
+  }
 
   return (
     <group name="hanging-lanterns">

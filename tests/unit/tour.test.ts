@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { getBuilding, p } from "@/lib/data/load";
+import { POND_RAILING_HEIGHT } from "@/geometry/pond";
 import {
   TOUR_COPY,
 } from "@/lib/i18n/tour";
@@ -127,6 +129,41 @@ describe("tour poses", () => {
         pose.position[2] - pose.target[2],
       );
     expect(distance(pillar)).toBeLessThan(distance(wide));
+  });
+
+  it("gives the closing shot its own wider pull-back", () => {
+    const rebuilt = stopPose("rebuilt", 1.6);
+    const today = stopPose("today", 1.6);
+    const distance = (pose: typeof rebuilt): number =>
+      Math.hypot(
+        pose.position[0] - pose.target[0],
+        pose.position[1] - pose.target[1],
+        pose.position[2] - pose.target[2],
+      );
+    expect(distance(today)).toBeGreaterThan(distance(rebuilt) * 1.2);
+  });
+
+  it("keeps the pillar camera clear of every railing lantern", () => {
+    const building = getBuilding();
+    const half = p(building, "pond.side") / 2 - 0.15;
+    const y = p(building, "pond.bankHeight") + POND_RAILING_HEIGHT + 0.16;
+    const railing = [
+      [-half, y, -half],
+      [half, y, -half],
+      [half, y, half],
+      [-half, y, half],
+      [-2.5, y, -half],
+      [2.5, y, -half],
+    ] as const;
+    const pose = stopPose("pillar", 1.6);
+    for (const lantern of railing) {
+      const distance = Math.hypot(
+        pose.position[0] - lantern[0],
+        pose.position[1] - lantern[1],
+        pose.position[2] - lantern[2],
+      );
+      expect(distance).toBeGreaterThan(3);
+    }
   });
 });
 

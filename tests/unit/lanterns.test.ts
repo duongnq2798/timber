@@ -6,6 +6,7 @@ import {
   FLOATING_LANTERN_COUNT,
   floatingLanterns,
   hangingLanterns,
+  hangingLanternsVisible,
   lanternLightFactor,
 } from "@/scene/Lanterns";
 
@@ -27,6 +28,13 @@ describe("hangingLanterns", () => {
     for (const lantern of lit) {
       expect(lantern.position[0]).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("hangingLanternsVisible", () => {
+  it("keeps the hanging lanterns only while the roof exists", () => {
+    expect(hangingLanternsVisible("intact")).toBe(true);
+    expect(hangingLanternsVisible("destroyed")).toBe(false);
   });
 });
 

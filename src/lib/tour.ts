@@ -116,6 +116,12 @@ export const TOUR_LAST_INDEX = TOUR_STOPS.length - 1;
 
 /** The three-quarter plan direction from the target to the camera. */
 const VIEW_DIRECTION_XZ = new THREE.Vector2(1, -1).normalize();
+/**
+ * A more side-on approach for the pillar shot: it avoids the near railing
+ * lantern on the pond's diagonal, which would otherwise sit in front of the
+ * lens and hide the pillar.
+ */
+const PILLAR_VIEW_XZ = new THREE.Vector2(1, -0.35).normalize();
 
 function heroPose(aspect: number, exploded: boolean): TourPose {
   const framing: Framing = frameFor(aspect, exploded);
@@ -158,10 +164,15 @@ export function stopPose(id: TourStopId, aspect: number): TourPose {
     case "founding":
       return scalePose(heroPose(aspect, false), 1.08);
     case "rebuilt":
-    case "today":
       return heroPose(aspect, false);
+    case "today":
+      // A wider closing pull-back that shows the pond and the moon.
+      return scalePose(heroPose(aspect, false), 1.45);
     case "joinery":
-      return scalePose(heroPose(aspect, true), 1.03);
+      // Pull back far enough that the whole exploded stack AND its label
+      // column sit below the header (the plain exploded framing puts the top
+      // part at the very edge of the frame).
+      return scalePose(heroPose(aspect, true), 1.65);
     case "legend": {
       // Close on the lotus throne under the pavilion.
       const distance = 12 * distanceScale;
@@ -177,8 +188,9 @@ export function stopPose(id: TourStopId, aspect: number): TourPose {
       };
     }
     case "pillar": {
-      // Low angle on the stone pillar, from just outside the pond corner.
-      const distance = 13 * distanceScale;
+      // Low angle on the stone pillar, side-on so no railing lantern sits
+      // between the camera and the pillar.
+      const distance = 14 * distanceScale;
       const target: [number, number, number] = [
         0,
         p(building, "pillar.height") / 2,
@@ -186,9 +198,9 @@ export function stopPose(id: TourStopId, aspect: number): TourPose {
       ];
       return {
         position: [
-          target[0] + VIEW_DIRECTION_XZ.x * distance,
-          1.7,
-          target[2] + VIEW_DIRECTION_XZ.y * distance,
+          target[0] + PILLAR_VIEW_XZ.x * distance,
+          1.9,
+          target[2] + PILLAR_VIEW_XZ.y * distance,
         ],
         target,
         fov: 42,

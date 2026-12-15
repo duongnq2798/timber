@@ -6,11 +6,15 @@ import {
   useRef,
   type ComponentType,
   type JSX,
+  type RefObject,
 } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { Html } from "@react-three/drei";
 import * as THREE from "three";
-import type { Group } from "three";
+import { Box3, Vector3, type Box3Helper, type Group } from "three";
 import { getBuilding, p } from "@/lib/data/load";
+import type { Lang } from "@/lib/data/schema";
+import { PALETTE } from "@/lib/theme";
 import { PARTS, type PartId } from "@/geometry/parts";
 import { strutsSpec } from "@/geometry/struts";
 import { getEra } from "@/lib/timeline";
@@ -133,6 +137,88 @@ function DestroyedRemains(): JSX.Element {
   );
 }
 
+type AnnotationProps = {
+  partId: PartId;
+  groups: RefObject<Map<PartId, Group>>;
+  selected: boolean;
+  exploded: boolean;
+  lang: Lang;
+};
+
+/**
+ * The selected part gets a plum wireframe outline; while the joinery is
+ * exploded, every part carries a floating label in the current language.
+ * Both are children of the animated group, so they travel with their part.
+ */
+function PartAnnotations({
+  partId,
+  groups,
+  selected,
+  exploded,
+  lang,
+}: AnnotationProps): JSX.Element | null {
+  // The part's local bounds are fixed, so measure them once from the inner
+  // group (which never moves) and then apply them imperatively each frame:
+  // no React state, and the 60 fps loop stays allocation-free.
+  const measured = useRef<Box3 | null>(null);
+  const initialBox = useMemo(() => new Box3(), []);
+  const outlineRef = useRef<Box3Helper | null>(null);
+  const labelRef = useRef<Group | null>(null);
+  const center = useMemo(() => new Vector3(), []);
+
+  useFrame(() => {
+    if (!selected && !exploded) {
+      return;
+    }
+    if (measured.current === null) {
+      const group = groups.current.get(partId);
+      if (group === undefined) {
+        return;
+      }
+      const box = new Box3().setFromObject(group);
+      if (box.isEmpty()) {
+        return;
+      }
+      measured.current = box;
+    }
+
+    const box = measured.current;
+    if (outlineRef.current !== null) {
+      outlineRef.current.box.copy(box).expandByScalar(0.08);
+    }
+    if (labelRef.current !== null) {
+      box.getCenter(center);
+      labelRef.current.position.set(center.x, box.max.y + 0.25, center.z);
+    }
+  });
+
+  if (!selected && !exploded) {
+    return null;
+  }
+
+  return (
+    <>
+      {selected ? (
+        <box3Helper ref={outlineRef} args={[initialBox, PALETTE.plum]} />
+      ) : null}
+      {exploded ? (
+        <group ref={labelRef}>
+          <Html
+            center
+            distanceFactor={14}
+            zIndexRange={[20, 0]}
+            style={{ pointerEvents: "none" }}
+          >
+            <span className="whitespace-nowrap rounded-full border border-bank/40 bg-straw/95 px-2.5 py-1 text-xs font-medium text-ink shadow-sm">
+              {PARTS[partId].label[lang]}
+            </span>
+          </Html>
+        </group>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * Assembles the parts bottom to top, animates the exploded view and lets a
  * click select a part. `explodeT` is held in a ref and applied to the groups
@@ -140,6 +226,8 @@ function DestroyedRemains(): JSX.Element {
  */
 export function ChuaMotCot(): JSX.Element {
   const exploded = useView((state) => state.exploded);
+  const selectedPart = useView((state) => state.selectedPart);
+  const lang = useView((state) => state.lang);
   const selectPart = useView((state) => state.selectPart);
   const eraId = useView((state) => state.eraId);
 
@@ -147,6 +235,7 @@ export function ChuaMotCot(): JSX.Element {
   const shown = useMemo(() => new Set(visibleParts(structure)), [structure]);
 
   const groups = useRef(new Map<PartId, Group>());
+  const partGroups = useRef(new Map<PartId, Group>());
   const explodeT = useRef(0);
   const visibleT = useRef(new Map<PartId, number>());
   const reducedMotion = useRef(false);
@@ -210,7 +299,24 @@ export function ChuaMotCot(): JSX.Element {
             }}
             onClick={handleClick(id)}
           >
-            <Part />
+            <group
+              ref={(group) => {
+                if (group === null) {
+                  partGroups.current.delete(id);
+                } else {
+                  partGroups.current.set(id, group);
+                }
+              }}
+            >
+              <Part />
+            </group>
+            <PartAnnotations
+              partId={id}
+              groups={partGroups}
+              selected={selectedPart === id}
+              exploded={exploded}
+              lang={lang}
+            />
           </group>
         );
       })}

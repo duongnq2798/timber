@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
+import { ExplodeToggle } from "@/ui/ExplodeToggle";
+import { InfoPanel } from "@/ui/InfoPanel";
 import { LangToggle } from "@/ui/LangToggle";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { Timeline } from "@/ui/Timeline";
@@ -61,6 +63,14 @@ export default function Home() {
           <Timeline />
         </div>
       </div>
+
+      {/* Explode + parts list (T8) — left column, clear of the centred timeline. */}
+      <div className="absolute left-5 top-1/2 z-10 flex -translate-y-1/2 flex-col items-start gap-3">
+        <ExplodeToggle />
+        <PartsList />
+      </div>
+
+      <InfoPanel />
     </main>
   );
 }

@@ -51,14 +51,34 @@ function errorMessage(error: Bilingual | string | undefined, lang: Lang): string
   return typeof error === "string" ? error : error[lang];
 }
 
+type GuidePanelProps = {
+  /** Uncontrolled initial state. Defaults to open for standalone use. */
+  defaultOpen?: boolean;
+  /** Controlled open state. Omit to let the panel manage itself. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
 /**
  * Collapsible guide panel: a question box, suggested questions, a streamed
  * answer and `[Fxx]` chips that reveal the sources behind a fact.
  */
-export function GuidePanel(): JSX.Element {
+export function GuidePanel({
+  defaultOpen = true,
+  open: controlledOpen,
+  onOpenChange,
+}: GuidePanelProps = {}): JSX.Element {
   const lang = useView((state) => state.lang);
 
-  const [open, setOpen] = useState(true);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (updater: (value: boolean) => boolean): void => {
+    const next = updater(open);
+    if (controlledOpen === undefined) {
+      setUncontrolledOpen(next);
+    }
+    onOpenChange?.(next);
+  };
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -214,9 +234,9 @@ export function GuidePanel(): JSX.Element {
   return (
     <section
       aria-label={t("guide.title", lang)}
-      className="pointer-events-auto absolute inset-x-4 bottom-4 z-20 sm:inset-x-auto sm:right-4 sm:w-[24rem]"
+      className="pointer-events-auto flex h-full w-full flex-col"
     >
-      <div className="overflow-hidden rounded-xl border border-bank/40 bg-haze/95 text-ink shadow-lg backdrop-blur-sm">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-bank/40 bg-haze/95 text-ink shadow-lg backdrop-blur-sm">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
@@ -232,7 +252,7 @@ export function GuidePanel(): JSX.Element {
         </button>
 
         {open ? (
-          <div className="space-y-3 px-4 py-3">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
             <form onSubmit={handleSubmit} className="flex gap-2">
               <label htmlFor="guide-question" className="sr-only">
                 {t("guide.placeholder", lang)}

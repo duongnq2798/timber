@@ -4,13 +4,9 @@ import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import { t } from "@/lib/i18n/strings";
 import { useView } from "@/lib/store";
-import { ExplodeToggle } from "@/ui/ExplodeToggle";
-import { GuidePanel } from "@/ui/GuidePanel";
-import { InfoPanel } from "@/ui/InfoPanel";
+import { Dock } from "@/ui/Dock";
 import { LangToggle } from "@/ui/LangToggle";
-import { PartsList } from "@/ui/PartsList";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
-import { Timeline } from "@/ui/Timeline";
 import { Wordmark } from "@/ui/Wordmark";
 
 const Scene = dynamic(() => import("@/scene/Scene").then((mod) => mod.Scene), {
@@ -59,23 +55,8 @@ export default function Home() {
         {webgl === false ? <WebGLNotice /> : <Scene />}
       </div>
 
-      {/* Timeline (T9) — kept in its own block so parallel tasks merge cleanly. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6">
-        <div className="pointer-events-auto mx-auto w-full max-w-2xl">
-          <Timeline />
-        </div>
-      </div>
-
-      {/* Explode + parts list (T8) — left column, clear of the centred timeline. */}
-      <div className="absolute left-5 top-1/2 z-10 flex -translate-y-1/2 flex-col items-start gap-3">
-        <ExplodeToggle />
-        <PartsList />
-      </div>
-
-      <InfoPanel />
-
-      {/* T11: guide panel (kept in its own block so parallel page edits stay mergeable). */}
-      <GuidePanel />
+      {/* Dock (V3d): parts rail, timeline bar, guide card / info panel, mobile sheet. */}
+      <Dock />
     </main>
   );
 }

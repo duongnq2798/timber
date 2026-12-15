@@ -27,6 +27,7 @@ import { Beams, Columns, Walls } from "@/geometry/pavilion";
 import { DauDao, RoofFrame, RoofTiles } from "@/geometry/roof";
 import { RidgeOrnament } from "@/geometry/ridge";
 import { useView } from "@/lib/store";
+import { LABEL_OFFSET, separateLabelYs, type LabelAnchor } from "./labels";
 
 /** Base position [0,0,0] plus the part's explode offset scaled by `explodeT`. */
 export function partPosition(id: PartId, explodeT: number): Vec3 {
@@ -140,6 +141,8 @@ function DestroyedRemains(): JSX.Element {
 type AnnotationProps = {
   partId: PartId;
   groups: RefObject<Map<PartId, Group>>;
+  labelGroups: RefObject<Map<PartId, Group>>;
+  labelBoxes: RefObject<Map<PartId, Box3>>;
   selected: boolean;
   exploded: boolean;
   lang: Lang;
@@ -149,10 +152,13 @@ type AnnotationProps = {
  * The selected part gets a plum wireframe outline; while the joinery is
  * exploded, every part carries a floating label in the current language.
  * Both are children of the animated group, so they travel with their part.
+ * The parent positions the labels as a group so they never overlap.
  */
 function PartAnnotations({
   partId,
   groups,
+  labelGroups,
+  labelBoxes,
   selected,
   exploded,
   lang,
@@ -164,8 +170,6 @@ function PartAnnotations({
   const measured = useRef<Box3 | null>(null);
   const initialBox = useMemo(() => new Box3(), []);
   const outlineRef = useRef<Box3Helper | null>(null);
-  const labelRef = useRef<Group | null>(null);
-  const center = useMemo(() => new Vector3(), []);
 
   useFrame(() => {
     if (!selected && !exploded) {
@@ -181,15 +185,12 @@ function PartAnnotations({
         return;
       }
       measured.current = box;
+      labelBoxes.current.set(partId, box);
     }
 
     const box = measured.current;
     if (outlineRef.current !== null) {
       outlineRef.current.box.copy(box).expandByScalar(0.08);
-    }
-    if (labelRef.current !== null) {
-      box.getCenter(center);
-      labelRef.current.position.set(center.x, box.max.y + 0.25, center.z);
     }
   });
 
@@ -203,9 +204,18 @@ function PartAnnotations({
         <box3Helper ref={outlineRef} args={[initialBox, PALETTE.plum]} />
       ) : null}
       {exploded ? (
-        <group ref={labelRef}>
+        <group
+          ref={(group) => {
+            if (group === null) {
+              labelGroups.current.delete(partId);
+            } else {
+              labelGroups.current.set(partId, group);
+            }
+          }}
+        >
           <Html
             center
+            occlude
             distanceFactor={14}
             zIndexRange={[20, 0]}
             style={{ pointerEvents: "auto" }}
@@ -244,9 +254,12 @@ export function ChuaMotCot(): JSX.Element {
 
   const groups = useRef(new Map<PartId, Group>());
   const partGroups = useRef(new Map<PartId, Group>());
+  const labelGroups = useRef(new Map<PartId, Group>());
+  const labelBoxes = useRef(new Map<PartId, Box3>());
   const explodeT = useRef(0);
   const visibleT = useRef(new Map<PartId, number>());
   const reducedMotion = useRef(false);
+  const scratch = useMemo(() => new Vector3(), []);
 
   useEffect(() => {
     reducedMotion.current =
@@ -282,6 +295,38 @@ export function ChuaMotCot(): JSX.Element {
       visibleT.current.set(id, next);
       group.scale.setScalar(easeInOutCubic(next));
       group.visible = next > 0;
+    });
+
+    if (!exploded) {
+      return;
+    }
+
+    // Collect the labels' desired heights, push them apart, then place each
+    // label above its part. Labels stack in one screen column when exploded,
+    // so the vertical separation is what keeps them readable.
+    const anchors: LabelAnchor[] = [];
+    const placement = new Map<PartId, { x: number; z: number; baseY: number }>();
+    labelBoxes.current.forEach((box, id) => {
+      const group = groups.current.get(id);
+      if (group === undefined || !group.visible) {
+        return;
+      }
+      box.getCenter(scratch);
+      placement.set(id, { x: scratch.x, z: scratch.z, baseY: group.position.y });
+      anchors.push({
+        id,
+        desiredY: group.position.y + box.max.y + LABEL_OFFSET,
+      });
+    });
+
+    const resolved = separateLabelYs(anchors);
+    placement.forEach(({ x, z, baseY }, id) => {
+      const label = labelGroups.current.get(id);
+      const y = resolved.get(id);
+      if (label === undefined || y === undefined) {
+        return;
+      }
+      label.position.set(x, y - baseY, z);
     });
   });
 
@@ -321,6 +366,8 @@ export function ChuaMotCot(): JSX.Element {
             <PartAnnotations
               partId={id}
               groups={partGroups}
+              labelGroups={labelGroups}
+              labelBoxes={labelBoxes}
               selected={selectedPart === id}
               exploded={exploded}
               lang={lang}

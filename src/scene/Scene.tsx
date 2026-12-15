@@ -2,7 +2,7 @@
 
 import { useState, type JSX } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, PerformanceMonitor } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import { getBuilding, p } from "@/lib/data/load";
 import { PALETTE } from "@/lib/theme";
 import { ChuaMotCot } from "./ChuaMotCot";
@@ -15,6 +15,7 @@ import {
   type Tier,
 } from "./quality";
 import { Landscape } from "./Landscape";
+import { CameraRig } from "./CameraRig";
 
 export { hasWebGL } from "@/ui/WebGLNotice";
 
@@ -70,14 +71,7 @@ export function Scene(): JSX.Element {
         <ChuaMotCot />
         <Effects tier={tier} />
       </QualityContext.Provider>
-      <OrbitControls
-        target={[0, 5, 0]}
-        minPolarAngle={0.15}
-        maxPolarAngle={Math.PI / 2 - 0.06}
-        minDistance={9}
-        maxDistance={44}
-        enablePan={false}
-      />
+      <CameraRig />
     </Canvas>
   );
 }

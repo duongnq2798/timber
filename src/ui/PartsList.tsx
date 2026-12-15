@@ -20,7 +20,7 @@ export function PartsList(): JSX.Element {
   return (
     <section
       aria-label={t("parts.label", lang)}
-      className="max-w-[15rem] rounded-[10px] border border-bank/40 bg-straw/90 p-3 backdrop-blur-sm"
+      className="w-full rounded-[10px] border border-bank/40 bg-straw/90 p-3 backdrop-blur-sm"
     >
       <h2 className="font-serif text-xs font-medium uppercase tracking-wider text-bank">
         {t("parts.label", lang)}

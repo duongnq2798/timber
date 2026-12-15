@@ -45,24 +45,38 @@ function formatValue(value: number, unit: "m" | "count"): string {
  * description, every cited parameter with value, unit, estimate badge, note
  * and source links. Shown only while a part is selected.
  */
-export function InfoPanel(): JSX.Element | null {
+type InfoPanelProps = {
+  /**
+   * When true the sheet fills its positioned parent (the desktop dock's right
+   * card) instead of pinning itself to the viewport edge.
+   */
+  inline?: boolean;
+};
+
+export function InfoPanel({ inline = false }: InfoPanelProps = {}): JSX.Element | null {
   const selectedPart = useView((state) => state.selectedPart);
 
   if (selectedPart === null) {
     return null;
   }
 
-  return <InfoPanelSheet partId={selectedPart} />;
+  return <InfoPanelSheet partId={selectedPart} inline={inline} />;
 }
 
-type InfoPanelSheetProps = { partId: PartId };
+type InfoPanelSheetProps = { partId: PartId; inline: boolean };
+
+const SHEET_CLASS =
+  "absolute inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-xl border-t border-bank/30 bg-straw/95 p-5 shadow-[0_-8px_30px_rgba(38,40,28,0.12)] backdrop-blur-sm md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[24rem] md:rounded-none md:border-l md:border-t-0 md:shadow-[-8px_0_30px_rgba(38,40,28,0.12)]";
+
+const INLINE_CLASS =
+  "h-full w-full overflow-y-auto border-l border-bank/30 bg-straw/95 p-5 backdrop-blur-sm";
 
 /**
  * The sheet itself. Mounted only while a part is selected, so its effect can
  * own focus for exactly that lifetime: move focus into the dialog on open,
  * close on Escape, and hand focus back to whatever opened it.
  */
-function InfoPanelSheet({ partId }: InfoPanelSheetProps): JSX.Element {
+function InfoPanelSheet({ partId, inline }: InfoPanelSheetProps): JSX.Element {
   const lang = useView((state) => state.lang);
   const selectPart = useView((state) => state.selectPart);
 
@@ -97,7 +111,7 @@ function InfoPanelSheet({ partId }: InfoPanelSheetProps): JSX.Element {
       role="dialog"
       aria-modal={false}
       aria-labelledby={headingId}
-      className="absolute inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-xl border-t border-bank/30 bg-straw/95 p-5 shadow-[0_-8px_30px_rgba(38,40,28,0.12)] backdrop-blur-sm md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[24rem] md:rounded-none md:border-l md:border-t-0 md:shadow-[-8px_0_30px_rgba(38,40,28,0.12)]"
+      className={inline ? INLINE_CLASS : SHEET_CLASS}
     >
       <div className="flex items-start justify-between gap-4">
         <div>

@@ -23,6 +23,8 @@ const ALL_KEYS: StringKey[] = [
   "guide.suggested",
   "guide.badInput",
   "guide.noSource",
+  "dock.label",
+  "dock.guideTab",
 ];
 
 const CJK = /[一-鿿]/;

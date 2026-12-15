@@ -23,7 +23,7 @@ export function ExplodeToggle(): JSX.Element {
       onClick={toggleExploded}
       disabled={destroyed}
       aria-pressed={exploded}
-      className="rounded-[10px] border border-bank/50 bg-straw/90 px-4 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm transition-colors hover:border-bank hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:cursor-not-allowed disabled:opacity-45"
+      className="w-full rounded-[10px] border border-bank/50 bg-straw/90 px-4 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm transition-colors hover:border-bank hover:bg-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:cursor-not-allowed disabled:opacity-45"
     >
       {t(exploded ? "explode.close" : "explode.open", lang)}
     </button>

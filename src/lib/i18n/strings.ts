@@ -21,7 +21,9 @@ export type StringKey =
   | "guide.notCovered"
   | "guide.suggested"
   | "guide.badInput"
-  | "guide.noSource";
+  | "guide.noSource"
+  | "dock.label"
+  | "dock.guideTab";
 
 export const STRINGS: Record<StringKey, Bilingual> = {
   "app.tagline": {
@@ -107,6 +109,14 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "guide.noSource": {
     vi: "Không tìm thấy nguồn cho thông tin này.",
     en: "No source found for this fact.",
+  },
+  "dock.label": {
+    vi: "Khu vực điều khiển",
+    en: "Controls",
+  },
+  "dock.guideTab": {
+    vi: "Hỏi đáp",
+    en: "Ask",
   },
 };
 

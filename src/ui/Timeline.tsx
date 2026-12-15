@@ -56,7 +56,7 @@ export function Timeline(): JSX.Element {
   return (
     <section
       onKeyDown={handleKeyDown}
-      className="rounded-2xl border border-bank/30 bg-straw/95 p-4 text-ink shadow-lg backdrop-blur-sm sm:p-5"
+      className="h-full overflow-y-auto rounded-2xl border border-bank/30 bg-straw/95 p-3 text-ink shadow-lg backdrop-blur-sm sm:p-4"
     >
       <div className="flex items-baseline gap-3">
         <span className="font-serif text-2xl leading-none text-plum">

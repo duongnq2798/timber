@@ -4,12 +4,13 @@ import { PARTS, type PartId } from "@/geometry/parts";
 import { frameFor } from "@/scene/camera";
 import {
   LABEL_GAP_PX,
+  explodedLabelAnchors,
   labelPillSize,
   placeLabelsOnScreen,
+  separateLabelYs,
   type ScreenLabel,
   type ScreenSize,
-} from "@/scene/ChuaMotCot";
-import { explodedLabelAnchors, separateLabelYs } from "@/scene/labels";
+} from "@/scene/labels";
 
 /** The three viewports the dock is tuned for: desktop, laptop and phone. */
 const VIEWPORTS: ScreenSize[] = [

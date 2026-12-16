@@ -25,7 +25,7 @@ describe("ProvenanceToggle", () => {
     ).toBeNull();
   });
 
-  it("shows the compact legend with 5/5/2 counts when provenance is on", () => {
+  it("shows the compact legend with 5/5/3 counts when provenance is on", () => {
     render(<ProvenanceToggle />);
     fireEvent.click(screen.getByRole("button", { name: "Nguồn dữ liệu" }));
     expect(useTimber.getState().shading).toBe("provenance");
@@ -34,7 +34,7 @@ describe("ProvenanceToggle", () => {
     });
     expect(legend.textContent).toContain("Có nguồn · 5");
     expect(legend.textContent).toContain("Một phần · 5");
-    expect(legend.textContent).toContain("Ước lượng · 2");
+    expect(legend.textContent).toContain("Ước lượng · 3");
 
     fireEvent.click(screen.getByRole("button", { name: "Chất liệu" }));
     expect(useTimber.getState().shading).toBe("material");
@@ -50,6 +50,6 @@ describe("ProvenanceToggle", () => {
     const legend = screen.getByRole("list", { name: "Provenance legend" });
     expect(legend.textContent).toContain("Sourced · 5");
     expect(legend.textContent).toContain("Partial · 5");
-    expect(legend.textContent).toContain("Estimated · 2");
+    expect(legend.textContent).toContain("Estimated · 3");
   });
 });

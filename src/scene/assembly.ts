@@ -62,7 +62,7 @@ const STAGE_SPEC: readonly {
   { id: "floorFrame", seconds: 1.0, parts: ["floorFrame"] },
   { id: "floor", seconds: 0.8, parts: [] },
   // The stairs belong to the platform, so they land right after the floor.
-  { id: "steps", seconds: 0.8, parts: ["steps"] },
+  { id: "steps", seconds: 0.8, parts: ["steps", "gate"] },
   { id: "columns", seconds: 1.3, parts: ["columns"] },
   { id: "beams", seconds: 1.0, parts: ["beams"] },
   { id: "walls", seconds: 1.3, parts: ["walls"] },
@@ -96,6 +96,7 @@ const STAGE_BY_ID = new Map<StageId, Stage>(
 export const PART_STAGE: Record<PartId, StageId> = {
   pond: "bank",
   steps: "steps",
+  gate: "steps",
   pillar: "pillar",
   struts: "struts",
   floorFrame: "floorFrame",

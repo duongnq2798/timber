@@ -25,6 +25,7 @@ import { FloorFrame } from "@/geometry/floor";
 import { Beams, Columns, Walls } from "@/geometry/pavilion";
 import { DauDao, RoofFrame, RoofTiles } from "@/geometry/roof";
 import { RidgeOrnament } from "@/geometry/ridge";
+import { Gate } from "@/geometry/gate";
 import { useTimber } from "@/lib/store";
 import { partProvenance } from "@/lib/provenance";
 import { AssembledPart, AssemblyScope } from "./Assembly";
@@ -57,6 +58,7 @@ export function easeInOutCubic(t: number): number {
 const PART_COMPONENTS: Record<PartId, ComponentType> = {
   pond: Pond,
   steps: Steps,
+  gate: Gate,
   pillar: Pillar,
   struts: Struts,
   floorFrame: FloorFrame,
@@ -70,7 +72,7 @@ const PART_COMPONENTS: Record<PartId, ComponentType> = {
 };
 
 /**
- * Assembles the twelve parts, separates them vertically from `explodeT`,
+ * Assembles the thirteen parts, separates them vertically from `explodeT`,
  * highlights the selected part and lets a click select one. `explodeT` lives
  * in TimberStore and is applied to the groups each frame so dragging the
  * slider never re-renders React.

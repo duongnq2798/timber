@@ -5,6 +5,7 @@ import { EXPLODE_ORDER, PARTS, type PartId } from "@/geometry/parts";
 const ALL_PART_IDS: PartId[] = [
   "pond",
   "steps",
+  "gate",
   "pillar",
   "struts",
   "floorFrame",
@@ -18,7 +19,7 @@ const ALL_PART_IDS: PartId[] = [
 ];
 
 describe("building parts", () => {
-  it("defines all twelve part ids", () => {
+  it("defines all thirteen part ids", () => {
     expect(Object.keys(PARTS).sort()).toEqual([...ALL_PART_IDS].sort());
   });
 
@@ -40,13 +41,13 @@ describe("building parts", () => {
     }
   });
 
-  it("covers all twelve parts in EXPLODE_ORDER", () => {
+  it("covers all thirteen parts in EXPLODE_ORDER", () => {
     expect(EXPLODE_ORDER).toHaveLength(ALL_PART_IDS.length);
     expect([...EXPLODE_ORDER].sort()).toEqual([...ALL_PART_IDS].sort());
     expect(new Set(EXPLODE_ORDER).size).toBe(ALL_PART_IDS.length);
   });
 
-  it("separates all twelve parts vertically: pond sinks, the rest lift", () => {
+  it("separates all thirteen parts vertically: pond sinks, the rest lift", () => {
     expect(PARTS.pond.explodeOffset[1]).toBeLessThan(0);
     for (const id of ALL_PART_IDS) {
       if (id === "pond") continue;

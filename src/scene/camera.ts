@@ -10,6 +10,7 @@ import {
 } from "@/geometry/roofCurve";
 import { POND_COPING_OVERHANG, STEP_WALL_THICKNESS } from "@/geometry/dimensions";
 import { derived } from "@/geometry/derived";
+import { gateSpec } from "@/geometry/gate";
 
 export type Vec3 = [number, number, number];
 
@@ -118,6 +119,7 @@ export function subjectPoints(
   const halfStairs = p(building, "steps.width") / 2 + STEP_WALL_THICKNESS;
   const pondY = exploded ? PARTS.pond.explodeOffset[1] : 0;
   const stepsY = exploded ? PARTS.steps.explodeOffset[1] : 0;
+  const gateY = exploded ? PARTS.gate.explodeOffset[1] : 0;
   const points: THREE.Vector3[] = [];
 
   for (const x of [-pondHalf, pondHalf]) {
@@ -131,6 +133,25 @@ export function subjectPoints(
     for (const z of [-pondHalf, -d.floorSide / 2]) {
       points.push(new THREE.Vector3(x, floorTop + stepsY, z));
     }
+  }
+  const gate = gateSpec(building);
+  for (const leaf of gate.leaves) {
+    for (const x of [leaf.min[0], leaf.max[0]]) {
+      for (const y of [leaf.min[1], leaf.max[1]]) {
+        for (const z of [leaf.min[2], leaf.max[2]]) {
+          points.push(new THREE.Vector3(x, y + gateY, z));
+        }
+      }
+    }
+  }
+  for (const post of gate.posts) {
+    points.push(
+      new THREE.Vector3(
+        post.position[0],
+        post.finialBaseY + post.finialHeight + gateY,
+        post.position[2],
+      ),
+    );
   }
   points.push(...boxCorners(pavilionBounds(exploded, building)));
   return points;
@@ -170,6 +191,23 @@ export function heroPoints(building: Building = getBuilding()): THREE.Vector3[] 
       ),
     );
     points.push(new THREE.Vector3(x, floorTop, -d.floorSide / 2));
+  }
+  const gate = gateSpec(building);
+  for (const leaf of gate.leaves) {
+    for (const x of [leaf.min[0], leaf.max[0]]) {
+      for (const z of [leaf.min[2], leaf.max[2]]) {
+        points.push(new THREE.Vector3(x, leaf.max[1], z));
+      }
+    }
+  }
+  for (const post of gate.posts) {
+    points.push(
+      new THREE.Vector3(
+        post.position[0],
+        post.finialBaseY + post.finialHeight,
+        post.position[2],
+      ),
+    );
   }
   return points;
 }

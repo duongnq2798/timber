@@ -8,6 +8,7 @@ import {
   roofSpec,
 } from "./roofCurve";
 import { POND_COPING_OVERHANG } from "./dimensions";
+import { gateSpec } from "./gate";
 import { derived } from "./derived";
 
 /**
@@ -27,6 +28,7 @@ export function partBaseTops(
   return {
     pond: d.railingTop,
     steps: d.floorTopY,
+    gate: gateSpec(building).topY,
     pillar: d.pillarTopY,
     struts: d.floorTopY,
     floorFrame: d.floorTopY,

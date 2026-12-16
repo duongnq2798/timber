@@ -10,11 +10,15 @@ A bilingual, source-cited procedural 3D reconstruction of Hà Nội's One Pillar
 
 Timber · Mộc Bản is a bilingual (Vietnamese/English) web app about **Chùa Một
 Cột**, the One Pillar Pagoda in Hà Nội. The building is generated procedurally
-from parameters in [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 37
-parameters across 12 named parts, with no 3D assets.
+from parameters in [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 50
+parameters across 13 named parts, with no 3D assets. The roof is modelled as a
+single-tier hip-and-gable roof (*mái bốn mái, hai đầu hồi lộ hồi*) with open
+gable triangles, flat overlapping scale tiles (*ngói vảy / ngói mũi hài*),
+white plaster trim and dragon-head đầu đao, the *lưỡng long chầu nguyệt* ridge
+ornament, and the open two-leaf carved wooden gate at the stair foot.
 
 The data is honest about its own limits. Each parameter is marked `sourced` or
-`estimated`: 12 of the 37 values come from cited sources, and 25 are estimates
+`estimated`: 12 of the 50 values come from cited sources, and 38 are estimates
 derived from the rest of the building. No public measured drawing exists, and
 the total height and the pillar's buried depth are not published (fact F13).
 The app shows that distinction directly: every part has a provenance tier, and
@@ -30,12 +34,12 @@ the 3D scene can be shaded by it.
 - **`Chất liệu | Nguồn dữ liệu`** — switch between the material look and a
   matte provenance shading with three tiers. Each tier has its own colour and
   a compact legend with counts: **Có nguồn · 5** (`sourced`), **Một phần · 5**
-  (`partial`), **Ước lượng · 2** (`estimated`). Tiers are derived from the
+  (`partial`), **Ước lượng · 3** (`estimated`). Tiers are derived from the
   parameter statuses, not from a hard-coded part list.
 - **`Xem | Dựng chùa | Tách kết cấu`** — three mutually exclusive modes:
   `Xem` is the clean orbit view; `Dựng chùa` assembles the pagoda piece by piece
   over 20 seconds with play/pause, replay, a scrubber, 0.5×–4× speed and a live
-  piece counter; `Tách kết cấu` separates all 12 parts vertically with a
+  piece counter; `Tách kết cấu` separates all 13 parts vertically with a
   continuous 0–100% slider.
 - **Click-to-inspect with `[Fxx]` citations** — hover and click a part in the
   3D scene, or pick it from the **`Bộ phận`** drawer. The inspector shows the
@@ -58,11 +62,11 @@ the `?shot=` contract.
 
 | Close-up: struts and stone pillar | Close-up: roof tiles |
 | --- | --- |
-| ![Close-up of the curved wooden struts seated in the stone pillar and rising to the under-floor timber frame, with the carved balustrade and plank floor above](docs/shots/mvp-0.2/02-closeup-struts-pillar.png) | ![Close-up of the curved roof with overlapping terracotta tiles, upturned đầu đao corners and the red moon disc on the ridge](docs/shots/mvp-0.2/03-closeup-roof-tiles.png) |
+| ![Close-up of the curved wooden struts seated in the stone pillar and rising to the under-floor timber frame, with the carved balustrade and plank floor above](docs/shots/mvp-0.2/02-closeup-struts-pillar.png) | ![Close-up of the hip-and-gable roof with flat overlapping terracotta scale tiles, a white-bordered gable triangle, plaster dragon-head đầu đao corners and the lưỡng long chầu nguyệt ridge ornament](docs/shots/mvp-0.2/03-closeup-roof-tiles.png) |
 
 | `Tách kết cấu` at 100% | `Nguồn dữ liệu` with the legend |
 | --- | --- |
-| ![The twelve building parts separated vertically above the pond in exploded view](docs/shots/mvp-0.2/04-exploded-structure.png) | ![The pagoda shaded in the three provenance colours — green for sourced, ochre for partial, warm grey for estimated — with the legend showing 5, 5 and 2](docs/shots/mvp-0.2/05-provenance-mode.png) |
+| ![The thirteen building parts separated vertically above the pond in exploded view](docs/shots/mvp-0.2/04-exploded-structure.png) | ![The pagoda shaded in the three provenance colours — green for sourced, ochre for partial, warm grey for estimated — with the legend showing 5, 5 and 3](docs/shots/mvp-0.2/05-provenance-mode.png) |
 
 ## Quick start
 
@@ -139,7 +143,7 @@ flowchart LR
   parameters; pure functions such as `src/geometry/roofCurve.ts`,
   `src/geometry/dimensions.ts` and the part modules turn them into numbers, and
   the components in `src/geometry/` build the meshes from primitives. Each of
-  the 12 parts is built from many small boxes, cylinders, lathes and curves.
+  the 13 parts is built from many small boxes, cylinders, lathes and curves.
   `src/scene/mergeStatic.ts` collapses each part's visible single-material
   meshes into one geometry per material in a `useLayoutEffect` on mount,
   cutting draw calls while keeping each part group clickable and movable. The
@@ -151,7 +155,7 @@ flowchart LR
 - **Provenance derived from data.** `src/lib/provenance.ts#partProvenance`
   reads each part's parameter keys in `PARTS`, collects their `status` values
   and returns `sourced` (all sourced), `estimated` (all estimated) or `partial`
-  (a mix). `provenanceCounts` yields the legend's 5 / 5 / 2.
+  (a mix). `provenanceCounts` yields the legend's 5 / 5 / 3.
 - **Imperative material swap.** Because static meshes are merged once,
   switching shading cannot rely on re-rendering materials through React.
   `src/scene/partMaterials.ts` traverses every mesh in a part group (merged
@@ -222,16 +226,16 @@ Coordinator measurements on an Intel UHD Graphics GPU via ANGLE D3D11 at
 
 Measured by this session:
 
-- `npm test`: **271 tests in 36 files**, all passing.
+- `npm test`: **284 tests in 37 files**, all passing.
 
 ## Data and sources
 
-- [`data/sources.json`](data/sources.json) — the bibliography: 11 sources with
+- [`data/sources.json`](data/sources.json) — the bibliography: 19 sources with
   links.
-- [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 37 building parameters
-  (12 sourced, 25 estimated); estimated values carry a bilingual note.
-- [`data/facts.chua-mot-cot.md`](data/facts.chua-mot-cot.md) — 34 curated fact
-  lines (`[F01]`–`[F34]`) with source ids; the inspector's `[Fxx]` citations
+- [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 50 building parameters
+  (12 sourced, 38 estimated); estimated values carry a bilingual note.
+- [`data/facts.chua-mot-cot.md`](data/facts.chua-mot-cot.md) — 37 curated fact
+  lines (`[F01]`–`[F37]`) with source ids; the inspector's `[Fxx]` citations
   resolve through these and `data/sources.json`.
 - [`data/timeline.chua-mot-cot.json`](data/timeline.chua-mot-cot.json) — the
   ten historical events shown as text in `Thông tin`.
@@ -266,7 +270,7 @@ tests/e2e/        Playwright smoke and accessibility tests
 ## Testing
 
 ```bash
-npm test                        # Vitest: 271 tests in 36 files
+npm test                        # Vitest: 284 tests in 37 files
 npx playwright install chromium # one-time, before the e2e suite
 npm run test:e2e                # Playwright smoke and axe checks
 ```

@@ -6,7 +6,7 @@ import { partProvenance, provenanceCounts } from "@/lib/provenance";
 const ALL_PARTS = Object.keys(PARTS) as PartId[];
 
 describe("provenance derivation", () => {
-  it("matches the spec's 5/5/2 split from the data", () => {
+  it("matches the 5/5/3 split from the data", () => {
     const building = getBuilding();
     const groups = {
       sourced: ALL_PARTS.filter((id) => partProvenance(id, building) === "sourced"),
@@ -20,15 +20,15 @@ describe("provenance derivation", () => {
       ["dauDao", "pond", "roofFrame", "roofTiles", "struts"].sort(),
     );
     expect(groups.estimated.sort()).toEqual(
-      ["floorFrame", "ridgeOrnament"].sort(),
+      ["floorFrame", "gate", "ridgeOrnament"].sort(),
     );
   });
 
-  it("counts 5 sourced, 5 partial and 2 estimated", () => {
+  it("counts 5 sourced, 5 partial and 3 estimated", () => {
     expect(provenanceCounts()).toEqual({
       sourced: 5,
       partial: 5,
-      estimated: 2,
+      estimated: 3,
     });
   });
 

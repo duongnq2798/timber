@@ -3,6 +3,7 @@ import type { Bilingual, ParamKey } from "@/lib/data/schema";
 export type PartId =
   | "pond"
   | "steps"
+  | "gate"
   | "pillar"
   | "struts"
   | "floorFrame"
@@ -36,8 +37,8 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "A square pond ringed by a green-glazed brick railing, the stone pillar rising at its centre.",
     },
     paramKeys: ["pond.side", "pond.bankHeight"],
-    // The pond sinks slightly while the other eleven parts lift, so all
-    // twelve parts separate vertically in "Tách kết cấu".
+    // The pond sinks slightly while the other twelve parts lift, so all
+    // thirteen parts separate vertically in "Tách kết cấu".
     explodeOffset: [0, -0.4, 0],
   },
   steps: {
@@ -49,6 +50,16 @@ export const PARTS: Record<PartId, PartInfo> = {
     },
     paramKeys: ["steps.count", "steps.width"],
     explodeOffset: [0, 0.35, 0],
+  },
+  gate: {
+    id: "gate",
+    label: { vi: "Cổng gỗ chân thang", en: "Stair-foot wooden gate" },
+    description: {
+      vi: "Hai cánh cổng gỗ chạm khắc màu đỏ nâu, đỉnh vòm, có chạm lộng ở phần trên, mở ra hai bên trên hai cột đá có nụ sen ở chân cầu thang.",
+      en: "Two dark red-brown carved wooden leaves with arched tops and openwork upper panels, swung open on two stone posts with lotus-bud finials at the foot of the stair.",
+    },
+    paramKeys: ["gate.width", "gate.height", "gate.leafCount"],
+    explodeOffset: [0, 0.55, 0],
   },
   pillar: {
     id: "pillar",
@@ -187,11 +198,12 @@ export const PARTS: Record<PartId, PartInfo> = {
   },
 };
 
-// Bottom to top, covering all twelve parts. The pond sinks slightly below the
-// waterline while the other eleven parts lift vertically by their offset.
+// Bottom to top, covering all thirteen parts. The pond sinks slightly below
+// the waterline while the other twelve parts lift vertically by their offset.
 export const EXPLODE_ORDER: PartId[] = [
   "pond",
   "steps",
+  "gate",
   "pillar",
   "struts",
   "floorFrame",

@@ -134,7 +134,7 @@ test("toggles provenance and sees the legend", async ({ page }) => {
   await expect(legend).toBeVisible();
   await expect(legend).toContainText("Có nguồn · 5");
   await expect(legend).toContainText("Một phần · 5");
-  await expect(legend).toContainText("Ước lượng · 2");
+  await expect(legend).toContainText("Ước lượng · 3");
 
   await page.getByRole("button", { name: "Chất liệu" }).click();
   await expect(page.getByRole("list", { name: "Chú giải nguồn dữ liệu" })).toHaveCount(0);

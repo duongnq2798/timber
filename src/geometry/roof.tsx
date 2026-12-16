@@ -450,7 +450,7 @@ export function RoofTiles() {
 
   return (
     <group name="roofTiles">
-      <mesh geometry={surface} material={material("terracotta")} castShadow receiveShadow />
+      <mesh geometry={surface} material={material("roofShell")} castShadow receiveShadow />
       <primitive object={tiles} />
       {hips.map((hip) => (
         <primitive key={hip.name} object={hip} />

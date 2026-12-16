@@ -5,6 +5,7 @@ import type { Building } from "@/lib/data/schema";
 import {
   DAU_DAO_TIP_RADIUS,
   FASCIA_SEGMENTS_PER_FACE,
+  HIP_BAND_RADIUS,
   RAFTERS_PER_FACE,
   TILE_LIFT,
   TILE_OVERLAP,
@@ -25,8 +26,39 @@ import {
   roofTileLayout,
   tileColumnsPerFace,
   tileCourseCounts,
+  type HipBand,
+  type RoofFace,
+  type RoofSpec,
+  type TilePlacement,
 } from "@/geometry/roofCurve";
 import { stepsLayout } from "@/geometry/steps";
+
+/** World-space corners of one placed tile. */
+function tileCorners(tile: {
+  position: [number, number, number];
+  quaternion: [number, number, number, number];
+  scale: [number, number, number];
+}): THREE.Vector3[] {
+  const quaternion = new THREE.Quaternion(...tile.quaternion);
+  const origin = new THREE.Vector3(...tile.position);
+  const corners: THREE.Vector3[] = [];
+  for (const x of [-0.5, 0.5]) {
+    for (const y of [-0.5, 0.5]) {
+      for (const z of [-0.5, 0.5]) {
+        corners.push(
+          new THREE.Vector3(
+            x * tile.scale[0],
+            y * tile.scale[1],
+            z * tile.scale[2],
+          )
+            .applyQuaternion(quaternion)
+            .add(origin),
+        );
+      }
+    }
+  }
+  return corners;
+}
 
 /** Highest world-space corner of one placed tile. */
 function tileTopY(tile: {
@@ -34,24 +66,78 @@ function tileTopY(tile: {
   quaternion: [number, number, number, number];
   scale: [number, number, number];
 }): number {
-  const quaternion = new THREE.Quaternion(...tile.quaternion);
-  const origin = new THREE.Vector3(...tile.position);
-  let top = Number.NEGATIVE_INFINITY;
-  for (const x of [-0.5, 0.5]) {
-    for (const y of [-0.5, 0.5]) {
-      for (const z of [-0.5, 0.5]) {
-        const corner = new THREE.Vector3(
-          x * tile.scale[0],
-          y * tile.scale[1],
-          z * tile.scale[2],
-        )
-          .applyQuaternion(quaternion)
-          .add(origin);
-        top = Math.max(top, corner.y);
-      }
+  return Math.max(...tileCorners(tile).map((corner) => corner.y));
+}
+
+/** True if the main-slope shell point at plan (x, z) lies under the tile. */
+function tileCoversPoint(
+  tile: TilePlacement,
+  face: RoofFace,
+  spec: RoofSpec,
+  x: number,
+  z: number,
+  tolerance: number,
+): boolean {
+  const halfWidth = Math.max(spec.ridgeHalf, z);
+  const u = x / halfWidth;
+  const s = face.sign > 0 ? (u + 1) / 2 : (1 - u) / 2;
+  const t = 1 - z / spec.eaveHalf;
+  const shell = pointOnFace(face, s, t, spec);
+  const local = shell
+    .sub(new THREE.Vector3(...tile.position))
+    .applyQuaternion(new THREE.Quaternion(...tile.quaternion).invert());
+  return (
+    Math.abs(local.x) <= tile.scale[0] / 2 + tolerance &&
+    Math.abs(local.y) <= tile.scale[1] / 2 + tolerance
+  );
+}
+
+/** Plan-view distance to the nearest hip band, with its axis height. */
+function nearestHip(
+  x: number,
+  z: number,
+  bands: HipBand[],
+): {
+  planDistance: number;
+  axisY: number;
+  radius: number;
+  horizontalFactor: number;
+} {
+  let best: {
+    planDistance: number;
+    axisY: number;
+    radius: number;
+    horizontalFactor: number;
+  } | null = null;
+  for (const band of bands) {
+    const [ax, ay, az] = band.from;
+    const [bx, by, bz] = band.to;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const dz = bz - az;
+    const planLengthSq = dx * dx + dz * dz;
+    const t = Math.max(
+      0,
+      Math.min(
+        1,
+        ((x - ax) * dx + (z - az) * dz) / planLengthSq,
+      ),
+    );
+    const px = ax + t * dx;
+    const pz = az + t * dz;
+    const planDistance = Math.hypot(x - px, z - pz);
+    if (best === null || planDistance < best.planDistance) {
+      best = {
+        planDistance,
+        axisY: ay + t * dy,
+        radius: band.radius,
+        horizontalFactor:
+          Math.sqrt(planLengthSq) /
+          Math.hypot(dx, dy, dz),
+      };
     }
   }
-  return top;
+  return best!;
 }
 
 function withParam(b: Building, key: keyof Building["params"], value: number): Building {
@@ -406,35 +492,85 @@ describe("roofTileLayout", () => {
     expect(base.topY).toBeGreaterThan(spec.ridgeY);
   });
 
-  it("clips main-slope tiles that would rise above the gable base at the corner", () => {
+  it("covers the main-slope face up to the gable base line with tiles plus the hip band", () => {
+    const h = spec.eaveHalf;
+    const r = spec.ridgeHalf;
+    const faces = roofFaces(spec);
+    const bands = hipBandLayout(spec);
+    const tolerance = 0.02;
+    const step = 0.03;
+    const uncovered: string[] = [];
+    let samples = 0;
+    for (let faceIndex = 0; faceIndex < faces.length; faceIndex += 1) {
+      const face = faces[faceIndex];
+      if (face.kind !== "main") {
+        continue;
+      }
+      const faceTiles = tiles.filter((tile) => tile.face === faceIndex);
+      for (let z = r; z <= h + 1e-9; z += step) {
+        const zClamped = Math.min(z, h);
+        for (let x = -zClamped; x <= zClamped + 1e-9; x += step) {
+          samples += 1;
+          if (
+            faceTiles.some((tile) =>
+              tileCoversPoint(tile, face, spec, x, zClamped, tolerance),
+            )
+          ) {
+            continue;
+          }
+          if (
+            nearestHip(x, face.sign * zClamped, bands).planDistance <=
+            HIP_BAND_RADIUS + 1e-9
+          ) {
+            continue;
+          }
+          if (uncovered.length < 5) {
+            uncovered.push(`(${x.toFixed(2)}, ${zClamped.toFixed(2)}) face ${faceIndex}`);
+          }
+        }
+      }
+    }
+    expect(samples).toBeGreaterThan(1000);
+    expect(uncovered).toEqual([]);
+  });
+
+  it("keeps the lifted corner tiles hidden behind the hip band so no sliver shows past the gable base", () => {
     const tileHalf = (spec.tileModuleWidth * TILE_WIDTH_OVERLAP) / 2;
-    const nearGableCorner = tiles.filter((tile) => {
+    const bands = hipBandLayout(spec);
+    const tolerance = 0.01;
+    const exposed: string[] = [];
+    for (const tile of tiles) {
       if (tile.face !== 0 && tile.face !== 1) {
-        return false;
+        continue;
       }
       const outer = Math.abs(tile.position[0]) + tileHalf;
-      return (
-        outer >= spec.ridgeHalf - spec.tileModuleWidth &&
-        Math.abs(tile.position[2]) >= spec.ridgeHalf &&
-        tileTopY(tile) > spec.gableBaseY
-      );
-    });
-    expect(nearGableCorner).toHaveLength(0);
-    // The course straddling the gable base line still covers the slope, but
-    // stops short of the gable plane so no terracotta sliver shows past the
-    // gable base corner.
-    const straddlingRow = tiles.filter(
-      (tile) =>
-        (tile.face === 0 || tile.face === 1) &&
-        tile.row ===
-          Math.floor(counts.main * (1 - spec.ridgeHalf / spec.eaveHalf)),
-    );
-    expect(straddlingRow.length).toBeGreaterThan(0);
-    for (const tile of straddlingRow) {
-      expect(Math.abs(tile.position[0]) + tileHalf).toBeLessThan(
-        spec.ridgeHalf - spec.tileModuleWidth,
-      );
+      if (outer < spec.ridgeHalf - spec.tileModuleWidth) {
+        continue;
+      }
+      if (Math.abs(tile.position[2]) < spec.ridgeHalf) {
+        continue;
+      }
+      const corners = tileCorners(tile);
+      if (Math.max(...corners.map((corner) => corner.y)) <= spec.gableBaseY) {
+        continue;
+      }
+      for (const corner of corners) {
+        if (corner.y <= spec.gableBaseY) {
+          continue;
+        }
+        const hip = nearestHip(corner.x, corner.z, bands);
+        const bandTopY = hip.axisY + hip.radius * hip.horizontalFactor;
+        const hidden =
+          hip.planDistance <= hip.radius + 1e-9 ||
+          corner.y <= bandTopY + tolerance;
+        if (!hidden && exposed.length < 5) {
+          exposed.push(
+            `row ${tile.row} corner (${corner.x.toFixed(2)}, ${corner.y.toFixed(2)}, ${corner.z.toFixed(2)})`,
+          );
+        }
+      }
     }
+    expect(exposed).toEqual([]);
   });
 
   it("keeps main-slope tiles inside the hip and rake lines", () => {

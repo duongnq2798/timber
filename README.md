@@ -226,7 +226,7 @@ Coordinator measurements on an Intel UHD Graphics GPU via ANGLE D3D11 at
 
 Measured by this session:
 
-- `npm test`: **299 tests in 37 files**, all passing.
+- `npm test`: **303 tests in 37 files**, all passing.
 
 ## Data and sources
 
@@ -270,7 +270,7 @@ tests/e2e/        Playwright smoke and accessibility tests
 ## Testing
 
 ```bash
-npm test                        # Vitest: 299 tests in 37 files
+npm test                        # Vitest: 303 tests in 37 files
 npx playwright install chromium # one-time, before the e2e suite
 npm run test:e2e                # Playwright smoke and axe checks
 ```

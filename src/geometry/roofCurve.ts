@@ -300,9 +300,10 @@ export function hipBandLayout(spec: RoofSpec): HipBand[] {
   return signs.map(([sx, sz]) => ({
     from: [sx * spec.ridgeHalf, spec.gableBaseY, sz * spec.ridgeHalf],
     to: [sx * spec.eaveHalf, cornerY, sz * spec.eaveHalf],
-    // Clear the tile tops (TILE_LIFT + TILE_THICKNESS above the shell) so the
-    // plaster hip band sits proud of the tiles instead of cutting through them.
-    radius: TILE_LIFT + TILE_THICKNESS + HIP_BAND_CLEARANCE,
+    // Clear the tile tops and cover the lifted tiles along the hip, including
+    // the gable base corner, so the plaster hip band sits proud of the tiles
+    // and hides the minor-2 sliver past the gable base.
+    radius: HIP_BAND_RADIUS,
   }));
 }
 
@@ -501,8 +502,12 @@ export const TILE_WIDTH_OVERLAP = 1.06;
 export const TILE_THICKNESS = 0.022;
 /** Outward lift of each tile above the roof shell, clear of the tile base. */
 export const TILE_LIFT = 0.07;
-/** Extra clearance of the plaster hip band above the tile tops. */
-export const HIP_BAND_CLEARANCE = 0.02;
+/**
+ * Radius of the plaster hip band. Wide enough to cover the lifted tiles along
+ * the hip and the gable-base corner, so no terracotta sliver shows past the
+ * gable base while every main-slope course stays laid to the hip line.
+ */
+export const HIP_BAND_RADIUS = 0.16;
 /** Outward offset of a tile's top surface above the roof shell. */
 export const TILE_TOP_OFFSET = TILE_LIFT + TILE_THICKNESS / 2;
 /** Clearance of the plaster ridge base top above the top tile row. */
@@ -530,16 +535,6 @@ export function ridgeBaseLayout(spec: RoofSpec): RidgeBaseLayout {
     size: [spec.gableBaseWidth + 0.08, topY - bottomY, RIDGE_BASE_WIDTH],
     topY,
   };
-}
-
-/** Lifted upper-edge height of a main-slope tile at plan (x, zUpper). */
-export function mainSlopeTileUpperEdgeY(
-  x: number,
-  zUpper: number,
-  spec: RoofSpec,
-  sign: 1 | -1,
-): number {
-  return mainSlopeAtX(x, zUpper, spec, sign).y + TILE_TOP_OFFSET;
 }
 
 type Transform = {
@@ -670,19 +665,6 @@ export function roofTileLayout(spec: RoofSpec): TilePlacement[] {
         for (let k = -maxK; k <= maxK; k += 1) {
           const x = (k + offset) * tileModule;
           if (Math.abs(x) + tileHalf > halfWidth + 1e-9) {
-            continue;
-          }
-          // Clip tiles that hug the gable plane below the gable base and
-          // rise above it, so no terracotta sliver shows past the gable base
-          // corner.
-          const nearGablePlane =
-            Math.abs(x) + tileHalf >= spec.ridgeHalf - tileModule;
-          if (
-            nearGablePlane &&
-            zMid >= spec.ridgeHalf &&
-            mainSlopeTileUpperEdgeY(x, zUpper, spec, face.sign) >
-              spec.gableBaseY
-          ) {
             continue;
           }
           const low = mainSlopeAtX(x, z0, spec, face.sign);

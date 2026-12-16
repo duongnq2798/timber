@@ -9,6 +9,7 @@ export type MaterialId =
   | "gold"
   | "soffit"
   | "terracotta"
+  | "roofShell"
   | "glazedGreenBrick"
   | "brick"
   | "plasteredBrick"
@@ -55,6 +56,9 @@ export type MaterialSpec = {
  *   R−G ≈ 50–72); the eased tint plus heavier brown-grey weathering in
  *   tile_albedo lands the lit tiles at weathered reddish-brown terracotta
  *   (R−G ≈ 25–35, R−B ≈ 40–55).
+ * - roofShell (new, not in material-spec.json): dark weathered terracotta
+ *   under the tile courses. It uses the tile maps tinted deep brown-red so any
+ *   grazing gap between tiles reads as shadow rather than a pink plane.
  *
  * Every other value below matches material-spec.json. Night-tuned colours and
  * emissives are gone; exterior timber is dark weathered lim, and
@@ -122,6 +126,16 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     metalness: 0,
     normalScale: 0.6,
     aoMapIntensity: 0.5,
+    clearcoat: 0,
+  },
+  roofShell: {
+    color: "#4A2E25",
+    albedoTarget: "#33201A",
+    roughnessRange: [0.86, 0.96],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.6,
+    aoMapIntensity: 0.65,
     clearcoat: 0,
   },
   glazedGreenBrick: {
@@ -410,6 +424,21 @@ function createTerracotta(): THREE.MeshStandardMaterial {
   });
 }
 
+/** Dark weathered terracotta under the tiles, so grazing gaps read as shadow. */
+function createRoofShell(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.roofShell;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.tileAlbedo),
+    normalMap: data(TEXTURE_FILES.tileNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.tileRough),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+}
+
 function createGlazedGreenBrick(): THREE.MeshStandardMaterial {
   const spec = MATERIAL_SPECS.glazedGreenBrick;
   return new THREE.MeshStandardMaterial({
@@ -535,6 +564,8 @@ function create(id: MaterialId): THREE.MeshStandardMaterial {
       return createSoffit();
     case "terracotta":
       return createTerracotta();
+    case "roofShell":
+      return createRoofShell();
     case "glazedGreenBrick":
       return createGlazedGreenBrick();
     case "brick":

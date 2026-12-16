@@ -87,6 +87,29 @@ describe("material spec", () => {
     });
   });
 
+  it("keeps the roof shell a dark weathered terracotta under the tiles", () => {
+    expect(MATERIAL_SPECS.roofShell).toMatchObject({
+      color: "#4A2E25",
+      albedoTarget: "#33201A",
+      roughnessRange: [0.86, 0.96],
+      metalness: 0,
+      normalScale: 0.6,
+      aoMapIntensity: 0.65,
+    });
+    const luminance = (hex: string) => {
+      const color = new THREE.Color(hex);
+      return 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+    };
+    // Warm (red > green > blue) and clearly darker than the lit tile tint so
+    // any grazing gap reads as shadow rather than a pink plane.
+    const shell = new THREE.Color(MATERIAL_SPECS.roofShell.color);
+    expect(shell.r).toBeGreaterThan(shell.g);
+    expect(shell.g).toBeGreaterThan(shell.b);
+    expect(luminance(MATERIAL_SPECS.roofShell.color)).toBeLessThan(
+      luminance(MATERIAL_SPECS.terracotta.color) * 0.6,
+    );
+  });
+
   it("retires the night-tuned palette and gold emissive", () => {
     const text = JSON.stringify(MATERIAL_SPECS);
     for (const retired of [

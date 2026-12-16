@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { getBuilding } from "@/lib/data/load";
+import { PARTS, type PartId } from "@/geometry/parts";
+import { partProvenance, provenanceCounts } from "@/lib/provenance";
+
+const ALL_PARTS = Object.keys(PARTS) as PartId[];
+
+describe("provenance derivation", () => {
+  it("matches the spec's 5/5/2 split from the data", () => {
+    const building = getBuilding();
+    const groups = {
+      sourced: ALL_PARTS.filter((id) => partProvenance(id, building) === "sourced"),
+      partial: ALL_PARTS.filter((id) => partProvenance(id, building) === "partial"),
+      estimated: ALL_PARTS.filter((id) => partProvenance(id, building) === "estimated"),
+    };
+    expect(groups.sourced.sort()).toEqual(
+      ["beams", "columns", "pillar", "steps", "walls"].sort(),
+    );
+    expect(groups.partial.sort()).toEqual(
+      ["dauDao", "pond", "roofFrame", "roofTiles", "struts"].sort(),
+    );
+    expect(groups.estimated.sort()).toEqual(
+      ["floorFrame", "ridgeOrnament"].sort(),
+    );
+  });
+
+  it("counts 5 sourced, 5 partial and 2 estimated", () => {
+    expect(provenanceCounts()).toEqual({
+      sourced: 5,
+      partial: 5,
+      estimated: 2,
+    });
+  });
+
+  it("is derived from parameter statuses, not a hard-coded part list", () => {
+    const building = structuredClone(getBuilding());
+    // Flip one parameter of a partial part to sourced: struts becomes sourced.
+    building.params["struts.rootDrop"].status = "sourced";
+    expect(partProvenance("struts", building)).toBe("sourced");
+
+    // Flip every pillar parameter to estimated: pillar becomes estimated.
+    for (const key of PARTS.pillar.paramKeys) {
+      building.params[key].status = "estimated";
+    }
+    expect(partProvenance("pillar", building)).toBe("estimated");
+
+    // Mixing one sourced back in makes it partial.
+    building.params["pillar.height"].status = "sourced";
+    expect(partProvenance("pillar", building)).toBe("partial");
+  });
+});

@@ -1,0 +1,64 @@
+import { getFact, type Fact } from "@/lib/facts";
+import { getSource } from "@/lib/data/load";
+import type { ParamKey, Source } from "@/lib/data/schema";
+
+/**
+ * Editorial map from each cited parameter to the fact lines that state it.
+ * The fact lines live in data/facts.chua-mot-cot.md; each fact's source ids
+ * resolve through data/sources.json.
+ */
+export const PARAM_FACTS: Record<ParamKey, readonly string[]> = {
+  "pillar.diameter": ["F14"],
+  "pillar.height": ["F15"],
+  "pillar.blocks": ["F16"],
+  "pavilion.side": ["F17"],
+  "pavilion.floorToEave": ["F19"],
+  "pavilion.columns": ["F20"],
+  "struts.count": ["F21"],
+  "struts.rootDrop": ["F06", "F22"],
+  "floor.zoneHeight": ["F07", "F13"],
+  "floor.side": ["F07", "F13"],
+  "roof.slopes": ["F23"],
+  "roof.cornerCount": ["F23"],
+  "roof.eaveSide": ["F18"],
+  "roof.height": ["F07", "F13"],
+  "roof.cornerLift": ["F23", "F34"],
+  "roof.ridgeLength": ["F24"],
+  "ridge.ornamentHeight": ["F24"],
+  "steps.count": ["F26"],
+  "steps.width": ["F26"],
+  "pond.side": ["F27"],
+  "pond.bankHeight": ["F07", "F28"],
+};
+
+export type ResolvedCitation = {
+  factId: string;
+  fact: Fact;
+  sources: Source[];
+};
+
+/**
+ * Resolve a parameter's `[Fxx]` citations through the bibliography. Unknown
+ * fact or source ids are dropped rather than crashing the inspector.
+ */
+export function citationsForParam(key: ParamKey): ResolvedCitation[] {
+  const result: ResolvedCitation[] = [];
+  for (const factId of PARAM_FACTS[key]) {
+    const fact = getFact(factId);
+    if (fact === undefined) {
+      continue;
+    }
+    const sources: Source[] = [];
+    for (const sourceId of fact.sourceIds) {
+      try {
+        sources.push(getSource(sourceId));
+      } catch {
+        // A fact citing an unknown source simply contributes fewer links.
+      }
+    }
+    if (sources.length > 0) {
+      result.push({ factId, fact, sources });
+    }
+  }
+  return result;
+}

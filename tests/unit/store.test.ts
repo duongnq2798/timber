@@ -1,178 +1,185 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_BUILD, initialBuildState, useView } from "@/lib/store";
-
-const DEFAULTS = {
-  lang: "vi" as const,
-  eraId: "today",
-  exploded: false,
-  selectedPart: null,
-  lighting: "day" as const,
-};
+import { onCameraReset } from "@/scene/camera";
+import { INITIAL_TIMBER_STATE, useTimber } from "@/lib/store";
 
 beforeEach(() => {
-  useView.setState({
-    ...DEFAULTS,
-    build: { ...DEFAULT_BUILD },
-    buildSpeed: 1,
-  });
+  useTimber.setState({ ...INITIAL_TIMBER_STATE });
 });
 
-describe("view store", () => {
-  it("starts with the documented defaults", () => {
-    const s = useView.getState();
+describe("TimberStore defaults", () => {
+  it("starts in overview with no panel open and no forced autoplay", () => {
+    const state = useTimber.getState();
     expect({
-      lang: s.lang,
-      eraId: s.eraId,
-      exploded: s.exploded,
-      selectedPart: s.selectedPart,
-      lighting: s.lighting,
-    }).toEqual(DEFAULTS);
-  });
-
-  it("throws on an unknown era and leaves state unchanged", () => {
-    const before = useView.getState();
-    expect(() => useView.getState().setEra("nope")).toThrow();
-    const after = useView.getState();
-    expect(after.eraId).toBe(before.eraId);
-    expect(after.exploded).toBe(before.exploded);
-    expect(after.selectedPart).toBe(before.selectedPart);
-  });
-
-  it("toggles exploded twice back to false", () => {
-    useView.getState().toggleExploded();
-    expect(useView.getState().exploded).toBe(true);
-    useView.getState().toggleExploded();
-    expect(useView.getState().exploded).toBe(false);
-  });
-
-  it("resets explode and selection when the era changes", () => {
-    useView.getState().toggleExploded();
-    useView.getState().selectPart("pillar");
-    useView.getState().setEra("destroyed");
-    const s = useView.getState();
-    expect(s.eraId).toBe("destroyed");
-    expect(s.exploded).toBe(false);
-    expect(s.selectedPart).toBeNull();
-  });
-
-  it("switches language and lighting", () => {
-    useView.getState().setLang("en");
-    expect(useView.getState().lang).toBe("en");
-    useView.getState().setLighting("dusk");
-    expect(useView.getState().lighting).toBe("dusk");
+      mode: state.mode,
+      shading: state.shading,
+      selectedPartId: state.selectedPartId,
+      partsDrawerOpen: state.partsDrawerOpen,
+      infoOpen: state.infoOpen,
+      buildProgress: state.buildProgress,
+      buildPlaying: state.buildPlaying,
+      buildSpeed: state.buildSpeed,
+      buildStep: state.buildStep,
+      buildTotal: state.buildTotal,
+      explodeT: state.explodeT,
+      lang: state.lang,
+      uiHidden: state.uiHidden,
+    }).toEqual({
+      mode: "overview",
+      shading: "material",
+      selectedPartId: null,
+      partsDrawerOpen: false,
+      infoOpen: false,
+      buildProgress: 1,
+      buildPlaying: false,
+      buildSpeed: 1,
+      buildStep: 0,
+      buildTotal: 0,
+      explodeT: 0,
+      lang: "vi",
+      uiHidden: false,
+    });
   });
 });
 
-describe("build state", () => {
-  it("starts complete, so readers that ignore the build see the whole pagoda", () => {
-    const { build, buildSpeed } = useView.getState();
-    expect(build).toEqual({ progress: 1, playing: false, step: 0, total: 0 });
-    expect(buildSpeed).toBe(1);
+describe("mode transitions", () => {
+  it("keeps overview, build and explode mutually exclusive", () => {
+    useTimber.getState().setMode("build");
+    expect(useTimber.getState().mode).toBe("build");
+    useTimber.getState().setMode("explode");
+    expect(useTimber.getState().mode).toBe("explode");
+    useTimber.getState().setMode("overview");
+    expect(useTimber.getState().mode).toBe("overview");
   });
 
-  it("starts a replay from the empty stage and clears the explode", () => {
-    useView.setState({ exploded: true });
-    useView.getState().startBuild();
-    const { build, exploded } = useView.getState();
-    expect(build).toEqual({ progress: 0, playing: true, step: 0, total: 0 });
-    expect(exploded).toBe(false);
+  it("pauses the build when leaving build", () => {
+    useTimber.getState().setMode("build");
+    useTimber.getState().setBuildPlaying(true);
+    expect(useTimber.getState().buildPlaying).toBe(true);
+    useTimber.getState().setMode("overview");
+    expect(useTimber.getState().buildPlaying).toBe(false);
   });
 
-  it("resets to the empty stage and pauses", () => {
-    useView.getState().setBuildProgress(0.5, 20);
-    useView.getState().resetBuild();
-    const { build } = useView.getState();
-    expect(build.progress).toBe(0);
-    expect(build.playing).toBe(false);
-    expect(build.step).toBe(0);
+  it("does not autoplay when entering build", () => {
+    useTimber.getState().setMode("build");
+    expect(useTimber.getState().buildPlaying).toBe(false);
   });
 
-  it("tracks the piece counter from the total and the progress", () => {
-    useView.getState().setBuildTotal(1640);
-    useView.getState().setBuildProgress(0.25);
-    expect(useView.getState().build.step).toBe(410);
-    useView.getState().setBuildProgress(1);
-    expect(useView.getState().build.step).toBe(1640);
+  it("resets explodeT to 0 when leaving explode", () => {
+    useTimber.getState().setMode("explode");
+    useTimber.getState().setExplodeT(0.6);
+    expect(useTimber.getState().explodeT).toBe(0.6);
+    useTimber.getState().setMode("overview");
+    expect(useTimber.getState().explodeT).toBe(0);
   });
 
-  it("accepts an exact piece count from the scene census", () => {
-    useView.getState().setBuildTotal(412);
-    useView.getState().setBuildProgress(0.5, 137);
-    expect(useView.getState().build.step).toBe(137);
-    // Never past the total, never negative.
-    useView.getState().setBuildProgress(0.5, 9999);
-    expect(useView.getState().build.step).toBe(412);
-    useView.getState().setBuildProgress(0.5, -3);
-    expect(useView.getState().build.step).toBe(0);
+  it("clamps explodeT into 0..1", () => {
+    useTimber.getState().setExplodeT(4);
+    expect(useTimber.getState().explodeT).toBe(1);
+    useTimber.getState().setExplodeT(-2);
+    expect(useTimber.getState().explodeT).toBe(0);
+  });
+});
+
+describe("UI state actions", () => {
+  it("switches shading, language and UI visibility", () => {
+    useTimber.getState().setShading("provenance");
+    expect(useTimber.getState().shading).toBe("provenance");
+    useTimber.getState().setLang("en");
+    expect(useTimber.getState().lang).toBe("en");
+    useTimber.getState().toggleUiHidden();
+    expect(useTimber.getState().uiHidden).toBe(true);
+    useTimber.getState().toggleUiHidden();
+    expect(useTimber.getState().uiHidden).toBe(false);
   });
 
-  it("clamps the progress into 0..1", () => {
-    useView.getState().setBuildProgress(3);
-    expect(useView.getState().build.progress).toBe(1);
-    useView.getState().setBuildProgress(-1);
-    expect(useView.getState().build.progress).toBe(0);
+  it("selects and clears a part", () => {
+    useTimber.getState().selectPart("pillar");
+    expect(useTimber.getState().selectedPartId).toBe("pillar");
+    useTimber.getState().selectPart(null);
+    expect(useTimber.getState().selectedPartId).toBeNull();
   });
 
-  it("pauses while scrubbing", () => {
-    useView.getState().startBuild();
-    useView.getState().setBuildTotal(100);
-    useView.getState().scrubBuild(0.4);
-    const { build } = useView.getState();
-    expect(build.playing).toBe(false);
-    expect(build.progress).toBeCloseTo(0.4, 10);
-    expect(build.step).toBe(40);
+  it("keeps the parts drawer and info sheet from opening together", () => {
+    useTimber.getState().setInfoOpen(true);
+    expect(useTimber.getState().infoOpen).toBe(true);
+    useTimber.getState().setPartsDrawerOpen(true);
+    expect(useTimber.getState().partsDrawerOpen).toBe(true);
+    expect(useTimber.getState().infoOpen).toBe(false);
+    useTimber.getState().setInfoOpen(true);
+    expect(useTimber.getState().infoOpen).toBe(true);
+    expect(useTimber.getState().partsDrawerOpen).toBe(false);
+  });
+
+  it("emits a camera reset event", () => {
+    let resets = 0;
+    const unsubscribe = onCameraReset(() => {
+      resets += 1;
+    });
+    useTimber.getState().resetCamera();
+    expect(resets).toBe(1);
+    unsubscribe();
+    useTimber.getState().resetCamera();
+    expect(resets).toBe(1);
+  });
+});
+
+describe("build actions", () => {
+  it("tracks the piece counter from the total and progress", () => {
+    useTimber.getState().setBuildTotal(1640);
+    useTimber.getState().setBuildProgress(0.25);
+    expect(useTimber.getState().buildStep).toBe(410);
+    useTimber.getState().setBuildProgress(1);
+    expect(useTimber.getState().buildStep).toBe(1640);
+  });
+
+  it("accepts an exact piece count and clamps it", () => {
+    useTimber.getState().setBuildTotal(412);
+    useTimber.getState().setBuildProgress(0.5, 137);
+    expect(useTimber.getState().buildStep).toBe(137);
+    useTimber.getState().setBuildProgress(0.5, 9999);
+    expect(useTimber.getState().buildStep).toBe(412);
+    useTimber.getState().setBuildProgress(0.5, -3);
+    expect(useTimber.getState().buildStep).toBe(0);
+  });
+
+  it("clamps progress into 0..1 and pauses while scrubbing", () => {
+    useTimber.getState().setBuildPlaying(true);
+    useTimber.getState().scrubBuild(0.4);
+    const state = useTimber.getState();
+    expect(state.buildProgress).toBeCloseTo(0.4, 10);
+    expect(state.buildPlaying).toBe(false);
+    useTimber.getState().setBuildProgress(3);
+    expect(useTimber.getState().buildProgress).toBe(1);
+    useTimber.getState().setBuildProgress(-1);
+    expect(useTimber.getState().buildProgress).toBe(0);
   });
 
   it("restarts from the end when play is pressed again", () => {
-    useView.getState().setBuildTotal(100);
-    useView.getState().setBuildPlaying(true);
-    const { build } = useView.getState();
-    expect(build.progress).toBe(0);
-    expect(build.playing).toBe(true);
+    useTimber.getState().setBuildTotal(100);
+    useTimber.getState().setBuildProgress(1);
+    useTimber.getState().setBuildPlaying(true);
+    const state = useTimber.getState();
+    expect(state.buildProgress).toBe(0);
+    expect(state.buildPlaying).toBe(true);
   });
 
-  it("toggles playing", () => {
-    useView.getState().setBuildTotal(100);
-    useView.getState().scrubBuild(0.5);
-    useView.getState().toggleBuildPlaying();
-    expect(useView.getState().build.playing).toBe(true);
-    useView.getState().toggleBuildPlaying();
-    expect(useView.getState().build.playing).toBe(false);
+  it("replays from the empty stage in build mode", () => {
+    useTimber.getState().setMode("overview");
+    useTimber.getState().setBuildProgress(1);
+    useTimber.getState().replayBuild();
+    const state = useTimber.getState();
+    expect(state.mode).toBe("build");
+    expect(state.buildProgress).toBe(0);
+    expect(state.buildPlaying).toBe(true);
   });
 
-  it("refuses to explode while the pagoda is still going up", () => {
-    useView.getState().setBuildTotal(100);
-    useView.getState().scrubBuild(0.5);
-    useView.getState().toggleExploded();
-    expect(useView.getState().exploded).toBe(false);
-
-    useView.getState().setBuildProgress(1);
-    useView.getState().toggleExploded();
-    expect(useView.getState().exploded).toBe(true);
-  });
-
-  it("stores the playback speed", () => {
-    useView.getState().setBuildSpeed(4);
-    expect(useView.getState().buildSpeed).toBe(4);
-  });
-});
-
-describe("initial build state", () => {
-  it("starts empty and playing on a first visit", () => {
-    expect(initialBuildState(false, false)).toEqual({
-      progress: 0,
-      playing: true,
-      step: 0,
-      total: 0,
-    });
-  });
-
-  it("starts complete on a repeat visit", () => {
-    expect(initialBuildState(true, false)).toEqual(DEFAULT_BUILD);
-  });
-
-  it("starts complete, paused, when reduced motion is set", () => {
-    expect(initialBuildState(false, true)).toEqual(DEFAULT_BUILD);
-    expect(initialBuildState(true, true)).toEqual(DEFAULT_BUILD);
+  it("toggles play and stores speed", () => {
+    useTimber.getState().setBuildProgress(0.5);
+    useTimber.getState().toggleBuildPlaying();
+    expect(useTimber.getState().buildPlaying).toBe(true);
+    useTimber.getState().toggleBuildPlaying();
+    expect(useTimber.getState().buildPlaying).toBe(false);
+    useTimber.getState().setBuildSpeed(4);
+    expect(useTimber.getState().buildSpeed).toBe(4);
   });
 });

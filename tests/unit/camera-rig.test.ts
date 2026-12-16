@@ -71,8 +71,31 @@ describe("frameFor", () => {
   it("views the building from the stair side, above the target", () => {
     const { position, target } = frameFor(1.6, false);
     expect(position[2]).toBeLessThan(target[2]);
-    expect(position[0]).toBeGreaterThan(target[0]);
+    // Three-quarter view from the -x, -z quadrant, matching the reference
+    // photo: the stair (on -z) is on the left and the gable end on the right.
+    expect(position[0]).toBeLessThan(target[0]);
     expect(position[1]).toBeGreaterThan(target[1]);
+  });
+
+  it("composes the hero like the reference photo: stair on the left, gable on the right", () => {
+    const framing = frameFor(1.6, false, DESKTOP_INSETS);
+    const camera = cameraFor(framing, 1.6);
+    const building = getBuilding();
+    const d = derived(building);
+    const stairFoot = new THREE.Vector3(
+      0,
+      d.bankHeight,
+      -d.pondHalf + 0.5,
+    ).project(camera);
+    // The visible gable end is the one facing the camera side (-x).
+    const gableEnd = new THREE.Vector3(
+      -d.ridgeHalf,
+      d.gableBaseY,
+      0,
+    ).project(camera);
+    expect(stairFoot.x).toBeLessThan(gableEnd.x);
+    expect(stairFoot.x).toBeLessThan(0);
+    expect(gableEnd.x).toBeGreaterThan(0);
   });
 
   it("keeps the eye at the hero elevation above the look-at target", () => {

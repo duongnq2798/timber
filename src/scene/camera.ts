@@ -39,10 +39,10 @@ export const BAND_MARGIN = 0.94;
 
 /**
  * Direction from the target to the camera in plan: a three-quarter view from
- * the stair side (-z) and the +x side, so the stairs face the viewer and the
- * đầu đao read against the paper.
+ * the stair side (-z) and the -x side, matching the reference photo where the
+ * stair is on the left and the gable end on the right.
  */
-const VIEW_DIRECTION_XZ = new THREE.Vector2(1, -1).normalize();
+const VIEW_DIRECTION_XZ = new THREE.Vector2(-1, -1).normalize();
 
 /**
  * The struts close-up looks between the hanging corner and mid-side posts

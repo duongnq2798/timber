@@ -1,40 +1,68 @@
 # Timber · Mộc Bản
 
-A bilingual, source-cited 3D reconstruction of Hà Nội's One Pillar Pagoda, with an AI guide powered by Fireworks Nexus.
+A bilingual, source-cited procedural 3D reconstruction of Hà Nội's One Pillar Pagoda (Chùa Một Cột), built only from cited parameters.
 
-<!-- Live demo: the owner adds the deployment URL here, e.g.
-     [Live demo](https://timber-moc-ban.vercel.app) · -->
-[Docs](docs/spec.md) · [Submission notes](docs/submission.md) · [License](LICENSE)
+[MVP spec](docs/mvp-spec.md) · [Texture workflow](docs/texture-workflow.md) · [Submission notes](docs/submission.md) · [License](LICENSE)
 
-![Timber · Mộc Bản on the đêm rằm night stage](docs/shots/hero-desktop.jpg)
+![Timber · Mộc Bản in Light Studio: the pagoda on its stone pillar above the square lotus pond, on a warm giấy dó paper background](docs/shots/mvp-0.2/01-hero-light-studio.png)
 
 ## Overview
 
 Timber · Mộc Bản is a bilingual (Vietnamese/English) web app about **Chùa Một
-Cột**, the One Pillar Pagoda in Hà Nội. Its guide answers questions in either
-language, streaming from Fireworks Nexus and citing a curated fact file whose
-`[Fxx]` chips open the underlying sources. A timeline walks from the 1049
-founding to today, including the 1954 destruction and the 1955 rebuild, and
-marks eras whose exact form is undocumented. Underneath, the pagoda itself is
-generated procedurally from cited parameters — no 3D assets — which is the
-technical foundation the rest of the app builds on.
+Cột**, the One Pillar Pagoda in Hà Nội. The building is generated procedurally
+from parameters in [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 21
+parameters across 12 named parts, with no 3D assets.
+
+The data is honest about its own limits. Each parameter is marked `sourced` or
+`estimated`: 12 of the 21 values come from cited sources, and 9 are estimates
+derived from the rest of the building. No public measured drawing exists, and
+the total height and the pillar's buried depth are not published (fact F13).
+The app shows that distinction directly: every part has a provenance tier, and
+the 3D scene can be shaded by it.
 
 ## Features
 
-- **Đêm rằm night stage** — the default look for every era: indigo sky, moon
-  with a halo, lanterns at the roof corners, lotus candles on the pond.
-- **"Dựng chùa" assembly** — a 20-second piece-by-piece build with play/pause,
-  a scrubber, 0.5×–4× speed and a live piece counter; roof tiles are instanced
-  and laid row by row.
-- **Exploded joinery** — pull the pavilion apart; each part is labelled in both
-  languages with its cited parameters.
-- **Timeline 1049 → today** — ten eras from the Diên Hựu founding to the
-  present, including 1954 (destroyed) and 1955 (rebuilt).
-- **Cited bilingual guide** — streamed answers in VI/EN with `[Fxx]` citation
-  chips, first-token and total latency, and an offline fallback.
-- **"Tham quan" guided tour** — an about 72 s tour of 8 stops with cited
-  captions, play/pause/skip, progress dots and Esc to exit; reduced motion
-  cuts between stops instead of flying.
+- **Procedural model in Light Studio** — Chùa Một Cột is generated in code from
+  the cited parameters and lit with a single directional sun and soft warm fill
+  on a giấy dó paper background (`#EFE6D3`). The PBR textures — weathered lim
+  wood, terracotta roof tiles, pale limestone, lime plaster, glazed green pond
+  panels — are matched to the real building's daytime appearance.
+- **`Chất liệu | Nguồn dữ liệu`** — switch between the material look and a
+  matte provenance shading with three tiers. Each tier has its own colour and
+  a compact legend with counts: **Có nguồn · 5** (`sourced`), **Một phần · 5**
+  (`partial`), **Ước lượng · 2** (`estimated`). Tiers are derived from the
+  parameter statuses, not from a hard-coded part list.
+- **`Xem | Dựng chùa | Tách kết cấu`** — three mutually exclusive modes:
+  `Xem` is the clean orbit view; `Dựng chùa` assembles the pagoda piece by piece
+  over 20 seconds with play/pause, replay, a scrubber, 0.5×–4× speed and a live
+  piece counter; `Tách kết cấu` separates all 12 parts vertically with a
+  continuous 0–100% slider.
+- **Click-to-inspect with `[Fxx]` citations** — hover and click a part in the
+  3D scene, or pick it from the **`Bộ phận`** drawer. The inspector shows the
+  part's name in both languages, its provenance tier, its structural role, each
+  dimension marked sourced or estimated, and `[Fxx]` citation links resolved
+  through `data/sources.json`. `Esc` or a click on empty space closes it.
+- **`Việt / English`** — full interface in both languages, including
+  Vietnamese diacritics.
+- **Shortcuts** — `H` hides or shows the whole UI, `Esc` closes the inspector
+  or drawer and clears the selection, `Space` plays or pauses in `Dựng chùa`,
+  and `R` resets the camera to the default framing.
+- **`Thông tin`** — a closed-by-default text sheet with a short introduction
+  and the 1049 → today historical events as plain text, not attached to a 3D
+  slider.
+
+## Screenshots
+
+Captured at 1280×800 on a real Intel UHD GPU through `scripts/capture.mjs` and
+the `?shot=` contract.
+
+| Close-up: struts and stone pillar | Close-up: roof tiles |
+| --- | --- |
+| ![Close-up of the wooden struts meeting the stone pillar, with the carved balustrade and plank floor above](docs/shots/mvp-0.2/02-closeup-struts-pillar.png) | ![Close-up of the curved roof with overlapping terracotta tiles, upturned đầu đao corners and the red moon disc on the ridge](docs/shots/mvp-0.2/03-closeup-roof-tiles.png) |
+
+| `Tách kết cấu` at 100% | `Nguồn dữ liệu` with the legend |
+| --- | --- |
+| ![The twelve building parts separated vertically above the pond in exploded view](docs/shots/mvp-0.2/04-exploded-structure.png) | ![The pagoda shaded in the three provenance colours — green for sourced, ochre for partial, warm grey for estimated — with the legend showing 5, 5 and 2](docs/shots/mvp-0.2/05-provenance-mode.png) |
 
 ## Quick start
 
@@ -44,29 +72,19 @@ Prerequisites: **Node 24** (`.nvmrc`, `engines: ">=24"`) and npm.
 git clone https://github.com/duongnq2798/timber.git
 cd timber
 npm ci
-cp .env.example .env.local
 npm run dev
 ```
 
-Then open <http://localhost:3000>.
-
-**The app runs fully without a key.** The 3D scene, the build animation, the
-exploded view and the timeline all work, and the guide answers from its
-offline, cited answers. Adding `NEXUS_API_KEY` switches the guide to live
-Nexus answers.
+Then open <http://localhost:3000>. No API key or `.env` file is needed.
 
 ## Environment variables
 
-| Name             | Required | Default | Purpose                                                        |
-| ---------------- | -------- | ------- | -------------------------------------------------------------- |
-| `NEXUS_API_KEY`  | No       | —       | Fireworks Nexus key for the guide. Server-only: read in `src/app/api/guide/route.ts` and never sent to the browser. |
-| `GUIDE_DAILY_CAP` | No      | `500`   | Global cap on guide calls per day across all visitors.         |
+**The app uses no environment variables and no API key.** The scene, the
+three modes, click-to-inspect, provenance and the text history all run locally
+in the browser.
 
-- Never give either variable a `NEXT_PUBLIC_` prefix: prefixed values are
-  inlined into the browser bundle at build time.
-- `.env.local` is git-ignored; keep real values there, not in the repo.
-- The `.env.example` placeholder is intentionally empty — it must never look
-  like a real key.
+The capture script accepts two optional overrides: `SHOT_BASE_URL` and
+`SHOT_PORT` (default `http://localhost:3000`).
 
 ## Scripts
 
@@ -78,136 +96,199 @@ Nexus answers.
 | `npm run lint`       | ESLint.                                                                    |
 | `npm run typecheck`  | `tsc --noEmit`.                                                            |
 | `npm test`           | Vitest unit tests (node + jsdom projects).                                 |
-| `npm run test:e2e`   | Playwright end-to-end smoke, accessibility and screenshots.                |
-| `npm run shot`       | Reuse or start a dev server, then capture 1280×800 and 390×844 screenshots into `docs/shots/` (`SHOT_BASE_URL`/`SHOT_PORT` override the target). |
+| `npm run test:e2e`   | Playwright end-to-end smoke and accessibility tests.                       |
+| `npm run shot`       | Run `scripts/capture.mjs`: reuse or start a dev server, render the five `?shot=` poses at 1280×800, and save them into `docs/shots/mvp-0.2/`. It reads `WEBGL_debug_renderer_info` and refuses to save on SwiftShader/llvmpipe unless `--allow-software` is passed (then files get a `-software` suffix). |
+
+### Re-baking textures
+
+Every map in `public/textures/` is pre-baked by `scripts/bake-textures.mjs`, so
+the browser never runs synchronous noise generation on the main thread.
+
+```bash
+# Regenerate the procedural maps only (terracotta tile, brick, glazed screen,
+# lacquer, gold, painted red, water ripple, moss mask):
+node scripts/bake-textures.mjs
+
+# Also regenerate the CC0-derived maps from downloaded 1K JPG sources:
+node scripts/bake-textures.mjs --sources <dir-of-cc0-jpgs>
+
+# Other options: --skip-cc0, --out <dir>, --seed-offset <n>
+```
+
+The CC0 source images (Poly Haven `rough_wood`, `worn_mossy_plasterwall`;
+ambientCG `Rock032`) are looked up by basename, recursively, and only image
+magic bytes are accepted. Without `--sources` the CC0 outputs are skipped and
+only the procedural maps are rewritten. Sources and derivations are listed in
+[`public/textures/CREDITS.md`](public/textures/CREDITS.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  data["data/ — cited facts, parameters, timeline, sources"] --> geometry["src/geometry — procedural geometry"]
-  geometry --> scene["src/scene — R3F scene: night stage, assembly, explode"]
-  scene --> ui["src/ui — dock, timeline, build controls, guide"]
-  ui -->|"POST /api/guide"| route["src/app/api/guide"]
-  route --> server["src/server — prompt, facts, Nexus client, fallback"]
-  server --> nexus["Fireworks Nexus — model: auto"]
-  nexus -->|"stream + timings"| route
-  route -->|"no key / timeout / error"| fallback["canned sourced answers"]
+  data["data/chua-mot-cot.json — cited parameters"] --> specs["src/geometry — pure spec functions"]
+  specs --> meshes["procedural part components"]
+  meshes --> merge["mergeStatic — one mesh per material per part"]
+  merge --> scene["src/scene — Light Studio, Assembly, ChuaMotCot, CameraRig"]
+  store["src/lib/store.ts — single Zustand store"] --> scene
+  store --> ui["src/ui — mode bar, controls, parts drawer, inspector, info"]
+  scene --> ui
+  provenance["src/lib/provenance.ts — tiers from parameter status"] --> scene
 ```
 
-- `data/chua-mot-cot.json` holds the cited building parameters;
-  `src/geometry/roofCurve.ts`, `struts.ts`, `pond.tsx` and friends turn them
-  into pure specs, and the components in the same folder build the meshes.
-- `src/scene/Scene.tsx` mounts the canvas; `Lighting.tsx` and `SkyDome.tsx`
-  carry the đêm rằm stage, `Assembly.tsx` drives the build, and
-  `ChuaMotCot.tsx` composes the parts and the exploded view.
-- `src/lib/tour.ts` holds the 8-stop tour script, timings and cues;
-  `src/scene/Tour.tsx` flies the camera and applies the timeline/explode cues,
-  and `src/ui/TourControls.tsx` renders the caption card and controls.
-- `src/lib/store.ts` (zustand) is the single source of UI state, including the
-  shared `build` state the assembly and the lantern finale read.
-- `src/ui/Dock.tsx` lays out the parts rail, timeline and guide card so they
-  never overlap at 1280×800 or 390×844.
-- The guide is independent of the scene: `src/ui/GuidePanel.tsx` talks only to
-  the Next.js route.
-
-| Exploded joinery | Mid-build |
-| --- | --- |
-| ![Exploded joinery at night](docs/shots/exploded-1280.jpg) | ![The build in progress](docs/shots/building-1280.jpg) |
+- **Data → geometry → `mergeStatic`.** `data/chua-mot-cot.json` holds the
+  parameters; pure functions such as `src/geometry/roofCurve.ts`,
+  `src/geometry/dimensions.ts` and the part modules turn them into numbers, and
+  the components in `src/geometry/` build the meshes from primitives. Each of
+  the 12 parts is built from many small boxes, cylinders, lathes and curves.
+  `src/scene/mergeStatic.ts` collapses each part's visible single-material
+  meshes into one geometry per material in a `useLayoutEffect` on mount,
+  cutting draw calls while keeping each part group clickable and movable. The
+  original meshes are hidden, not removed, so React and HMR keep working.
+- **Single store.** `src/lib/store.ts` is the one Zustand store for all UI
+  state: mode, shading, selected part, drawer/sheet visibility, build progress
+  and speed, explode progress, language and UI visibility. No component queries
+  another component's DOM; every transition goes through the store.
+- **Provenance derived from data.** `src/lib/provenance.ts#partProvenance`
+  reads each part's parameter keys in `PARTS`, collects their `status` values
+  and returns `sourced` (all sourced), `estimated` (all estimated) or `partial`
+  (a mix). `provenanceCounts` yields the legend's 5 / 5 / 2.
+- **Imperative material swap.** Because static meshes are merged once,
+  switching shading cannot rely on re-rendering materials through React.
+  `src/scene/partMaterials.ts` traverses every mesh in a part group (merged
+  static, `InstancedMesh` and `noMerge` alike), saves the original material in
+  `mesh.userData.__origMaterial` and swaps in a cached matte material for the
+  tier. Roof-tile `instanceColor` variation is temporarily replaced with white
+  so the tiles read as one flat tier colour, then restored. The selection
+  highlight layers a warm emissive clone on top of whichever base material is
+  active, so it works in both shading modes.
+- **Light Studio lighting and shadows.** `src/scene/Lighting.tsx` uses one
+  warm directional sun (azimuth 230°, elevation 40°) with a 2048 px shadow map
+  and a tight orthographic frustum fitted around the building and the exploded
+  stack, plus a soft warm hemisphere and ambient fill. The background is the
+  paper colour `#EFE6D3`; `src/scene/Ground.tsx` is a transparent shadow-catcher
+  plane, so shadows land on the paper with no horizon seam. There is no fog,
+  sky dome, bloom, vignette or post-processing. `Scene.tsx` freezes the shadow
+  map (`shadowMap.autoUpdate = false`) and `ShadowUpdater` re-requests it while
+  the build plays or whenever build/explode progress or shading changes.
+- **Textures.** 30 pre-baked WebP maps totalling about 908 KB (930,208 bytes),
+  each at most 1024 px. Three material families derive from CC0 sources (Poly
+  Haven `rough_wood` for lim wood and the soffit, Poly Haven
+  `worn_mossy_plasterwall` for lime plaster, ambientCG `Rock032` for the stone
+  pillar); the rest are original procedural maps baked to WebP at build time.
+  `src/geometry/textures.ts` loads them asynchronously through
+  `THREE.TextureLoader` with caching, sRGB for albedo and linear for normal,
+  roughness, AO and mask maps.
+- **UV grain fix.** The CC0 wood map's fibre runs along image V, so every
+  timber member maps its long axis to V. `src/geometry/uv.ts` rewrites UVs on
+  the geometry buffers, not on the shared texture: `alignBoxUV` for beams and
+  frame members (long axis → V, scaled at 0.8 m per repeat), `alignTubeUV`
+  swaps the tube's U/V so grain runs along the strut, `alignLatheUV` and
+  `scaleCylinderUV` scale turned balusters and columns to metres,
+  `alignBracketUV` maps extruded brackets along their arm, and
+  `alignBoxFacesUV` keeps V vertical for plaster so rain streaks run down the
+  walls.
 
 ## How Fireworks Nexus is used
 
-### At runtime
+**The app does not call Nexus at runtime.** There are no server routes, API
+keys or network calls in the app.
 
-`src/app/api/guide/route.ts` validates the question (1–500 chars, `vi`/`en`),
-applies rate limits (5/min and 30/day per visitor, `GUIDE_DAILY_CAP` per day
-globally), and builds the prompt from `src/server/guide/prompt.ts`:
-`src/lib/guide.ts#selectFacts` retrieves the facts relevant to the question
-(keyword/bigram scoring, always unioned with the core facts F01/F02/F11).
-`src/server/guide/nexus.ts` then calls the Nexus **OpenAI-compatible** endpoint
-through the `openai` SDK:
+**Nexus is used at build time.** Every line of product code, every review and
+every visual critique was produced by Claude Code agents running on Fireworks
+Nexus `auto` from a WSL box:
 
-- base URL `https://api.fireworks.ai/inference/v1`
-- model `auto`
-- 20-second timeout (`TIMEOUT_MS`)
+- **Implementation** — Gas Town polecats, each working one assigned issue in
+  its own git worktree and submitting through the merge queue.
+- **Review** — `claude -p` reviewer agents with a fixed `VERDICT` format
+  checked each change before merge.
+- **Texture workflow** — a multi-agent loop in two rounds: material research →
+  lookdev spec (`material-spec.json`) → texture and material builder → capture
+  on a real GPU through `?shot=` → visual critic with a six-criterion rubric
+  that sent concrete fixes back to the builder.
 
-The answer **streams**. The route measures time to first token and total time,
-returns the first as `x-guide-latency-ms` and the model label as
-`x-guide-model` (`Fireworks Nexus`), and appends both timings in a trailer
-framed with a per-request nonce (`x-guide-meta-nonce`) so model output cannot
-forge them. The prompt treats the question as untrusted data and neutralises
-delimiter tags. On a missing key, timeout or Nexus error, the route answers
-from `src/server/guide/fallback.ts` (`data/qa-fallback.chua-mot-cot.json`)
-with `x-guide-source: fallback`, and the panel shows the offline notice.
-
-### At build time
-
-Every line of product code in this repository was written by **Claude Code**
-agents (Gas Town "polecats") routed through **Fireworks Nexus `auto`**, and a
-separate Nexus reviewer agent reviewed every change before merge. See the
-[AI assistance disclosure](#ai-assistance-disclosure).
+Token counts and cost figures for this work are not measured here.
 
 ## Measured numbers
 
-Measured on a dev build (`next dev`) by the coordinator on real hardware:
+Coordinator measurements on an Intel UHD Graphics GPU via ANGLE D3D11 at
+1280×800 on the dev server:
 
-- about **66 fps** at 1280×800 on an Intel UHD laptop;
-- guide time-to-first-token **median about 1.1 s over 5 requests** with fact
-  retrieval, through Nexus `auto`.
+- **60 FPS** sustained while orbiting, with **0 frames over 33 ms in 4 s**.
+- Scene ready in about **2.5 s**.
+- **30 WebP textures**, about **908 KB** in total (930,208 bytes).
+- Production build: `npm run build` succeeds and emits a static `/` route.
+  Next.js 16.5.1 does not print a first-load JS size, so none is reported here.
+
+Measured by this session:
+
+- `npm test`: **234 tests in 35 files**, all passing.
 
 ## Data and sources
 
-- [`data/sources.json`](data/sources.json) — every source, with links.
-- [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — cited building
-  parameters; estimated values carry a bilingual "ước tính / estimate" badge.
+- [`data/sources.json`](data/sources.json) — the bibliography: 11 sources with
+  links.
+- [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 21 building parameters
+  (12 sourced, 9 estimated); estimated values carry a bilingual note.
+- [`data/facts.chua-mot-cot.md`](data/facts.chua-mot-cot.md) — 34 curated fact
+  lines (`[F01]`–`[F34]`) with source ids; the inspector's `[Fxx]` citations
+  resolve through these and `data/sources.json`.
 - [`data/timeline.chua-mot-cot.json`](data/timeline.chua-mot-cot.json) — the
-  ten eras.
-- [`data/facts.chua-mot-cot.md`](data/facts.chua-mot-cot.md) — the guide's fact
-  file, one fact per line with its source ids.
+  ten historical events shown as text in `Thông tin`.
+- [`public/textures/CREDITS.md`](public/textures/CREDITS.md) — every texture
+  map, its CC0 source and the derivation applied to it.
 
 The procedural model is an **interpretation of cited parameters, not a
 survey**. No public measured drawing exists; the fact file records that the
-total height and the pillar's buried depth are not published (F13), and the
-guide will say so when asked.
+total height and the pillar's buried depth are not published (F13), and where
+sources disagree or the historical form is undocumented, the data says so.
 
 ## Project structure
 
 ```
-data/          cited facts, parameters, timeline and sources (JSON + markdown)
-docs/          submission draft, design spec, screenshots
-src/app/       Next.js App Router: the page and the guide API route
-src/geometry/  pure spec functions and procedural part components
-src/scene/     R3F scene: lighting, sky, water, lanterns, assembly, tour, camera
-src/ui/        dock, timeline, build controls, guide panel, tour controls, part lists
-src/lib/       zustand store, theme, i18n strings, guide retrieval, tour script
-src/server/    guide prompt, fact parsing, Nexus client, fallback, rate limit
-tests/         Vitest unit tests (node + jsdom) and Playwright e2e
-scripts/       shot.mjs, the screenshot helper used by the visual review
+data/             cited parameters, sources, fact lines and historical events
+docs/             MVP spec, texture workflow, submission notes, reference images
+docs/shots/       real-GPU captures (mvp-0.2/)
+public/textures/  pre-baked WebP maps (30 files) and CREDITS.md
+scripts/          capture.mjs (?shot= capture contract), bake-textures.mjs
+src/app/          Next.js App Router: layout, page, global styles, favicon
+src/geometry/     pure spec functions, procedural part components, materials, textures, UV helpers
+src/scene/        R3F canvas: Lighting, Ground, ChuaMotCot, Assembly, CameraRig,
+                  mergeStatic, partMaterials, quality, shot state
+src/ui/           ModeBar, BuildControls, ExplodeControls, PartsDrawer, Inspector,
+                  ProvenanceToggle, LangToggle, InfoSheet, WebGLNotice, useShortcuts
+src/lib/          Zustand store, provenance, citations, facts, i18n, shortcuts,
+                  shot contract, theme, data loaders and schemas
+tests/unit/       Vitest unit tests (node + jsdom)
+tests/e2e/        Playwright smoke and accessibility tests
 ```
 
 ## Testing
 
 ```bash
-npm test                        # Vitest: 375 tests in 43 files
+npm test                        # Vitest: 234 tests in 35 files
 npx playwright install chromium # one-time, before the e2e suite
-npm run test:e2e                # Playwright smoke, axe, screenshots
+npm run test:e2e                # Playwright smoke and axe checks
 ```
 
-- Unit tests cover the pure logic: geometry specs, assembly ordering and
-  timing, tour timing, guide retrieval and stream parsing, i18n and store.
-- `tests/unit/bundle-secrets.test.ts` scans the built client bundle for the
-  `NEXUS_API_KEY` value; CI builds with a sentinel key first so the scan is
-  never skipped.
-- CI (`.github/workflows/ci.yml`) runs: `npm ci`, lint, typecheck, build with
-  the sentinel key, unit tests, then Playwright with its Chromium install.
+- Unit tests cover the pure logic: data loading and schemas, geometry specs,
+  assembly ordering and timing, provenance tiers, part material swaps,
+  `mergeStatic`, UV alignment, textures and bake script, the shot contract,
+  shortcuts, i18n, the store and the UI components (including DOM-hack guards).
+- `tests/e2e/smoke.spec.ts` checks the page loads with no panel open and no
+  console errors, switches the three modes, opens the inspector from the parts
+  drawer and closes it with `Esc`, toggles provenance and sees the legend, and
+  runs an axe accessibility scan.
+- CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run lint`,
+  `npm run typecheck`, `npm run build`, `npm test`, then Playwright with its
+  Chromium install.
 
 ## Deployment (Vercel)
 
 1. Push the repository to GitHub.
 2. Import it into Vercel; the Next.js framework preset is detected.
-3. Add `NEXUS_API_KEY` as a server environment variable (no `NEXT_PUBLIC_`
-   prefix).
-4. Deploy. The site works without the key — the guide answers offline.
+3. Deploy. There are no environment variables to set.
+
+No live deployment URL exists yet.
 
 ## Troubleshooting
 
@@ -216,13 +297,25 @@ npm run test:e2e                # Playwright smoke, axe, screenshots
   failure shows up at `npm run dev` or `npm run build`. Use `nvm use`
   (`.nvmrc` is checked in).
 - **A notice replaces the 3D scene** — the browser could not create a WebGL
-  context; the timeline and the guide still work.
+  context. The interface and the `Thông tin` sheet still render.
 - **The scene feels slow** — phones and tablets start on the low quality tier,
-  and any measured rate under 40 fps drops to it (ambient occlusion, bloom and
-  reflections off, device pixel ratio capped at 1).
-- **The guide says it is offline** — no `NEXUS_API_KEY`, a 20-second Nexus
-  timeout, or a Nexus error; the answer shown is the canned, cited one.
+  and any measured rate under 40 fps drops to it. The high tier caps device
+  pixel ratio at 1.5× and the low tier at 1×.
+- **`npm run shot` refuses to save** — the capture script detected SwiftShader
+  or llvmpipe (software rendering) and will not pass it off as a GPU capture.
+  Run on a machine with a real GPU, or pass `--allow-software` to write
+  `-software.png` files for inspection.
 - **Playwright fails to launch** — run `npx playwright install chromium` once.
+
+## Scope note: what was cut and why
+
+The MVP 0.2 reset (`docs/mvp-spec.md`) cut everything that did not serve
+observing the 3D structure and checking its sources: the AI guide (`Hỏi`) and
+its `/api/guide` route, `NEXUS_API_KEY` and rate limits, the `Tham quan` guided
+tour, the `Đêm rằm` night stage with lanterns, the 3D timeline slider and
+post-processing. What remains is the procedural model, provenance shading,
+the three modes, click-to-inspect with `[Fxx]` citations, bilingual UI,
+shortcuts and the text history in `Thông tin`.
 
 ## AI assistance disclosure
 
@@ -230,18 +323,21 @@ npm run test:e2e                # Playwright smoke, axe, screenshots
   requests were routed through Fireworks Nexus `auto`, which selects among the
   models it routes — open-weight (for example Kimi, GLM and DeepSeek) and
   closed-weight Claude models.
-- **Review:** a separate Claude Code reviewer agent, also routed through Nexus,
-  reviewed each merge.
+- **Review:** separate `claude -p` Claude Code reviewer agents, also routed
+  through Nexus `auto`, reviewed each merge with a fixed `VERDICT` format.
+- **Texture workflow:** a multi-agent loop of Claude Code agents routed through
+  Nexus `auto` (material research, lookdev spec, builder, real-GPU capture and
+  visual critic, two rounds).
 - **Coordination:** a separate desktop Claude Code session running **Claude
   Opus 5.5**, not routed through Nexus, acted as coordinator. It planned the
-  tasks, captured the real-GPU screenshots, measured fps and guide latency, and
-  merged reviewed branches. It wrote no product code.
+  tasks, captured the real-GPU screenshots, measured FPS and scene-ready time,
+  and merged reviewed branches. It wrote no product code.
 - **No prior work:** this project started on **15 December 2026**; everything
   in the repository was produced for this submission.
 - **Third-party libraries:** Next.js, React, three.js, React Three Fiber, drei,
-  `@react-three/postprocessing`/postprocessing, zustand, zod, the OpenAI Node
-  SDK (used only to call the Nexus API), and Tailwind CSS; tests use Vitest,
-  Testing Library, Playwright and axe-core.
+  zustand, zod and Tailwind CSS; `sharp` for the build-time texture bake; tests
+  use Vitest, Testing Library, Playwright and axe-core. CC0 textures from Poly
+  Haven and ambientCG are credited in `public/textures/CREDITS.md`.
 
 ## Contributing
 

@@ -7,7 +7,7 @@ import { PerformanceMonitor, Stats } from "@react-three/drei";
 import { useTimber } from "@/lib/store";
 import { parseShot, shotState, type ShotName } from "@/lib/shot";
 import { ChuaMotCot } from "./ChuaMotCot";
-import { Lighting, STUDIO_BACKGROUND } from "./Lighting";
+import { Lighting, STUDIO_BACKGROUND, TONE_MAPPING_EXPOSURE } from "./Lighting";
 import { maxDpr, pickTier, type Tier } from "./quality";
 import { Ground } from "./Ground";
 import { CameraRig } from "./CameraRig";
@@ -31,10 +31,11 @@ function ShadowUpdater(): null {
   const buildPlaying = useTimber((state) => state.buildPlaying);
   const buildProgress = useTimber((state) => state.buildProgress);
   const explodeT = useTimber((state) => state.explodeT);
+  const shading = useTimber((state) => state.shading);
 
   useLayoutEffect(() => {
     gl.shadowMap.needsUpdate = true;
-  }, [gl, buildPlaying, buildProgress, explodeT]);
+  }, [gl, buildPlaying, buildProgress, explodeT, shading]);
 
   useFrame(() => {
     if (useTimber.getState().buildPlaying) {
@@ -121,11 +122,14 @@ export function Scene({
         antialias: true,
         powerPreference: "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: TONE_MAPPING_EXPOSURE,
+        outputColorSpace: THREE.SRGBColorSpace,
       }}
       camera={{ position: [17, 6, -17], fov: 42, near: 0.1, far: 600 }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1;
+        gl.toneMappingExposure = TONE_MAPPING_EXPOSURE;
+        gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.shadowMap.type = THREE.PCFShadowMap;
         gl.shadowMap.autoUpdate = false;
         gl.shadowMap.needsUpdate = true;

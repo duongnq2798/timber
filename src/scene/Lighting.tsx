@@ -7,8 +7,28 @@ import { boxCorners } from "./camera";
 
 /** Warm paper-studio backdrop, matching --giay in globals.css. */
 export const STUDIO_BACKGROUND = "#EFE6D3";
-/** Directional sun direction (from above, camera side). */
-export const SUN_POSITION: [number, number, number] = [15, 10, 8];
+
+/**
+ * Light Studio sun from material-spec.json: azimuth 230°, elevation 40°,
+ * distance 40 → a single warm key from screen-right that throws a crisp
+ * shadow to screen-left, as in visual-reference.jpg.
+ */
+export const SUN_POSITION: [number, number, number] = [-23.5, 25.7, -19.7];
+export const SUN_COLOR = "#FFF2DF";
+export const SUN_INTENSITY = 3.0;
+
+export const HEMISPHERE_SKY = "#F6EFE0";
+export const HEMISPHERE_GROUND = "#D8CBB4";
+export const HEMISPHERE_INTENSITY = 0.85;
+
+export const AMBIENT_COLOR = "#F2EADB";
+export const AMBIENT_INTENSITY = 0.12;
+
+export const TONE_MAPPING_EXPOSURE = 1.05;
+export const SHADOW_MAP_SIZE = 2048;
+export const SHADOW_BIAS = -0.0004;
+export const SHADOW_NORMAL_BIAS = 0.02;
+export const SHADOW_RADIUS = 1.5;
 
 export type ShadowFrustum = {
   left: number;
@@ -22,9 +42,9 @@ export type ShadowFrustum = {
 
 /**
  * Tight orthographic shadow frustum around the scene bounds (including the
- * exploded stack), in the light's own view space. Tight bounds plus a 4096
- * map give crisp texels; a small bias and normal bias avoid acne without
- * peter-panning.
+ * exploded stack), in the light's own view space. The spec's fixed ±14/16/-8
+ * box would clip the exploded ridge ornament, so the frustum stays tight
+ * around the building at the spec's 2048 px map size.
  */
 export function shadowFrustumFor(
   lightPosition: [number, number, number] = SUN_POSITION,
@@ -63,25 +83,29 @@ export function shadowFrustumFor(
     bottom: minY - pad,
     near: Math.max(0.1, minD - pad),
     far: maxD + pad,
-    mapSize: 4096,
+    mapSize: SHADOW_MAP_SIZE,
   };
 }
 
 /**
- * Light Studio: one directional sun with crisp shadows plus a soft hemisphere
- * and ambient fill. No fog, night sky, hills, forest, bloom or vignette.
+ * Light Studio: one directional sun with crisp shadows plus a soft warm
+ * hemisphere and ambient fill. No fog, night sky, hills, forest, bloom or
+ * vignette; no post-processing.
  */
 export function Lighting(): JSX.Element {
   const frustum = useMemo(() => shadowFrustumFor(), []);
   return (
     <>
-      <hemisphereLight args={["#FFF8EC", "#D9C9AE"]} intensity={0.75} />
-      <ambientLight color="#FFF3E0" intensity={0.25} />
+      <hemisphereLight
+        args={[HEMISPHERE_SKY, HEMISPHERE_GROUND]}
+        intensity={HEMISPHERE_INTENSITY}
+      />
+      <ambientLight color={AMBIENT_COLOR} intensity={AMBIENT_INTENSITY} />
 
       <directionalLight
         position={SUN_POSITION}
-        intensity={2.6}
-        color="#FFF6E4"
+        intensity={SUN_INTENSITY}
+        color={SUN_COLOR}
         castShadow
         shadow-mapSize={[frustum.mapSize, frustum.mapSize]}
         shadow-camera-left={frustum.left}
@@ -90,9 +114,9 @@ export function Lighting(): JSX.Element {
         shadow-camera-bottom={frustum.bottom}
         shadow-camera-near={frustum.near}
         shadow-camera-far={frustum.far}
-        shadow-bias={-0.0002}
-        shadow-normalBias={0.015}
-        shadow-radius={1}
+        shadow-bias={SHADOW_BIAS}
+        shadow-normalBias={SHADOW_NORMAL_BIAS}
+        shadow-radius={SHADOW_RADIUS}
       />
     </>
   );

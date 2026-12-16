@@ -1,13 +1,36 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { buildingBounds } from "@/geometry/extents";
-import { SUN_POSITION, shadowFrustumFor } from "@/scene/Lighting";
+import {
+  AMBIENT_INTENSITY,
+  HEMISPHERE_INTENSITY,
+  SHADOW_BIAS,
+  SHADOW_MAP_SIZE,
+  SHADOW_NORMAL_BIAS,
+  SHADOW_RADIUS,
+  SUN_INTENSITY,
+  SUN_POSITION,
+  TONE_MAPPING_EXPOSURE,
+  shadowFrustumFor,
+} from "@/scene/Lighting";
 import { boxCorners } from "@/scene/camera";
 
 describe("Light Studio shadow frustum", () => {
+  it("uses the approved Light Studio values", () => {
+    expect(SUN_POSITION).toEqual([-23.5, 25.7, -19.7]);
+    expect(SUN_INTENSITY).toBe(3.0);
+    expect(HEMISPHERE_INTENSITY).toBe(0.85);
+    expect(AMBIENT_INTENSITY).toBe(0.12);
+    expect(SHADOW_MAP_SIZE).toBe(2048);
+    expect(SHADOW_BIAS).toBe(-0.0004);
+    expect(SHADOW_NORMAL_BIAS).toBe(0.02);
+    expect(SHADOW_RADIUS).toBe(1.5);
+    expect(TONE_MAPPING_EXPOSURE).toBe(1.05);
+  });
+
   it("covers the whole scene (including the exploded stack) with a tight frustum", () => {
     const frustum = shadowFrustumFor();
-    expect(frustum.mapSize).toBeGreaterThanOrEqual(2048);
+    expect(frustum.mapSize).toBe(SHADOW_MAP_SIZE);
     expect(frustum.right).toBeGreaterThan(frustum.left);
     expect(frustum.top).toBeGreaterThan(frustum.bottom);
     expect(frustum.near).toBeGreaterThan(0);

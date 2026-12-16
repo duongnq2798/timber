@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import * as THREE from "three";
 import { getBuilding, getSource, p } from "@/lib/data/load";
 import { PARAM_KEYS, type Building, type ParamKey } from "@/lib/data/schema";
@@ -7,7 +10,14 @@ import { floorFrameLayout, floorSpec } from "@/geometry/floor";
 import { pillarSpec } from "@/geometry/pillar";
 import { strutsSpec } from "@/geometry/struts";
 import { pavilionSpec, railingHalf } from "@/geometry/pavilion";
-import { DAU_DAO_TIP_RADIUS, dauDaoSpec, ridgeOrnamentSpec, roofSpec } from "@/geometry/roofCurve";
+import {
+  DAU_DAO_TIP_RADIUS,
+  dauDaoSpec,
+  gableLayouts,
+  ridgeOrnamentSpec,
+  roofFaces,
+  roofSpec,
+} from "@/geometry/roofCurve";
 import { stepsLayout } from "@/geometry/steps";
 import { pondLayout, pondSpec } from "@/geometry/pond";
 import {
@@ -312,17 +322,75 @@ describe("provenance and data contracts", () => {
       if (param.status === "estimated") {
         expect(param.note?.vi.trim().length, key).toBeGreaterThan(0);
         expect(param.note?.en.trim().length, key).toBeGreaterThan(0);
-        if (param.unit === "m") {
-          expect(param.note?.en, key).toMatch(/uncertainty/i);
-        }
+        expect(param.note?.en, key).toMatch(/uncertainty/i);
         expect(param.note?.en, key).toMatch(
-          /(estimate|estimated|derived|structural reading|measured|measurement|proportion|read from|photo|visual)/i,
+          /(estimate|derived|structural reading|measured|measurement|proportion|read from)/i,
         );
       } else if (param.note !== undefined) {
         expect(param.note.vi.trim().length, key).toBeGreaterThan(0);
         expect(param.note.en.trim().length, key).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("28b. every ParamKey drives geometry or is a display-only cross-check that matches it", () => {
+    // Structural counts shown in the inspector but not used to size anything:
+    // each must still equal the geometry actually built.
+    const displayOnly: Partial<Record<ParamKey, number>> = {
+      "roof.slopes": roofFaces(roofSpec(building)).length,
+      "roof.cornerCount": dauDaoSpec(roofSpec(building)).length,
+    };
+    expect(displayOnly["roof.slopes"]).toBe(4);
+    expect(displayOnly["roof.cornerCount"]).toBe(4);
+
+    // Read every geometry source and collect the parameter keys read via p().
+    const geometryDir = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "..",
+      "..",
+      "src",
+      "geometry",
+    );
+    const consumed = new Set<string>();
+    for (const file of readdirSync(geometryDir)) {
+      if (!file.endsWith(".ts") && !file.endsWith(".tsx")) {
+        continue;
+      }
+      const text = readFileSync(path.join(geometryDir, file), "utf8");
+      for (const match of text.matchAll(/\bp\(\s*[A-Za-z_$][\w$]*\s*,\s*"([^"]+)"\s*\)/g)) {
+        consumed.add(match[1]);
+      }
+    }
+
+    const unread: ParamKey[] = [];
+    for (const key of PARAM_KEYS) {
+      if (consumed.has(key)) {
+        continue;
+      }
+      if (key in displayOnly) {
+        expect(p(building, key), key).toBe(displayOnly[key]);
+        continue;
+      }
+      unread.push(key);
+    }
+    expect(unread).toEqual([]);
+
+    // The gable parameters drive the built gables and agree with each other.
+    const spec = roofSpec(building);
+    const gables = gableLayouts(spec);
+    expect(gables).toHaveLength(Math.round(p(building, "roof.gableCount")));
+    for (const gable of gables) {
+      expect(gable.baseWidth).toBeCloseTo(p(building, "roof.gableBaseWidth"), 12);
+      expect(gable.baseHalfWidth * 2).toBeCloseTo(
+        p(building, "roof.gableBaseWidth"),
+        12,
+      );
+      expect(gable.baseWidth).toBeCloseTo(p(building, "roof.ridgeLength"), 12);
+    }
+    const oneGable = gableLayouts(
+      roofSpec(withParam(building, "roof.gableCount", 1)),
+    );
+    expect(oneGable).toHaveLength(1);
   });
 
   it("29. floor side is derived from pavilion.side and propagates to floor, stairs, railing and camera bounds", () => {
@@ -364,8 +432,9 @@ describe("camera and capture contract", () => {
     const pagodaPx = (Math.abs(top.y - base.y) / 2) * height;
     expect(pagodaPx).toBeGreaterThanOrEqual(0.5 * height);
 
-    // Pillar silhouette width perpendicular to the three-quarter view direction.
-    const perpendicular = new THREE.Vector2(1, 1).normalize();
+    // Pillar silhouette width perpendicular to the three-quarter view direction
+    // (the camera sits in the -x, -z quadrant, looking along (+1, +1)).
+    const perpendicular = new THREE.Vector2(1, -1).normalize();
     const y = 2.0;
     const left = new THREE.Vector3(
       d.pillarRadius * perpendicular.x,

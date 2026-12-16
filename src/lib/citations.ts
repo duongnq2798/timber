@@ -42,8 +42,6 @@ export const PARAM_FACTS: Record<ParamKey, readonly string[]> = {
   "roof.ridgeLength": ["F24", "F35"],
   "roof.gableCount": ["F35"],
   "roof.gableBaseWidth": ["F35"],
-  "roof.gableHeight": ["F35"],
-  "roof.gableBaseHeight": ["F35"],
   "roof.gableMedallionWidth": ["F35"],
   "roof.cornerFinialHeight": ["F23", "F34"],
   "roof.cornerFinialReach": ["F23", "F34"],

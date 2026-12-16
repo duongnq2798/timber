@@ -157,8 +157,6 @@ export const PARTS: Record<PartId, PartInfo> = {
       "roof.ridgeLength",
       "roof.gableCount",
       "roof.gableBaseWidth",
-      "roof.gableHeight",
-      "roof.gableBaseHeight",
       "roof.gableMedallionWidth",
     ],
     explodeOffset: [0, 5.2, 0],

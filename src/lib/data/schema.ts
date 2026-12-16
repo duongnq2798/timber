@@ -47,8 +47,6 @@ export const PARAM_KEYS = [
   "roof.ridgeLength",
   "roof.gableCount",
   "roof.gableBaseWidth",
-  "roof.gableHeight",
-  "roof.gableBaseHeight",
   "roof.gableMedallionWidth",
   "roof.cornerFinialHeight",
   "roof.cornerFinialReach",

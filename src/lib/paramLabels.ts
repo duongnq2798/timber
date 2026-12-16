@@ -45,11 +45,6 @@ export const PARAM_LABELS: Record<ParamKey, Bilingual> = {
     vi: "Rộng chân đầu hồi",
     en: "Gable base width",
   },
-  "roof.gableHeight": { vi: "Cao đầu hồi", en: "Gable height" },
-  "roof.gableBaseHeight": {
-    vi: "Cao chân đầu hồi so với diềm mái",
-    en: "Gable base above eave",
-  },
   "roof.gableMedallionWidth": {
     vi: "Rộng ván lá đề",
     en: "Gable medallion width",

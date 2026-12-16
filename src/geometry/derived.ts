@@ -18,8 +18,8 @@ import { POND_BANK_THICKNESS, POND_RAILING_HEIGHT } from "./dimensions";
  *   floorFrameBeamTopY = floorUndersideY                          (4.0)
  *   floorFrameBeamBottomY = beamTop - floor.beamHeight            (3.76)
  *   eaveY = floorTopY + pavilion.floorToEave                      (6.4)
- *   ridgeY = eaveY + roof.height                                  (8.0)
- *   ornamentTopY = ridgeY + ridge.ornamentHeight                  (8.6)
+ *   ridgeY = eaveY + roof.height                                  (7.9)
+ *   ornamentTopY = ridgeY + ridge.ornamentHeight                  (8.5)
  */
 export type Derived = {
   /** Water surface height (the pillar base sits at the waterline). */
@@ -90,7 +90,9 @@ export function derived(b: Building): Derived {
   // meets the gable plane at |z| = ridgeHalf.
   const gableBaseY = eaveY + roofHeight * (1 - ridgeHalf / eaveHalf);
   const gableHeight = ridgeY - gableBaseY;
-  const gableBaseWidth = ridgeHalf * 2;
+  // Driven by the cited parameter; the hip-and-gable invariant requires it to
+  // equal the ridge length (tested in roof.test.ts).
+  const gableBaseWidth = p(b, "roof.gableBaseWidth");
   const ornamentTopY = ridgeY + p(b, "ridge.ornamentHeight");
   const ornamentLength = p(b, "ridge.ornamentLength");
 

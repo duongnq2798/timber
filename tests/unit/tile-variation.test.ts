@@ -40,6 +40,14 @@ describe("tile variation", () => {
     expect(color.r === 1 && color.g === 1 && color.b === 1).toBe(false);
   });
 
+  it("stays in the warm terracotta family (red >= green >= blue) on every tile", () => {
+    for (let index = 0; index < 400; index += 1) {
+      const color = tileTint(index);
+      expect(color.r).toBeGreaterThanOrEqual(color.g - 1e-9);
+      expect(color.g).toBeGreaterThanOrEqual(color.b - 1e-9);
+    }
+  });
+
   it("writes instanceColor onto an InstancedMesh", () => {
     const mesh = new THREE.InstancedMesh(
       new THREE.BoxGeometry(1, 1, 1),

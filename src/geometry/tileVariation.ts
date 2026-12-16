@@ -4,10 +4,12 @@ import * as THREE from "three";
  * Deterministic per-tile colour variation for the roof tiles.
  *
  * Each roof tile gets an `instanceColor` multiplier around white in linear RGB:
- * value 0.88–1.12, lightness ±0.10, hue ±0.015 and saturation ±0.06, drawn
- * from a seeded PRNG keyed by tile index. No `Math.random` at render time, so
- * the roof is identical on every load. Provenance mode whitens the colours
- * (see `src/scene/partMaterials.ts`).
+ * value 0.88–1.12, lightness ±0.10, a positive (warmer) hue bias 0.004–0.024
+ * and a small saturation range ±0.04, drawn from a seeded PRNG keyed by tile
+ * index. The positive hue keeps every tile in the warm terracotta family
+ * (never cool grey/blue). No `Math.random` at render time, so the roof is
+ * identical on every load. Provenance mode whitens the colours (see
+ * `src/scene/partMaterials.ts`).
  */
 
 export const TILE_VARIATION = {
@@ -15,8 +17,8 @@ export const TILE_VARIATION = {
   center: "#FFFFFF",
   valueRange: [0.88, 1.12],
   lightnessRange: [-0.1, 0.1],
-  hueJitter: [-0.015, 0.015],
-  saturationJitter: [-0.06, 0.06],
+  hueJitter: [0.004, 0.024],
+  saturationJitter: [-0.03, 0.04],
 } as const;
 
 function mulberry32(seed: number): () => number {

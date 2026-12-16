@@ -24,6 +24,8 @@ export type RoofSpec = {
   ridgeY: number;
   /** Half the length of the ridge along x (the gable base half-width). */
   ridgeHalf: number;
+  /** Number of open gable ends (two, at the ridge ends). */
+  gableCount: number;
   /** Rise of the eave at the corners. */
   cornerLift: number;
   /** Height of the gable base above the eave line. */
@@ -61,6 +63,7 @@ export function roofSpec(b: Building): RoofSpec {
     eaveHalf: d.eaveHalf,
     ridgeY: d.ridgeY,
     ridgeHalf: d.ridgeHalf,
+    gableCount: Math.max(1, Math.round(p(b, "roof.gableCount"))),
     cornerLift: p(b, "roof.cornerLift"),
     gableBaseY: d.gableBaseY,
     gableHeight: d.gableHeight,
@@ -98,6 +101,69 @@ export function roofFaces(spec: RoofSpec): RoofFace[] {
 }
 
 /**
+ * Lift of the main-slope height field above the straight slope plane
+ * `eaveY + H·(1 − z/h)`.
+ *
+ * The main slope covers the plan hexagon bounded by the ridge (z = 0,
+ * |x| ≤ r), the rake lines (|x| = r, z ∈ [0, r]), the 45° hip lines
+ * (|x| = z, z ∈ [r, h]) and the eave (z = h). `u = x / max(r, z)` is the
+ * eave-projected coordinate (−1 at one corner, +1 at the other). The lift is:
+ *   - 0 on the ridge and on the rake/bargeboard line (|u| = 1, z ≤ r);
+ *   - eaveLift(u) on the eave (z = h);
+ *   - linear from 0 at the gable base corner (|u| = 1, z = r) to cornerLift
+ *     at the eave corner (|u| = 1, z = h), so the hip edge is the straight
+ *     segment shared with the end skirt.
+ * It is continuous everywhere, including across |x| = r.
+ */
+export function mainSlopeLift(
+  u: number,
+  z: number,
+  spec: RoofSpec,
+): number {
+  const h = spec.eaveHalf;
+  const r = spec.ridgeHalf;
+  const eave = eaveLift(u, spec.cornerLift);
+  if (z <= r) {
+    return eave * (z / h) * (1 - u * u);
+  }
+  const lambda = (z - r) / (h - r);
+  const atGableBase = eave * (r / h) * (1 - u * u);
+  return atGableBase * (1 - lambda) + eave * lambda;
+}
+
+/**
+ * A point on a main slope (facing ±z) at eave coordinate `u ∈ [-1, 1]` and
+ * depth `z ∈ [0, h]` (0 = ridge, h = eave). The plan half-width is
+ * `max(r, z)`: the ridge half-length up to the gable base line, widening along
+ * the 45° hips to the full eave.
+ */
+function mainSlopePoint(
+  u: number,
+  z: number,
+  spec: RoofSpec,
+  sign: 1 | -1,
+): THREE.Vector3 {
+  const h = spec.eaveHalf;
+  const r = spec.ridgeHalf;
+  const halfWidth = Math.max(r, z);
+  const x = u * halfWidth;
+  const plane = spec.eaveY + (spec.ridgeY - spec.eaveY) * (1 - z / h);
+  const y = plane + mainSlopeLift(u, z, spec);
+  return new THREE.Vector3(x, y, sign * z);
+}
+
+/** A point on a main slope at plan x and depth z (|x| ≤ max(r, z)). */
+function mainSlopeAtX(
+  x: number,
+  z: number,
+  spec: RoofSpec,
+  sign: 1 | -1,
+): THREE.Vector3 {
+  const halfWidth = Math.max(spec.ridgeHalf, z);
+  return mainSlopePoint(x / halfWidth, z, spec, sign);
+}
+
+/**
  * A point on one roof face: `s` runs along the eave (0..1), `t` up the face
  * (0 at the eave, 1 at the ridge / hip line / gable base). The winding of `s`
  * is chosen per face so triangles built in (s, t) order face outwards.
@@ -110,30 +176,15 @@ export function pointOnFace(
 ): THREE.Vector3 {
   const h = spec.eaveHalf;
   const r = spec.ridgeHalf;
-  const cornerY = spec.eaveY + spec.cornerLift;
 
   if (face.kind === "main") {
     // Reverse s on the -z face so both main slopes wind outwards.
-    const x = face.sign > 0 ? -h + 2 * h * s : h - 2 * h * s;
-    const u = x / h;
-    const eave = new THREE.Vector3(
-      x,
-      spec.eaveY + eaveLift(u, spec.cornerLift),
-      face.sign * h,
-    );
-    const ax = Math.abs(x);
-    let top: THREE.Vector3;
-    if (ax <= r) {
-      top = new THREE.Vector3(x, spec.ridgeY, 0);
-    } else {
-      const f = (ax - r) / (h - r);
-      top = new THREE.Vector3(
-        x,
-        spec.gableBaseY + f * (cornerY - spec.gableBaseY),
-        face.sign * ax,
-      );
-    }
-    return eave.lerp(top, t);
+    const u = face.sign > 0 ? -1 + 2 * s : 1 - 2 * s;
+    // One continuous height field over the plan hexagon: t = 0 is the eave
+    // (z = h) and t = 1 is the ridge (z = 0); constant t is a course line
+    // parallel to the eave across the whole slope, including |x| = r.
+    const z = h * (1 - t);
+    return mainSlopePoint(u, z, spec, face.sign);
   }
 
   // End skirt: s runs along the end eave; reversed on +x so winding faces out.
@@ -210,12 +261,14 @@ export function gableLayouts(spec: RoofSpec): GableSpec[] {
   const medallionTopY =
     spec.ridgeY - spec.gableHeight * 0.12;
   const medallionCenterY = medallionTopY - medallionHeight / 2;
-  return ([1, -1] as const).map((sign) => ({
+  const count = Math.max(1, Math.round(spec.gableCount));
+  const signs: (1 | -1)[] = count >= 2 ? [1, -1] : [1];
+  return signs.map((sign) => ({
     x: sign * spec.ridgeHalf,
     sign,
     baseY: spec.gableBaseY,
     apexY: spec.ridgeY,
-    baseHalfWidth: spec.ridgeHalf,
+    baseHalfWidth: spec.gableBaseWidth / 2,
     baseWidth: spec.gableBaseWidth,
     height: spec.gableHeight,
     bargeboardWidth,
@@ -225,7 +278,7 @@ export function gableLayouts(spec: RoofSpec): GableSpec[] {
     medallionHeight,
     medallionCenterY,
     medallionTopY,
-    tympanumInset: 0.02,
+    tympanumInset: 0.05,
   }));
 }
 
@@ -247,7 +300,9 @@ export function hipBandLayout(spec: RoofSpec): HipBand[] {
   return signs.map(([sx, sz]) => ({
     from: [sx * spec.ridgeHalf, spec.gableBaseY, sz * spec.ridgeHalf],
     to: [sx * spec.eaveHalf, cornerY, sz * spec.eaveHalf],
-    radius: spec.tileModuleWidth * 0.55,
+    // Clear the tile tops (TILE_LIFT + TILE_THICKNESS above the shell) so the
+    // plaster hip band sits proud of the tiles instead of cutting through them.
+    radius: TILE_LIFT + TILE_THICKNESS + HIP_BAND_CLEARANCE,
   }));
 }
 
@@ -333,16 +388,18 @@ export function ridgeOrnamentSpec(spec: RoofSpec): RidgeOrnamentSpec {
 /** Radius of an đầu đao dragon head, used for framing bounds. */
 export const DAU_DAO_TIP_RADIUS = 0.055;
 /** Base radius of an đầu đao sweep at the eave corner. */
-export const DAU_DAO_BASE_RADIUS = 0.09;
+export const DAU_DAO_BASE_RADIUS = 0.14;
 
 /** Local sweep of one đầu đao: fractions of (max reach, max height). */
 const DAU_DAO_PROFILE: [number, number][] = [
   [0, 0],
-  [0.1, 0.08],
-  [0.26, 0.2],
-  [0.48, 0.36],
-  [0.7, 0.55],
-  [0.88, 0.78],
+  [0.16, 0.05],
+  [0.36, 0.15],
+  [0.56, 0.3],
+  [0.72, 0.48],
+  [0.84, 0.66],
+  [0.93, 0.84],
+  [0.98, 0.94],
   [1, 1],
 ];
 
@@ -401,7 +458,12 @@ export function dauDaoSpec(spec: RoofSpec): DauDaoPiece[] {
     ]);
     const radii = DAU_DAO_PROFILE.map((_, index) => {
       const f = index / last;
-      return DAU_DAO_BASE_RADIUS + (DAU_DAO_TIP_RADIUS - DAU_DAO_BASE_RADIUS) * f;
+      // Stay thick through the neck, then taper near the curled head so the
+      // piece reads as a dragon head with a tail rather than a horn.
+      return (
+        DAU_DAO_BASE_RADIUS +
+        (DAU_DAO_TIP_RADIUS - DAU_DAO_BASE_RADIUS) * f ** 1.8
+      );
     });
     // The head sits at the top of the sweep, snout pointing outward.
     const head = points[last];
@@ -438,7 +500,9 @@ export const TILE_WIDTH_OVERLAP = 1.06;
 /** Thickness of one scale tile. */
 export const TILE_THICKNESS = 0.022;
 /** Outward lift of each tile above the roof shell, clear of the tile base. */
-export const TILE_LIFT = 0.055;
+export const TILE_LIFT = 0.07;
+/** Extra clearance of the plaster hip band above the tile tops. */
+export const HIP_BAND_CLEARANCE = 0.02;
 
 type Transform = {
   position: [number, number, number];
@@ -490,27 +554,116 @@ function slopeBasis(
 }
 
 /**
+ * Basis on a main slope at plan (x, z) from the continuous height field:
+ * local +x across the slope, +y up toward the ridge, +z out of the roof.
+ */
+function mainSlopeBasis(
+  x: number,
+  z: number,
+  spec: RoofSpec,
+  sign: 1 | -1,
+): { quaternion: [number, number, number, number]; outward: THREE.Vector3 } {
+  const delta = 1e-3;
+  const across = mainSlopeAtX(x + delta, z, spec, sign)
+    .sub(mainSlopeAtX(x - delta, z, spec, sign))
+    .normalize();
+  const towardEave = mainSlopeAtX(x, z + delta, spec, sign)
+    .sub(mainSlopeAtX(x, z - delta, spec, sign))
+    .normalize();
+  const upSlope = towardEave.clone().multiplyScalar(-sign).normalize();
+  const outward = new THREE.Vector3()
+    .crossVectors(across, upSlope)
+    .normalize();
+  const tangent = new THREE.Vector3()
+    .crossVectors(upSlope, outward)
+    .normalize();
+  const basis = new THREE.Matrix4().makeBasis(tangent, upSlope, outward);
+  const q = new THREE.Quaternion().setFromRotationMatrix(basis);
+  return {
+    quaternion: [q.x, q.y, q.z, q.w],
+    outward,
+  };
+}
+
+/**
  * Flat overlapping scale tiles (ngói vảy / ngói mũi hài), laid in courses
- * parallel to each eave, staggered half a tile from course to course. Order:
- * eave course first across all faces, then course by course up the slopes, so
- * the build animation lays tiles from the eave up.
+ * parallel to each eave, staggered half a tile from course to course.
+ *
+ * Main slopes: courses are lines of constant z (parallel to the eave) across
+ * the one continuous height field, so a course runs uninterrupted across
+ * |x| = ridgeHalf; tiles that would cross the hip or rake line are skipped
+ * and left to the plaster hip band. End skirts: courses follow the skirt
+ * grid. Order: eave course first across all faces, then course by course up
+ * the slopes, so the build animation lays tiles from the eave up.
  */
 export function roofTileLayout(spec: RoofSpec): TilePlacement[] {
   const faces = roofFaces(spec);
   const counts = tileCourseCounts(spec);
   const maxCourses = Math.max(counts.main, counts.skirt);
   const columns = tileColumnsPerFace(spec);
+  const tileModule = spec.tileModuleWidth;
   const placements: TilePlacement[] = [];
 
   for (let row = 0; row < maxCourses; row += 1) {
     for (let faceIndex = 0; faceIndex < faces.length; faceIndex += 1) {
       const face = faces[faceIndex];
-      const courses = face.kind === "main" ? counts.main : counts.skirt;
-      if (row >= courses) {
+      if (face.kind === "main") {
+        if (row >= counts.main) {
+          continue;
+        }
+        const t0 = row / counts.main;
+        const t1 = (row + 1) / counts.main;
+        // Depth z runs from the eave (t = 0, z = h) up to the ridge (t = 1).
+        const z0 = spec.eaveHalf * (1 - t0);
+        const z1 = spec.eaveHalf * (1 - t1);
+        // Clip against the narrowest boundary under the tile: the rake line
+        // (|x| = r) above the gable base, the 45° hip line (|x| = z) below
+        // it, evaluated at the tile's upper edge (it overlaps past z1).
+        const zUpper = z0 - (z0 - z1) * TILE_OVERLAP;
+        const halfWidth = Math.max(spec.ridgeHalf, zUpper);
+        const tileHalf = (tileModule * TILE_WIDTH_OVERLAP) / 2;
+        const offset = (row % 2) * 0.5;
+        const maxK = Math.ceil(halfWidth / tileModule) + 1;
+        for (let k = -maxK; k <= maxK; k += 1) {
+          const x = (k + offset) * tileModule;
+          if (Math.abs(x) + tileHalf > halfWidth + 1e-9) {
+            continue;
+          }
+          const low = mainSlopeAtX(x, z0, spec, face.sign);
+          const high = mainSlopeAtX(x, z1, spec, face.sign);
+          const slopeVector = high.clone().sub(low);
+          const courseLength = slopeVector.length();
+          const slopeDir = slopeVector.clone().normalize();
+          const { quaternion, outward } = mainSlopeBasis(
+            x,
+            (z0 + z1) / 2,
+            spec,
+            face.sign,
+          );
+          const length = courseLength * TILE_OVERLAP;
+          const position = low
+            .clone()
+            .addScaledVector(slopeDir, length / 2)
+            .addScaledVector(outward, TILE_LIFT);
+          placements.push({
+            face: faceIndex,
+            row,
+            column: (x / spec.eaveHalf + 1) / 2,
+            slope: (t0 + t1) / 2,
+            width: tileModule,
+            position: [position.x, position.y, position.z],
+            quaternion,
+            scale: [tileModule * TILE_WIDTH_OVERLAP, length, TILE_THICKNESS],
+          });
+        }
         continue;
       }
-      const t0 = row / courses;
-      const t1 = (row + 1) / courses;
+
+      if (row >= counts.skirt) {
+        continue;
+      }
+      const t0 = row / counts.skirt;
+      const t1 = (row + 1) / counts.skirt;
       const stagger = row % 2;
       for (let col = 0; col < columns; col += 1) {
         const s = (col + 0.5 + stagger * 0.5) / columns;
@@ -535,25 +688,16 @@ export function roofTileLayout(spec: RoofSpec): TilePlacement[] {
           row,
           column: s,
           slope: (t0 + t1) / 2,
-          width: spec.tileModuleWidth,
+          width: tileModule,
           position: [position.x, position.y, position.z],
           quaternion,
-          scale: [
-            spec.tileModuleWidth * TILE_WIDTH_OVERLAP,
-            length,
-            TILE_THICKNESS,
-          ],
+          scale: [tileModule * TILE_WIDTH_OVERLAP, length, TILE_THICKNESS],
         });
       }
     }
   }
 
   return placements;
-}
-
-/** The eave-course tiles (row 0), which carry the rounded exposed noses. */
-export function roofNoseLayout(spec: RoofSpec): TilePlacement[] {
-  return roofTileLayout(spec).filter((tile) => tile.row === 0);
 }
 
 export type RafterPlacement = Transform & {

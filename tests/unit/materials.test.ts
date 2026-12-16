@@ -23,8 +23,8 @@ describe("material spec", () => {
       clearcoat: 0,
     });
     expect(MATERIAL_SPECS.terracotta).toMatchObject({
-      color: "#8A7468",
-      albedoTarget: "#7B7069",
+      color: "#9A6248",
+      albedoTarget: "#86553F",
       roughnessRange: [0.8, 0.94],
       normalScale: 0.6,
       aoMapIntensity: 0.5,
@@ -36,8 +36,18 @@ describe("material spec", () => {
       aoMapIntensity: 0.65,
     });
     expect(MATERIAL_SPECS.plasteredBrick).toMatchObject({
-      color: "#E8E2D5",
+      color: "#F0ECE2",
+      albedoTarget: "#D6D1C5",
       roughnessRange: [0.88, 0.96],
+    });
+    expect(MATERIAL_SPECS.dragonPlaster).toMatchObject({
+      color: "#C9C4BA",
+      albedoTarget: "#9E9A90",
+      roughnessRange: [0.88, 0.96],
+    });
+    expect(MATERIAL_SPECS.gateWood).toMatchObject({
+      color: "#8A5640",
+      albedoTarget: "#5E3A2C",
     });
     expect(MATERIAL_SPECS.brick).toMatchObject({
       color: "#9A634E",

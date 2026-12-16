@@ -6,12 +6,17 @@ import * as THREE from "three";
 import { getBuilding } from "@/lib/data/load";
 import { material } from "./materials";
 import { AlignedBox } from "./AlignedBox";
-import { alignBoxFacesUV, alignBoxUV, scaleCylinderUV, UV_TILE_METRES } from "./uv";
+import {
+  alignBoxFacesUV,
+  alignBoxUV,
+  alignPlanarUV,
+  scaleCylinderUV,
+  UV_TILE_METRES,
+} from "./uv";
 import { applyTileVariation } from "./tileVariation";
 import {
   DAU_DAO_TIP_RADIUS,
   dauDaoSpec,
-  eaveLift,
   fasciaLayout,
   gableLayouts,
   hipBandLayout,
@@ -75,9 +80,6 @@ function buildRoofSurface(
     spec.eaveHalf - spec.ridgeHalf,
     spec.ridgeY - spec.eaveY,
   );
-  const h = spec.eaveHalf;
-  const r = spec.ridgeHalf;
-  const cornerY = spec.eaveY + spec.cornerLift;
 
   const addPatch = (
     s0: number,
@@ -113,55 +115,10 @@ function buildRoofSurface(
     }
   };
 
-  // The main slopes have a concave step in plan at |x| = ridgeHalf: the ridge
-  // ends at (±r, ridgeY, 0) while the hip line starts at (±r, gableBaseY, ±r)
-  // and the rake line joins them in the gable plane. Sampling s across that
-  // step as one smooth grid bridges the two with a flap that crosses the gable;
-  // split each main slope into a central ridge patch and two side hip patches
-  // instead, meeting along the shared rake/gable-base line.
-  const breakLo = (h - r) / (2 * h);
-  const breakHi = (h + r) / (2 * h);
-  const sideSegments = Math.max(1, Math.round(SEGMENTS_ALONG * breakLo));
-  const centralSegments = Math.max(
-    1,
-    Math.round(SEGMENTS_ALONG * (breakHi - breakLo)),
-  );
-
+  // Every face is one continuous patch: the main slope's height field maps the
+  // (s, t) square onto the plan hexagon with no seam at |x| = ridgeHalf.
   for (const face of roofFaces(spec)) {
-    if (face.kind === "skirt") {
-      addPatch(0, 1, SEGMENTS_ALONG, (s, t) =>
-        pointOnFace(face, s, t, spec),
-      );
-      continue;
-    }
-    const sign = face.sign;
-    const xAt = (s: number): number =>
-      sign > 0 ? -h + 2 * h * s : h - 2 * h * s;
-    const eavePoint = (x: number): THREE.Vector3 =>
-      new THREE.Vector3(
-        x,
-        spec.eaveY + eaveLift(x / h, spec.cornerLift),
-        sign * h,
-      );
-    const sidePoint = (s: number, t: number): THREE.Vector3 => {
-      const x = xAt(s);
-      const ax = Math.abs(x);
-      const f = (ax - r) / (h - r);
-      const top = new THREE.Vector3(
-        x,
-        spec.gableBaseY + f * (cornerY - spec.gableBaseY),
-        sign * ax,
-      );
-      return eavePoint(x).lerp(top, t);
-    };
-    const centralPoint = (s: number, t: number): THREE.Vector3 => {
-      const x = xAt(s);
-      const top = new THREE.Vector3(x, spec.ridgeY, 0);
-      return eavePoint(x).lerp(top, t);
-    };
-    addPatch(0, breakLo, sideSegments, sidePoint);
-    addPatch(breakLo, breakHi, centralSegments, centralPoint);
-    addPatch(breakHi, 1, sideSegments, sidePoint);
+    addPatch(0, 1, SEGMENTS_ALONG, (s, t) => pointOnFace(face, s, t, spec));
   }
 
   const geometry = new THREE.BufferGeometry();
@@ -219,7 +176,7 @@ function buildTileRows(spec: RoofSpec): THREE.Group {
   courses.userData.assembly = { stage: "roofTiles", ordered: true };
 
   const group = new THREE.Group();
-  group.name = "tileCourses";
+  group.name = "tileCourseGroup";
   group.add(courses);
   return group;
 }
@@ -326,12 +283,13 @@ function buildMedallionGeometry(gable: GableSpec): THREE.ExtrudeGeometry {
   hole(rx * 0.42, 0, rx * 0.2, ry * 0.24);
   hole(0, ry * 0.42, rx * 0.24, ry * 0.18);
   hole(0, -ry * 0.42, rx * 0.24, ry * 0.18);
-  return new THREE.ExtrudeGeometry(shape, {
+  const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: 0.045,
     bevelEnabled: false,
     curveSegments: 12,
     steps: 1,
   });
+  return alignPlanarUV(geometry);
 }
 
 /**
@@ -438,6 +396,8 @@ export function RoofFrame() {
     return () => {
       surface.dispose();
       soffit.dispose();
+      rafters.geometry.dispose();
+      fascia.geometry.dispose();
       gables.traverse((object) => {
         const mesh = object as THREE.Mesh;
         if (mesh.isMesh) {
@@ -445,7 +405,7 @@ export function RoofFrame() {
         }
       });
     };
-  }, [surface, soffit, gables]);
+  }, [surface, soffit, rafters, fascia, gables]);
 
   return (
     <group name="roofFrame">
@@ -542,44 +502,88 @@ export function DauDao() {
           {/* Stylised dragon head at the tip: skull, snout and curled horn. */}
           <group position={piece.head} rotation={[0, piece.headRotationY, 0]}>
             <mesh material={plaster} castShadow>
-              <sphereGeometry args={[DAU_DAO_TIP_RADIUS * 1.5, 10, 8]} />
+              <sphereGeometry args={[DAU_DAO_TIP_RADIUS * 2, 12, 10]} />
             </mesh>
             <mesh
-              position={[DAU_DAO_TIP_RADIUS * 2.1, 0, 0]}
+              position={[DAU_DAO_TIP_RADIUS * 2.6, -DAU_DAO_TIP_RADIUS * 0.15, 0]}
               rotation={[0, 0, -Math.PI / 2]}
               material={plaster}
               castShadow
             >
-              <coneGeometry args={[DAU_DAO_TIP_RADIUS, DAU_DAO_TIP_RADIUS * 2.6, 8]} />
+              <coneGeometry
+                args={[DAU_DAO_TIP_RADIUS * 1.2, DAU_DAO_TIP_RADIUS * 3.2, 10]}
+              />
             </mesh>
             <mesh
-              position={[DAU_DAO_TIP_RADIUS * 0.4, DAU_DAO_TIP_RADIUS * 1.6, 0]}
+              position={[DAU_DAO_TIP_RADIUS * 0.2, DAU_DAO_TIP_RADIUS * 1.9, 0]}
               rotation={[0, 0, Math.PI * 0.65]}
               material={plaster}
               castShadow
             >
               <torusGeometry
                 args={[
-                  DAU_DAO_TIP_RADIUS * 1.1,
-                  DAU_DAO_TIP_RADIUS * 0.42,
+                  DAU_DAO_TIP_RADIUS * 1.6,
+                  DAU_DAO_TIP_RADIUS * 0.55,
+                  8,
+                  14,
+                  Math.PI * 1.4,
+                ]}
+              />
+            </mesh>
+            <mesh
+              position={[-DAU_DAO_TIP_RADIUS * 1.1, DAU_DAO_TIP_RADIUS * 0.9, 0]}
+              rotation={[0, 0, Math.PI * 0.15]}
+              material={plaster}
+              castShadow
+            >
+              <torusGeometry
+                args={[
+                  DAU_DAO_TIP_RADIUS * 1.0,
+                  DAU_DAO_TIP_RADIUS * 0.4,
                   6,
                   12,
-                  Math.PI * 1.25,
+                  Math.PI * 1.1,
                 ]}
               />
             </mesh>
           </group>
-          {/* Dark timber dragon-head bracket under the eave corner. */}
-          <AlignedBox
-            position={piece.bracket}
-            material={timber}
-            castShadow
-            size={[
-              spec.tileModuleWidth * 1.6,
-              spec.tileModuleWidth * 0.9,
-              spec.tileModuleWidth * 1.6,
-            ]}
-          />
+          {/* Dark timber dragon-head bracket tucked under the eave corner,
+              angled down and outward along the corner diagonal. */}
+          {(() => {
+            const outward = new THREE.Vector3(...piece.outward);
+            const xAxis = new THREE.Vector3(
+              outward.x,
+              -0.55,
+              outward.z,
+            ).normalize();
+            const zAxis = new THREE.Vector3()
+              .crossVectors(xAxis, UP)
+              .normalize();
+            const yAxis = new THREE.Vector3()
+              .crossVectors(zAxis, xAxis)
+              .normalize();
+            const quaternion = new THREE.Quaternion().setFromRotationMatrix(
+              new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis),
+            );
+            const position = new THREE.Vector3(...piece.base).addScaledVector(
+              outward,
+              0.03,
+            );
+            position.y -= 0.09;
+            return (
+              <AlignedBox
+                position={[position.x, position.y, position.z]}
+                quaternion={quaternion}
+                material={timber}
+                castShadow
+                size={[
+                  spec.tileModuleWidth * 2.4,
+                  spec.tileModuleWidth * 0.7,
+                  spec.tileModuleWidth * 1.1,
+                ]}
+              />
+            );
+          })()}
         </group>
       ))}
     </group>

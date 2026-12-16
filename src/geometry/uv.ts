@@ -188,6 +188,30 @@ export function alignBracketUV<T extends THREE.BufferGeometry>(
   return geometry;
 }
 
+/**
+ * Planar metre UVs for extruded shapes (medallions, flames, dragons): map
+ * local (x, y) to metres at `tile` metres per repeat, optionally pre-scaled by
+ * the mesh scale the shape is drawn at. V stays vertical so the plaster rain
+ * streaks run down the piece instead of stretching across it.
+ */
+export function alignPlanarUV<T extends THREE.BufferGeometry>(
+  geometry: T,
+  tile: number = UV_TILE_METRES,
+  scaleX = 1,
+  scaleY = 1,
+): T {
+  const pos = geometry.attributes.position;
+  const uv = geometry.attributes.uv as THREE.BufferAttribute | undefined;
+  if (pos === undefined || uv === undefined) {
+    return geometry;
+  }
+  for (let k = 0; k < pos.count; k += 1) {
+    uv.setXY(k, (pos.getX(k) * scaleX) / tile, (pos.getY(k) * scaleY) / tile);
+  }
+  uv.needsUpdate = true;
+  return geometry;
+}
+
 /** Scale both UV axes of a roof surface (U along the eave, V up the slope). */
 export function scaleRoofSurfaceUV<T extends THREE.BufferGeometry>(
   geometry: T,

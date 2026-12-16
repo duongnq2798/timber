@@ -12,6 +12,7 @@ export type MaterialId =
   | "glazedGreenBrick"
   | "brick"
   | "plasteredBrick"
+  | "dragonPlaster"
   | "paintedRed"
   | "gateWood"
   | "tympanum"
@@ -44,10 +45,14 @@ export type MaterialSpec = {
  * - soffit.color: #A99B8C → #C0AD9C. limwood_albedo was lifted ~1.9× in
  *   linear light, so the soffit tint is raised to keep its effective albedo
  *   on the approved target #6A5949.
- * - terracotta.color: #9A6248 → #8A7468 and albedoTarget: #86553F → #7B7069.
- *   A multiplier tint cannot render grey-white dust tiles below its own
- *   saturation; the cooler tint lets ~30% of tiles read grey while the
- *   rendered roof lands at R−B 35–45 (weathered old ngói mũi hài).
+ * - plasteredBrick.color: #E8E2D5 → #F0ECE2 and albedoTarget: #C8C2B3 →
+ *   #D6D1C5. The roof trim (hip bands, fascia, bargeboards, tie beam, ridge
+ *   base) and the pond plaster read white-grey in the reference photo rather
+ *   than warm cream.
+ *
+ * terracotta matches material-spec.json (#9A6248 / #86553F): the roof tiles
+ * stay warm reddish-brown terracotta, with the weathering baked into the
+ * brown-grey tile_albedo map instead of a cool tint.
  *
  * Every other value below matches material-spec.json. Night-tuned colours and
  * emissives are gone; exterior timber is dark weathered lim, and
@@ -108,8 +113,8 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     clearcoat: 0,
   },
   terracotta: {
-    color: "#8A7468",
-    albedoTarget: "#7B7069",
+    color: "#9A6248",
+    albedoTarget: "#86553F",
     roughnessRange: [0.8, 0.94],
     roughness: 1,
     metalness: 0,
@@ -138,8 +143,18 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     clearcoat: 0,
   },
   plasteredBrick: {
-    color: "#E8E2D5",
-    albedoTarget: "#C8C2B3",
+    color: "#F0ECE2",
+    albedoTarget: "#D6D1C5",
+    roughnessRange: [0.88, 0.96],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.5,
+    aoMapIntensity: 0.55,
+    clearcoat: 0,
+  },
+  dragonPlaster: {
+    color: "#C9C4BA",
+    albedoTarget: "#9E9A90",
     roughnessRange: [0.88, 0.96],
     roughness: 1,
     metalness: 0,
@@ -158,8 +173,8 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     clearcoat: 0,
   },
   gateWood: {
-    color: "#6B3324",
-    albedoTarget: "#4A241A",
+    color: "#8A5640",
+    albedoTarget: "#5E3A2C",
     roughnessRange: [0.66, 0.86],
     roughness: 1,
     metalness: 0,
@@ -436,6 +451,22 @@ function createPlasteredBrick(): THREE.MeshStandardMaterial {
   });
 }
 
+/** Weathered grey plaster for the ridge dragons, against the white flames. */
+function createDragonPlaster(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.dragonPlaster;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.plasterAlbedo),
+    normalMap: data(TEXTURE_FILES.plasterNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.plasterRough),
+    aoMap: data(TEXTURE_FILES.plasterArm),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+}
+
 function createPaintedRed(): THREE.MeshStandardMaterial {
   const spec = MATERIAL_SPECS.paintedRed;
   return new THREE.MeshStandardMaterial({
@@ -508,6 +539,8 @@ function create(id: MaterialId): THREE.MeshStandardMaterial {
       return createBrick();
     case "plasteredBrick":
       return createPlasteredBrick();
+    case "dragonPlaster":
+      return createDragonPlaster();
     case "paintedRed":
       return createPaintedRed();
     case "gateWood":

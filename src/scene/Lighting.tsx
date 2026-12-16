@@ -8,7 +8,7 @@ import { boxCorners } from "./camera";
 /** Warm paper-studio backdrop, matching --giay in globals.css. */
 export const STUDIO_BACKGROUND = "#EFE6D3";
 /** Directional sun direction (from above, camera side). */
-export const SUN_POSITION: [number, number, number] = [12, 13, -14];
+export const SUN_POSITION: [number, number, number] = [15, 10, 8];
 
 export type ShadowFrustum = {
   left: number;

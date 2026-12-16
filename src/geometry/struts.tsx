@@ -71,7 +71,7 @@ export function Struts() {
   return (
     <group name="struts">
       {geometries.map((geometry) => (
-        <mesh key={geometry.uuid} geometry={geometry} material={limWood} />
+        <mesh key={geometry.uuid} geometry={geometry} material={limWood} castShadow receiveShadow />
       ))}
     </group>
   );

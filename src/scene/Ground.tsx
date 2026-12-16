@@ -7,8 +7,8 @@ import * as THREE from "three";
 /** Far beyond the camera's view so the plane never shows an edge. */
 const GROUND_HALF = 200;
 /** Warm umber shadow tint on the dó-paper studio floor. */
-export const SHADOW_COLOR = "#2E1C10";
-export const SHADOW_OPACITY = 0.36;
+export const SHADOW_COLOR = "#2A1A10";
+export const SHADOW_OPACITY = 0.55;
 
 /**
  * Shadow-catcher ground plane. It is transparent except where the sun casts a

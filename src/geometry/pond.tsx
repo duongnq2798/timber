@@ -184,6 +184,7 @@ function WaterSurface({ side }: { side: number }) {
       name="water"
       userData={{ noMerge: true, assembly: { stage: "water" } }}
       material={water}
+      receiveShadow
     >
       <planeGeometry args={[side, side]} />
     </mesh>
@@ -208,6 +209,8 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={brickMaterial}
+          castShadow
+          receiveShadow
         >
           <boxGeometry args={size} />
         </mesh>
@@ -218,6 +221,8 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={copingMaterial}
+          castShadow
+          receiveShadow
         >
           <boxGeometry args={size} />
         </mesh>
@@ -228,6 +233,8 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={railMaterial}
+          castShadow
+          receiveShadow
         >
           <boxGeometry args={size} />
         </mesh>
@@ -238,6 +245,8 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={railMaterial}
+          castShadow
+          receiveShadow
         >
           <boxGeometry args={size} />
         </mesh>

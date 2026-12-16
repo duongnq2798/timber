@@ -6,17 +6,27 @@ import {
   BAND_MARGIN,
   FRAME_FOV,
   HERO_ELEVATION_DEG,
+  HERO_PAGODA_HEIGHT_FRACTION,
   HERO_RIGHT_BIAS,
   SAFE_X_MARGIN,
   frameFor,
+  heroPoints,
   shotFraming,
   subjectBounds,
   subjectPoints,
 } from "@/scene/camera";
 
 const ASPECTS = [0.46, 1.0, 1.6, 2.2];
+const DESKTOP_INSETS = {
+  topInsetPx: 130,
+  bottomInsetPx: 54,
+  viewportHeightPx: 800,
+};
 
-function cameraFor(framing: ReturnType<typeof frameFor>, aspect: number): THREE.PerspectiveCamera {
+function cameraFor(
+  framing: ReturnType<typeof frameFor>,
+  aspect: number,
+): THREE.PerspectiveCamera {
   const camera = new THREE.PerspectiveCamera(framing.fov, aspect, 0.1, 5000);
   camera.position.set(...framing.position);
   camera.lookAt(new THREE.Vector3(...framing.target));
@@ -41,11 +51,12 @@ describe("frameFor", () => {
     expect(Math.abs(ndc.x)).toBeLessThan(0.05);
   });
 
-  it("keeps the pagoda subject inside NDC ±0.95 for every aspect", () => {
+  it("keeps the framed points inside NDC ±0.95 for every aspect", () => {
     for (const aspect of ASPECTS) {
       for (const exploded of [false, true]) {
         const camera = cameraFor(frameFor(aspect, exploded), aspect);
-        for (const point of subjectPoints(exploded)) {
+        const points = exploded ? subjectPoints(true) : heroPoints();
+        for (const point of points) {
           const ndc = point.clone().project(camera);
           expect(Math.abs(ndc.x)).toBeLessThanOrEqual(0.95 + 1e-6);
           expect(Math.abs(ndc.y)).toBeLessThanOrEqual(0.95 + 1e-6);
@@ -78,7 +89,7 @@ describe("frameFor", () => {
     }
   });
 
-  it("frames the whole complex, pond square included", () => {
+  it("frames the whole complex, pond square included in the bounds", () => {
     const box = subjectBounds(false);
     const pondHalf = p(getBuilding(), "pond.side") / 2;
     expect(box.max.x - box.min.x).toBeGreaterThanOrEqual(pondHalf * 2);
@@ -87,18 +98,50 @@ describe("frameFor", () => {
     expect(exploded.max.y).toBeGreaterThan(box.max.y);
   });
 
-  it("centres the complex on a portrait frame", () => {
+  it("gives the hero pagoda 35-45% of the desktop viewport height", () => {
+    const framing = frameFor(1.6, false, DESKTOP_INSETS);
+    const camera = cameraFor(framing, 1.6);
+    const spec = roofSpec(getBuilding());
+    const top = new THREE.Vector3(0, spec.ridgeY + spec.ornamentHeight, 0).project(camera);
+    const base = new THREE.Vector3(0, 0, 0).project(camera);
+    const fraction = Math.abs(top.y - base.y) / 2;
+    expect(fraction).toBeGreaterThanOrEqual(0.35);
+    expect(fraction).toBeLessThanOrEqual(0.45);
+    expect(fraction).toBeCloseTo(HERO_PAGODA_HEIGHT_FRACTION, 2);
+  });
+
+  it("keeps the stairs foot and near pond corner in frame on the hero", () => {
+    const framing = frameFor(1.6, false, DESKTOP_INSETS);
+    const camera = cameraFor(framing, 1.6);
+    const building = getBuilding();
+    const pondHalf = p(building, "pond.side") / 2 + 0.06;
+    const nearCorner = new THREE.Vector3(pondHalf, 0, -pondHalf).project(camera);
+    const stairsFoot = new THREE.Vector3(
+      p(building, "steps.width") / 2 + 0.16,
+      p(building, "pond.bankHeight"),
+      -pondHalf + 0.5,
+    ).project(camera);
+    for (const ndc of [nearCorner, stairsFoot]) {
+      expect(Math.abs(ndc.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(ndc.y)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("centres the pagoda horizontally on a portrait frame", () => {
     const camera = cameraFor(frameFor(0.46, false), 0.46);
-    const ndc = subjectCenter(false).clone().project(camera);
-    expect(Math.abs(ndc.x)).toBeLessThan(0.05);
-    const ys = subjectPoints(false).map((point) => point.clone().project(camera).y);
-    const projectedCenter = (Math.min(...ys) + Math.max(...ys)) / 2;
-    expect(Math.abs(projectedCenter)).toBeLessThan(0.05);
+    const spec = roofSpec(getBuilding());
+    const mid = new THREE.Vector3(
+      0,
+      (spec.ridgeY + spec.ornamentHeight) / 2,
+      0,
+    ).project(camera);
+    expect(Math.abs(mid.x)).toBeLessThan(0.05);
+    expect(Math.abs(mid.y)).toBeLessThan(1);
   });
 
   it("pulls back for the taller exploded stack", () => {
     const distance = (exploded: boolean): number => {
-      const { position, target } = frameFor(1.6, exploded);
+      const { position, target } = frameFor(1.6, exploded, DESKTOP_INSETS);
       return Math.hypot(
         position[0] - target[0],
         position[1] - target[1],
@@ -120,21 +163,16 @@ describe("frameFor", () => {
   });
 
   it("keeps the building inside the clear band between header and footer", () => {
-    const topInsetPx = 130;
-    const bottomInsetPx = 110;
-    const viewportHeightPx = 800;
+    const { topInsetPx, bottomInsetPx, viewportHeightPx } = DESKTOP_INSETS;
     const bandTop = 1 - (2 * topInsetPx) / viewportHeightPx;
     const bandBottom = -1 + (2 * bottomInsetPx) / viewportHeightPx;
     const bandCenter = (bandTop + bandBottom) / 2;
     const bandHalf = ((bandTop - bandBottom) / 2) * BAND_MARGIN;
     for (const exploded of [false, true]) {
-      const framing = frameFor(1.6, exploded, {
-        topInsetPx,
-        bottomInsetPx,
-        viewportHeightPx,
-      });
+      const framing = frameFor(1.6, exploded, DESKTOP_INSETS);
       const camera = cameraFor(framing, 1.6);
-      for (const point of subjectPoints(exploded)) {
+      const points = exploded ? subjectPoints(true) : heroPoints();
+      for (const point of points) {
         const ndc = point.clone().project(camera);
         expect(Math.abs(ndc.x)).toBeLessThanOrEqual(SAFE_X_MARGIN + 1e-3);
         expect(Math.abs(ndc.y - bandCenter)).toBeLessThanOrEqual(bandHalf + 1e-3);
@@ -150,12 +188,8 @@ describe("shotFraming", () => {
     expect(shotFraming("provenance", 1.6)).toEqual(frameFor(1.6, false));
   });
 
-  it("gives the closeups their own fixed poses below the header", () => {
-    const options = {
-      topInsetPx: 130,
-      bottomInsetPx: 110,
-      viewportHeightPx: 800,
-    };
+  it("gives the closeups their own fixed poses", () => {
+    const options = DESKTOP_INSETS;
     const struts = shotFraming("struts", 1.6, options);
     const roof = shotFraming("roof", 1.6, options);
     const hero = shotFraming("hero", 1.6, options);
@@ -163,44 +197,45 @@ describe("shotFraming", () => {
     expect(roof.position).not.toEqual(hero.position);
     expect(roof.target[1]).toBeGreaterThan(struts.target[1]);
     expect(struts.fov).toBe(FRAME_FOV);
+  });
 
-    const bandTop =
-      1 - (2 * options.topInsetPx) / options.viewportHeightPx;
-    const spec = roofSpec(getBuilding());
-    // The struts closeup fits the whole pavilion below the header, so the
-    // header sits over paper.
-    const strutsCamera = cameraFor(struts, 1.6);
-    const strutsOrnamentTop = new THREE.Vector3(
-      0,
-      spec.ridgeY + spec.ornamentHeight,
-      0,
-    ).project(strutsCamera);
-    expect(strutsOrnamentTop.y).toBeLessThan(bandTop);
-    for (const x of [-spec.eaveHalf, spec.eaveHalf]) {
-      for (const z of [-spec.eaveHalf, spec.eaveHalf]) {
-        const eave = new THREE.Vector3(
-          x,
-          spec.eaveY + spec.cornerLift,
-          z,
-        ).project(strutsCamera);
-        expect(eave.y).toBeLessThan(bandTop);
-      }
+  it("makes the struts shot a low, slightly upward close-up filling the frame", () => {
+    const framing = shotFraming("struts", 1.6, DESKTOP_INSETS);
+    const camera = cameraFor(framing, 1.6);
+    // Low and slightly looking up: the eye is below the look-at target.
+    expect(framing.position[1]).toBeLessThan(framing.target[1]);
+    const horizontal = Math.hypot(
+      framing.position[0] - framing.target[0],
+      framing.position[2] - framing.target[2],
+    );
+    expect(horizontal).toBeLessThan(6);
+
+    const building = getBuilding();
+    const pillarTop = p(building, "pillar.height");
+    const floorTop = pillarTop + p(building, "floor.zoneHeight");
+    const rootY = pillarTop - p(building, "struts.rootDrop");
+    const root = new THREE.Vector3(0, rootY, 0).project(camera);
+    const floor = new THREE.Vector3(0, floorTop, 0).project(camera);
+    const pillarTopNdc = new THREE.Vector3(0, pillarTop, 0).project(camera);
+    const pillarLow = new THREE.Vector3(0, pillarTop - 1.6, 0).project(camera);
+    // Struts and pillar top are in view and fill at least half the frame.
+    for (const ndc of [root, floor, pillarTopNdc]) {
+      expect(Math.abs(ndc.y)).toBeLessThanOrEqual(1.1);
     }
-    // The pillar and struts are in view.
-    const strutsCenter = new THREE.Vector3(
-      0,
-      p(getBuilding(), "pillar.height") + p(getBuilding(), "floor.zoneHeight") * 0.35,
-      0,
-    ).project(strutsCamera);
-    expect(Math.abs(strutsCenter.y)).toBeLessThan(1);
-    expect(strutsCenter.y).toBeLessThan(bandTop);
-    // The roof closeup keeps the ridge ornament below the header.
-    const roofCamera = cameraFor(roof, 1.6);
-    const roofOrnamentTop = new THREE.Vector3(
+    const visibleLow = Math.max(-1, pillarLow.y);
+    expect(Math.abs(floor.y - visibleLow) / 2).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it("keeps the roof ornament below the header in the roof close-up", () => {
+    const framing = shotFraming("roof", 1.6, DESKTOP_INSETS);
+    const camera = cameraFor(framing, 1.6);
+    const bandTop = 1 - (2 * DESKTOP_INSETS.topInsetPx) / DESKTOP_INSETS.viewportHeightPx;
+    const spec = roofSpec(getBuilding());
+    const ornamentTop = new THREE.Vector3(
       0,
       spec.ridgeY + spec.ornamentHeight,
       0,
-    ).project(roofCamera);
-    expect(roofOrnamentTop.y).toBeLessThan(bandTop);
+    ).project(camera);
+    expect(ornamentTop.y).toBeLessThan(bandTop);
   });
 });

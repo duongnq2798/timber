@@ -51,16 +51,18 @@ export function FloorFrame() {
         position={[0, topY - thickness / 2, 0]}
         material={limWood}
         userData={{ assembly: { stage: "floor" }, noMerge: true }}
+        castShadow
+        receiveShadow
       >
         <boxGeometry args={[side, thickness, side]} />
       </mesh>
       {beams.map(({ position, size }) => (
-        <mesh key={position.join(",")} position={position} material={limWood}>
+        <mesh key={position.join(",")} position={position} material={limWood} castShadow receiveShadow>
           <boxGeometry args={size} />
         </mesh>
       ))}
       {joists.map(({ position, size }) => (
-        <mesh key={`joist-${position[2]}`} position={position} material={limWood}>
+        <mesh key={`joist-${position[2]}`} position={position} material={limWood} castShadow receiveShadow>
           <boxGeometry args={size} />
         </mesh>
       ))}

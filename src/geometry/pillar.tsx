@@ -34,6 +34,8 @@ export function Pillar() {
           key={block.y0}
           position={[0, (block.y0 + block.y1) / 2, 0]}
           material={stone}
+          castShadow
+          receiveShadow
         >
           <cylinderGeometry
             args={[radius, radius, block.y1 - block.y0, 32]}
@@ -41,14 +43,14 @@ export function Pillar() {
         </mesh>
       ))}
       {/* A shallow collar marks the joint between the two stone blocks. */}
-      <mesh position={[0, blocks[0]?.y1 ?? 0, 0]} material={stone}>
+      <mesh position={[0, blocks[0]?.y1 ?? 0, 0]} material={stone} castShadow receiveShadow>
         <cylinderGeometry args={[radius * 1.03, radius * 1.03, 0.04, 32]} />
       </mesh>
       {/* A moulded plinth at the waterline and a capital under the struts. */}
-      <mesh position={[0, 0.12, 0]} material={stone}>
+      <mesh position={[0, 0.12, 0]} material={stone} castShadow receiveShadow>
         <cylinderGeometry args={[radius * 1.16, radius * 1.2, 0.24, 32]} />
       </mesh>
-      <mesh position={[0, height - 0.1, 0]} material={stone}>
+      <mesh position={[0, height - 0.1, 0]} material={stone} castShadow receiveShadow>
         <cylinderGeometry args={[radius * 1.14, radius * 1.06, 0.2, 32]} />
       </mesh>
     </group>

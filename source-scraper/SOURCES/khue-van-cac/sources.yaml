@@ -1,0 +1,28 @@
+monument:
+  id: khue-van-cac
+  name:
+    vi: Khuê Văn Các
+    en: Constellation of Literature Pavilion
+
+sources:
+  - id: hn-kvc
+    title: Constellation of Literature Pavilion shines
+    publisher: Hanoi government portal
+    date: "2013-11-01"
+    url: https://thanglong.chinhphu.vn/english/constellation-of-literature-pavilion-shines-110572.htm
+  - id: vi-wiki-van-mieu
+    title: Văn Miếu – Quốc Tử Giám
+    publisher: Wikipedia (tiếng Việt)
+    url: https://vi.wikipedia.org/wiki/Văn_Miếu_–_Quốc_Tử_Giám
+  - id: vnplus-kvc
+    title: Khuê Văn Các – Hồn cốt văn hiến của Thủ đô nghìn năm tuổi
+    publisher: VietnamPlus
+    url: https://www.vietnamplus.vn/khue-van-cac-hon-cot-van-hien-cua-thu-do-nghin-nam-tuoi-post1145743.vnp
+  - id: en-wiki-van-mieu
+    title: Temple of Literature, Hanoi
+    publisher: Wikipedia (English)
+    url: https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi
+  - id: vinwonders-kvc
+    title: Khuê Văn Các Hà Nội
+    publisher: VinWonders
+    url: https://vinwonders.com/vi/wonderpedia/news/khue-van-cac-ha-noi/

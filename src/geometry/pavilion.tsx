@@ -9,6 +9,11 @@ import { material } from "@/geometry/materials";
 import { AlignedBox } from "./AlignedBox";
 import { alignBracketUV, alignLatheUV, scaleCylinderUV } from "./uv";
 import { derived } from "./derived";
+import { STEP_WALL_THICKNESS } from "./dimensions";
+
+/** Section of the horizontal pavilion beams (height, depth). */
+export const BEAM_HEIGHT = 0.16;
+export const BEAM_DEPTH = 0.12;
 
 export type Vec3 = [number, number, number];
 
@@ -24,7 +29,10 @@ export type PavilionSpec = {
   baseY: number;
   /** Eave line, where the ring beams sit. */
   eaveY: number;
+  /** Four perimeter ring beams joining the corner columns. */
   beams: { from: Vec3; to: Vec3 }[];
+  /** Two crossing tie beams through the centre, joining the mid-side columns. */
+  interiorBeams: { from: Vec3; to: Vec3 }[];
 };
 
 const round = (value: number): number => Math.round(value * 1e6) / 1e6;
@@ -80,7 +88,20 @@ export function pavilionSpec(b: Building): PavilionSpec {
     };
   });
 
-  return { columns, baseY, eaveY, beams };
+  // Interior cross beams join the mid-side columns; the x-running beam rests
+  // on the z-running one so the crossing has clean, non-coplanar faces.
+  const interiorBeams = [
+    {
+      from: [0, eaveY, -half] as Vec3,
+      to: [0, eaveY, half] as Vec3,
+    },
+    {
+      from: [-half, eaveY + BEAM_HEIGHT, 0] as Vec3,
+      to: [half, eaveY + BEAM_HEIGHT, 0] as Vec3,
+    },
+  ];
+
+  return { columns, baseY, eaveY, beams, interiorBeams };
 }
 
 export type BracketPlacement = {
@@ -220,12 +241,11 @@ export function Columns(): JSX.Element {
 export function Beams(): JSX.Element {
   const spec = useMemo(() => pavilionSpec(getBuilding()), []);
   const limWood = material("limWood");
-  const beamHeight = 0.16;
-  const beamDepth = 0.12;
+  const allBeams = [...spec.beams, ...spec.interiorBeams];
 
   return (
     <group name="beams">
-      {spec.beams.map((beam, index) => {
+      {allBeams.map((beam, index) => {
         const alongX = Math.abs(beam.to[0] - beam.from[0]) > Math.abs(beam.to[2] - beam.from[2]);
         const length = alongX
           ? Math.abs(beam.to[0] - beam.from[0])
@@ -243,8 +263,8 @@ export function Beams(): JSX.Element {
             castShadow
             size={
               alongX
-                ? [length, beamHeight, beamDepth]
-                : [beamDepth, beamHeight, length]
+                ? [length, BEAM_HEIGHT, BEAM_DEPTH]
+                : [BEAM_DEPTH, BEAM_HEIGHT, length]
             }
           />
         );
@@ -314,6 +334,27 @@ export type BalusterPlacement = {
   side: number;
 };
 
+export type RailingSpec = {
+  half: number;
+  /** Height of the railing above the floor (metres). */
+  height: number;
+  /** Clear opening in the middle of the −z entrance side (metres). */
+  openingWidth: number;
+};
+
+/**
+ * Pure layout for the pavilion floor railing. The entrance opening matches
+ * the full stair width including its side walls, so the stair head fits the
+ * gap without cutting into the balusters.
+ */
+export function railingSpec(b: Building): RailingSpec {
+  return {
+    half: railingHalf(b),
+    height: p(b, "walls.railingHeight"),
+    openingWidth: p(b, "steps.width") + 2 * STEP_WALL_THICKNESS,
+  };
+}
+
 /**
  * Turned balusters around the railing, spaced along each side and skipping the
  * entrance gap in the middle of the −z side. Corner posts are included and
@@ -324,9 +365,8 @@ export function balusterLayout(
   half: number,
   baseY: number,
 ): BalusterPlacement[] {
-  const railHeight = 0.42;
+  const { height: railHeight, openingWidth: gap } = railingSpec(building);
   const spacing = 0.24;
-  const gap = 0.6;
   const sides: { from: [number, number]; to: [number, number] }[] = [
     { from: [-half, -half], to: [half, -half] },
     { from: [half, -half], to: [half, half] },
@@ -399,10 +439,10 @@ function buildBalusterGeometry(): THREE.LatheGeometry {
 }
 
 function Railing({ half, baseY }: { half: number; baseY: number }): JSX.Element {
+  const building = getBuilding();
   const limWood = material("limWood");
-  const railHeight = 0.42;
+  const { height: railHeight, openingWidth: gap } = railingSpec(building);
   const post = 0.07;
-  const gap = 0.6;
   const y = baseY + railHeight;
 
   const sides: { from: [number, number]; to: [number, number] }[] = [

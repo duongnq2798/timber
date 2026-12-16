@@ -89,8 +89,6 @@ export const PARTS: Record<PartId, PartInfo> = {
       "struts.rootDrop",
       "struts.radius",
       "struts.seatDepth",
-      "struts.bowOut",
-      "struts.bowRise",
     ],
     explodeOffset: [0, 1.8, 0],
   },
@@ -133,6 +131,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "Light wooden walls enclose the shrine, left open to light and air.",
     },
     paramKeys: ["pavilion.side", "pavilion.columns"],
+    extraParamKeys: ["walls.railingHeight"],
     explodeOffset: [0, 4.0, 0],
   },
   beams: {

@@ -67,7 +67,9 @@ describe("gateSpec", () => {
 
   it("sits at the stair foot on the walkway outside the pond bank", () => {
     expect(gate.stairStartZ).toBeCloseTo(steps.startZ, 12);
-    expect(gate.groundY).toBeCloseTo(d.waterY, 12);
+    expect(gate.groundY).toBeCloseTo(d.bankHeight, 12);
+    expect(gate.thresholdY).toBeCloseTo(gate.groundY, 12);
+    expect(Math.abs(gate.thresholdY - steps.startY)).toBeLessThanOrEqual(0.05);
     const copingOuterZ = -(d.pondHalf + POND_COPING_OVERHANG);
     // Posts stand just outside the coping outer edge, at the stair foot.
     expect(gate.postZ).toBeLessThan(copingOuterZ);
@@ -138,10 +140,10 @@ describe("gateSpec", () => {
     }
   });
 
-  it("keeps the gate below the floor and tops out level with the railing", () => {
+  it("keeps the gate below the floor with its threshold on the stair foot", () => {
     expect(gate.topY).toBeLessThan(d.floorTopY);
     expect(gate.topY).toBeGreaterThan(gate.groundY + gate.height);
-    // 1.6 m leaves match the pond railing top (bank + 0.6 m), as in the photo.
-    expect(gate.groundY + gate.height).toBeCloseTo(d.railingTop, 12);
+    expect(gate.groundY).toBeCloseTo(steps.startY, 12);
+    expect(gate.groundY).toBeGreaterThan(d.waterY);
   });
 });

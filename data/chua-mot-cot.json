@@ -131,6 +131,19 @@
       ],
       "status": "sourced"
     },
+    "walls.railingHeight": {
+      "value": 0.75,
+      "unit": "m",
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu: lan can con tiện quanh sàn phương đình cao khoảng 0,70–0,80 m, chọn 0,75 m; khe mở giữa cạnh −z bằng bề rộng cầu thang kể cả hai tường cánh (1,4 m + 2 × 0,16 m). Chưa đo đạc; sai số ±0,05 m.",
+        "en": "Structural reading of the reference photo: the turned balustrade around the pavilion floor stands about 0.70–0.80 m tall, set to 0.75 m; the −z entrance opening equals the stair width including both side walls (1.4 m + 2 × 0.16 m). No measurement recorded; uncertainty ±0.05 m."
+      }
+    },
     "struts.count": {
       "value": 8,
       "unit": "count",
@@ -176,32 +189,6 @@
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; chân cánh gỗ cắm sâu 1,5 cm vào đá. Chưa đo đạc; sai số ±0,01 m.",
         "en": "Structural reading of the reference photo; the foot is seated 1.5 cm into the stone. No measurement recorded; uncertainty ±0.01 m."
-      }
-    },
-    "struts.bowOut": {
-      "value": 0.35,
-      "unit": "m",
-      "sourceIds": [
-        "salles-1896-photo",
-        "bpl-pillar"
-      ],
-      "status": "estimated",
-      "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ cong ra tỉ lệ với chiều cao nhịp 0,8 m; chưa đo đạc; sai số ±0,1 m.",
-        "en": "Structural reading of the reference photo; outward bow proportional to the 0.8 m rise; no measurement recorded; uncertainty ±0.1 m."
-      }
-    },
-    "struts.bowRise": {
-      "value": 0.15,
-      "unit": "m",
-      "sourceIds": [
-        "salles-1896-photo",
-        "bpl-pillar"
-      ],
-      "status": "estimated",
-      "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ cong lên nhẹ; chưa đo đạc; sai số ±0,05 m.",
-        "en": "Structural reading of the reference photo; slight upward bow; no measurement recorded; uncertainty ±0.05 m."
       }
     },
     "floor.zoneHeight": {

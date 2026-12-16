@@ -37,7 +37,7 @@ export const STEP_WALL_HEIGHT = 0.15;
 /** Thin coping that caps each side wall. */
 export const STEP_COPING_HEIGHT = 0.06;
 export const STEP_COPING_OVERHANG = 0.03;
-/** Foundation block at the foot of the stair; the only mass below the bank. */
+/** Foundation block under the stair mass, sunk below the waterline. */
 export const STEP_FOOTING_DEPTH = 0.3;
 export const STEP_FOOTING_OVERHANG = 0.15;
 
@@ -70,10 +70,12 @@ export type StepsLayout = {
   startZ: number;
   endZ: number;
   bankHeight: number;
+  /** Foot datum of the stair: the bank top where the first step rises. */
+  startY: number;
+  /** Underside of the solid masonry mass; at or below the water surface. */
+  undersideY: number;
   /** Height of the nosing line at `z`; it passes through every step nosing. */
   nosingLineY: (z: number) => number;
-  /** Height of the sloped soffit at `z`, one riser below the nosing line. */
-  soffitY: (z: number) => number;
   /** Height of each side wall's top edge at `z`. */
   sideWallTopY: (z: number) => number;
   steps: StairStep[];
@@ -82,20 +84,22 @@ export type StepsLayout = {
 };
 
 /**
- * Pure layout for the stair. The stair mass is a sloped wedge: its top is the
- * run of treads and risers, its underside is the soffit line that springs from
- * the bank top and meets the floor edge. The side walls are parallelogram
- * bands between that soffit and a top edge parallel to the nosing line, so the
- * whole stair follows the slope instead of dropping to the water as a box.
+ * Pure layout for the stair. The stair is a solid masonry mass that stands
+ * from the water up: its top is the run of treads and risers, its underside
+ * is a flat base at the waterline, and the side walls are solid bands from
+ * that base up to a top edge parallel to the nosing line. Nothing hangs in
+ * the air under the stair.
  */
 export function stepsLayout(b: Building): StepsLayout {
   const { count, width, riser, tread, startZ } = stepsSpec(b);
+  const d = derived(b);
   const bankHeight = p(b, "pond.bankHeight");
-  const endZ = derived(b).stairEndZ;
+  const endZ = d.stairEndZ;
   const slope = riser / tread;
+  const startY = bankHeight;
+  const undersideY = d.waterY;
 
   const nosingLineY = (z: number) => bankHeight + riser + (z - startZ) * slope;
-  const soffitY = (z: number) => nosingLineY(z) - riser;
   const sideWallTopY = (z: number) => nosingLineY(z) + STEP_WALL_HEIGHT;
 
   const steps: StairStep[] = Array.from({ length: count }, (_, index) => {
@@ -113,9 +117,9 @@ export function stepsLayout(b: Building): StepsLayout {
     x: side * (width / 2 + STEP_WALL_THICKNESS / 2),
   }));
 
-  // Tuck the footing into the bank so nothing but this block dips below it.
+  // The foundation block sits under the stair foot, below the waterline.
   const footing: StairFooting = {
-    position: [0, bankHeight - STEP_FOOTING_DEPTH / 2, startZ - 0.15],
+    position: [0, undersideY - STEP_FOOTING_DEPTH / 2, startZ - 0.15],
     size: [
       width + 2 * STEP_WALL_THICKNESS + 2 * STEP_FOOTING_OVERHANG,
       STEP_FOOTING_DEPTH,
@@ -131,8 +135,9 @@ export function stepsLayout(b: Building): StepsLayout {
     startZ,
     endZ,
     bankHeight,
+    startY,
+    undersideY,
     nosingLineY,
-    soffitY,
     sideWallTopY,
     steps,
     sideWalls,
@@ -140,23 +145,23 @@ export function stepsLayout(b: Building): StepsLayout {
   };
 }
 
-/** The stepped top and sloped soffit of the stair, as a closed profile in z-y. */
+/** The stepped top and flat waterline base of the stair, in z-y. */
 function bodyProfile(layout: StepsLayout): [number, number][] {
-  const points: [number, number][] = [[layout.startZ, layout.bankHeight]];
+  const points: [number, number][] = [[layout.startZ, layout.undersideY]];
   for (const step of layout.steps) {
     points.push([step.zFront, step.treadY]);
     points.push([step.zBack, step.treadY]);
   }
-  // closePath() runs the soffit from the top back edge to the bottom front.
+  points.push([layout.endZ, layout.undersideY]);
   return points;
 }
 
-/** Parallelogram side wall profile in z-y: soffit along the bottom, coping top. */
+/** Solid side wall profile in z-y: waterline base, coping top. */
 function wallProfile(layout: StepsLayout): [number, number][] {
-  const { startZ, endZ } = layout;
+  const { startZ, endZ, undersideY } = layout;
   return [
-    [startZ, layout.soffitY(startZ)],
-    [endZ, layout.soffitY(endZ)],
+    [startZ, undersideY],
+    [endZ, undersideY],
     [endZ, layout.sideWallTopY(endZ)],
     [startZ, layout.sideWallTopY(startZ)],
   ];
@@ -215,7 +220,7 @@ export function Steps() {
 
   return (
     <group name="steps">
-      {/* Sloped stair mass: stepped top, straight soffit. */}
+      {/* Solid stair mass: stepped top, flat base at the waterline. */}
       <mesh
         geometry={body}
         material={brick}

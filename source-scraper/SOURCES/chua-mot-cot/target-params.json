@@ -1,0 +1,107 @@
+[
+  {
+    "key": "pillar.diameter",
+    "unit": "m",
+    "description": "Diameter of the central stone pillar (đường kính cột đá trung tâm)."
+  },
+  {
+    "key": "pillar.height",
+    "unit": "m",
+    "description": "Height of the stone pillar above ground/water, excluding the buried part (chiều cao cột đá)."
+  },
+  {
+    "key": "pillar.blocks",
+    "unit": "count",
+    "description": "Number of stone blocks stacked to form the pillar (số khối đá ghép thành cột)."
+  },
+  {
+    "key": "pavilion.side",
+    "unit": "m",
+    "description": "Side length of the square wooden pavilion plan Liên Hoa Đài (cạnh phương đình)."
+  },
+  {
+    "key": "pavilion.floorToEave",
+    "unit": "m",
+    "description": "Height from the pavilion floor to the eave fascia (sàn đến diềm mái)."
+  },
+  {
+    "key": "pavilion.columns",
+    "unit": "count",
+    "description": "Number of wooden columns in the pavilion (số cột gỗ)."
+  },
+  {
+    "key": "struts.count",
+    "unit": "count",
+    "description": "Number of wooden petals/struts radiating from the top of the pillar (số cánh gỗ/con sơn)."
+  },
+  {
+    "key": "struts.rootDrop",
+    "unit": "m",
+    "description": "Vertical drop/height of the strut root zone at the pillar top (chiều cao bộ cánh gỗ)."
+  },
+  {
+    "key": "floor.zoneHeight",
+    "unit": "m",
+    "description": "Height of the floor/beam zone between pillar top and pavilion floor (chiều cao vùng sàn)."
+  },
+  {
+    "key": "floor.side",
+    "unit": "m",
+    "description": "Side length of the wooden floor platform (cạnh sàn gỗ)."
+  },
+  {
+    "key": "roof.slopes",
+    "unit": "count",
+    "description": "Number of roof slopes/faces (số mái)."
+  },
+  {
+    "key": "roof.cornerCount",
+    "unit": "count",
+    "description": "Number of upturned roof corners/đầu đao (số góc mái)."
+  },
+  {
+    "key": "roof.eaveSide",
+    "unit": "m",
+    "description": "Width of the roof eave / eave-side dimension (chiều rộng mái hiên)."
+  },
+  {
+    "key": "roof.height",
+    "unit": "m",
+    "description": "Vertical height of the roof (chiều cao mái)."
+  },
+  {
+    "key": "roof.cornerLift",
+    "unit": "m",
+    "description": "Upward lift of the roof corner/đao (độ cong vút góc mái)."
+  },
+  {
+    "key": "roof.ridgeLength",
+    "unit": "m",
+    "description": "Length of the roof ridge (chiều dài bờ nóc)."
+  },
+  {
+    "key": "ridge.ornamentHeight",
+    "unit": "m",
+    "description": "Height of the ridge ornament (mặt nguyệt bốc lửa / lưỡng long chầu nguyệt)."
+  },
+  {
+    "key": "steps.count",
+    "unit": "count",
+    "description": "Number of steps leading up to the pavilion (số bậc thang)."
+  },
+  {
+    "key": "steps.width",
+    "unit": "m",
+    "description": "Width of the steps (chiều rộng bậc thang)."
+  },
+  {
+    "key": "pond.side",
+    "unit": "m",
+    "description": "Side length of the square Linh Chiểu pond (cạnh hồ vuông)."
+  },
+  {
+    "key": "pond.bankHeight",
+    "unit": "m",
+    "description": "Height of the pond bank/railing above water or ground (chiều cao bờ hồ)."
+  }
+]

@@ -49,3 +49,11 @@ next-env.d.ts
 # test artifacts
 /playwright-report/
 /test-results/
+
+# source-scraper local runtime & secrets
+source-scraper/.env
+source-scraper/.env.*
+!source-scraper/.env.example
+source-scraper/node_modules/
+source-scraper/work/
+source-scraper/out/

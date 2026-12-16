@@ -57,6 +57,46 @@
         "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
       }
     },
+    "struts.radius": {
+      "value": 0.06,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "struts.seatDepth": {
+      "value": 0.015,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "struts.bowOut": {
+      "value": 0.45,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "struts.bowRise": {
+      "value": 0.15,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
     "floor.zoneHeight": {
       "value": 0.7,
       "unit": "m",
@@ -75,6 +115,86 @@
       "note": {
         "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
         "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+      }
+    },
+    "floor.deckThickness": {
+      "value": 0.2,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "floor.beamWidth": {
+      "value": 0.16,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "floor.beamHeight": {
+      "value": 0.24,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "floor.gridOffset": {
+      "value": 0.45,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "floor.postSize": {
+      "value": 0.18,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "floor.postDrop": {
+      "value": 0.5,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "floor.ringBeamWidth": {
+      "value": 0.16,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
+      }
+    },
+    "floor.ringBeamHeight": {
+      "value": 0.2,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
+        "en": "Structural reading of the reference photo; no public measured drawing exists."
       }
     },
     "roof.slopes": {

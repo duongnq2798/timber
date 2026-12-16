@@ -110,16 +110,16 @@ describe("pillar moss object-space behaviour", () => {
     for (const { geometry } of meshes) {
       geometry.computeBoundingBox();
       const box = geometry.boundingBox!;
-      // Local geometry spans the pillar from its base (0) to its full height.
+      // Local geometry spans the pillar from its base (0) to its capital top.
       expect(box.min.y).toBeGreaterThanOrEqual(-1e-6);
-      expect(box.max.y).toBeLessThanOrEqual(spec.height + 1e-6);
+      expect(box.max.y).toBeLessThanOrEqual(spec.topY + 1e-6);
       union.union(box);
     }
     expect(union.min.y).toBeCloseTo(0, 5);
-    expect(union.max.y).toBeCloseTo(spec.height, 5);
+    expect(union.max.y).toBeCloseTo(spec.topY, 5);
 
     // Merge the pillar under an exploded outer group (the part group stays at
-    // the origin): merged local Y must still match pillar-local 0..height.
+    // the origin): merged local Y must still match pillar-local 0..topY.
     const outer = new THREE.Group();
     outer.position.set(0, 0.8, 0);
     const part = new THREE.Group();
@@ -136,14 +136,14 @@ describe("pillar moss object-space behaviour", () => {
     expect(merged).toBeDefined();
     merged!.geometry.computeBoundingBox();
     expect(merged!.geometry.boundingBox!.min.y).toBeCloseTo(0, 5);
-    expect(merged!.geometry.boundingBox!.max.y).toBeCloseTo(spec.height, 5);
+    expect(merged!.geometry.boundingBox!.max.y).toBeCloseTo(spec.topY, 5);
 
     // Moving the outer group afterwards (explodeT) leaves local Y untouched.
     outer.position.set(0, 1.4, 0);
     outer.updateMatrixWorld(true);
     merged!.geometry.computeBoundingBox();
     expect(merged!.geometry.boundingBox!.min.y).toBeCloseTo(0, 5);
-    expect(merged!.geometry.boundingBox!.max.y).toBeCloseTo(spec.height, 5);
+    expect(merged!.geometry.boundingBox!.max.y).toBeCloseTo(spec.topY, 5);
   });
 
   it("reads transformed (local) position in the stone shader, not modelMatrix", () => {

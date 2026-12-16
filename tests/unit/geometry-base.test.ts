@@ -9,7 +9,7 @@ import {
   pondSpec,
 } from "@/geometry/pond";
 import { pillarSpec } from "@/geometry/pillar";
-import { floorSpec } from "@/geometry/floor";
+import { floorFrameLayout, floorSpec } from "@/geometry/floor";
 import { strutsSpec } from "@/geometry/struts";
 import { STEP_WALL_HEIGHT, stepsLayout, stepsSpec } from "@/geometry/steps";
 
@@ -125,7 +125,7 @@ describe("stepsLayout", () => {
 });
 
 describe("pillarSpec", () => {
-  it("has a 0.6 m radius and 4 m height", () => {
+  it("has a 0.6 m radius and 4 m shaft height", () => {
     const spec = pillarSpec(building);
     expect(spec.radius).toBeCloseTo(0.6, 6);
     expect(spec.height).toBeCloseTo(4, 6);
@@ -140,6 +140,14 @@ describe("pillarSpec", () => {
       expect(spec.blocks[i].y0).toBeCloseTo(spec.blocks[i - 1].y1, 6);
     }
   });
+
+  it("adds a capital derived from the floor zone up to the frame underside", () => {
+    const spec = pillarSpec(building);
+    const floor = floorSpec(building);
+    expect(spec.capitalHeight).toBeCloseTo(0.26, 6);
+    expect(spec.topY).toBeCloseTo(spec.height + spec.capitalHeight, 6);
+    expect(spec.topY).toBeCloseTo(floor.undersideY, 6);
+  });
 });
 
 describe("floorSpec", () => {
@@ -148,36 +156,115 @@ describe("floorSpec", () => {
     expect(spec.topY).toBeCloseTo(4.7, 6);
     expect(spec.side).toBeCloseTo(3.6, 6);
   });
+
+  it("has a frame underside at 4.26 m and a hanging ring underside at 3.76 m", () => {
+    const spec = floorSpec(building);
+    expect(spec.undersideY).toBeCloseTo(4.26, 6);
+    expect(spec.ringUndersideY).toBeCloseTo(3.76, 6);
+  });
+
+  it("builds a # tie-beam grid, eight hanging posts and a ring", () => {
+    const layout = floorFrameLayout(building);
+    const spec = floorSpec(building);
+    // Four perimeter beams + four grid beams.
+    expect(layout.beams).toHaveLength(8);
+    const gridBeams = layout.beams.filter((beam) => {
+      const [x, , z] = beam.position;
+      const long = Math.max(beam.size[0], beam.size[2]);
+      return (
+        Math.abs(long - (spec.side - 2 * spec.beamWidth)) < 1e-6 &&
+        (Math.abs(Math.abs(x) - spec.gridOffset) < 1e-6 ||
+          Math.abs(Math.abs(z) - spec.gridOffset) < 1e-6)
+      );
+    });
+    expect(gridBeams).toHaveLength(4);
+    // Corners and mid-sides: eight posts at the outer edge.
+    expect(layout.posts).toHaveLength(8);
+    const postEdge = spec.side / 2 - spec.postSize / 2;
+    for (const post of layout.posts) {
+      const [x, y, z] = post.position;
+      expect(Math.max(Math.abs(x), Math.abs(z))).toBeCloseTo(postEdge, 6);
+      expect(y - post.size[1] / 2).toBeCloseTo(spec.ringUndersideY, 6);
+      expect(y + post.size[1] / 2).toBeCloseTo(spec.undersideY, 6);
+    }
+    expect(layout.ring).toHaveLength(8);
+    for (const beam of layout.ring) {
+      expect(beam.position[1] - beam.size[1] / 2).toBeCloseTo(
+        spec.ringUndersideY,
+        6,
+      );
+    }
+  });
+});
+
+describe("strut, pillar and floor contact", () => {
+  it("meets the pillar top and the floor-frame underside within 1 mm", () => {
+    const pillar = pillarSpec(building);
+    const floor = floorSpec(building);
+    expect(Math.abs(pillar.topY - floor.undersideY)).toBeLessThanOrEqual(0.001);
+  });
+
+  it("seats every strut root within 2 cm of the pillar surface", () => {
+    const pillar = pillarSpec(building);
+    const { roots } = strutsSpec(building);
+    expect(roots).toHaveLength(8);
+    for (const [x, y, z] of roots) {
+      const surfaceDistance = Math.abs(Math.hypot(x, z) - pillar.radius);
+      expect(surfaceDistance).toBeLessThanOrEqual(0.02);
+      // Seated slightly into the stone, below the capital.
+      expect(Math.hypot(x, z)).toBeLessThanOrEqual(pillar.radius + 1e-9);
+      expect(y).toBeLessThan(pillar.height);
+    }
+  });
+
+  it("ends every strut tip within 2 cm of the floor-frame underside", () => {
+    const floor = floorSpec(building);
+    const { tips } = strutsSpec(building);
+    const postEdge = floor.side / 2 - floor.postSize / 2;
+    expect(tips).toHaveLength(8);
+    for (const [x, y, z] of tips) {
+      // The outer hanging frame's underside is the lowest floor-frame face
+      // the strut meets.
+      expect(Math.abs(y - floor.ringUndersideY)).toBeLessThanOrEqual(0.02);
+      expect(y).toBeLessThanOrEqual(floor.undersideY);
+      // The tip is inside the footprint of a hanging post.
+      const onPost =
+        Math.abs(Math.abs(x) - postEdge) < 1e-6 ||
+        Math.abs(Math.abs(z) - postEdge) < 1e-6;
+      expect(onPost).toBe(true);
+      expect(Math.max(Math.abs(x), Math.abs(z))).toBeCloseTo(postEdge, 6);
+    }
+  });
 });
 
 describe("strutsSpec", () => {
-  it("has eight roots on the pillar surface at y = 3.1", () => {
-    const { roots } = strutsSpec(building);
+  it("has eight roots seated in the pillar side at y = 3.1", () => {
+    const { roots, seatDepth } = strutsSpec(building);
+    const pillar = pillarSpec(building);
     expect(roots).toHaveLength(8);
     for (const root of roots) {
-      expect(Math.hypot(root[0], root[2])).toBeCloseTo(0.6, 6);
+      expect(Math.hypot(root[0], root[2])).toBeCloseTo(
+        pillar.radius - seatDepth,
+        6,
+      );
       expect(root[1]).toBeCloseTo(3.1, 6);
     }
   });
 
-  it("has eight tips under the floor on the 3 m column grid", () => {
+  it("has eight tips at the outer frame corners and mid-sides", () => {
     const { tips } = strutsSpec(building);
     const floor = floorSpec(building);
-    const tipY = floor.topY - floor.thickness;
+    const edge = floor.side / 2 - floor.postSize / 2;
     expect(tips).toHaveLength(8);
-    for (const tip of tips) {
-      expect(tip[1]).toBeCloseTo(tipY, 6);
-    }
 
-    const half = 1.5;
     const corners = tips.filter(
       ([x, , z]) =>
-        Math.abs(Math.abs(x) - half) < 1e-6 && Math.abs(Math.abs(z) - half) < 1e-6,
+        Math.abs(Math.abs(x) - edge) < 1e-6 && Math.abs(Math.abs(z) - edge) < 1e-6,
     );
     const midSides = tips.filter(
       ([x, , z]) =>
-        (Math.abs(x) < 1e-6 && Math.abs(Math.abs(z) - half) < 1e-6) ||
-        (Math.abs(z) < 1e-6 && Math.abs(Math.abs(x) - half) < 1e-6),
+        (Math.abs(x) < 1e-6 && Math.abs(Math.abs(z) - edge) < 1e-6) ||
+        (Math.abs(z) < 1e-6 && Math.abs(Math.abs(x) - edge) < 1e-6),
     );
     expect(corners).toHaveLength(4);
     expect(midSides).toHaveLength(4);

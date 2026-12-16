@@ -34,8 +34,13 @@ describe("provenance derivation", () => {
 
   it("is derived from parameter statuses, not a hard-coded part list", () => {
     const building = structuredClone(getBuilding());
-    // Flip one parameter of a partial part to sourced: struts becomes sourced.
-    building.params["struts.rootDrop"].status = "sourced";
+    // Flip every estimated parameter of a partial part to sourced: struts
+    // becomes sourced.
+    for (const key of PARTS.struts.paramKeys) {
+      if (building.params[key].status === "estimated") {
+        building.params[key].status = "sourced";
+      }
+    }
     expect(partProvenance("struts", building)).toBe("sourced");
 
     // Flip every pillar parameter to estimated: pillar becomes estimated.

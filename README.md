@@ -97,7 +97,7 @@ The capture script accepts two optional overrides: `SHOT_BASE_URL` and
 | `npm run typecheck`  | `tsc --noEmit`.                                                            |
 | `npm test`           | Vitest unit tests (node + jsdom projects).                                 |
 | `npm run test:e2e`   | Playwright end-to-end smoke and accessibility tests.                       |
-| `npm run shot`       | Run `scripts/capture.mjs`: reuse or start a dev server, render the five `?shot=` poses at 1280×800, and save them into `docs/shots/mvp-0.2/`. It reads `WEBGL_debug_renderer_info` and refuses to save on SwiftShader/llvmpipe unless `--allow-software` is passed (then files get a `-software` suffix). |
+| `npm run shot`       | Run `scripts/capture.mjs`: reuse or start a dev server, render the five `?shot=` poses at 1280×800, and save them into `docs/shots/mvp-0.2/`. It reads `WEBGL_debug_renderer_info` and refuses to save on SwiftShader/llvmpipe or when the renderer cannot be identified, unless `--allow-software` is passed (then files get a `-software` suffix). |
 
 ### Re-baking textures
 
@@ -174,7 +174,8 @@ flowchart LR
   each at most 1024 px. Three material families derive from CC0 sources (Poly
   Haven `rough_wood` for lim wood and the soffit, Poly Haven
   `worn_mossy_plasterwall` for lime plaster, ambientCG `Rock032` for the stone
-  pillar); the rest are original procedural maps baked to WebP at build time.
+  pillar); the rest are original procedural maps pre-baked to WebP by
+  `scripts/bake-textures.mjs`.
   `src/geometry/textures.ts` loads them asynchronously through
   `THREE.TextureLoader` with caching, sRGB for albedo and linear for normal,
   roughness, AO and mask maps.

@@ -31,8 +31,8 @@ from those statuses rather than hard-coded.
 - **Track:** Indie.
 - **Weights:** Open + closed. Fireworks Nexus `auto` routes between open-weight
   models (for example Kimi, GLM and DeepSeek on Fireworks) and closed-weight
-  models (Claude). The exact mix of models used is shown in the Nexus dashboard
-  screenshot attached to the submission.
+  models (Claude). Model mix evidence: TBD (owner attaches the Nexus dashboard
+  screenshot).
 
 ## Coding agent and model
 

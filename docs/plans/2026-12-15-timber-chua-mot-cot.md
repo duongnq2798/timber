@@ -540,7 +540,8 @@ export function fallbackAnswer(question: string, lang: Lang): { text: string; fa
 **Files:**
 - Create: `tests/e2e/smoke.spec.ts`, `tests/unit/bundle-secrets.test.ts`
 - Modify: `README.md`
-- Create: `docs/screenshots/` (generated)
+- Create: `docs/screenshots/` (generated) — note: removed in MVP 0.2; the
+  captures now live in `docs/shots/mvp-0.2/`.
 
 **Interfaces:**
 - Consumes: the whole app. The selectors are accessible names: the buttons named by `explode.open`, the slider role, and the guide input label.
@@ -554,7 +555,7 @@ export function fallbackAnswer(question: string, lang: Lang): { text: string; fa
     5. Switch to EN mid-view: the caption, panel and buttons switch language and the era stays the same.
     6. Ask the guide "Chùa được xây năm nào?": a fallback answer appears with `x-guide-source: fallback`.
     7. axe: no serious or critical violations.
-    8. Screenshots at 1440×900, 1024×768 and 390×844 are saved to `docs/screenshots/`.
+    8. Screenshots at 1440×900, 1024×768 and 390×844 are saved to `docs/screenshots/`. (Removed in MVP 0.2; current captures are in `docs/shots/mvp-0.2/`.)
   - `bundle-secrets.test.ts`: after `npm run build` with `NEXUS_API_KEY=test-secret-123`, no file under `.next/static` contains `test-secret-123` or `NEXUS_API_KEY`. Skip with a message if `.next` is missing.
 - [ ] **Step 2:** Run `npm run build && npm run test:e2e && npm test`. Fix what fails in the owning module (not in the tests).
 - [ ] **Step 3: Performance check.**

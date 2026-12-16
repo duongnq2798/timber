@@ -1,6 +1,6 @@
 # Curated facts — Chùa Một Cột (Diên Hựu tự)
 
-Each line is one fact. The guide may answer only from these facts. Format:
+Each line is one fact. Format:
 
 `- [Fxx] <Vietnamese> || <English> (sources: id1, id2)`
 

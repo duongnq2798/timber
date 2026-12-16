@@ -71,6 +71,41 @@ export function alignBoxUV<T extends THREE.BufferGeometry>(
   return geometry;
 }
 
+
+/**
+ * Physical metre scaling for non-wood boxes (stone, plaster, brick, glazed
+ * panels): keep V vertical on every side face so vertical rain streaks in the
+ * plaster map run down the walls, and U along the wall's length. Top and
+ * bottom faces map X/Z.
+ */
+export function alignBoxFacesUV<T extends THREE.BufferGeometry>(
+  geometry: T,
+  tile: number = UV_TILE_METRES,
+): T {
+  const pos = geometry.attributes.position;
+  const nor = geometry.attributes.normal;
+  const uv = geometry.attributes.uv as THREE.BufferAttribute | undefined;
+  if (pos === undefined || nor === undefined || uv === undefined) {
+    return geometry;
+  }
+  for (let k = 0; k < pos.count; k += 1) {
+    const nx = Math.abs(nor.getX(k));
+    const ny = Math.abs(nor.getY(k));
+    const nz = Math.abs(nor.getZ(k));
+    const normalAxis: Axis = nx >= ny && nx >= nz ? 0 : ny >= nz ? 1 : 2;
+    const p = [pos.getX(k), pos.getY(k), pos.getZ(k)];
+    if (normalAxis === 1) {
+      uv.setXY(k, p[0] / tile, p[2] / tile);
+    } else if (normalAxis === 0) {
+      uv.setXY(k, p[2] / tile, p[1] / tile);
+    } else {
+      uv.setXY(k, p[0] / tile, p[1] / tile);
+    }
+  }
+  uv.needsUpdate = true;
+  return geometry;
+}
+
 /**
  * TubeGeometry writes U along the tube length and V around the circumference.
  * Swap them so V runs along the member, then scale both to metres.

@@ -54,7 +54,7 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     roughness: 1,
     metalness: 0,
     normalScale: 0.55,
-    aoMapIntensity: 0.55,
+    aoMapIntensity: 0.35,
     clearcoat: 0,
   },
   redLacquer: {
@@ -81,7 +81,7 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     emissiveIntensity: 0,
   },
   soffit: {
-    color: "#A99B8C",
+    color: "#C0AD9C",
     albedoTarget: "#6A5949",
     roughnessRange: [0.72, 0.88],
     roughness: 1,
@@ -91,8 +91,8 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     clearcoat: 0,
   },
   terracotta: {
-    color: "#9A6248",
-    albedoTarget: "#86553F",
+    color: "#8A7468",
+    albedoTarget: "#7B7069",
     roughnessRange: [0.8, 0.94],
     roughness: 1,
     metalness: 0,

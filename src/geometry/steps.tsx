@@ -240,6 +240,7 @@ export function Steps() {
             position={[x, copingY, copingZ]}
             rotation={[-slopeAngle, 0, 0]}
             material={plaster}
+            mode="face"
             castShadow
             receiveShadow
             size={[copingWidth, STEP_COPING_HEIGHT, slopeLength]}
@@ -250,6 +251,7 @@ export function Steps() {
       <AlignedBox
         position={layout.footing.position}
         material={plaster}
+        mode="face"
         receiveShadow
         size={layout.footing.size}
       />
@@ -260,6 +262,7 @@ export function Steps() {
           key={`nosing-${step.index}`}
           position={[0, step.treadY - 0.02, step.zFront + 0.05]}
           material={stone}
+          mode="face"
           receiveShadow
           size={[layout.width + 0.06, 0.05, 0.14]}
         />

@@ -221,6 +221,7 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={plaster}
+          mode="face"
           castShadow
           receiveShadow
           size={size}
@@ -232,6 +233,7 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={copingMaterial}
+          mode="face"
           castShadow
           receiveShadow
           size={size}
@@ -243,6 +245,7 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={plaster}
+          mode="face"
           castShadow
           receiveShadow
           size={size}
@@ -254,6 +257,7 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={plaster}
+          mode="face"
           castShadow
           receiveShadow
           size={size}
@@ -265,6 +269,7 @@ export function Pond() {
           key={position.join(",")}
           position={position}
           material={glazed}
+          mode="face"
           castShadow
           receiveShadow
           size={size}

@@ -9,11 +9,12 @@ describe("material spec", () => {
       roughnessRange: [0.68, 0.88],
       metalness: 0,
       normalScale: 0.55,
-      aoMapIntensity: 0.55,
+      aoMapIntensity: 0.35,
       clearcoat: 0,
     });
     expect(MATERIAL_SPECS.terracotta).toMatchObject({
-      color: "#9A6248",
+      color: "#8A7468",
+      albedoTarget: "#7B7069",
       roughnessRange: [0.8, 0.94],
       normalScale: 0.6,
       aoMapIntensity: 0.5,
@@ -37,7 +38,8 @@ describe("material spec", () => {
       roughnessRange: [0.42, 0.55],
     });
     expect(MATERIAL_SPECS.soffit).toMatchObject({
-      color: "#A99B8C",
+      color: "#C0AD9C",
+      albedoTarget: "#6A5949",
       roughnessRange: [0.72, 0.88],
     });
     expect(MATERIAL_SPECS.redLacquer).toMatchObject({

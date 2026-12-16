@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import {
   UV_TILE_METRES,
+  alignBoxFacesUV,
   alignBoxUV,
   alignBracketUV,
   alignLatheUV,
@@ -70,6 +71,23 @@ describe("alignBoxUV", () => {
     const geometry = alignBoxUV(new THREE.BoxGeometry(2, 2.005, 0.1));
     for (const vertex of uvOf(geometry)) {
       expect(vertex.v).toBeCloseTo(vertex.p[0] / UV_TILE_METRES, 6);
+    }
+  });
+});
+
+describe("alignBoxFacesUV", () => {
+  it("keeps V vertical on wall faces and scales to metres", () => {
+    const geometry = alignBoxFacesUV(new THREE.BoxGeometry(16, 1, 0.5));
+    const sideFaces = uvOf(geometry).filter((vertex) => Math.abs(vertex.n[2]) > 0.9);
+    expect(sideFaces.length).toBeGreaterThan(0);
+    for (const vertex of sideFaces) {
+      expect(vertex.v).toBeCloseTo(vertex.p[1] / UV_TILE_METRES, 6);
+      expect(vertex.u).toBeCloseTo(vertex.p[0] / UV_TILE_METRES, 6);
+    }
+    const endFaces = uvOf(geometry).filter((vertex) => Math.abs(vertex.n[0]) > 0.9);
+    for (const vertex of endFaces) {
+      expect(vertex.v).toBeCloseTo(vertex.p[1] / UV_TILE_METRES, 6);
+      expect(vertex.u).toBeCloseTo(vertex.p[2] / UV_TILE_METRES, 6);
     }
   });
 });

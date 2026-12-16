@@ -3,7 +3,7 @@
 import { useEffect, useMemo, type JSX } from "react";
 import * as THREE from "three";
 import type { ThreeElements } from "@react-three/fiber";
-import { alignBoxUV, type UVAxis } from "./uv";
+import { alignBoxFacesUV, alignBoxUV, type UVAxis } from "./uv";
 
 type AlignedBoxProps = Omit<
   ThreeElements["mesh"],
@@ -12,6 +12,11 @@ type AlignedBoxProps = Omit<
   size: [number, number, number];
   /** Force the grain's long axis (the square floor deck forces X). */
   forceLongAxis?: UVAxis;
+  /**
+   * "grain" (default) runs V along the member's long axis for lim wood;
+   * "face" keeps V vertical on side walls for stone/plaster/brick maps.
+   */
+  mode?: "grain" | "face";
 };
 
 /**
@@ -23,18 +28,16 @@ type AlignedBoxProps = Omit<
 export function AlignedBox({
   size,
   forceLongAxis,
+  mode = "grain",
   ...rest
 }: AlignedBoxProps): JSX.Element {
   const [width, height, depth] = size;
-  const geometry = useMemo(
-    () =>
-      alignBoxUV(
-        new THREE.BoxGeometry(width, height, depth),
-        undefined,
-        forceLongAxis,
-      ),
-    [width, height, depth, forceLongAxis],
-  );
+  const geometry = useMemo(() => {
+    const box = new THREE.BoxGeometry(width, height, depth);
+    return mode === "face"
+      ? alignBoxFacesUV(box)
+      : alignBoxUV(box, undefined, forceLongAxis);
+  }, [width, height, depth, forceLongAxis, mode]);
 
   useEffect(() => {
     return () => {

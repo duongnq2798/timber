@@ -30,29 +30,31 @@ type MaterialSpec = {
 };
 
 /**
- * Base colours retuned to the "Đêm rằm" colour script: warm red lacquer and
- * gold against a deep indigo night. The texture maps are neutral or
- * brightness-only where possible so these hues stay in charge.
+ * Base colours for the daylight Light Studio stage: natural lim timber,
+ * terracotta, weathered lime and restrained lacquer/gold against the dó-paper
+ * backdrop. The texture maps are neutral or brightness-only where possible so
+ * these hues stay in charge. V8c tunes the palette from material-spec.json.
  */
 const SPECS: Record<MaterialId, MaterialSpec> = {
-  // Dressed limestone for the pillar, stair and copings; the palette token is
-  // owned by V5a's SCENE block so both tasks stay in step.
+  // Dressed limestone for the pillar, stair and copings; colour comes from
+  // the shared SCENE block.
   stone: { color: SCENE.stone, roughness: 0.9 },
-  // Aged timber: dark enough to sit under the lanterns without going black.
+  // Aged lim timber: dark weathered brown that reads naturally under the
+  // daylight sun without going black.
   limWood: { color: "#5C3A26", roughness: 0.74 },
   // Rich, saturated lacquer: the warm note the cool jade and greens sit against.
   redLacquer: { color: SCENE.lacquerRed, roughness: 0.4 },
   // Gilded accents: beam trim and the ridge ornament.
   gold: { color: SCENE.gold, roughness: 0.32, metalness: 0.8 },
   // Warm timber underside of the roof. Double-sided so the eave soffit reads
-  // from below and catches the interior glow.
+  // from below under the soft daylight fill.
   soffit: { color: "#6E4A2C", roughness: 0.82 },
-  // Old fired-clay tiles; must read warm under lantern light.
+  // Old fired-clay tiles; must read warm terracotta under the daylight sun.
   terracotta: { color: SCENE.roofTile, roughness: 0.78 },
   glazedGreenBrick: { color: "#2E5446", roughness: 0.55 },
   brick: { color: "#4A2A20", roughness: 0.88 },
-  // Weathered stone-grey brick for the pond bank: still reads against the
-  // dark water instead of glowing.
+  // Weathered stone-grey brick for the pond bank: reads against the
+  // moss-green daytime water.
   plasteredBrick: { color: "#6B6154", roughness: 0.95 },
 };
 

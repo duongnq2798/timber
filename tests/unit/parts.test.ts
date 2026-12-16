@@ -46,9 +46,8 @@ describe("building parts", () => {
     expect(new Set(EXPLODE_ORDER).size).toBe(ALL_PART_IDS.length);
   });
 
-  it("keeps the pond as the base and lifts the steps too", () => {
-    expect(PARTS.pond.explodeOffset).toEqual([0, 0, 0]);
-    expect(PARTS.steps.explodeOffset[1]).toBeGreaterThan(0);
+  it("separates all twelve parts vertically: pond sinks, the rest lift", () => {
+    expect(PARTS.pond.explodeOffset[1]).toBeLessThan(0);
     for (const id of ALL_PART_IDS) {
       if (id === "pond") continue;
       expect(PARTS[id].explodeOffset[1], id).toBeGreaterThan(0);

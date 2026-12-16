@@ -179,7 +179,7 @@ export function Lotus(): JSX.Element {
       }),
     [],
   );
-  // Dim pink lotus, almost a silhouette; the bright flowers are the hoa đăng.
+  // Muted pink lotus in daylight, reading against the dark green leaves.
   const flowerMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({

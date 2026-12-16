@@ -117,8 +117,8 @@ function makeTexture(
  * base colour (#6B4428), so the grain reads without washing the timber out.
  */
 export function woodGrain(seed: number): THREE.DataTexture {
-  // Under the lantern key a strong figure turns turned balusters into
-  // corkscrews; keep the grain legible but low-contrast.
+  // Under the daylight directional key a strong figure turns turned balusters
+  // into corkscrews; keep the grain legible but low-contrast.
   return grainTexture(seed, 46, 244, 38);
 }
 
@@ -254,9 +254,9 @@ export function stoneMasonry(seed: number): THREE.DataTexture {
       const index = y * size + x;
       const xWithin = (x + rowOffset) % joint;
       const isJoint = yWithin < 3 || xWithin < 2;
-      // Dark and slightly cool: under the warm lantern key a warm-tinted or
-      // bright map turns the stair into a saturated yellow band. The blue bias
-      // pulls the lit stone back toward the neutral grey of the palette.
+      // Dark and slightly cool so the stair stays neutral grey under the warm
+      // daylight key instead of turning into a saturated yellow band. The blue
+      // bias pulls the lit stone back toward the neutral grey of the palette.
       let value = 182 + (mottle[index] - 0.5) * 40 + (grain[index] - 0.5) * 12;
       if (isJoint) {
         value -= 44;

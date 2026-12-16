@@ -6,19 +6,7 @@ import {
   dauDaoSpec,
   roofSpec,
 } from "./roofCurve";
-
-/**
- * Overhang of the pond coping past the bank face. Mirrors
- * `POND_COPING_OVERHANG` in `pond.tsx`; kept here as a plain number so this
- * module stays free of client components and can run in a node test.
- */
-const POND_COPING_OVERHANG = 0.06;
-
-/**
- * Height of the pond railing above the bank. Mirrors `POND_RAILING_HEIGHT` in
- * `pond.tsx`, for the same reason.
- */
-const POND_RAILING_HEIGHT = 0.6;
+import { POND_COPING_OVERHANG, POND_RAILING_HEIGHT } from "./dimensions";
 
 /**
  * The top of each part in its assembled (un-exploded) position, derived from
@@ -62,14 +50,16 @@ export function buildingBounds(exploded: boolean): THREE.Box3 {
 
   const tops = partBaseTops();
   let top = roof.ridgeY + roof.ornamentHeight;
+  let bottom = 0;
   if (exploded) {
     for (const id of Object.keys(tops) as PartId[]) {
       top = Math.max(top, tops[id] + PARTS[id].explodeOffset[1]);
+      bottom = Math.min(bottom, PARTS[id].explodeOffset[1]);
     }
   }
 
   return new THREE.Box3(
-    new THREE.Vector3(-half, 0, -half),
+    new THREE.Vector3(-half, bottom, -half),
     new THREE.Vector3(half, top, half),
   );
 }

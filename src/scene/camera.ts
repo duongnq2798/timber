@@ -3,6 +3,11 @@ import { getBuilding, p } from "@/lib/data/load";
 import { PARTS, type PartId } from "@/geometry/parts";
 import { buildingBounds, partBaseTops } from "@/geometry/extents";
 import { roofSpec } from "@/geometry/roofCurve";
+import {
+  POND_COPING_OVERHANG,
+  POND_RAILING_HEIGHT,
+  STEP_WALL_THICKNESS,
+} from "@/geometry/dimensions";
 
 export type Vec3 = [number, number, number];
 
@@ -17,6 +22,9 @@ export const HERO_ELEVATION_DEG = 18;
 
 /** Desktop hero target: pagoda height (pillar base to ornament) / viewport height. */
 export const HERO_PAGODA_HEIGHT_FRACTION = 0.4;
+
+/** How far inside the pond edge the stair-foot framing sample sits (metres). */
+export const STAIR_FOOT_LEAD_IN = 0.5;
 
 /** Explicit eye rise for callers that want a fixed vertical offset. */
 export const HERO_EYE_RISE = 6;
@@ -87,23 +95,25 @@ export function boxCorners(box: THREE.Box3): THREE.Vector3[] {
  */
 export function subjectPoints(exploded: boolean): THREE.Vector3[] {
   const building = getBuilding();
-  const pondHalf = p(building, "pond.side") / 2 + 0.06;
-  const bankTop = p(building, "pond.bankHeight") + 0.6;
+  const pondHalf = p(building, "pond.side") / 2 + POND_COPING_OVERHANG;
+  const bankTop = p(building, "pond.bankHeight") + POND_RAILING_HEIGHT;
   const floorTop =
     p(building, "pillar.height") + p(building, "floor.zoneHeight");
-  const halfStairs = p(building, "steps.width") / 2 + 0.16;
+  const halfStairs = p(building, "steps.width") / 2 + STEP_WALL_THICKNESS;
+  const pondY = exploded ? PARTS.pond.explodeOffset[1] : 0;
+  const stepsY = exploded ? PARTS.steps.explodeOffset[1] : 0;
   const points: THREE.Vector3[] = [];
 
   for (const x of [-pondHalf, pondHalf]) {
     for (const z of [-pondHalf, pondHalf]) {
       for (const y of [0, bankTop]) {
-        points.push(new THREE.Vector3(x, y, z));
+        points.push(new THREE.Vector3(x, y + pondY, z));
       }
     }
   }
   for (const x of [-halfStairs, halfStairs]) {
     for (const z of [-pondHalf, -p(building, "floor.side") / 2]) {
-      points.push(new THREE.Vector3(x, floorTop, z));
+      points.push(new THREE.Vector3(x, floorTop + stepsY, z));
     }
   }
   points.push(...boxCorners(pavilionBounds(exploded)));
@@ -117,16 +127,22 @@ export function subjectPoints(exploded: boolean): THREE.Vector3[] {
  */
 export function heroPoints(): THREE.Vector3[] {
   const building = getBuilding();
-  const pondHalf = p(building, "pond.side") / 2 + 0.06;
-  const bankTop = p(building, "pond.bankHeight") + 0.6;
+  const pondHalf = p(building, "pond.side") / 2 + POND_COPING_OVERHANG;
+  const bankTop = p(building, "pond.bankHeight") + POND_RAILING_HEIGHT;
   const floorTop =
     p(building, "pillar.height") + p(building, "floor.zoneHeight");
-  const halfStairs = p(building, "steps.width") / 2 + 0.16;
+  const halfStairs = p(building, "steps.width") / 2 + STEP_WALL_THICKNESS;
   const points: THREE.Vector3[] = [...boxCorners(pavilionBounds(false))];
 
   for (const x of [-halfStairs, halfStairs]) {
     // Stairs foot on the pond bank, and top at the floor edge.
-    points.push(new THREE.Vector3(x, p(building, "pond.bankHeight"), -pondHalf + 0.5));
+    points.push(
+      new THREE.Vector3(
+        x,
+        p(building, "pond.bankHeight"),
+        -pondHalf + STAIR_FOOT_LEAD_IN,
+      ),
+    );
     points.push(new THREE.Vector3(x, floorTop, -p(building, "floor.side") / 2));
   }
   // Near pond corner (toward the camera at +x, -z), waterline and railing top.

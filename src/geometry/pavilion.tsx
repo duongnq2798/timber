@@ -221,7 +221,7 @@ export function Beams(): JSX.Element {
                 args={alongX ? [length, beamHeight, beamDepth] : [beamDepth, beamHeight, length]}
               />
             </mesh>
-            {/* A thin gold line runs along every beam, catching the lanterns. */}
+            {/* A thin gold line runs along every beam, catching the daylight on its edges. */}
             <mesh position={trim} material={gold}>
               <boxGeometry
                 args={alongX ? [length, 0.018, 0.012] : [0.012, 0.018, length]}

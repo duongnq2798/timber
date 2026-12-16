@@ -6,15 +6,18 @@ import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "./materials";
+import {
+  POND_COPING_OVERHANG,
+  POND_RAILING_HEIGHT,
+  STEP_WALL_THICKNESS,
+} from "./dimensions";
+
+export { POND_COPING_OVERHANG, POND_RAILING_HEIGHT, STEP_WALL_THICKNESS };
 
 /** Thickness of the brick bank that rings the pond (shared with the stair run). */
 export const POND_BANK_THICKNESS = 0.5;
 
-/** Thickness of each stair side wall; the pond railing gap is sized to match. */
-export const STEP_WALL_THICKNESS = 0.16;
-
 /** Slim green-glazed railing: 0.6 m tall, 0.2 m thick, on a balustrade rhythm. */
-export const POND_RAILING_HEIGHT = 0.6;
 export const POND_RAILING_THICKNESS = 0.2;
 /** Height of the thin top rail that caps the balustrade. */
 export const POND_RAIL_CAP_HEIGHT = 0.12;
@@ -23,7 +26,6 @@ export const POND_POST_SIZE = 0.2;
 export const POND_POST_SPACING = 1.1;
 /** Light stone coping that caps each bank wall. */
 export const POND_COPING_HEIGHT = 0.08;
-export const POND_COPING_OVERHANG = 0.06;
 
 export type PondSpec = {
   side: number;

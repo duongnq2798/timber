@@ -31,8 +31,9 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "A square pond ringed by a green-glazed brick railing, the stone pillar rising at its centre.",
     },
     paramKeys: ["pond.side", "pond.bankHeight"],
-    // The pond stays as the base at offset 0; every other part lifts.
-    explodeOffset: [0, 0, 0],
+    // The pond sinks slightly while the other eleven parts lift, so all
+    // twelve parts separate vertically in "Tách kết cấu".
+    explodeOffset: [0, -0.4, 0],
   },
   steps: {
     id: "steps",
@@ -146,8 +147,8 @@ export const PARTS: Record<PartId, PartInfo> = {
   },
 };
 
-// Bottom to top, covering all twelve parts. The pond is the base at offset 0;
-// the other eleven parts lift vertically by their offset.
+// Bottom to top, covering all twelve parts. The pond sinks slightly below the
+// waterline while the other eleven parts lift vertically by their offset.
 export const EXPLODE_ORDER: PartId[] = [
   "pond",
   "steps",

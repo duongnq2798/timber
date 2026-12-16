@@ -71,17 +71,43 @@ export function CameraRig({
     [camera],
   );
 
-  // Reframe only on mount, resize, entering/leaving explode, a new shot, or R —
-  // never on overview <-> build (which only changes UI chrome, not the camera).
-  const appliedKey = useRef<string | null>(null);
+  // Reframe on mount, resize, entering/leaving explode, a new shot, a layout
+  // change that moves the header/mode bar (insets change), or R — but never on
+  // overview <-> build, where the action bar changes the footer without the
+  // user asking for a new camera pose.
+  const applied = useRef<{
+    trigger: string;
+    insets: string;
+    mode: string;
+  } | null>(null);
   useEffect(() => {
-    const key = `${isExplode}|${size.width}|${size.height}|${shot ?? ""}`;
-    if (appliedKey.current === key) {
+    const trigger = `${isExplode}|${size.width}|${size.height}|${shot ?? ""}`;
+    const insetsKey = `${topInsetPx}|${bottomInsetPx}`;
+    const previous = applied.current;
+    const chromeModeChange =
+      previous !== null &&
+      previous.mode !== mode &&
+      !isExplode &&
+      previous.trigger === trigger;
+    applied.current = { trigger, insets: insetsKey, mode };
+    if (previous === null || previous.trigger !== trigger) {
+      applyFraming(framing);
       return;
     }
-    appliedKey.current = key;
-    applyFraming(framing);
-  }, [applyFraming, framing, isExplode, size.width, size.height, shot]);
+    if (previous.insets !== insetsKey && !chromeModeChange) {
+      applyFraming(framing);
+    }
+  }, [
+    applyFraming,
+    framing,
+    isExplode,
+    mode,
+    size.width,
+    size.height,
+    shot,
+    topInsetPx,
+    bottomInsetPx,
+  ]);
 
   // `R` resets the camera to the current framing (e.g. after the user orbits).
   useEffect(() => {

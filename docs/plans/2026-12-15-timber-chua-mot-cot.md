@@ -21,7 +21,7 @@
 - Respect `prefers-reduced-motion`: animations jump to their end state.
 - Theme "Đồng lúa" (spec §10b): UI and scene surroundings use only these tokens — haze #F3F1E4, straw #EADBB8, riceRipe #CFC75A, riceYoung #86B43C, bank #3E6E2B, earth #C4865C, earthDeep #9A5F40, plum #6A2D5C, ink #26281C. Building materials keep their own colours. Default lighting is hazy daylight (`day`); `dusk` is optional. No rice fields around the pagoda.
 - Third-party assets only with a permissive licence (CC0 or CC-BY), credited in `README.md`.
-- Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Commit messages end with `Co-Authored-By: Claude Code via Fireworks Nexus Auto <noreply@anthropic.com>`.
 
 ## Review Focus
 

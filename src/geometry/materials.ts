@@ -50,9 +50,11 @@ export type MaterialSpec = {
  *   base) and the pond plaster read white-grey in the reference photo rather
  *   than warm cream.
  *
- * terracotta matches material-spec.json (#9A6248 / #86553F): the roof tiles
- * stay warm reddish-brown terracotta, with the weathering baked into the
- * brown-grey tile_albedo map instead of a cool tint.
+ * - terracotta.color: #9A6248 → #8C7470 and albedoTarget: #86553F → #6E645C.
+ *   The earlier spec tint read vivid orange-red under the studio sun (rendered
+ *   R−G ≈ 50–72); the eased tint plus heavier brown-grey weathering in
+ *   tile_albedo lands the lit tiles at weathered reddish-brown terracotta
+ *   (R−G ≈ 25–35, R−B ≈ 40–55).
  *
  * Every other value below matches material-spec.json. Night-tuned colours and
  * emissives are gone; exterior timber is dark weathered lim, and
@@ -113,8 +115,8 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     clearcoat: 0,
   },
   terracotta: {
-    color: "#9A6248",
-    albedoTarget: "#86553F",
+    color: "#8C7470",
+    albedoTarget: "#6E645C",
     roughnessRange: [0.8, 0.94],
     roughness: 1,
     metalness: 0,

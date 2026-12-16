@@ -22,6 +22,7 @@ import {
   hipBandLayout,
   pointOnFace,
   rafterLayout,
+  ridgeBaseLayout,
   roofFaces,
   roofSpec,
   roofTileLayout,
@@ -391,6 +392,7 @@ export function RoofFrame() {
   const rafters = useMemo(() => buildRafters(spec), [spec]);
   const fascia = useMemo(() => buildFascia(spec), [spec]);
   const gables = useMemo(() => buildGables(spec), [spec]);
+  const ridgeBase = ridgeBaseLayout(spec);
 
   useEffect(() => {
     return () => {
@@ -415,12 +417,12 @@ export function RoofFrame() {
       <primitive object={fascia} />
       <primitive object={gables} />
       <AlignedBox
-        position={[0, spec.ridgeY - 0.06, 0]}
+        position={ridgeBase.position}
         material={material("plasteredBrick")}
         mode="face"
         castShadow
         receiveShadow
-        size={[spec.gableBaseWidth + 0.08, 0.12, 0.18]}
+        size={ridgeBase.size}
       />
     </group>
   );

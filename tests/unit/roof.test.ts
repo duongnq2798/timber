@@ -18,6 +18,7 @@ import {
   mainSlopeLift,
   pointOnFace,
   rafterLayout,
+  ridgeBaseLayout,
   ridgeOrnamentSpec,
   roofFaces,
   roofSpec,
@@ -26,6 +27,32 @@ import {
   tileCourseCounts,
 } from "@/geometry/roofCurve";
 import { stepsLayout } from "@/geometry/steps";
+
+/** Highest world-space corner of one placed tile. */
+function tileTopY(tile: {
+  position: [number, number, number];
+  quaternion: [number, number, number, number];
+  scale: [number, number, number];
+}): number {
+  const quaternion = new THREE.Quaternion(...tile.quaternion);
+  const origin = new THREE.Vector3(...tile.position);
+  let top = Number.NEGATIVE_INFINITY;
+  for (const x of [-0.5, 0.5]) {
+    for (const y of [-0.5, 0.5]) {
+      for (const z of [-0.5, 0.5]) {
+        const corner = new THREE.Vector3(
+          x * tile.scale[0],
+          y * tile.scale[1],
+          z * tile.scale[2],
+        )
+          .applyQuaternion(quaternion)
+          .add(origin);
+        top = Math.max(top, corner.y);
+      }
+    }
+  }
+  return top;
+}
 
 function withParam(b: Building, key: keyof Building["params"], value: number): Building {
   return {
@@ -364,6 +391,49 @@ describe("roofTileLayout", () => {
     const zMid = (Math.min(...zs) + Math.max(...zs)) / 2;
     for (const z of zs) {
       expect(Math.abs(z - zMid)).toBeLessThan(0.01);
+    }
+  });
+
+  it("keeps the plaster ridge base visible above the top main-slope tile row", () => {
+    const base = ridgeBaseLayout(spec);
+    const topRow = tiles.filter(
+      (tile) =>
+        (tile.face === 0 || tile.face === 1) && tile.row === counts.main - 1,
+    );
+    expect(topRow.length).toBeGreaterThan(0);
+    const tileTop = Math.max(...topRow.map(tileTopY));
+    expect(base.topY).toBeGreaterThan(tileTop);
+    expect(base.topY).toBeGreaterThan(spec.ridgeY);
+  });
+
+  it("clips main-slope tiles that would rise above the gable base at the corner", () => {
+    const tileHalf = (spec.tileModuleWidth * TILE_WIDTH_OVERLAP) / 2;
+    const nearGableCorner = tiles.filter((tile) => {
+      if (tile.face !== 0 && tile.face !== 1) {
+        return false;
+      }
+      const outer = Math.abs(tile.position[0]) + tileHalf;
+      return (
+        outer >= spec.ridgeHalf - spec.tileModuleWidth &&
+        Math.abs(tile.position[2]) >= spec.ridgeHalf &&
+        tileTopY(tile) > spec.gableBaseY
+      );
+    });
+    expect(nearGableCorner).toHaveLength(0);
+    // The course straddling the gable base line still covers the slope, but
+    // stops short of the gable plane so no terracotta sliver shows past the
+    // gable base corner.
+    const straddlingRow = tiles.filter(
+      (tile) =>
+        (tile.face === 0 || tile.face === 1) &&
+        tile.row ===
+          Math.floor(counts.main * (1 - spec.ridgeHalf / spec.eaveHalf)),
+    );
+    expect(straddlingRow.length).toBeGreaterThan(0);
+    for (const tile of straddlingRow) {
+      expect(Math.abs(tile.position[0]) + tileHalf).toBeLessThan(
+        spec.ridgeHalf - spec.tileModuleWidth,
+      );
     }
   });
 

@@ -187,8 +187,8 @@ export const PARTS: Record<PartId, PartInfo> = {
     id: "ridgeOrnament",
     label: { vi: "Lưỡng long chầu nguyệt", en: "Ridge ornament" },
     description: {
-      vi: "Hai rồng vữa trắng hướng đầu vào mặt nguyệt đỏ bốc lửa ở giữa nóc mái.",
-      en: "Two white-plaster dragons face a reddish flaming moon disc at the centre of the ridge.",
+      vi: "Hai rồng vữa xám phong hóa hướng đầu vào mặt nguyệt đỏ bốc lửa ở giữa nóc mái.",
+      en: "Two weathered grey-plaster dragons face a reddish flaming moon disc at the centre of the ridge.",
     },
     paramKeys: ["ridge.ornamentHeight", "roof.ridgeLength"],
     extraParamKeys: ["ridge.ornamentLength", "ridge.moonDiameter"],

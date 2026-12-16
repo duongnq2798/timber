@@ -503,6 +503,44 @@ export const TILE_THICKNESS = 0.022;
 export const TILE_LIFT = 0.07;
 /** Extra clearance of the plaster hip band above the tile tops. */
 export const HIP_BAND_CLEARANCE = 0.02;
+/** Outward offset of a tile's top surface above the roof shell. */
+export const TILE_TOP_OFFSET = TILE_LIFT + TILE_THICKNESS / 2;
+/** Clearance of the plaster ridge base top above the top tile row. */
+export const RIDGE_BASE_CLEARANCE = 0.02;
+/** Height of the plaster ridge base top above the ridge line. */
+export const RIDGE_BASE_TOP_OFFSET = TILE_TOP_OFFSET + RIDGE_BASE_CLEARANCE;
+/** How far the plaster ridge base drops below the ridge line. */
+export const RIDGE_BASE_DROP = 0.06;
+/** Width of the plaster ridge base across the ridge (along z). */
+export const RIDGE_BASE_WIDTH = 0.18;
+
+export type RidgeBaseLayout = {
+  position: [number, number, number];
+  size: [number, number, number];
+  /** Top of the plaster ridge base, clear of the top main-slope tile row. */
+  topY: number;
+};
+
+/** The white plaster ridge base band along the ridge, above the tile tops. */
+export function ridgeBaseLayout(spec: RoofSpec): RidgeBaseLayout {
+  const topY = spec.ridgeY + RIDGE_BASE_TOP_OFFSET;
+  const bottomY = spec.ridgeY - RIDGE_BASE_DROP;
+  return {
+    position: [0, (topY + bottomY) / 2, 0],
+    size: [spec.gableBaseWidth + 0.08, topY - bottomY, RIDGE_BASE_WIDTH],
+    topY,
+  };
+}
+
+/** Lifted upper-edge height of a main-slope tile at plan (x, zUpper). */
+export function mainSlopeTileUpperEdgeY(
+  x: number,
+  zUpper: number,
+  spec: RoofSpec,
+  sign: 1 | -1,
+): number {
+  return mainSlopeAtX(x, zUpper, spec, sign).y + TILE_TOP_OFFSET;
+}
 
 type Transform = {
   position: [number, number, number];
@@ -616,17 +654,35 @@ export function roofTileLayout(spec: RoofSpec): TilePlacement[] {
         // Depth z runs from the eave (t = 0, z = h) up to the ridge (t = 1).
         const z0 = spec.eaveHalf * (1 - t0);
         const z1 = spec.eaveHalf * (1 - t1);
+        // The top course stops at the ridge (z = 0) and tucks under the
+        // plaster ridge base instead of overlapping past the ridge onto the
+        // far slope, where it would poke above the ornament base.
+        const overlap = row === counts.main - 1 ? 1 : TILE_OVERLAP;
         // Clip against the narrowest boundary under the tile: the rake line
         // (|x| = r) above the gable base, the 45° hip line (|x| = z) below
         // it, evaluated at the tile's upper edge (it overlaps past z1).
-        const zUpper = z0 - (z0 - z1) * TILE_OVERLAP;
+        const zUpper = z0 - (z0 - z1) * overlap;
         const halfWidth = Math.max(spec.ridgeHalf, zUpper);
         const tileHalf = (tileModule * TILE_WIDTH_OVERLAP) / 2;
+        const zMid = (z0 + z1) / 2;
         const offset = (row % 2) * 0.5;
         const maxK = Math.ceil(halfWidth / tileModule) + 1;
         for (let k = -maxK; k <= maxK; k += 1) {
           const x = (k + offset) * tileModule;
           if (Math.abs(x) + tileHalf > halfWidth + 1e-9) {
+            continue;
+          }
+          // Clip tiles that hug the gable plane below the gable base and
+          // rise above it, so no terracotta sliver shows past the gable base
+          // corner.
+          const nearGablePlane =
+            Math.abs(x) + tileHalf >= spec.ridgeHalf - tileModule;
+          if (
+            nearGablePlane &&
+            zMid >= spec.ridgeHalf &&
+            mainSlopeTileUpperEdgeY(x, zUpper, spec, face.sign) >
+              spec.gableBaseY
+          ) {
             continue;
           }
           const low = mainSlopeAtX(x, z0, spec, face.sign);
@@ -636,11 +692,11 @@ export function roofTileLayout(spec: RoofSpec): TilePlacement[] {
           const slopeDir = slopeVector.clone().normalize();
           const { quaternion, outward } = mainSlopeBasis(
             x,
-            (z0 + z1) / 2,
+            zMid,
             spec,
             face.sign,
           );
-          const length = courseLength * TILE_OVERLAP;
+          const length = courseLength * overlap;
           const position = low
             .clone()
             .addScaledVector(slopeDir, length / 2)

@@ -23,8 +23,8 @@ describe("material spec", () => {
       clearcoat: 0,
     });
     expect(MATERIAL_SPECS.terracotta).toMatchObject({
-      color: "#9A6248",
-      albedoTarget: "#86553F",
+      color: "#8C7470",
+      albedoTarget: "#6E645C",
       roughnessRange: [0.8, 0.94],
       normalScale: 0.6,
       aoMapIntensity: 0.5,

@@ -187,10 +187,10 @@ async function bakeProcedural() {
   const S = 512;
 
   // terracotta — weathered old ngói mũi hài clay field: pale warm fired-clay
-  // field with ~30% warm brown-grey dust patches, dark brown run-off streaks
+  // field with broad brown-grey dust patches, dark brown-grey run-off streaks
   // along V (up the slope) and subtle olive-brown weathering near the tile
-  // ends. The map is authored so that the warm tint #9A6248 multiplies it to
-  // a reddish-brown terracotta roof with brown-grey weathering.
+  // ends. The map is authored so that the eased tint #8C7470 multiplies it to
+  // weathered reddish-brown terracotta with brown-grey weathering.
   {
     const mottle = fbm(S, 401);
     const grain = valueNoise(S, 48, 407);
@@ -198,9 +198,9 @@ async function bakeProcedural() {
     const colNoise = valueNoise(S, 18, 431);
     const streakVary = valueNoise(S, 6, 433);
     const mossField = fbm(S, 443);
-    const dustColor = [196, 168, 146]; // warm brown-grey dust under the tint
-    const streakColor = [104, 66, 50];
-    const mossColor = [112, 116, 86];
+    const dustColor = [182, 172, 166]; // brown-grey dust under the tint
+    const streakColor = [96, 82, 70];
+    const mossColor = [116, 118, 94];
     const rgba = new Uint8Array(S * S * 4);
     let dustPixels = 0;
     for (let y = 0; y < S; y += 1) {
@@ -211,11 +211,11 @@ async function bakeProcedural() {
         const edge = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v)) * 2;
         const edgeDarken = Math.pow(Math.max(0, 1 - edge / 0.18), 2);
 
-        let r = 230 + (mottle[i] - 0.5) * 14 + (grain[i] - 0.5) * 6;
-        let g = 216 + (mottle[i] - 0.5) * 12 + (grain[i] - 0.5) * 5;
-        let b = 204 + (mottle[i] - 0.5) * 10 + (grain[i] - 0.5) * 4;
+        let r = 224 + (mottle[i] - 0.5) * 14 + (grain[i] - 0.5) * 6;
+        let g = 215 + (mottle[i] - 0.5) * 12 + (grain[i] - 0.5) * 5;
+        let b = 206 + (mottle[i] - 0.5) * 10 + (grain[i] - 0.5) * 4;
 
-        const dust = smoothstep(clamp01((dustField[i] - 0.524) / 0.1));
+        const dust = smoothstep(clamp01((dustField[i] - 0.48) / 0.1));
         if (dust > 0.5) dustPixels += 1;
         const dustShade = 0.94 + mottle[i] * 0.06;
         r = mix(r, dustColor[0] * dustShade, dust * 0.95);
@@ -225,9 +225,9 @@ async function bakeProcedural() {
         // Narrow columns of dark run-off, broken up slowly along V.
         const col = smoothstep(clamp01((colNoise[x] - 0.5) / 0.18));
         const streak = col * (0.5 + 0.5 * streakVary[i]);
-        r = mix(r, streakColor[0], streak * 0.7);
-        g = mix(g, streakColor[1], streak * 0.7);
-        b = mix(b, streakColor[2], streak * 0.7);
+        r = mix(r, streakColor[0], streak * 0.6);
+        g = mix(g, streakColor[1], streak * 0.6);
+        b = mix(b, streakColor[2], streak * 0.6);
 
         const endBand = Math.min(v, 1 - v) < 0.12 ? 1 : 0;
         const moss = smoothstep(clamp01((mossField[i] - 0.56) / 0.12)) * (0.35 + 0.65 * endBand);

@@ -69,6 +69,34 @@ test("switches between the three modes", async ({ page }) => {
   await expect(page.getByRole("slider")).toHaveCount(0);
 });
 
+test("Tách kết cấu explodes the parts to 100%", async ({ page }) => {
+  await page.goto("/");
+  await awaitCanvas(page);
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => window.__timberPartWorldY?.("roofTiles") ?? null),
+      { timeout: 30_000 },
+    )
+    .not.toBeNull();
+  const before = await page.evaluate(() => window.__timberPartWorldY!("roofTiles"));
+
+  await page.getByRole("button", { name: "Tách kết cấu" }).click();
+  const explode = page.getByRole("slider", { name: "Mức tách kết cấu" });
+  await expect(explode).toHaveValue("100", { timeout: 2_000 });
+
+  await expect
+    .poll(() => page.evaluate(() => window.__timberPartWorldY!("roofTiles")), {
+      timeout: 2_000,
+    })
+    .not.toBe(before);
+  const after = await page.evaluate(() => window.__timberPartWorldY!("roofTiles"));
+  expect(after).not.toBeNull();
+  expect(before).not.toBeNull();
+  expect(after as number).toBeGreaterThan(before as number);
+});
+
 test("opens the inspector from the parts drawer and closes it with Esc", async ({
   page,
 }) => {

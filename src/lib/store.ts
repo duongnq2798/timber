@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { PartId } from "@/geometry/parts";
-import { stepForProgress } from "@/scene/assembly";
+import { easeOutCubic, stepForProgress } from "@/scene/assembly";
 import { emitCameraReset } from "@/scene/camera";
 import type { Lang } from "./data/schema";
 
@@ -61,6 +61,61 @@ function clampStep(step: number, total: number): number {
   return total > 0 ? Math.min(total, rounded) : rounded;
 }
 
+/** How long entering explode mode takes to separate the parts, in ms. */
+export const EXPLODE_ANIMATION_MS = 900;
+
+let explodeFrame: number | null = null;
+
+function cancelExplodeAnimation(): void {
+  if (explodeFrame !== null && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(explodeFrame);
+  }
+  explodeFrame = null;
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/**
+ * Drives `explodeT` from 0 to 1 with an ease-out when the user enters explode
+ * mode. Any slider input cancels it, and reduced motion jumps straight to 1.
+ */
+function startExplodeAnimation(
+  setState: (partial: Partial<TimberStore>) => void,
+  getState: () => TimberState,
+): void {
+  cancelExplodeAnimation();
+  if (
+    prefersReducedMotion() ||
+    typeof requestAnimationFrame !== "function" ||
+    typeof performance === "undefined"
+  ) {
+    setState({ explodeT: 1 });
+    return;
+  }
+  const startedAt = performance.now();
+  const tick = (now: number) => {
+    explodeFrame = null;
+    if (getState().mode !== "explode") {
+      return;
+    }
+    const elapsed = Math.max(0, now - startedAt);
+    const progress = Math.min(1, elapsed / EXPLODE_ANIMATION_MS);
+    if (progress >= 1) {
+      setState({ explodeT: 1 });
+      return;
+    }
+    setState({ explodeT: easeOutCubic(progress) });
+    explodeFrame = requestAnimationFrame(tick);
+  };
+  explodeFrame = requestAnimationFrame(tick);
+}
+
 export const INITIAL_TIMBER_STATE: TimberStore = {
   mode: "overview",
   shading: "material",
@@ -81,23 +136,30 @@ export const INITIAL_TIMBER_STATE: TimberStore = {
 export const useTimber = create<TimberState>((set, get) => ({
   ...INITIAL_TIMBER_STATE,
 
-  setMode: (mode) =>
+  setMode: (mode) => {
+    if (get().mode === mode) {
+      return;
+    }
+    // Leaving or re-entering explode always drops any running animation.
+    cancelExplodeAnimation();
     set((state) => {
-      if (state.mode === mode) {
-        return state;
-      }
       const next: Partial<TimberStore> = { mode };
       // Leaving build pauses the build.
       if (state.mode === "build") {
         next.buildPlaying = false;
       }
       // Leaving explode resets explodeT to 0 so overview and build always
-      // show the assembled pagoda.
-      if (state.mode === "explode") {
+      // show the assembled pagoda; entering starts from the assembled pose
+      // and animates the parts apart.
+      if (state.mode === "explode" || mode === "explode") {
         next.explodeT = 0;
       }
       return next;
-    }),
+    });
+    if (mode === "explode") {
+      startExplodeAnimation(set, get);
+    }
+  },
 
   setShading: (shading) => set({ shading }),
 
@@ -171,7 +233,11 @@ export const useTimber = create<TimberState>((set, get) => ({
 
   setBuildSpeed: (buildSpeed) => set({ buildSpeed }),
 
-  setExplodeT: (t) => set({ explodeT: clamp01(t) }),
+  setExplodeT: (t) => {
+    // Slider input takes ownership immediately and stops the entry animation.
+    cancelExplodeAnimation();
+    set({ explodeT: clamp01(t) });
+  },
 
   setLang: (lang) => set({ lang }),
 

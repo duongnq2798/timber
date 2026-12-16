@@ -1,9 +1,21 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { onCameraReset } from "@/scene/camera";
-import { INITIAL_TIMBER_STATE, useTimber } from "@/lib/store";
+import { easeOutCubic } from "@/scene/assembly";
+import {
+  EXPLODE_ANIMATION_MS,
+  INITIAL_TIMBER_STATE,
+  useTimber,
+} from "@/lib/store";
 
 beforeEach(() => {
   useTimber.setState({ ...INITIAL_TIMBER_STATE });
+});
+
+afterEach(() => {
+  // Stop any pending explode animation before restoring globals.
+  useTimber.getState().setExplodeT(0);
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("TimberStore defaults", () => {
@@ -77,6 +89,114 @@ describe("mode transitions", () => {
     expect(useTimber.getState().explodeT).toBe(1);
     useTimber.getState().setExplodeT(-2);
     expect(useTimber.getState().explodeT).toBe(0);
+  });
+});
+
+describe("explode entry animation", () => {
+  type Frame = { id: number; callback: FrameRequestCallback };
+
+  function installAnimationClock() {
+    let now = 0;
+    let nextId = 1;
+    const frames: Frame[] = [];
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      const id = nextId;
+      nextId += 1;
+      frames.push({ id, callback });
+      return id;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => {
+      const index = frames.findIndex((frame) => frame.id === id);
+      if (index >= 0) {
+        frames.splice(index, 1);
+      }
+    });
+    return {
+      frames,
+      advance(ms: number) {
+        now = ms;
+        const due = frames.splice(0, frames.length);
+        for (const frame of due) {
+          frame.callback(ms);
+        }
+      },
+    };
+  }
+
+  function stubReducedMotion(reduce: boolean) {
+    vi.stubGlobal("window", {
+      matchMedia: (query: string) => ({
+        matches: reduce && query === "(prefers-reduced-motion: reduce)",
+      }),
+    });
+  }
+
+  it("animates explodeT from 0 to 1 with an ease-out on entering explode", () => {
+    const clock = installAnimationClock();
+    useTimber.getState().setMode("explode");
+    expect(useTimber.getState().explodeT).toBe(0);
+    expect(clock.frames).toHaveLength(1);
+
+    clock.advance(EXPLODE_ANIMATION_MS / 2);
+    expect(useTimber.getState().explodeT).toBeCloseTo(easeOutCubic(0.5), 10);
+    expect(useTimber.getState().explodeT).toBeGreaterThan(0.5);
+    expect(clock.frames).toHaveLength(1);
+
+    clock.advance(EXPLODE_ANIMATION_MS);
+    expect(useTimber.getState().explodeT).toBe(1);
+    expect(clock.frames).toHaveLength(0);
+  });
+
+  it("cancels the animation as soon as the slider is moved", () => {
+    const clock = installAnimationClock();
+    useTimber.getState().setMode("explode");
+    clock.advance(EXPLODE_ANIMATION_MS / 3);
+    const mid = useTimber.getState().explodeT;
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1);
+
+    useTimber.getState().setExplodeT(0.25);
+    expect(useTimber.getState().explodeT).toBe(0.25);
+    expect(clock.frames).toHaveLength(0);
+
+    // Time passing no longer drives the value.
+    clock.advance(EXPLODE_ANIMATION_MS * 2);
+    expect(useTimber.getState().explodeT).toBe(0.25);
+  });
+
+  it("jumps straight to 1 with prefers-reduced-motion", () => {
+    const clock = installAnimationClock();
+    stubReducedMotion(true);
+    useTimber.getState().setMode("explode");
+    expect(useTimber.getState().explodeT).toBe(1);
+    expect(clock.frames).toHaveLength(0);
+  });
+
+  it("resets to 0 and stops the animation when leaving explode", () => {
+    const clock = installAnimationClock();
+    useTimber.getState().setMode("explode");
+    clock.advance(EXPLODE_ANIMATION_MS / 3);
+    expect(useTimber.getState().explodeT).toBeGreaterThan(0);
+
+    useTimber.getState().setMode("overview");
+    expect(useTimber.getState().explodeT).toBe(0);
+    expect(clock.frames).toHaveLength(0);
+    clock.advance(EXPLODE_ANIMATION_MS * 2);
+    expect(useTimber.getState().explodeT).toBe(0);
+  });
+
+  it("restarts from 0 when re-entering explode mid-animation", () => {
+    const clock = installAnimationClock();
+    useTimber.getState().setMode("explode");
+    clock.advance(EXPLODE_ANIMATION_MS / 2);
+    expect(useTimber.getState().explodeT).toBeGreaterThan(0);
+
+    useTimber.getState().setMode("build");
+    expect(useTimber.getState().explodeT).toBe(0);
+    useTimber.getState().setMode("explode");
+    expect(useTimber.getState().explodeT).toBe(0);
+    expect(clock.frames).toHaveLength(1);
   });
 });
 

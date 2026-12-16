@@ -18,6 +18,16 @@ import { frameFor, onCameraReset, shotFraming, type Framing } from "./camera";
 /** The exploded stack is tall; allow the camera to pull back far enough. */
 const MAX_DISTANCE = 90;
 
+declare global {
+  interface Window {
+    /**
+     * Read-only probe for the e2e suite: the current world-space Y of a part
+     * group (e.g. `roofTiles`), or null when the part is not mounted yet.
+     */
+    __timberPartWorldY?: (partId: string) => number | null;
+  }
+}
+
 /**
  * Frames the pagoda centred (HERO_RIGHT_BIAS = 0) on mount and when the
  * viewport changes, and re-frames once when entering `explode`. Dragging the
@@ -35,6 +45,7 @@ export function CameraRig({
   bottomInsetPx = 0,
 }: CameraRigProps): JSX.Element {
   const camera = useThree((state) => state.camera);
+  const scene = useThree((state) => state.scene);
   const size = useThree((state) => state.size);
   const mode = useTimber((state) => state.mode);
   const isExplode = mode === "explode";
@@ -113,6 +124,27 @@ export function CameraRig({
   useEffect(() => {
     return onCameraReset(() => applyFraming(framing));
   }, [applyFraming, framing]);
+
+  // Read-only world-space probe so e2e can verify the parts actually move
+  // when explode mode animates.
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const probe = new THREE.Vector3();
+    window.__timberPartWorldY = (partId: string): number | null => {
+      const part = scene.getObjectByName(`assembly-${partId}`);
+      if (part === undefined) {
+        return null;
+      }
+      part.updateWorldMatrix(true, false);
+      part.getWorldPosition(probe);
+      return probe.y;
+    };
+    return () => {
+      delete window.__timberPartWorldY;
+    };
+  }, [scene]);
 
   return (
     <OrbitControls

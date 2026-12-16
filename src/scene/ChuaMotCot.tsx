@@ -26,9 +26,12 @@ import { Beams, Columns, Walls } from "@/geometry/pavilion";
 import { DauDao, RoofFrame, RoofTiles } from "@/geometry/roof";
 import { RidgeOrnament } from "@/geometry/ridge";
 import { useTimber } from "@/lib/store";
+import { partProvenance } from "@/lib/provenance";
 import { AssembledPart, AssemblyScope } from "./Assembly";
 import { mergeStaticSubtree } from "./mergeStatic";
 import {
+  applyProvenance,
+  clearProvenance,
   disposePartMaterials,
   highlightPart,
   restorePart,
@@ -74,6 +77,7 @@ const PART_COMPONENTS: Record<PartId, ComponentType> = {
  */
 export function ChuaMotCot(): JSX.Element {
   const selectedPartId = useTimber((state) => state.selectedPartId);
+  const shading = useTimber((state) => state.shading);
   const selectPart = useTimber((state) => state.selectPart);
   const gl = useThree((state) => state.gl);
 
@@ -91,17 +95,24 @@ export function ChuaMotCot(): JSX.Element {
     partGroups.current.forEach((group) => mergeStaticSubtree(group));
   }, []);
 
-  // Highlight the selected part by swapping its meshes' materials. Restores
-  // the originals when the selection clears.
+  // Apply provenance shading imperatively per part group (merged-static,
+  // InstancedMesh and noMerge meshes alike), then layer the selection
+  // highlight on top. Clearing the selection or leaving provenance restores
+  // the original materials without leaking either swap.
   useEffect(() => {
     partGroups.current.forEach((group, id) => {
+      if (shading === "provenance") {
+        applyProvenance(group, partProvenance(id));
+      } else {
+        clearProvenance(group);
+      }
       if (id === selectedPartId) {
         highlightPart(group);
       } else {
         restorePart(group);
       }
     });
-  }, [selectedPartId]);
+  }, [selectedPartId, shading]);
 
   // Restore the cursor and dispose cached highlight materials on unmount.
   useEffect(() => {

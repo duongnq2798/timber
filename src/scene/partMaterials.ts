@@ -1,20 +1,61 @@
 import * as THREE from "three";
+import type { PartProvenance } from "@/lib/store";
 
 /**
- * Part material swaps live here so V8c can extend the same module with
- * provenance shading on the same meshes (merged-static, InstancedMesh and
- * noMerge alike).
+ * Imperative material swaps for the scene parts.
  *
- * The selected part is highlighted with a subtle warm emissive on a clone of
- * its original material. The original material is kept in
- * `mesh.userData.__origMaterial` and restored when the part is deselected.
+ * Every part group (merged-static meshes, InstancedMesh and noMerge meshes
+ * alike) is recoloured by traversing it and swapping `mesh.material`:
+ *
+ *   - Provenance shading swaps in a cached matte material per tier and saves
+ *     the original in `mesh.userData.__origMaterial`. Roof-tile `instanceColor`
+ *     is whitened while active and restored afterwards.
+ *   - Selection highlight layers a warm emissive clone on top of whichever
+ *     base material is active, so it works in both shading modes and switching
+ *     modes with a part selected never leaks a material.
  */
 
 const ORIGINAL_KEY = "__origMaterial";
+const HIGHLIGHT_KEY = "__highlighted";
+const SHADING_KEY = "__shading";
+const TIER_KEY = "__provenanceTier";
+const ORIGINAL_INSTANCE_COLOR_KEY = "__origInstanceColor";
+
 const HIGHLIGHT_COLOR = new THREE.Color("#B48A44");
 const HIGHLIGHT_INTENSITY = 0.42;
 
+/** Provenance tier matte palette from material-spec.json. */
+export const PROVENANCE_COLORS: Record<PartProvenance, string> = {
+  sourced: "#2E4A2B",
+  partial: "#B48A44",
+  estimated: "#A39C8F",
+};
+
+export const PROVENANCE_ROUGHNESS: Record<PartProvenance, number> = {
+  sourced: 0.95,
+  partial: 0.94,
+  estimated: 0.96,
+};
+
 const highlightedCache = new Map<THREE.Material, THREE.Material>();
+const provenanceCache = new Map<PartProvenance, THREE.MeshStandardMaterial>();
+
+function provenanceMaterial(tier: PartProvenance): THREE.MeshStandardMaterial {
+  const cached = provenanceCache.get(tier);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const material = new THREE.MeshStandardMaterial({
+    name: `provenance-${tier}`,
+    color: new THREE.Color(PROVENANCE_COLORS[tier]),
+    roughness: PROVENANCE_ROUGHNESS[tier],
+    metalness: 0,
+    normalScale: new THREE.Vector2(0, 0),
+    aoMapIntensity: 0,
+  });
+  provenanceCache.set(tier, material);
+  return material;
+}
 
 function highlightMaterial(original: THREE.Material): THREE.Material {
   const cached = highlightedCache.get(original);
@@ -47,40 +88,145 @@ function eachMesh(
   });
 }
 
-/** Swap the selected part's meshes to their highlight materials. */
-export function highlightPart(group: THREE.Object3D): void {
+function baseMaterial(mesh: THREE.Mesh): THREE.Material {
+  if (mesh.userData[SHADING_KEY] === "provenance") {
+    const tier = mesh.userData[TIER_KEY] as PartProvenance | undefined;
+    if (tier !== undefined) {
+      return provenanceMaterial(tier);
+    }
+  }
+  const original = mesh.userData[ORIGINAL_KEY] as THREE.Material | undefined;
+  return original ?? (mesh.material as THREE.Material);
+}
+
+/** Replace an InstancedMesh's per-tile colour buffer with white. */
+function disableInstanceColor(mesh: THREE.Mesh): void {
+  const instanced = mesh as THREE.InstancedMesh;
+  if (!instanced.isInstancedMesh || instanced.instanceColor === null) {
+    return;
+  }
+  if (mesh.userData[ORIGINAL_INSTANCE_COLOR_KEY] !== undefined) {
+    return;
+  }
+  const original = instanced.instanceColor;
+  const white = new THREE.InstancedBufferAttribute(
+    new Float32Array(original.count * 3).fill(1),
+    3,
+  );
+  white.needsUpdate = true;
+  mesh.userData[ORIGINAL_INSTANCE_COLOR_KEY] = original;
+  instanced.instanceColor = white;
+}
+
+/** Put back the saved per-tile colour buffer. */
+function restoreInstanceColor(mesh: THREE.Mesh): void {
+  const original = mesh.userData[ORIGINAL_INSTANCE_COLOR_KEY] as
+    | THREE.InstancedBufferAttribute
+    | undefined;
+  if (original === undefined) {
+    return;
+  }
+  const instanced = mesh as THREE.InstancedMesh;
+  if (instanced.isInstancedMesh) {
+    instanced.instanceColor = original;
+  }
+  delete mesh.userData[ORIGINAL_INSTANCE_COLOR_KEY];
+}
+
+/**
+ * Switch a part group to the matte provenance material for `tier`. Every mesh
+ * keeps its original material in `userData.__origMaterial`; instanced
+ * `instanceColor` is whitened so roof tiles read as one flat tier colour.
+ */
+export function applyProvenance(
+  group: THREE.Object3D,
+  tier: PartProvenance,
+): void {
   eachMesh(group, (mesh) => {
     if (mesh.userData[ORIGINAL_KEY] === undefined) {
       mesh.userData[ORIGINAL_KEY] = mesh.material;
     }
-    const original = mesh.userData[ORIGINAL_KEY] as THREE.Material;
-    const next = highlightMaterial(original);
+    mesh.userData[SHADING_KEY] = "provenance";
+    mesh.userData[TIER_KEY] = tier;
+    disableInstanceColor(mesh);
+    const base = provenanceMaterial(tier);
+    const next =
+      mesh.userData[HIGHLIGHT_KEY] === true ? highlightMaterial(base) : base;
     if (mesh.material !== next) {
       mesh.material = next;
     }
   });
 }
 
-/** Restore every mesh under `group` to the material stored in userData. */
-export function restorePart(group: THREE.Object3D): void {
+/** Leave provenance mode: restore original materials and instance colours. */
+export function clearProvenance(group: THREE.Object3D): void {
   eachMesh(group, (mesh) => {
+    if (mesh.userData[SHADING_KEY] !== "provenance") {
+      return;
+    }
+    delete mesh.userData[SHADING_KEY];
+    delete mesh.userData[TIER_KEY];
+    restoreInstanceColor(mesh);
     const original = mesh.userData[ORIGINAL_KEY] as THREE.Material | undefined;
-    if (original !== undefined) {
-      mesh.material = original;
+    const base = original ?? (mesh.material as THREE.Material);
+    const highlighted = mesh.userData[HIGHLIGHT_KEY] === true;
+    mesh.material = highlighted ? highlightMaterial(base) : base;
+    if (!highlighted) {
       delete mesh.userData[ORIGINAL_KEY];
     }
   });
 }
 
-/** True when the mesh currently carries the highlight swap. */
-export function isHighlighted(mesh: THREE.Mesh): boolean {
-  return mesh.userData[ORIGINAL_KEY] !== undefined;
+/** Swap the selected part's meshes to their highlight materials. */
+export function highlightPart(group: THREE.Object3D): void {
+  eachMesh(group, (mesh) => {
+    if (mesh.userData[ORIGINAL_KEY] === undefined) {
+      mesh.userData[ORIGINAL_KEY] = mesh.material;
+    }
+    mesh.userData[HIGHLIGHT_KEY] = true;
+    const next = highlightMaterial(baseMaterial(mesh));
+    if (mesh.material !== next) {
+      mesh.material = next;
+    }
+  });
 }
 
-/** Dispose every cached highlight clone; called when the scene unmounts. */
+/** Remove the selection highlight, keeping the active shading mode. */
+export function restorePart(group: THREE.Object3D): void {
+  eachMesh(group, (mesh) => {
+    const original = mesh.userData[ORIGINAL_KEY] as THREE.Material | undefined;
+    const highlighted = mesh.userData[HIGHLIGHT_KEY] === true;
+    if (original === undefined && !highlighted) {
+      return;
+    }
+    delete mesh.userData[HIGHLIGHT_KEY];
+    if (mesh.userData[SHADING_KEY] === "provenance") {
+      const tier = mesh.userData[TIER_KEY] as PartProvenance | undefined;
+      if (tier !== undefined) {
+        mesh.material = provenanceMaterial(tier);
+      }
+      return;
+    }
+    if (original !== undefined) {
+      mesh.material = original;
+    }
+    delete mesh.userData[ORIGINAL_KEY];
+  });
+}
+
+/** True when the mesh currently carries the highlight swap. */
+export function isHighlighted(mesh: THREE.Mesh): boolean {
+  return mesh.userData[HIGHLIGHT_KEY] === true;
+}
+
+/** Dispose every cached highlight and provenance material. */
 export function disposePartMaterials(): void {
   for (const material of highlightedCache.values()) {
     material.dispose();
   }
   highlightedCache.clear();
+  for (const material of provenanceCache.values()) {
+    material.dispose();
+  }
+  provenanceCache.clear();
 }

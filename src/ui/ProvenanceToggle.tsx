@@ -19,8 +19,8 @@ const TIER_DOT: Record<PartProvenance, string> = {
 
 /**
  * Segmented control `Chất liệu | Nguồn dữ liệu` bound to `shading`. When
- * provenance is on it shows the compact legend with tier counts. 3D
- * recolouring belongs to V8c.
+ * provenance is on it shows the compact legend with tier counts. The 3D
+ * recolouring is applied imperatively in ChuaMotCot via partMaterials.
  */
 export function ProvenanceToggle(): JSX.Element {
   const lang = useTimber((state) => state.lang);

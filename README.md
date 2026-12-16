@@ -10,7 +10,7 @@ A bilingual, source-cited procedural 3D reconstruction of Hà Nội's One Pillar
 
 Timber · Mộc Bản is a bilingual (Vietnamese/English) web app about **Chùa Một
 Cột**, the One Pillar Pagoda in Hà Nội. The building is generated procedurally
-from parameters in [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 50
+from parameters in [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 48
 parameters across 13 named parts, with no 3D assets. The roof is modelled as a
 single-tier hip-and-gable roof (*mái bốn mái, hai đầu hồi lộ hồi*) with open
 gable triangles, flat overlapping scale tiles (*ngói vảy / ngói mũi hài*),
@@ -18,7 +18,7 @@ white plaster trim and dragon-head đầu đao, the *lưỡng long chầu nguy�
 ornament, and the open two-leaf carved wooden gate at the stair foot.
 
 The data is honest about its own limits. Each parameter is marked `sourced` or
-`estimated`: 12 of the 50 values come from cited sources, and 38 are estimates
+`estimated`: 12 of the 48 values come from cited sources, and 36 are estimates
 derived from the rest of the building. No public measured drawing exists, and
 the total height and the pillar's buried depth are not published (fact F13).
 The app shows that distinction directly: every part has a provenance tier, and
@@ -226,14 +226,14 @@ Coordinator measurements on an Intel UHD Graphics GPU via ANGLE D3D11 at
 
 Measured by this session:
 
-- `npm test`: **289 tests in 37 files**, all passing.
+- `npm test`: **299 tests in 37 files**, all passing.
 
 ## Data and sources
 
-- [`data/sources.json`](data/sources.json) — the bibliography: 19 sources with
+- [`data/sources.json`](data/sources.json) — the bibliography: 18 sources with
   links.
-- [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 50 building parameters
-  (12 sourced, 38 estimated); estimated values carry a bilingual note.
+- [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 48 building parameters
+  (12 sourced, 36 estimated); estimated values carry a bilingual note.
 - [`data/facts.chua-mot-cot.md`](data/facts.chua-mot-cot.md) — 37 curated fact
   lines (`[F01]`–`[F37]`) with source ids; the inspector's `[Fxx]` citations
   resolve through these and `data/sources.json`.
@@ -270,7 +270,7 @@ tests/e2e/        Playwright smoke and accessibility tests
 ## Testing
 
 ```bash
-npm test                        # Vitest: 289 tests in 37 files
+npm test                        # Vitest: 299 tests in 37 files
 npx playwright install chromium # one-time, before the e2e suite
 npm run test:e2e                # Playwright smoke and axe checks
 ```

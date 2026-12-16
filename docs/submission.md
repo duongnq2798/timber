@@ -19,10 +19,10 @@ rebuild. No public measured drawing exists.
 `data/chua-mot-cot.json`. The building is generated in code — no 3D assets —
 under a warm Light Studio on a giấy dó paper background, with PBR textures
 matched to the real building. A visitor can orbit the model, assemble it piece
-by piece in `Dựng chùa`, pull all 12 parts apart in `Tách kết cấu`, click any
+by piece in `Dựng chùa`, pull all 13 parts apart in `Tách kết cấu`, click any
 part to read its dimensions and `[Fxx]` citations, switch to `Nguồn dữ liệu` to
 see which parts rest on sources and which are estimated (5 sourced, 5 partial,
-2 estimated), and read the history as text in `Thông tin`. Every parameter is
+3 estimated), and read the history as text in `Thông tin`. Every parameter is
 marked sourced or estimated in the data, and the provenance shading is derived
 from those statuses rather than hard-coded.
 
@@ -91,7 +91,7 @@ review note.
 
 Screen recording, no cuts inside the interactions:
 
-1. **`Tách kết cấu`** — click the mode and drag the slider to 100%. The twelve
+1. **`Tách kết cấu`** — click the mode and drag the slider to 100%. The thirteen
    parts separate vertically above the pond, showing the load path from the
    stone pillar through the struts to the floor frame, columns, roof frame,
    tiles and ridge ornament.
@@ -101,7 +101,7 @@ Screen recording, no cuts inside the interactions:
    citation links opening the underlying sources. Press `Esc` to close.
 3. **`Nguồn dữ liệu`** — switch the toggle from `Chất liệu` to `Nguồn dữ liệu`.
    The scene recolours into three matte tiers and the legend appears:
-   **Có nguồn · 5**, **Một phần · 5**, **Ước lượng · 2**. Say that the tiers
+   **Có nguồn · 5**, **Một phần · 5**, **Ước lượng · 3**. Say that the tiers
    come from the per-parameter statuses in `data/chua-mot-cot.json`, and that
    the record admits no measured drawing exists (F13). Switch back to
    `Chất liệu`.

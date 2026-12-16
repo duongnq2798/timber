@@ -59,17 +59,17 @@ Tham chiếu **chỉ về ánh sáng, bóng đổ và độ sạch không gian 3
 - Sinh hoàn toàn bằng code từ `data/chua-mot-cot.json`, không dùng asset 3D bên ngoài, **không hard-code kích thước trùng lặp ngoài `chua-mot-cot.json`**.
 - **Toggle hiển thị (`Chất liệu` | `Nguồn dữ liệu`):**
   - `Chất liệu` (Mặc định): Vật liệu & texture kiến trúc cổ Việt Nam thật dưới ánh sáng Light Studio ấm sạch.
-  - `Nguồn dữ liệu` (`Provenance`): Vì `data/chua-mot-cot.json` gắn nhãn `sourced` / `estimated` theo từng tham số (và 5/12 bộ phận có cả hai loại tham số), mỗi bộ phận được phân vào **3 bậc tin cậy rõ ràng** với bảng màu matte hòa hợp nền giấy dó:
+  - `Nguồn dữ liệu` (`Provenance`): Vì `data/chua-mot-cot.json` gắn nhãn `sourced` / `estimated` theo từng tham số (và 5/13 bộ phận có cả hai loại tham số), mỗi bộ phận được phân vào **3 bậc tin cậy rõ ràng** với bảng màu matte hòa hợp nền giấy dó:
     - **`Có nguồn` (`sourced` — 5 bộ phận:** `steps`, `pillar`, `columns`, `walls`, `beams`): toàn bộ tham số có nguồn → màu xanh lá sen `--sen` (`#2E4A2B`).
     - **`Một phần` (`partial` — 5 bộ phận:** `pond`, `struts`, `roofFrame`, `roofTiles`, `dauDao`): có cả tham số có nguồn và ước lượng → màu vàng đất `--vang` (`#B48A44`).
-    - **`Ước lượng` (`estimated` — 2 bộ phận:** `floorFrame`, `ridgeOrnament`): toàn bộ tham số là ước lượng → màu đá ấm `--da` (`#A39C8F`).
-  - Khi bật chế độ `Nguồn dữ liệu`, hiển thị **1 thanh chú giải gọn (Provenance Legend)** ngay trên mép dưới hoặc góc trên kèm số lượng (`Có nguồn · 5`, `Một phần · 5`, `Ước lượng · 2`).
+    - **`Ước lượng` (`estimated` — 3 bộ phận:** `floorFrame`, `gate`, `ridgeOrnament`): toàn bộ tham số là ước lượng → màu đá ấm `--da` (`#A39C8F`).
+  - Khi bật chế độ `Nguồn dữ liệu`, hiển thị **1 thanh chú giải gọn (Provenance Legend)** ngay trên mép dưới hoặc góc trên kèm số lượng (`Có nguồn · 5`, `Một phần · 5`, `Ước lượng · 3`).
 
 ### 2.2. Hai chế độ tương tác loại trừ nhau: `Dựng chùa` (Build) & `Tách kết cấu` (Explode)
 Thanh hành động tối giản ở đáy (theo đúng style Phương án C): **`Xem` | `Dựng chùa` | `Tách kết cấu`**. Tại một thời điểm chỉ có tối đa 1 chế độ hoạt động:
 - **`Xem` (Mặc định):** Toàn cảnh sạch trên nền giấy dó/Light Studio, camera căn giữa (`HERO_RIGHT_BIAS = 0`), OrbitControls mượt + click-to-inspect. Không hiện scrubber/slider.
 - **`Dựng chùa` (Assembly):** Hiện 1 thanh scrubber gọn phía dưới (`Play/Pause`, `Replay`, thanh kéo, tốc độ `0.5×–4×`, tên giai đoạn + bộ đếm cấu kiện `buildStep / buildTotal`). **Không** tự động chạy cưỡng bức khi mới vào trang. *(Xóa giai đoạn `"lanterns"` cuối cùng trong `assembly.ts`.)*
-- **`Tách kết cấu` (Explode):** Hiện 1 thanh trượt gọn phía dưới (`0% → 100%`, biến liên tục `explodeT`) tách toàn bộ 12 bộ phận theo phương đứng để quan sát hệ chịu lực. `CameraRig` căn khung 1 lần khi vào mode `explode` (không giật camera theo từng nhịp kéo slider).
+- **`Tách kết cấu` (Explode):** Hiện 1 thanh trượt gọn phía dưới (`0% → 100%`, biến liên tục `explodeT`) tách toàn bộ 13 bộ phận theo phương đứng để quan sát hệ chịu lực. `CameraRig` căn khung 1 lần khi vào mode `explode` (không giật camera theo từng nhịp kéo slider).
 
 ### 2.3. Click-to-Inspect (`[Fxx]` Sources) & Danh sách `Bộ phận`
 - **Tương tác trực tiếp trên 3D:**

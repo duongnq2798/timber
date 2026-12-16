@@ -93,7 +93,7 @@ Qua kiểm tra [`src/geometry/textures.ts`](../src/geometry/textures.ts), [`src/
   1. `01-hero-light-studio.png` (`?shot=hero`): Toàn cảnh 3/4 trên nền `#EFE6D3` (kiểm tra hòa hợp với khung Phương án C + bóng đổ sắc nét theo `visual-reference.jpg`).
   2. `02-closeup-struts-pillar.png` (`?shot=struts`): Cận cảnh trụ đá + hệ con sơn đỡ sàn (kiểm tra độ nét vân gỗ và hướng thớ đúng dọc thân con sơn).
   3. `03-closeup-roof-tiles.png` (`?shot=roof`): Cận cảnh mái ngói + đầu đao + sơn son (kiểm tra biến thiên ngói & độ lì).
-  4. `04-exploded-structure.png` (`?shot=exploded`): Chế độ `Tách kết cấu` 100% (kiểm tra bóng đổ cập nhật & tách bạch 12 bộ phận).
+  4. `04-exploded-structure.png` (`?shot=exploded`): Chế độ `Tách kết cấu` 100% (kiểm tra bóng đổ cập nhật & tách bạch 13 bộ phận).
   5. `05-provenance-mode.png` (`?shot=provenance`): Chế độ `Nguồn dữ liệu` (kiểm tra 3 bậc màu matte + Legend, không lem `instanceColor` ở mái ngói).
 - **Ràng buộc GPU thật (bài học từ `timber-kb/lessons.md`):** Script chụp phải kiểm tra `WEBGL_debug_renderer_info` để xác nhận chạy trên **GPU thật** (từ chối/cảnh báo nếu rơi về SwiftShader).
 

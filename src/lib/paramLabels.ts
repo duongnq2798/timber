@@ -26,7 +26,6 @@ export const PARAM_LABELS: Record<ParamKey, Bilingual> = {
   "struts.bowOut": { vi: "Độ cong ra của cánh gỗ", en: "Strut outward bow" },
   "struts.bowRise": { vi: "Độ cong lên của cánh gỗ", en: "Strut upward bow" },
   "floor.zoneHeight": { vi: "Cao khung sàn", en: "Floor frame height" },
-  "floor.side": { vi: "Cạnh khung sàn", en: "Floor frame side" },
   "floor.deckThickness": { vi: "Dày sàn gỗ", en: "Deck thickness" },
   "floor.beamWidth": { vi: "Rộng dầm sàn", en: "Frame beam width" },
   "floor.beamHeight": { vi: "Cao dầm sàn", en: "Frame beam height" },

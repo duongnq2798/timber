@@ -142,7 +142,7 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
                   className="py-1.5 pr-3 font-text text-[14px] font-normal text-muc"
                 >
                   <span className="block">{nfc(PARAM_LABELS[key][lang])}</span>
-                  {estimated && param.note ? (
+                  {param.note ? (
                     <span className="mt-0.5 block font-text text-[12px] leading-snug text-muc-nhat">
                       {nfc(param.note[lang])}
                     </span>

@@ -165,12 +165,12 @@ describe("floorSpec", () => {
     expect(spec.thickness).toBeCloseTo(0.2, 6);
   });
 
-  it("has beams locking around the pillar head (3.76–4.0) and a ring underside at 3.26", () => {
+  it("has beams locking around the pillar head (3.76–4.0) and a ring underside at 3.56", () => {
     const spec = floorSpec(building);
     expect(spec.beamTopY).toBeCloseTo(4.0, 6);
     expect(spec.beamBottomY).toBeCloseTo(3.76, 6);
-    expect(spec.ringUndersideY).toBeCloseTo(3.26, 6);
-    expect(spec.postBottomY).toBeCloseTo(3.26, 6);
+    expect(spec.ringUndersideY).toBeCloseTo(3.56, 6);
+    expect(spec.postBottomY).toBeCloseTo(3.56, 6);
   });
 
   it("builds a # tie-beam grid, eight hanging posts and a ring", () => {

@@ -45,8 +45,8 @@ const VIEW_DIRECTION_XZ = new THREE.Vector2(1, -1).normalize();
 
 /**
  * The struts close-up looks between the hanging corner and mid-side posts
- * (22.5° off the x axis) so the pillar head and the strut roots stay visible
- * through the under-floor frame.
+ * (22.5° off the x axis) from below the slim lower ring, so the strut seats
+ * on the pillar shaft and the pillar head read clearly under the frame.
  */
 const STRUTS_VIEW_XZ = new THREE.Vector2(
   Math.cos(Math.PI / 8),
@@ -69,7 +69,7 @@ export function pavilionBounds(
   let top = d.ornamentTopY;
 
   if (exploded) {
-    const tops = partBaseTops();
+    const tops = partBaseTops(building);
     for (const id of Object.keys(tops) as PartId[]) {
       top = Math.max(top, tops[id] + PARTS[id].explodeOffset[1]);
     }
@@ -514,9 +514,11 @@ export function shotFraming(
     // Close-up of the stone pillar top, the eight wooden struts and the floor
     // frame: low, slightly looking up, filling at least half the frame.
     const d = derived(building);
-    const centerY = d.pillarTopY - p(building, "struts.rootDrop") * 0.45;
-    const distance = 4.4;
-    const eyeRise = -1.6;
+    // Aim at the strut seats and look nearly level so the sightline passes
+    // under the lower ring beam and shows the roots against the pillar shaft.
+    const centerY = d.strutRootY + 0.15;
+    const distance = 4.0;
+    const eyeRise = -2.2;
     const desiredY = band.center - 0.15;
     const target = new THREE.Vector3(0, centerY, 0);
     target.y += shiftForNdcY(desiredY, distance, eyeRise, tanV);

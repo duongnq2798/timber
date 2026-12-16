@@ -34,6 +34,13 @@ describe("Inspector card", () => {
     expect(citations[0].getAttribute("href")).toBe(getSource("nhandan-2010").url);
   });
 
+  it("shows a single-source note on a sourced parameter", () => {
+    useTimber.setState({ selectedPartId: "pond" });
+    render(<Inspector />);
+    expect(screen.getByText(/Một nguồn/)).toBeTruthy();
+    expect(screen.getAllByText("Có nguồn").length).toBeGreaterThan(0);
+  });
+
   it("marks estimated parameters as estimated with their note", () => {
     useTimber.setState({ selectedPartId: "floorFrame" });
     render(<Inspector />);

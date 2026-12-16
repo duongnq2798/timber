@@ -26,7 +26,6 @@ export const PARAM_FACTS: Record<ParamKey, readonly string[]> = {
   "struts.bowOut": ["F06", "F22"],
   "struts.bowRise": ["F06", "F22"],
   "floor.zoneHeight": ["F07", "F13"],
-  "floor.side": ["F07", "F13"],
   "floor.deckThickness": ["F07", "F13"],
   "floor.beamWidth": ["F07", "F13"],
   "floor.beamHeight": ["F07", "F13"],

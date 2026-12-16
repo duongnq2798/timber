@@ -31,7 +31,6 @@ export const PARAM_KEYS = [
   "struts.bowOut",
   "struts.bowRise",
   "floor.zoneHeight",
-  "floor.side",
   "floor.deckThickness",
   "floor.beamWidth",
   "floor.beamHeight",

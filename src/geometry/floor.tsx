@@ -109,7 +109,8 @@ export function floorFrameLayout(b: Building): FloorFrameLayout {
     { position: [0, beamY, -half + beamWidth / 2], size: [side, beamHeight, beamWidth] },
     { position: [half - beamWidth / 2, beamY, 0], size: [beamWidth, beamHeight, side] },
     { position: [-half + beamWidth / 2, beamY, 0], size: [beamWidth, beamHeight, side] },
-    // "#" tie-beam grid crossing over and locking around the pillar head.
+    // "#" tie-beam grid crossing over and locking around the pillar head;
+    // the beams are let into the stone pillar head, as in the reference.
     { position: [0, beamY, gridOffset], size: [gridLength, beamHeight, beamWidth] },
     { position: [0, beamY, -gridOffset], size: [gridLength, beamHeight, beamWidth] },
     { position: [gridOffset, beamY, 0], size: [beamWidth, beamHeight, gridLength] },
@@ -122,7 +123,10 @@ export function floorFrameLayout(b: Building): FloorFrameLayout {
   const joists = Array.from({ length: joistCount }, (_, index) => {
     const z = -half + ((index + 0.5) * side) / joistCount;
     return { position: [0, joistY, z] as [number, number, number], size: [side, 0.1, 0.06] as [number, number, number] };
-  });
+  }).filter(
+    // Skip joists that would sit inside the x-direction tie beams.
+    ({ position: [, , z] }) => Math.abs(Math.abs(z) - gridOffset) >= beamWidth / 2,
+  );
 
   // Eight hanging posts at the outer edge: four corners and four mid-sides.
   const postEdge = half - postSize / 2;

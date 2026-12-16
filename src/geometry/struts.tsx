@@ -1,7 +1,7 @@
 "use client";
 
 import type {} from "@react-three/fiber";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
@@ -108,6 +108,12 @@ export function Struts() {
       }),
     [roots, tips, tubeRadius, seatDepth, bowOut, bowRise],
   );
+
+  useEffect(() => {
+    return () => {
+      geometries.forEach((geometry) => geometry.dispose());
+    };
+  }, [geometries]);
 
   const limWood = material("limWood");
 

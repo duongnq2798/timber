@@ -318,8 +318,8 @@ describe("provenance and data contracts", () => {
     }
   });
 
-  it("29. floor.side is derived from pavilion.side and propagates to floor, stairs, railing and camera bounds", () => {
-    expect(p(building, "floor.side")).toBeCloseTo(p(building, "pavilion.side"), 9);
+  it("29. floor side is derived from pavilion.side and propagates to floor, stairs, railing and camera bounds", () => {
+    expect(d.floorSide).toBeCloseTo(p(building, "pavilion.side"), 9);
     const wider = withParam(building, "pavilion.side", 3.3);
     const dw = derived(wider);
     expect(dw.floorSide).toBeCloseTo(3.3, 9);

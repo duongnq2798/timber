@@ -81,7 +81,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       "struts.bowOut",
       "struts.bowRise",
     ],
-    explodeOffset: [0, 1.4, 0],
+    explodeOffset: [0, 1.8, 0],
   },
   floorFrame: {
     id: "floorFrame",
@@ -92,7 +92,6 @@ export const PARTS: Record<PartId, PartInfo> = {
     },
     paramKeys: [
       "floor.zoneHeight",
-      "floor.side",
       "floor.deckThickness",
       "floor.beamWidth",
       "floor.beamHeight",
@@ -102,7 +101,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       "floor.ringBeamWidth",
       "floor.ringBeamHeight",
     ],
-    explodeOffset: [0, 2.2, 0],
+    explodeOffset: [0, 2.8, 0],
   },
   columns: {
     id: "columns",
@@ -113,7 +112,7 @@ export const PARTS: Record<PartId, PartInfo> = {
     },
     paramKeys: ["pavilion.side", "pavilion.columns"],
     extraParamKeys: ["pavilion.columnInset"],
-    explodeOffset: [0, 3.0, 0],
+    explodeOffset: [0, 3.4, 0],
   },
   walls: {
     id: "walls",
@@ -123,7 +122,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "Light wooden walls enclose the shrine, left open to light and air.",
     },
     paramKeys: ["pavilion.side", "pavilion.columns"],
-    explodeOffset: [0, 3.8, 0],
+    explodeOffset: [0, 4.0, 0],
   },
   beams: {
     id: "beams",
@@ -143,7 +142,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "The four-slope rafter frame rises from the beams to shape the curved roof.",
     },
     paramKeys: ["roof.slopes", "roof.eaveSide", "roof.height"],
-    explodeOffset: [0, 5.4, 0],
+    explodeOffset: [0, 5.2, 0],
   },
   roofTiles: {
     id: "roofTiles",
@@ -153,7 +152,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "Traditional Vietnamese tiles cover the four roof faces.",
     },
     paramKeys: ["roof.slopes", "roof.eaveSide", "roof.height"],
-    explodeOffset: [0, 6.2, 0],
+    explodeOffset: [0, 5.8, 0],
   },
   dauDao: {
     id: "dauDao",
@@ -163,7 +162,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "Four corners sweep upward, the signature gesture of Vietnamese architecture.",
     },
     paramKeys: ["roof.cornerCount", "roof.cornerLift"],
-    explodeOffset: [0, 7.0, 0],
+    explodeOffset: [0, 6.4, 0],
   },
   ridgeOrnament: {
     id: "ridgeOrnament",
@@ -173,7 +172,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "Two dragon heads face a flaming moon disc at the roof ridge.",
     },
     paramKeys: ["ridge.ornamentHeight", "roof.ridgeLength"],
-    explodeOffset: [0, 7.8, 0],
+    explodeOffset: [0, 7.0, 0],
   },
 };
 

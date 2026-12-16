@@ -137,8 +137,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ cong ra tỉ lệ với chiều cao nhịp ngắn 0,6 m; chưa đo đạc; sai số ±0,1 m.",
-        "en": "Structural reading of the reference photo; outward bow proportional to the shorter 0.6 m rise; no measurement recorded; uncertainty ±0.1 m."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ cong ra tỉ lệ với chiều cao nhịp 0,8 m; chưa đo đạc; sai số ±0,1 m.",
+        "en": "Structural reading of the reference photo; outward bow proportional to the 0.8 m rise; no measurement recorded; uncertainty ±0.1 m."
       }
     },
     "struts.bowRise": {
@@ -159,16 +159,6 @@
       "note": {
         "vi": "Suy ra từ đỉnh cột 4,0 m và bề dày sàn: đáy sàn 4,0 m, mặt sàn 4,2 m, khớp tỉ lệ đỉnh bậc ÷ chiều cao cột ≈ 1,05 trong ảnh tham chiếu. Ước tính từ ảnh năm 1896 (công trình trước 1954); chưa đo đạc; sai số ±0,1 m.",
         "en": "Derived so the floor frame sits on the sourced 4.0 m pillar head (deck underside 4.0 m, floor top 4.2 m), matching the reference photo's stair-top ÷ pillar-height ratio ≈ 1.05. Visual estimate from the 1896 photograph of the pre-1954 building; no measurement recorded; uncertainty ±0.1 m."
-      }
-    },
-    "floor.side": {
-      "value": 3.0,
-      "unit": "m",
-      "sourceIds": ["salles-1896-photo"],
-      "status": "estimated",
-      "note": {
-        "vi": "Suy từ pavilion.side có nguồn (3,0 m), không phải ước lượng độc lập; khớp tỉ lệ mái hiên/sàn trong ảnh tham chiếu (~1,44 diềm mái, ~1,60 đầu đao); sai số ±0,1 m.",
-        "en": "Derived from the sourced pavilion.side (3.0 m), not an independent estimate; matches the reference-photo eave/floor ratios (~1.44 fascia, ~1.60 tips); uncertainty ±0.1 m."
       }
     },
     "floor.deckThickness": {
@@ -207,8 +197,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ lệch mỗi dầm giằng so với đường tâm trên đầu cột; chưa đo đạc; sai số ±0,1 m.",
-        "en": "Structural reading of the reference photo; offset of each tie beam from the centreline over the pillar head; no measurement recorded; uncertainty ±0.1 m."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ lệch mỗi dầm giằng so với đường tâm trên đầu cột; các dầm giằng ăn vào đầu cột đá; chưa đo đạc; sai số ±0,1 m.",
+        "en": "Structural reading of the reference photo; offset of each tie beam from the centreline over the pillar head (the beams are let into the stone pillar head); no measurement recorded; uncertainty ±0.1 m."
       }
     },
     "floor.postSize": {
@@ -222,13 +212,13 @@
       }
     },
     "floor.postDrop": {
-      "value": 0.5,
+      "value": 0.2,
       "unit": "m",
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu; cột ngắn treo dưới dầm khung; chưa đo đạc; sai số ±0,1 m.",
-        "en": "Structural reading of the reference photo; short posts hanging below the frame beams; no measurement recorded; uncertainty ±0.1 m."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; cột ngắn treo dưới dầm khung, nâng lên 0,2 m để dầm vòng nằm trên chân cánh gỗ và mở tầm nhìn đầu cột; chưa đo đạc; sai số ±0,1 m.",
+        "en": "Structural reading of the reference photo; short posts hanging below the frame beams, raised to 0.2 m so the lower ring stays above the strut roots and opens the view to the pillar head; no measurement recorded; uncertainty ±0.1 m."
       }
     },
     "floor.ringBeamWidth": {
@@ -242,13 +232,13 @@
       }
     },
     "floor.ringBeamHeight": {
-      "value": 0.2,
+      "value": 0.12,
       "unit": "m",
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu; chiều cao dầm vòng giằng dưới; chưa đo đạc; sai số ±0,05 m.",
-        "en": "Structural reading of the reference photo; lower tie-ring beam height; no measurement recorded; uncertainty ±0.05 m."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; chiều cao dầm vòng giằng dưới, thu mỏng còn 0,12 m để khung dưới sàn nhẹ hơn; chưa đo đạc; sai số ±0,05 m.",
+        "en": "Structural reading of the reference photo; lower tie-ring beam height, slimmed to 0.12 m to lighten the frame around the pillar head; no measurement recorded; uncertainty ±0.05 m."
       }
     },
     "roof.slopes": {

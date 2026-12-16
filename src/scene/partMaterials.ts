@@ -14,7 +14,7 @@ const ORIGINAL_KEY = "__origMaterial";
 const HIGHLIGHT_COLOR = new THREE.Color("#B48A44");
 const HIGHLIGHT_INTENSITY = 0.42;
 
-const highlightedCache = new WeakMap<THREE.Material, THREE.Material>();
+const highlightedCache = new Map<THREE.Material, THREE.Material>();
 
 function highlightMaterial(original: THREE.Material): THREE.Material {
   const cached = highlightedCache.get(original);
@@ -75,4 +75,12 @@ export function restorePart(group: THREE.Object3D): void {
 /** True when the mesh currently carries the highlight swap. */
 export function isHighlighted(mesh: THREE.Mesh): boolean {
   return mesh.userData[ORIGINAL_KEY] !== undefined;
+}
+
+/** Dispose every cached highlight clone; called when the scene unmounts. */
+export function disposePartMaterials(): void {
+  for (const material of highlightedCache.values()) {
+    material.dispose();
+  }
+  highlightedCache.clear();
 }

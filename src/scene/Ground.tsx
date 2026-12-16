@@ -1,14 +1,14 @@
 "use client";
 
 import type {} from "@react-three/fiber";
-import { useMemo, type JSX } from "react";
+import { useEffect, useMemo, type JSX } from "react";
 import * as THREE from "three";
 
 /** Far beyond the camera's view so the plane never shows an edge. */
 const GROUND_HALF = 200;
 /** Warm umber shadow tint on the dó-paper studio floor. */
 export const SHADOW_COLOR = "#2E1C10";
-export const SHADOW_OPACITY = 0.28;
+export const SHADOW_OPACITY = 0.36;
 
 /**
  * Shadow-catcher ground plane. It is transparent except where the sun casts a
@@ -26,6 +26,12 @@ export function Ground(): JSX.Element {
       }),
     [],
   );
+
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
 
   return (
     <mesh

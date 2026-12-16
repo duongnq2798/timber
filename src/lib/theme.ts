@@ -1,99 +1,20 @@
 /**
- * Theme "Đồng lúa": the nine tokens that colour the UI and the scene's
- * surroundings. The building keeps its own material colours (see
- * `src/geometry/materials.ts`); these values are only for everything around it.
+ * Scene material colours consumed by src/geometry/materials.ts and
+ * src/geometry/textures.ts. Colour tuning for the Light Studio stage belongs
+ * to V8c (material-spec.json); the Option C UI tokens live in
+ * src/app/globals.css.
  */
-export const PALETTE: {
-  haze: "#F3F1E4";
-  straw: "#EADBB8";
-  riceRipe: "#CFC75A";
-  riceYoung: "#86B43C";
-  bank: "#3E6E2B";
-  earth: "#C4865C";
-  earthDeep: "#9A5F40";
-  plum: "#6A2D5C";
-  ink: "#26281C";
-} = {
-  haze: "#F3F1E4",
-  straw: "#EADBB8",
-  riceRipe: "#CFC75A",
-  riceYoung: "#86B43C",
-  bank: "#3E6E2B",
-  earth: "#C4865C",
-  earthDeep: "#9A5F40",
-  plum: "#6A2D5C",
-  ink: "#26281C",
-};
-
-export type PaletteToken = keyof typeof PALETTE;
-
-/**
- * Scene-only colours. The default direction is now "Đêm rằm": Chùa Một Cột on
- * a full-moon evening, warm red lacquer and gold against deep indigo. The
- * daylight "Nắng sớm" tokens are kept because the old lighting presets stay
- * in code (and `textures.ts` still reads the lawn tones).
- */
-export const SCENE: {
-  // Đêm rằm palette (exact, brief V5).
-  nightZenith: "#0B1230";
-  nightHorizon: "#2A2D58";
-  duskGlow: "#6E4A6A";
-  moon: "#FFF1D0";
-  moonLight: "#9FB4E6";
-  fog: "#161A36";
-  lantern: "#FFB45A";
-  interiorGlow: "#FFC77A";
-  lacquerRed: "#9E2B25";
-  gold: "#D4A24C";
-  roofTile: "#5A2E22";
-  stone: "#8E8A80";
-  moss: "#4F5A3A";
-  waterDark: "#07121A";
-  groundNight: "#1A2216";
-  silhouette: "#121828";
-  // Retained daylight tokens (old presets kept in code).
-  skyHorizon: "#F6E2B8";
-  skyZenith: "#A9C6C8";
-  sunDay: "#FFF3D6";
-  sunDusk: "#FFB86B";
-  sunMorning: "#FFD9A0";
-  shadowTint: "#3E5A5C";
-  hazeWarm: "#EFE3C8";
-  lawnDeep: "#8FB04A";
-  lawnLight: "#A9BF5A";
-  pathEarth: "#C4865C";
-  pathEdge: "#A8714E";
-} = {
-  nightZenith: "#0B1230",
-  nightHorizon: "#2A2D58",
-  duskGlow: "#6E4A6A",
-  moon: "#FFF1D0",
-  moonLight: "#9FB4E6",
-  fog: "#161A36",
-  lantern: "#FFB45A",
-  interiorGlow: "#FFC77A",
+export const SCENE = {
   lacquerRed: "#9E2B25",
   gold: "#D4A24C",
   roofTile: "#5A2E22",
   stone: "#8E8A80",
   moss: "#4F5A3A",
-  waterDark: "#07121A",
-  groundNight: "#1A2216",
-  silhouette: "#121828",
-  skyHorizon: "#F6E2B8",
-  skyZenith: "#A9C6C8",
-  sunDay: "#FFF3D6",
-  sunDusk: "#FFB86B",
-  sunMorning: "#FFD9A0",
-  // Cool teal that fills the shadows — never grey or black.
-  shadowTint: "#3E5A5C",
-  // Warm cream haze; the distance dissolves into this.
-  hazeWarm: "#EFE3C8",
   lawnDeep: "#8FB04A",
   lawnLight: "#A9BF5A",
-  pathEarth: "#C4865C",
-  pathEdge: "#A8714E",
-};
+} as const;
+
+export type SceneToken = keyof typeof SCENE;
 
 function parseHex(hex: string): [number, number, number] {
   const value = hex.trim().replace(/^#/, "");

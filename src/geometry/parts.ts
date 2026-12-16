@@ -31,6 +31,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "A square pond ringed by a green-glazed brick railing, the stone pillar rising at its centre.",
     },
     paramKeys: ["pond.side", "pond.bankHeight"],
+    // The pond stays as the base at offset 0; every other part lifts.
     explodeOffset: [0, 0, 0],
   },
   steps: {
@@ -41,7 +42,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "Thirteen brick steps lead up to the temple platform, with brick walls on both sides.",
     },
     paramKeys: ["steps.count", "steps.width"],
-    explodeOffset: [0, 0, 0],
+    explodeOffset: [0, 0.35, 0],
   },
   pillar: {
     id: "pillar",
@@ -145,8 +146,12 @@ export const PARTS: Record<PartId, PartInfo> = {
   },
 };
 
-// Bottom to top. Ground-plane parts (pond, steps) stay put and are not ordered here.
+// Bottom to top, covering all twelve parts. The pond is the base at offset 0;
+// the other eleven parts lift vertically by their offset.
 export const EXPLODE_ORDER: PartId[] = [
+  "pond",
+  "steps",
+  "pillar",
   "struts",
   "floorFrame",
   "columns",
@@ -154,5 +159,6 @@ export const EXPLODE_ORDER: PartId[] = [
   "beams",
   "roofFrame",
   "roofTiles",
+  "dauDao",
   "ridgeOrnament",
 ];

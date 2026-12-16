@@ -25,16 +25,36 @@ export function shortcutForKey(key: string): ShortcutAction | null {
   }
 }
 
+const NON_TYPING_INPUT_TYPES = new Set([
+  "range",
+  "checkbox",
+  "radio",
+  "button",
+  "submit",
+  "reset",
+  "file",
+  "color",
+  "image",
+  "hidden",
+]);
+
 /** True when focus is in a text field, so shortcuts must stay quiet. */
 export function isTypingTarget(target: EventTarget | null): boolean {
   if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) {
     return false;
   }
   const tag = target.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+  if (tag === "TEXTAREA" || tag === "SELECT") {
     return true;
   }
-  return target.isContentEditable;
+  if (tag === "INPUT") {
+    const type = (target as HTMLInputElement).type.toLowerCase();
+    return !NON_TYPING_INPUT_TYPES.has(type);
+  }
+  return (
+    target.isContentEditable === true ||
+    target.getAttribute("contenteditable") === "true"
+  );
 }
 
 /**

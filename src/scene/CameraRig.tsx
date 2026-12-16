@@ -7,7 +7,7 @@
  */
 /* eslint-disable react-hooks/immutability */
 
-import { useEffect, useMemo, useRef, type JSX } from "react";
+import { useCallback, useEffect, useMemo, useRef, type JSX } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
@@ -23,52 +23,70 @@ const MAX_DISTANCE = 90;
  * viewport changes, and re-frames once when entering `explode`. Dragging the
  * explode slider never moves the camera. `R` resets to the current framing.
  */
-export function CameraRig({ shot = null }: { shot?: ShotName | null }): JSX.Element {
+type CameraRigProps = {
+  shot?: ShotName | null;
+  topInsetPx?: number;
+  bottomInsetPx?: number;
+};
+
+export function CameraRig({
+  shot = null,
+  topInsetPx = 0,
+  bottomInsetPx = 0,
+}: CameraRigProps): JSX.Element {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const mode = useTimber((state) => state.mode);
+  const isExplode = mode === "explode";
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
 
   const framing: Framing = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
+    const options = {
+      topInsetPx,
+      bottomInsetPx,
+      viewportHeightPx: size.height,
+    };
     if (shot !== null) {
-      return shotFraming(shot, aspect);
+      return shotFraming(shot, aspect, options);
     }
-    return frameFor(aspect, mode === "explode");
-  }, [size.width, size.height, mode, shot]);
+    return frameFor(aspect, isExplode, options);
+  }, [size.width, size.height, isExplode, shot, topInsetPx, bottomInsetPx]);
 
-  useEffect(() => {
-    camera.position.set(...framing.position);
-    if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = framing.fov;
-      camera.updateProjectionMatrix();
-    }
-    const orbit = controls.current;
-    if (orbit !== null) {
-      orbit.target.set(...framing.target);
-      orbit.update();
-    } else {
-      camera.lookAt(...framing.target);
-    }
-  }, [camera, framing]);
-
-  // `R` resets the camera to the current framing (e.g. after the user orbits).
-  useEffect(() => {
-    return onCameraReset(() => {
-      camera.position.set(...framing.position);
+  const applyFraming = useCallback(
+    (next: Framing) => {
+      camera.position.set(...next.position);
       if (camera instanceof THREE.PerspectiveCamera) {
-        camera.fov = framing.fov;
+        camera.fov = next.fov;
         camera.updateProjectionMatrix();
       }
       const orbit = controls.current;
       if (orbit !== null) {
-        orbit.target.set(...framing.target);
+        orbit.target.set(...next.target);
         orbit.update();
       } else {
-        camera.lookAt(...framing.target);
+        camera.lookAt(...next.target);
       }
-    });
-  }, [camera, framing]);
+    },
+    [camera],
+  );
+
+  // Reframe only on mount, resize, entering/leaving explode, a new shot, or R —
+  // never on overview <-> build (which only changes UI chrome, not the camera).
+  const appliedKey = useRef<string | null>(null);
+  useEffect(() => {
+    const key = `${isExplode}|${size.width}|${size.height}|${shot ?? ""}`;
+    if (appliedKey.current === key) {
+      return;
+    }
+    appliedKey.current = key;
+    applyFraming(framing);
+  }, [applyFraming, framing, isExplode, size.width, size.height, shot]);
+
+  // `R` resets the camera to the current framing (e.g. after the user orbits).
+  useEffect(() => {
+    return onCameraReset(() => applyFraming(framing));
+  }, [applyFraming, framing]);
 
   return (
     <OrbitControls
@@ -78,7 +96,7 @@ export function CameraRig({ shot = null }: { shot?: ShotName | null }): JSX.Elem
       enablePan={false}
       minPolarAngle={0.15}
       maxPolarAngle={Math.PI / 2 - 0.06}
-      minDistance={9}
+      minDistance={2.5}
       maxDistance={MAX_DISTANCE}
     />
   );

@@ -21,8 +21,7 @@ export type MaterialId =
   | "terracotta"
   | "glazedGreenBrick"
   | "brick"
-  | "plasteredBrick"
-  | "water";
+  | "plasteredBrick";
 
 type MaterialSpec = {
   color: string;
@@ -55,7 +54,6 @@ const SPECS: Record<MaterialId, MaterialSpec> = {
   // Weathered stone-grey brick for the pond bank: still reads against the
   // dark water instead of glowing.
   plasteredBrick: { color: "#6B6154", roughness: 0.95 },
-  water: { color: SCENE.waterDark, roughness: 0.15, metalness: 0.1 },
 };
 
 /** One fixed seed per texture, so the scene looks the same on every load. */

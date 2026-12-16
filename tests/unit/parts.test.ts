@@ -40,8 +40,18 @@ describe("building parts", () => {
     }
   });
 
-  it("keeps the ground plane parts at the origin", () => {
+  it("covers all twelve parts in EXPLODE_ORDER", () => {
+    expect(EXPLODE_ORDER).toHaveLength(ALL_PART_IDS.length);
+    expect([...EXPLODE_ORDER].sort()).toEqual([...ALL_PART_IDS].sort());
+    expect(new Set(EXPLODE_ORDER).size).toBe(ALL_PART_IDS.length);
+  });
+
+  it("keeps the pond as the base and lifts the steps too", () => {
     expect(PARTS.pond.explodeOffset).toEqual([0, 0, 0]);
-    expect(PARTS.steps.explodeOffset).toEqual([0, 0, 0]);
+    expect(PARTS.steps.explodeOffset[1]).toBeGreaterThan(0);
+    for (const id of ALL_PART_IDS) {
+      if (id === "pond") continue;
+      expect(PARTS[id].explodeOffset[1], id).toBeGreaterThan(0);
+    }
   });
 });

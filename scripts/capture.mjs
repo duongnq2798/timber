@@ -74,21 +74,16 @@ async function readRenderer(page) {
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
     if (ext !== null) {
       return {
+        debugInfo: true,
         vendor: gl.getParameter(ext.UNMASKED_VENDOR_WEBGL),
         renderer: gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
       };
     }
-    return {
-      vendor: gl.getParameter(gl.VENDOR),
-      renderer: gl.getParameter(gl.RENDERER),
-    };
+    return { debugInfo: false, vendor: null, renderer: null };
   });
 }
 
 function softwareSuffix(file) {
-  if (!allowSoftware) {
-    return file;
-  }
   return file.replace(/\.png$/, "-software.png");
 }
 
@@ -130,23 +125,27 @@ async function main() {
         { timeout: 90_000 },
       );
 
-      const { vendor, renderer } = await readRenderer(page);
-      const info = `${vendor ?? "unknown"} / ${renderer ?? "unknown"}`;
-      if (renderer === null) {
-        throw new Error("No WebGL renderer reported; refusing to save.");
-      }
-      if (SOFTWARE.test(`${vendor} ${renderer}`)) {
+      const { debugInfo, vendor, renderer } = await readRenderer(page);
+      const info = debugInfo
+        ? `${vendor ?? "unknown"} / ${renderer ?? "unknown"}`
+        : "WEBGL_debug_renderer_info unavailable";
+      const softwareDetected =
+        !debugInfo || renderer === null || SOFTWARE.test(`${vendor} ${renderer}`);
+      if (softwareDetected) {
         if (!allowSoftware) {
           throw new Error(
-            `Refusing to save: software renderer detected (${info}). ` +
+            `Refusing to save: cannot confirm a real GPU (${info}). ` +
               "Run on a real GPU, or pass --allow-software to write *-software.png files.",
           );
         }
-        console.warn(`Software renderer (${info}); writing with -software suffix.`);
+        console.warn(`Software/unknown renderer (${info}); writing with -software suffix.`);
       }
 
       await mkdir(outDir, { recursive: true });
-      const target = path.join(outDir, softwareSuffix(file));
+      const target = path.join(
+        outDir,
+        softwareDetected ? softwareSuffix(file) : file,
+      );
       await page.screenshot({
         path: target,
         timeout: 120_000,

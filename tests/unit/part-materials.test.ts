@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import {
+  disposePartMaterials,
   highlightPart,
   isHighlighted,
   restorePart,
@@ -56,6 +57,20 @@ describe("partMaterials highlight", () => {
       expect(mesh.material).toBe(original);
       expect(mesh.userData.__origMaterial).toBeUndefined();
     }
+  });
+
+  it("disposes cached highlight materials", () => {
+    const { group, standard, original } = buildGroup();
+    highlightPart(group);
+    const clone = standard.material as THREE.MeshStandardMaterial;
+    let disposed = 0;
+    clone.addEventListener("dispose", () => {
+      disposed += 1;
+    });
+    disposePartMaterials();
+    expect(disposed).toBe(1);
+    restorePart(group);
+    expect(standard.material).toBe(original);
   });
 
   it("works on a merged-static subtree", () => {

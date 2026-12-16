@@ -28,7 +28,11 @@ import { RidgeOrnament } from "@/geometry/ridge";
 import { useTimber } from "@/lib/store";
 import { AssembledPart, AssemblyScope } from "./Assembly";
 import { mergeStaticSubtree } from "./mergeStatic";
-import { highlightPart, restorePart } from "./partMaterials";
+import {
+  disposePartMaterials,
+  highlightPart,
+  restorePart,
+} from "./partMaterials";
 
 /** Base position [0,0,0] plus the part's explode offset scaled by `explodeT`. */
 export function partPosition(id: PartId, explodeT: number): Vec3 {
@@ -99,11 +103,12 @@ export function ChuaMotCot(): JSX.Element {
     });
   }, [selectedPartId]);
 
-  // Restore the cursor if the scene unmounts while hovering a part.
+  // Restore the cursor and dispose cached highlight materials on unmount.
   useEffect(() => {
     const element = gl.domElement;
     return () => {
       element.style.cursor = "auto";
+      disposePartMaterials();
     };
   }, [gl]);
 

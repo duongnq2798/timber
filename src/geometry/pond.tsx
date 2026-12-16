@@ -1,7 +1,7 @@
 "use client";
 
 import type {} from "@react-three/fiber";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
@@ -171,6 +171,12 @@ function WaterSurface({ side }: { side: number }) {
       }),
     [],
   );
+
+  useEffect(() => {
+    return () => {
+      water.dispose();
+    };
+  }, [water]);
 
   return (
     <mesh

@@ -6,6 +6,7 @@ import {
   bracketLayout,
   pavilionSpec,
   railingHalf,
+  railingSpec,
 } from "@/geometry/pavilion";
 
 const building = getBuilding();
@@ -59,6 +60,25 @@ describe("pavilionSpec", () => {
     expect(spec.eaveY).toBe(6.4);
   });
 
+  it("adds two interior cross beams joining the mid-side columns", () => {
+    expect(spec.interiorBeams).toHaveLength(2);
+    const alongZ = spec.interiorBeams.find(
+      (beam) => beam.from[0] === 0 && beam.to[0] === 0,
+    );
+    const alongX = spec.interiorBeams.find(
+      (beam) => beam.from[2] === 0 && beam.to[2] === 0,
+    );
+    expect(alongZ).toBeDefined();
+    expect(alongX).toBeDefined();
+    expect(alongZ!.from[2]).toBeCloseTo(-1.2, 6);
+    expect(alongZ!.to[2]).toBeCloseTo(1.2, 6);
+    expect(alongX!.from[0]).toBeCloseTo(-1.2, 6);
+    expect(alongX!.to[0]).toBeCloseTo(1.2, 6);
+    // Both span the centre of the pavilion, not the perimeter.
+    expect(alongZ!.from[0]).toBe(0);
+    expect(alongX!.from[2]).toBe(0);
+  });
+
   it("joins the corner columns with four ring beams at eaveY", () => {
     expect(spec.beams).toHaveLength(4);
     for (const beam of spec.beams) {
@@ -103,19 +123,34 @@ describe("balusterLayout", () => {
     expect(balusters.length).toBeGreaterThan(8);
   });
 
-  it("stands every baluster on the floor at the rail height", () => {
+  it("stands every baluster on the floor at the railing height", () => {
+    const { height } = railingSpec(building);
+    expect(height).toBeCloseTo(p(building, "walls.railingHeight"), 6);
     for (const baluster of balusters) {
       expect(baluster.position[1]).toBe(baseY);
-      expect(baluster.scale[1]).toBeCloseTo(0.42, 6);
+      expect(baluster.scale[1]).toBeCloseTo(height, 6);
     }
   });
 
-  it("leaves the middle of the entrance side open", () => {
+  it("opens the entrance side wide enough for the whole stair head", () => {
+    const { openingWidth } = railingSpec(building);
+    expect(openingWidth).toBeGreaterThanOrEqual(p(building, "steps.width"));
     const entrance = balusters.filter(
       (baluster) =>
         Math.abs(baluster.position[2] + half) < 1e-6 &&
-        Math.abs(baluster.position[0]) < 0.29,
+        Math.abs(baluster.position[0]) < openingWidth / 2,
     );
     expect(entrance).toHaveLength(0);
+  });
+});
+
+describe("railingSpec", () => {
+  it("keeps the balustrade at a realistic 0.70–0.80 m and the opening >= stair width", () => {
+    const railing = railingSpec(building);
+    expect(railing.height).toBeGreaterThanOrEqual(0.65);
+    expect(railing.height).toBeGreaterThanOrEqual(0.7);
+    expect(railing.height).toBeLessThanOrEqual(0.8);
+    expect(railing.openingWidth).toBeGreaterThanOrEqual(p(building, "steps.width"));
+    expect(railing.openingWidth).toBeGreaterThanOrEqual(1.4);
   });
 });

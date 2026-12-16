@@ -48,8 +48,10 @@ export type GateSpec = {
   leafCount: number;
   leafWidth: number;
   leafHeight: number;
-  /** Exterior walkway ground level the posts and leaves stand on. */
+  /** Walkway ground level the posts and leaves stand on (bank-top datum). */
   groundY: number;
+  /** Threshold datum of the gate; equal to the stair foot (`steps.startY`). */
+  thresholdY: number;
   stairStartZ: number;
   /** Z of the stone posts, just outside the pond coping on the walkway. */
   postZ: number;
@@ -93,13 +95,13 @@ function leafBounds(
 /**
  * Pure layout for the two-leaf carved wooden gate at the stair foot.
  *
- * The gate stands on the exterior walkway at the outer bank face, clear of
- * the pond: the stone posts sit `GATE_POST_CLEARANCE` outside the coping
- * outer edge and the open leaves swing back along the walkway in front of the
- * railing, so nothing intersects the coping, railing, bank or steps, and the
- * leaves are not hidden behind the railing panels. The leaves are 1.6 m tall,
- * so their tops finish level with the pond railing top (bank + 0.6 m), as in
- * the reference photo.
+ * The gate stands on the walkway at the outer bank face, clear of the pond:
+ * the stone posts sit `GATE_POST_CLEARANCE` outside the coping outer edge and
+ * the open leaves swing back along the walkway in front of the railing, so
+ * nothing intersects the coping, railing, bank or steps, and the leaves are
+ * not hidden behind the railing panels. The gate threshold is the bank-top
+ * datum (`derived.bankHeight`), the same level the first stair step rises
+ * from, so there is no vertical drop between the gate and the stair foot.
  */
 export function gateSpec(b: Building): GateSpec {
   const d = derived(b);
@@ -113,7 +115,7 @@ export function gateSpec(b: Building): GateSpec {
   const copingOuterZ = -(d.pondHalf + POND_COPING_OVERHANG);
   const postZ = copingOuterZ - GATE_POST_CLEARANCE - postSize / 2;
   const hingeZ = postZ;
-  const groundY = d.waterY;
+  const groundY = d.bankHeight;
   const leafWidth = (width - gap * 2) / leafCount;
   const leafHeight = height;
   const thickness = width * 0.035;
@@ -164,6 +166,7 @@ export function gateSpec(b: Building): GateSpec {
     leafWidth,
     leafHeight,
     groundY,
+    thresholdY: groundY,
     stairStartZ,
     postZ,
     hingeZ,

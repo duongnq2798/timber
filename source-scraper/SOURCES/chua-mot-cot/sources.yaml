@@ -1,0 +1,70 @@
+monument:
+  id: chua-mot-cot
+  name:
+    vi: Chùa Một Cột
+    en: One Pillar Pagoda
+
+sources:
+  - id: nhandan-2010
+    title: Tòa sen Một Cột
+    publisher: Nhân Dân
+    date: "2010-08-04"
+    url: https://nhandan.vn/toa-sen-mot-cot-post498677.html
+  - id: bpl-2021
+    title: Ngôi chùa mang khát vọng hạnh phúc dài lâu
+    publisher: Báo Pháp Luật
+    date: "2021-10-10"
+    url: https://baophapluat.vn/ngoi-chua-mang-khat-vong-hanh-phuc-dai-lau-post416440.html
+  - id: bpl-pillar
+    title: Chùa Một Cột nguyên thủy cột gỗ hay cột đá?
+    publisher: Báo Pháp Luật
+    url: https://baophapluat.vn/chua-mot-cot-nguyen-thuy-cot-go-hay-cot-da-post198465.html
+  - id: tienphong-2012
+    title: Kiến trúc Chùa Một Cột độc đáo nhất châu Á
+    publisher: Tiền Phong
+    date: "2012-10-18"
+    url: https://tienphong.vn/van-nghe/596048/Kien-truc-Chua-Mot-Cot-doc-dao-nhat-chau-A-tpol.html
+  - id: hanoi-capital-2010
+    title: The One Pillar Pagoda and Dien Huu Pagoda
+    publisher: Hanoi Capital Portal
+    date: "2010-08-30"
+    url: https://hanoicapital.chinhphu.vn/the-one-pillar-pagoda-and-dien-huu-pagoda-110238.htm
+  - id: httl-2013
+    title: One Pillar Pagoda
+    publisher: Thăng Long Imperial Citadel
+    date: "2013-08-20"
+    url: https://hoangthanhthanglong.vn/en/one-pillar-pagoda/
+  - id: dbnd-dvsktt
+    title: Bên chùa Một Cột từng có chùa Diên Hựu
+    publisher: Đại Biểu Nhân Dân
+    url: https://daibieunhandan.vn/ben-chua-mot-cot-tung-co-chua-dien-huu-10064001.html
+  - id: vi-wiki-mot-cot
+    title: Chùa Một Cột
+    publisher: Wikipedia (tiếng Việt)
+    url: https://vi.wikipedia.org/wiki/Chùa_Một_Cột
+  - id: en-wiki-mot-cot
+    title: One Pillar Pagoda
+    publisher: Wikipedia (English)
+    url: https://en.wikipedia.org/wiki/One_Pillar_Pagoda
+  - id: salles-1896-photo
+    title: "One Pillar Pagoda, Hanoi (April 1896), Firmin-André Salles"
+    publisher: Wikimedia Commons
+    date: "1896-04"
+    url: "https://commons.wikimedia.org/wiki/File:One_Pillar_Pagoda,_Hanoi_(April_1896)_Firmin-André_Salles.jpg"
+  - id: hocquard-1884
+    title: Hocquard's 1884 description of the One Pillar Pagoda
+    publisher: Báo Pháp Luật, quoting Hocquard 1884
+    date: "1884"
+    url: https://baophapluat.vn/chua-mot-cot-nguyen-thuy-cot-go-hay-cot-da-post198465.html
+  - id: baoquocte-mot-cot
+    title: Chùa Một Cột - một kiến trúc Phật giáo độc đáo
+    publisher: Báo Quốc tế
+    url: https://baoquocte.vn/chua-mot-cot-mot-kien-truc-phat-giao-doc-dao-87310.html
+  - id: vnexpress-2015
+    title: Chùa Một Cột "kêu cứu"
+    publisher: VnExpress
+    url: https://vnexpress.net/chua-mot-cot-keu-cuu-2746062.html
+  - id: thanhnien-2020
+    title: Xuyên không ngắm chùa Một Cột thời Lý
+    publisher: Thanh Niên
+    url: https://thanhnien.vn/van-hoa/xuyen-khong-ngam-chua-mot-cot-thoi-ly-1289913.html

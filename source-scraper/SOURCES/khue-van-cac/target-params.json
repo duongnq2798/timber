@@ -1,0 +1,52 @@
+[
+  {
+    "key": "base.side",
+    "unit": "m",
+    "description": "Side length of the square brick platform (cạnh nền đế vuông)."
+  },
+  {
+    "key": "base.height",
+    "unit": "m",
+    "description": "Height of the platform above ground (chiều cao nền đế)."
+  },
+  {
+    "key": "lowerStorey.pillars",
+    "unit": "count",
+    "description": "Number of square brick pillars on the lower storey (số cột gạch tầng dưới)."
+  },
+  {
+    "key": "lowerStorey.pillarSection",
+    "unit": "m",
+    "description": "Side length of a square lower-storey pillar cross-section (cạnh tiết diện cột)."
+  },
+  {
+    "key": "storeys.count",
+    "unit": "count",
+    "description": "Number of storeys (số tầng)."
+  },
+  {
+    "key": "roofs.total",
+    "unit": "count",
+    "description": "Total number of roofs (tổng số mái)."
+  },
+  {
+    "key": "roofs.upper",
+    "unit": "count",
+    "description": "Number of upper-storey roofs (số mái tầng trên)."
+  },
+  {
+    "key": "roofs.lower",
+    "unit": "count",
+    "description": "Number of lower-storey roofs (số mái tầng dưới)."
+  },
+  {
+    "key": "windows.count",
+    "unit": "count",
+    "description": "Number of round windows, one per face (số cửa sổ tròn)."
+  },
+  {
+    "key": "overall.height",
+    "unit": "m",
+    "description": "Overall height in metres; sources only give a traditional thước figure (chiều cao tổng thể)."
+  }
+]

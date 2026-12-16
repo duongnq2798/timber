@@ -7,11 +7,18 @@ import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material, stoneWithoutMoss } from "./materials";
 import { AlignedBox } from "./AlignedBox";
-import { alignLatheUV } from "./uv";
+import { alignLatheUV, alignPlanarUV } from "./uv";
 import { derived } from "./derived";
+import { POND_COPING_OVERHANG } from "./dimensions";
 
-/** How far the open leaves swing back from the walkway line (radians). */
-export const GATE_OPEN_ANGLE = Math.PI / 12;
+/**
+ * Residual angle (radians) between an open leaf and the fully-open line along
+ * the walkway: each leaf is swung ~165° from closed, not 15°. The leaf points
+ * outward along the walkway and slightly away from the bank face.
+ */
+export const GATE_RESIDUAL_ANGLE = Math.PI / 12;
+/** Clearance between the stone posts and the pond coping outer edge (metres). */
+export const GATE_POST_CLEARANCE = 0.03;
 
 export type GateLeaf = {
   sign: 1 | -1;
@@ -41,11 +48,14 @@ export type GateSpec = {
   leafCount: number;
   leafWidth: number;
   leafHeight: number;
-  bankTopY: number;
+  /** Exterior walkway ground level the posts and leaves stand on. */
+  groundY: number;
   stairStartZ: number;
+  /** Z of the stone posts, just outside the pond coping on the walkway. */
   postZ: number;
   hingeZ: number;
-  openAngle: number;
+  /** Residual angle from the fully-open line (see GATE_RESIDUAL_ANGLE). */
+  residualAngle: number;
   posts: GatePost[];
   leaves: GateLeaf[];
   /** Highest point of the posts + finials / leaves. */
@@ -81,10 +91,15 @@ function leafBounds(
 }
 
 /**
- * Pure layout for the two-leaf carved wooden gate at the stair foot. The two
- * stone posts stand just outside the lowest step on the pond bank; the leaves
- * are hinged on them and swung open back along the walkway, so nothing
- * intersects the stair.
+ * Pure layout for the two-leaf carved wooden gate at the stair foot.
+ *
+ * The gate stands on the exterior walkway at the outer bank face, clear of
+ * the pond: the stone posts sit `GATE_POST_CLEARANCE` outside the coping
+ * outer edge and the open leaves swing back along the walkway in front of the
+ * railing, so nothing intersects the coping, railing, bank or steps, and the
+ * leaves are not hidden behind the railing panels. The leaves are 1.6 m tall,
+ * so their tops finish level with the pond railing top (bank + 0.6 m), as in
+ * the reference photo.
  */
 export function gateSpec(b: Building): GateSpec {
   const d = derived(b);
@@ -94,9 +109,11 @@ export function gateSpec(b: Building): GateSpec {
   const postSize = width * 0.13;
   const gap = width * 0.014;
   const stairStartZ = d.stairStartZ;
-  const postZ = stairStartZ - postSize / 2 - gap;
+  // Just outside the pond coping outer edge (z = -(pondHalf + overhang)).
+  const copingOuterZ = -(d.pondHalf + POND_COPING_OVERHANG);
+  const postZ = copingOuterZ - GATE_POST_CLEARANCE - postSize / 2;
   const hingeZ = postZ;
-  const bankTopY = d.bankHeight;
+  const groundY = d.waterY;
   const leafWidth = (width - gap * 2) / leafCount;
   const leafHeight = height;
   const thickness = width * 0.035;
@@ -109,21 +126,22 @@ export function gateSpec(b: Building): GateSpec {
     sign,
     position: [
       sign * (width / 2),
-      bankTopY + postHeight / 2,
+      groundY + postHeight / 2,
       postZ,
     ],
     size: [postSize, postHeight, postSize],
-    finialBaseY: bankTopY + postHeight,
+    finialBaseY: groundY + postHeight,
     finialHeight,
     finialRadius,
   }));
   const leaves: GateLeaf[] = signs.map((sign) => {
     const hinge: [number, number, number] = [
       sign * (width / 2),
-      bankTopY,
+      groundY,
       hingeZ,
     ];
-    const rotationY = sign > 0 ? GATE_OPEN_ANGLE : Math.PI - GATE_OPEN_ANGLE;
+    const rotationY =
+      sign > 0 ? GATE_RESIDUAL_ANGLE : Math.PI - GATE_RESIDUAL_ANGLE;
     return {
       sign,
       hinge,
@@ -135,8 +153,8 @@ export function gateSpec(b: Building): GateSpec {
     };
   });
   const topY = Math.max(
-    bankTopY + leafHeight,
-    bankTopY + postHeight + finialHeight,
+    groundY + leafHeight,
+    groundY + postHeight + finialHeight,
   );
 
   return {
@@ -145,11 +163,11 @@ export function gateSpec(b: Building): GateSpec {
     leafCount,
     leafWidth,
     leafHeight,
-    bankTopY,
+    groundY,
     stairStartZ,
     postZ,
     hingeZ,
-    openAngle: GATE_OPEN_ANGLE,
+    residualAngle: GATE_RESIDUAL_ANGLE,
     posts,
     leaves,
     topY,
@@ -186,7 +204,7 @@ function buildLeafGeometry(spec: GateSpec): THREE.ExtrudeGeometry {
     steps: 1,
   });
   geometry.translate(0, 0, -(spec.leaves[0]?.thickness ?? 0.05) / 2);
-  return geometry;
+  return alignPlanarUV(geometry);
 }
 
 function buildFinialGeometry(radius: number, height: number): THREE.LatheGeometry {
@@ -247,9 +265,9 @@ export function Gate() {
             geometry={finialGeometry}
             material={stone}
             position={[
-              post.sign * (spec.width / 2),
+              post.position[0],
               post.finialBaseY,
-              spec.postZ,
+              post.position[2],
             ]}
             castShadow
           />

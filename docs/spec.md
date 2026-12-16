@@ -1,4 +1,4 @@
-> Superseded by docs/mvp-spec.md (MVP 0.2).
+Superseded by docs/mvp-spec.md (MVP 0.2).
 
 # Design: Timber (Mộc Bản) — 3D showcase of Vietnamese heritage architecture
 

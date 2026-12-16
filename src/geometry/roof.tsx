@@ -11,6 +11,7 @@ import { applyTileVariation } from "./tileVariation";
 import {
   DAU_DAO_TIP_RADIUS,
   dauDaoSpec,
+  eaveLift,
   fasciaLayout,
   gableLayouts,
   hipBandLayout,
@@ -74,29 +75,34 @@ function buildRoofSurface(
     spec.eaveHalf - spec.ridgeHalf,
     spec.ridgeY - spec.eaveY,
   );
+  const h = spec.eaveHalf;
+  const r = spec.ridgeHalf;
+  const cornerY = spec.eaveY + spec.cornerLift;
 
-  for (const face of roofFaces(spec)) {
+  const addPatch = (
+    s0: number,
+    s1: number,
+    sSegments: number,
+    pointAt: (s: number, t: number) => THREE.Vector3,
+  ): void => {
     const base = positions.length / 3;
-    for (let i = 0; i <= SEGMENTS_ALONG; i += 1) {
+    for (let i = 0; i <= sSegments; i += 1) {
+      const s = s0 + ((s1 - s0) * i) / sSegments;
       for (let j = 0; j <= SEGMENTS_SLOPE; j += 1) {
-        const point = pointOnFace(
-          face,
-          i / SEGMENTS_ALONG,
-          j / SEGMENTS_SLOPE,
-          spec,
-        );
+        const t = j / SEGMENTS_SLOPE;
+        const point = pointAt(s, t);
         positions.push(point.x, point.y + yOffset, point.z);
         if (uvMode === "metres") {
           uvs.push(
-            (i / SEGMENTS_ALONG) * (eaveWidth / UV_TILE_METRES),
-            (j / SEGMENTS_SLOPE) * (slopeLength / UV_TILE_METRES),
+            s * (eaveWidth / UV_TILE_METRES),
+            t * (slopeLength / UV_TILE_METRES),
           );
         } else {
-          uvs.push((i / SEGMENTS_ALONG) * 2, j / SEGMENTS_SLOPE);
+          uvs.push(s * 2, t);
         }
       }
     }
-    for (let i = 0; i < SEGMENTS_ALONG; i += 1) {
+    for (let i = 0; i < sSegments; i += 1) {
       for (let j = 0; j < SEGMENTS_SLOPE; j += 1) {
         const a = base + i * stride + j;
         const b = base + (i + 1) * stride + j;
@@ -105,6 +111,57 @@ function buildRoofSurface(
         indices.push(a, b, c, a, c, d);
       }
     }
+  };
+
+  // The main slopes have a concave step in plan at |x| = ridgeHalf: the ridge
+  // ends at (±r, ridgeY, 0) while the hip line starts at (±r, gableBaseY, ±r)
+  // and the rake line joins them in the gable plane. Sampling s across that
+  // step as one smooth grid bridges the two with a flap that crosses the gable;
+  // split each main slope into a central ridge patch and two side hip patches
+  // instead, meeting along the shared rake/gable-base line.
+  const breakLo = (h - r) / (2 * h);
+  const breakHi = (h + r) / (2 * h);
+  const sideSegments = Math.max(1, Math.round(SEGMENTS_ALONG * breakLo));
+  const centralSegments = Math.max(
+    1,
+    Math.round(SEGMENTS_ALONG * (breakHi - breakLo)),
+  );
+
+  for (const face of roofFaces(spec)) {
+    if (face.kind === "skirt") {
+      addPatch(0, 1, SEGMENTS_ALONG, (s, t) =>
+        pointOnFace(face, s, t, spec),
+      );
+      continue;
+    }
+    const sign = face.sign;
+    const xAt = (s: number): number =>
+      sign > 0 ? -h + 2 * h * s : h - 2 * h * s;
+    const eavePoint = (x: number): THREE.Vector3 =>
+      new THREE.Vector3(
+        x,
+        spec.eaveY + eaveLift(x / h, spec.cornerLift),
+        sign * h,
+      );
+    const sidePoint = (s: number, t: number): THREE.Vector3 => {
+      const x = xAt(s);
+      const ax = Math.abs(x);
+      const f = (ax - r) / (h - r);
+      const top = new THREE.Vector3(
+        x,
+        spec.gableBaseY + f * (cornerY - spec.gableBaseY),
+        sign * ax,
+      );
+      return eavePoint(x).lerp(top, t);
+    };
+    const centralPoint = (s: number, t: number): THREE.Vector3 => {
+      const x = xAt(s);
+      const top = new THREE.Vector3(x, spec.ridgeY, 0);
+      return eavePoint(x).lerp(top, t);
+    };
+    addPatch(0, breakLo, sideSegments, sidePoint);
+    addPatch(breakLo, breakHi, centralSegments, centralPoint);
+    addPatch(breakHi, 1, sideSegments, sidePoint);
   }
 
   const geometry = new THREE.BufferGeometry();

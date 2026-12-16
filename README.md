@@ -4,7 +4,7 @@ A bilingual, source-cited procedural 3D reconstruction of Hà Nội's One Pillar
 
 [MVP spec](docs/mvp-spec.md) · [Texture workflow](docs/texture-workflow.md) · [Submission notes](docs/submission.md) · [License](LICENSE)
 
-![Timber · Mộc Bản in Light Studio: the pagoda on its stone pillar above the square lotus pond, on a warm giấy dó paper background](docs/shots/mvp-0.2/01-hero-light-studio.png)
+![Timber · Mộc Bản in Light Studio: the pagoda on its stone pillar above the square lotus pond, with the wooden stair rising from the gate on the left and the gable end of the roof facing right, on a warm giấy dó paper background](docs/shots/mvp-0.2/01-hero-light-studio.png)
 
 ## Overview
 

@@ -10,6 +10,7 @@ export type StringKey =
   | "mode.explode"
   | "parts.label"
   | "parts.close"
+  | "parts.closeLabel"
   | "info.label"
   | "info.title"
   | "info.intro"
@@ -70,6 +71,10 @@ export const STRINGS: Record<StringKey, Bilingual> = {
     en: "Parts",
   },
   "parts.close": {
+    vi: "Đóng",
+    en: "Close",
+  },
+  "parts.closeLabel": {
     vi: "Đóng danh sách bộ phận",
     en: "Close parts list",
   },

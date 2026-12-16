@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type JSX } from "react";
+import { useEffect, useMemo, useRef, type JSX } from "react";
 import { getTimelineEvents } from "@/lib/data/timeline";
 import { nfc, t } from "@/lib/i18n/strings";
 import { useTimber } from "@/lib/store";
@@ -15,10 +15,24 @@ export function InfoSheet(): JSX.Element {
   const setOpen = useTimber((state) => state.setInfoOpen);
   const toggle = useTimber((state) => state.toggleInfo);
   const events = useMemo(() => getTimelineEvents(), []);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const trigger = triggerRef.current;
+    closeRef.current?.focus();
+    return () => {
+      trigger?.focus();
+    };
+  }, [open]);
 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={toggle}
         aria-expanded={open}
@@ -42,6 +56,7 @@ export function InfoSheet(): JSX.Element {
               {t("info.title", lang)}
             </h2>
             <button
+              ref={closeRef}
               type="button"
               onClick={() => setOpen(false)}
               className="ui-transition shrink-0 rounded-[2px] border border-ke px-2 py-0.5 font-ui text-[12px] text-muc hover:border-sen hover:text-sen"

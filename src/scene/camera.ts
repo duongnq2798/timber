@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import { PARTS, type PartId } from "@/geometry/parts";
-import { partBaseTops } from "@/geometry/extents";
+import { buildingBounds, partBaseTops } from "@/geometry/extents";
 import { roofSpec } from "@/geometry/roofCurve";
 
 export type Vec3 = [number, number, number];
@@ -9,32 +9,24 @@ export type Vec3 = [number, number, number];
 /** Vertical field of view shared by every framing. */
 export const FRAME_FOV = 42;
 
-/**
- * Horizontal breathing room used when the subject's width, not its height,
- * decides the distance. Mirrors the old whole-building fit guarantee.
- */
-export const FRAME_MARGIN = 0.92;
-
-/** Height of the pagoda subject as a fraction of the frame, in the hero shot. */
-export const HERO_HEIGHT_FRACTION = 0.7;
-/** The exploded stack is tall; fit it with a little more room. */
-export const HERO_EXPLODED_FRACTION = 0.82;
-/** Portrait leaves more headroom so the whole pagoda sits above the dock. */
-export const PORTRAIT_HEIGHT_FRACTION = 0.34;
 /** NDC x the pagoda centre sits at; 0 centres the pagoda (Option C). */
 export const HERO_RIGHT_BIAS = 0;
-/** How far the camera eye rises above the subject centre (metres). */
-export const HERO_EYE_RISE = 1.65;
-/**
- * Portrait look-at drop. Option C's bottom bar is slim and no panel opens by
- * default, so the pagoda stays vertically centred on a phone.
- */
-export const PORTRAIT_TARGET_DROP = 0;
+
+/** Hero camera elevation above the horizon (degrees): a calm 3/4 view. */
+export const HERO_ELEVATION_DEG = 30;
+
+/** Explicit eye rise for callers that want a fixed vertical offset (closeups). */
+export const HERO_EYE_RISE = 6;
+
+/** Horizontal safety margin inside the viewport (NDC half width). */
+export const SAFE_X_MARGIN = 0.92;
+/** Vertical safety margin inside the clear band between header and footer. */
+export const BAND_MARGIN = 0.94;
 
 /**
  * Direction from the target to the camera in plan: a three-quarter view from
  * the stair side (-z) and the +x side, so the stairs face the viewer and the
- * đầu đao read against the sky.
+ * đầu đao read against the paper.
  */
 const VIEW_DIRECTION_XZ = new THREE.Vector2(1, -1).normalize();
 
@@ -44,16 +36,10 @@ export type Framing = {
   fov: number;
 };
 
-/**
- * The pagoda as the hero subject: the pavilion and its sweeping corners from
- * the waterline to the ridge ornament. The pond and the long stair are
- * deliberately outside this box, so they lead the eye in rather than shrinking
- * the building.
- */
-export function subjectBounds(exploded: boolean): THREE.Box3 {
+/** The pagoda only (pavilion + sweeping corners + ridge ornament). */
+export function pavilionBounds(exploded: boolean): THREE.Box3 {
   const building = getBuilding();
   const roof = roofSpec(building);
-  // The eave square plus the outward sweep of the đầu đao.
   const half = roof.eaveHalf + 0.75;
   let top = roof.ridgeY + roof.ornamentHeight;
 
@@ -70,6 +56,45 @@ export function subjectBounds(exploded: boolean): THREE.Box3 {
   );
 }
 
+/** The whole complex: pond square, railings, stairs and pagoda (or the full exploded stack). */
+export function complexBounds(exploded: boolean): THREE.Box3 {
+  return buildingBounds(exploded);
+}
+
+export function subjectBounds(exploded: boolean): THREE.Box3 {
+  return complexBounds(exploded);
+}
+
+/**
+ * Tight sample points for framing: the pond footprint and railing top, the
+ * stair strip and the pavilion (or exploded stack) — not the phantom corners
+ * of their union bounding box.
+ */
+export function subjectPoints(exploded: boolean): THREE.Vector3[] {
+  const building = getBuilding();
+  const pondHalf = p(building, "pond.side") / 2 + 0.06;
+  const bankTop = p(building, "pond.bankHeight") + 0.6;
+  const floorTop =
+    p(building, "pillar.height") + p(building, "floor.zoneHeight");
+  const halfStairs = p(building, "steps.width") / 2 + 0.16;
+  const points: THREE.Vector3[] = [];
+
+  for (const x of [-pondHalf, pondHalf]) {
+    for (const z of [-pondHalf, pondHalf]) {
+      for (const y of [0, bankTop]) {
+        points.push(new THREE.Vector3(x, y, z));
+      }
+    }
+  }
+  for (const x of [-halfStairs, halfStairs]) {
+    for (const z of [-pondHalf, -p(building, "floor.side") / 2]) {
+      points.push(new THREE.Vector3(x, floorTop, z));
+    }
+  }
+  points.push(...boxCorners(pavilionBounds(exploded)));
+  return points;
+}
+
 export function boxCorners(box: THREE.Box3): THREE.Vector3[] {
   const { min, max } = box;
   const corners: THREE.Vector3[] = [];
@@ -83,75 +108,95 @@ export function boxCorners(box: THREE.Box3): THREE.Vector3[] {
   return corners;
 }
 
-/**
- * A camera placement that makes the pagoda the hero for a given viewport
- * aspect.
- *
- * The camera sits on the stair side at three-quarters, at a low eye height,
- * and the distance is chosen so the pagoda fills `HERO_HEIGHT_FRACTION` of the
- * frame height (or fits fully when exploded). On a landscape frame the target
- * is pushed left so the pagoda lands on the right third and the stair leads in
- * from the lower left; on a portrait frame the pagoda is centred so it never
- * clips. The subject's corners always stay within NDC ±0.95 on both axes.
- */
 export type FrameOptions = {
-  /** Override the subject's target height fraction of the frame. */
-  heightFraction?: number;
-  /** Override the right-third bias (0 centres the subject). */
+  /** Header/chrome height at the top of the viewport, in CSS pixels. */
+  topInsetPx?: number;
+  /** Footer/mode-bar height at the bottom of the viewport, in CSS pixels. */
+  bottomInsetPx?: number;
+  /** Viewport height in CSS pixels, used to turn the insets into NDC. */
+  viewportHeightPx?: number;
+  /** Override the horizontal bias (0 centres the subject). */
   rightBias?: number;
-  /** Override the portrait look-at drop (0 keeps the subject centred). */
-  portraitDrop?: number;
+  /** Override how far the eye rises above the look-at target. */
+  eyeRise?: number;
+  /** Override the hero camera elevation in degrees. */
+  elevationDeg?: number;
+  /** Override the bounds: the whole complex (default) or the pavilion only. */
+  wholeComplex?: boolean;
 };
 
+type Band = {
+  center: number;
+  half: number;
+};
+
+function bandFor(options: FrameOptions): Band {
+  const heightPx = Math.max(1, options.viewportHeightPx ?? 800);
+  const top = Math.max(0, options.topInsetPx ?? 0);
+  const bottom = Math.max(0, options.bottomInsetPx ?? 0);
+  const bandTop = 1 - (2 * top) / heightPx;
+  const bandBottom = -1 + (2 * bottom) / heightPx;
+  const center = (bandTop + bandBottom) / 2;
+  const half = Math.max(0.1, (bandTop - bandBottom) / 2) * BAND_MARGIN;
+  return { center, half };
+}
+
+/**
+ * Vertical shift of the look-at target so `center` projects at the band
+ * centre rather than at NDC y = 0. `distance` is horizontal, `eyeRise` the
+ * vertical offset of the eye above the target.
+ */
+function targetShift(
+  band: Band,
+  distance: number,
+  eyeRise: number,
+  tanV: number,
+): number {
+  const depth = distance * distance + eyeRise * eyeRise;
+  return (-band.center * tanV * depth) / distance;
+}
+
+/**
+ * A camera placement that keeps the whole complex (pond square, railings,
+ * stairs, pagoda — or the full exploded stack) inside the clear band between
+ * the header and the footer, derived from the scene bounds and viewport.
+ */
 export function frameFor(
   aspect: number,
   exploded: boolean,
   options: FrameOptions = {},
 ): Framing {
-  const box = subjectBounds(exploded);
+  const safeAspect = Math.max(aspect, 1e-3);
+  const band = bandFor(options);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
+  const tanH = tanV * safeAspect;
+  const box = options.wholeComplex === false ? pavilionBounds(exploded) : complexBounds(exploded);
   const center = box.getCenter(new THREE.Vector3());
   const height = box.max.y - box.min.y;
   const width = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+  const bias = options.rightBias ?? HERO_RIGHT_BIAS;
+  const elevationTan = Math.tan(
+    THREE.MathUtils.degToRad(options.elevationDeg ?? HERO_ELEVATION_DEG),
+  );
+  const wholeComplex = options.wholeComplex !== false;
+  const corners = wholeComplex
+    ? subjectPoints(exploded)
+    : boxCorners(pavilionBounds(exploded));
 
-  const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
-  const safeAspect = Math.max(aspect, 1e-3);
-  const tanH = tanV * safeAspect;
-
-  const portrait = safeAspect < 1;
-  const fraction =
-    options.heightFraction ??
-    (exploded
-      ? HERO_EXPLODED_FRACTION
-      : portrait
-        ? PORTRAIT_HEIGHT_FRACTION
-        : HERO_HEIGHT_FRACTION);
-  const distanceForHeight = height / (2 * fraction * tanV);
-  const distanceForWidth = width / (2 * FRAME_MARGIN * tanH);
-  const bias = options.rightBias ?? (portrait ? 0 : HERO_RIGHT_BIAS);
-  const portraitDrop =
-    options.portraitDrop ??
-    (portrait && !exploded ? PORTRAIT_TARGET_DROP : 0);
-
-  // Push the target left (world -right) so the pagoda sits on the right third.
-  const buildFraming = (distance: number): Framing => {
-    const halfWidth = distance * tanH;
-    const shift = bias * halfWidth;
-    // Camera right for a view from (+x, -z) toward the origin is (-x, -z)/√2,
-    // so moving the target along +x,+z pushes the subject to screen-right.
+  const framingAt = (distance: number, shiftY: number): Framing => {
+    const eyeRise = options.eyeRise ?? distance * elevationTan;
     const target = center.clone();
-    target.x += shift * Math.SQRT1_2;
-    target.z += shift * Math.SQRT1_2;
-    if (portraitDrop > 0) {
-      // Look lower so the pagoda, pillar and pond rim rise above the dock.
-      target.y = center.y - portraitDrop;
+    target.y += shiftY;
+    if (bias !== 0) {
+      const shift = bias * distance * tanH;
+      target.x += shift * Math.SQRT1_2;
+      target.z += shift * Math.SQRT1_2;
     }
-
     const position = new THREE.Vector3(
       target.x + VIEW_DIRECTION_XZ.x * distance,
-      center.y + HERO_EYE_RISE,
+      target.y + eyeRise,
       target.z + VIEW_DIRECTION_XZ.y * distance,
     );
-
     return {
       position: [position.x, position.y, position.z],
       target: [target.x, target.y, target.z],
@@ -159,39 +204,73 @@ export function frameFor(
     };
   };
 
-  // The box has depth, so its near corners project larger than the flat
-  // estimate. Iterate the distance until every corner fits the frame.
-  let distance = Math.max(distanceForHeight, distanceForWidth);
-  const corners = boxCorners(box);
-  for (let iteration = 0; iteration < 14; iteration += 1) {
-    const framing = buildFraming(distance);
-    const camera = new THREE.PerspectiveCamera(
-      FRAME_FOV,
-      safeAspect,
-      0.1,
-      5000,
-    );
+  const cameraForFraming = (framing: Framing): THREE.PerspectiveCamera => {
+    const camera = new THREE.PerspectiveCamera(FRAME_FOV, safeAspect, 0.1, 5000);
     camera.position.set(...framing.position);
     camera.lookAt(new THREE.Vector3(...framing.target));
     camera.updateMatrixWorld(true);
     camera.updateProjectionMatrix();
+    return camera;
+  };
 
+  // For a given distance, centre the projected vertical extent in the band.
+  const evaluate = (distance: number): { framing: Framing; ratio: number } => {
+    const eyeRise = options.eyeRise ?? distance * elevationTan;
+    const depthSq = distance * distance + eyeRise * eyeRise;
+    let shiftY = targetShift(band, distance, eyeRise, tanV);
+    let framing = framingAt(distance, shiftY);
+    for (let pass = 0; pass < 6; pass += 1) {
+      const camera = cameraForFraming(framing);
+      let minY = Number.POSITIVE_INFINITY;
+      let maxY = Number.NEGATIVE_INFINITY;
+      for (const point of corners) {
+        const y = point.clone().project(camera).y;
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+      const projectedCenter = (minY + maxY) / 2;
+      const error = band.center - projectedCenter;
+      if (Math.abs(error) < 1e-4) {
+        break;
+      }
+      shiftY += (-error * depthSq * tanV) / distance;
+      framing = framingAt(distance, shiftY);
+    }
+    const camera = cameraForFraming(framing);
     let ratio = 0;
-    for (const corner of corners) {
-      const ndc = corner.clone().project(camera);
+    for (const point of corners) {
+      const ndc = point.clone().project(camera);
       ratio = Math.max(
         ratio,
-        Math.abs(ndc.y) / 0.949,
-        Math.abs(ndc.x) / 0.949,
+        Math.abs(ndc.x) / SAFE_X_MARGIN,
+        Math.abs(ndc.y - band.center) / band.half,
       );
     }
-    if (ratio <= 1.00001) {
-      break;
+    return { framing, ratio };
+  };
+
+  // Find the minimal horizontal distance whose projection fits the band.
+  let lo = Math.max(
+    height / (2 * band.half * tanV),
+    width / (2 * SAFE_X_MARGIN * tanH),
+  );
+  let hi = lo;
+  let ratio = evaluate(hi).ratio;
+  while (ratio > 1.00001) {
+    lo = hi;
+    hi *= Math.max(1.1, ratio);
+    ratio = evaluate(hi).ratio;
+  }
+  for (let iteration = 0; iteration < 24; iteration += 1) {
+    const mid = (lo + hi) / 2;
+    if (evaluate(mid).ratio <= 1.00001) {
+      hi = mid;
+    } else {
+      lo = mid;
     }
-    distance *= ratio;
   }
 
-  return buildFraming(distance);
+  return evaluate(hi).framing;
 }
 
 /**
@@ -217,43 +296,49 @@ export function emitCameraReset(): void {
 /**
  * Fixed camera pose for the deterministic capture contract
  * (`?shot=hero|struts|roof|exploded|provenance`). The closeups frame the
- * building from the cited parameters, never from hard-coded dimensions.
+ * building from the cited parameters, never from hard-coded dimensions, and
+ * are placed inside the clear band below the header.
  */
 export function shotFraming(
   shot: "hero" | "struts" | "roof" | "exploded" | "provenance",
   aspect: number,
+  options: FrameOptions = {},
 ): Framing {
   if (shot === "exploded") {
-    return frameFor(aspect, true);
+    return frameFor(aspect, true, options);
   }
   if (shot === "hero" || shot === "provenance") {
-    return frameFor(aspect, false);
+    return frameFor(aspect, false, options);
   }
-  const building = getBuilding();
+
   if (shot === "struts") {
-    const targetY =
-      p(building, "pillar.height") + p(building, "floor.zoneHeight") * 0.45;
-    const distance = 7.5;
-    return {
-      position: [
-        VIEW_DIRECTION_XZ.x * distance,
-        targetY + 1.4,
-        VIEW_DIRECTION_XZ.y * distance,
-      ],
-      target: [0, targetY, 0],
-      fov: FRAME_FOV,
-    };
+    // Frame the whole pavilion (ornament included) inside the clear band so
+    // the header sits over paper, with the pillar and struts in the lower half.
+    return frameFor(aspect, false, {
+      ...options,
+      wholeComplex: false,
+      elevationDeg: 22,
+    });
   }
+
+  const building = getBuilding();
+  const band = bandFor(options);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
   const roof = roofSpec(building);
-  const targetY = (roof.eaveY + roof.ridgeY) / 2;
+  const centerY = (roof.eaveY + roof.ridgeY) / 2;
   const distance = 9;
+  const eyeRise = 2.6;
+
+  const target = new THREE.Vector3(0, centerY, 0);
+  target.y += targetShift(band, distance, eyeRise, tanV);
+  const position = new THREE.Vector3(
+    target.x + VIEW_DIRECTION_XZ.x * distance,
+    target.y + eyeRise,
+    target.z + VIEW_DIRECTION_XZ.y * distance,
+  );
   return {
-    position: [
-      VIEW_DIRECTION_XZ.x * distance,
-      roof.ridgeY + 1.8,
-      VIEW_DIRECTION_XZ.y * distance,
-    ],
-    target: [0, targetY, 0],
+    position: [position.x, position.y, position.z],
+    target: [target.x, target.y, target.z],
     fov: FRAME_FOV,
   };
 }

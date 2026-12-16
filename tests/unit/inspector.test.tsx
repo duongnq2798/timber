@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { getSource } from "@/lib/data/load";
 import { INITIAL_TIMBER_STATE, useTimber } from "@/lib/store";
 import { Inspector } from "@/ui/Inspector";
@@ -50,6 +50,35 @@ describe("Inspector card", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(useTimber.getState().selectedPartId).toBeNull();
+  });
+
+  it("moves focus into the card on open and restores it on close", async () => {
+    useTimber.setState({ selectedPartId: null });
+    render(
+      <>
+        <button
+          type="button"
+          onClick={() => useTimber.getState().selectPart("pillar")}
+        >
+          Open
+        </button>
+        <Inspector />
+      </>,
+    );
+    const trigger = screen.getByRole("button", { name: "Open" });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("heading", { name: "Cột đá" }),
+      );
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(trigger);
+    });
   });
 
   it("renders nothing without a selected part", () => {

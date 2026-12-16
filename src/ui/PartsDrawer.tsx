@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX } from "react";
+import { useEffect, useRef, type JSX } from "react";
 import { PARTS, type PartId } from "@/geometry/parts";
 import { nfc, t } from "@/lib/i18n/strings";
 import { useTimber } from "@/lib/store";
@@ -15,10 +15,24 @@ export function PartsDrawer(): JSX.Element {
   const selectPart = useTimber((state) => state.selectPart);
   const setOpen = useTimber((state) => state.setPartsDrawerOpen);
   const toggle = useTimber((state) => state.togglePartsDrawer);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const firstItemRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const trigger = triggerRef.current;
+    firstItemRef.current?.focus();
+    return () => {
+      trigger?.focus();
+    };
+  }, [open]);
 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={toggle}
         aria-expanded={open}
@@ -39,23 +53,25 @@ export function PartsDrawer(): JSX.Element {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label={t("parts.close", lang)}
+              aria-label={t("parts.closeLabel", lang)}
               className="ui-transition rounded-[2px] border border-ke px-2 py-0.5 font-ui text-[12px] text-muc hover:border-sen hover:text-sen"
             >
-              {t("info.close", lang)}
+              {t("parts.close", lang)}
             </button>
           </div>
           <ul className="mt-2 grid grid-cols-1 gap-1">
-            {PART_ORDER.map((id) => {
+            {PART_ORDER.map((id, index) => {
               const active = selected === id;
               return (
                 <li key={id}>
                   <button
+                    ref={index === 0 ? firstItemRef : undefined}
                     type="button"
                     aria-pressed={active}
                     onClick={() => {
                       selectPart(id);
                       setOpen(false);
+                      triggerRef.current?.focus();
                     }}
                     className={`ui-transition w-full rounded-[2px] border px-2 py-1 text-left font-ui text-[13px] ${
                       active

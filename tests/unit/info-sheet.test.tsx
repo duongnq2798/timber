@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { getTimelineEvents } from "@/lib/data/timeline";
 import { INITIAL_TIMBER_STATE, useTimber } from "@/lib/store";
 import { InfoSheet } from "@/ui/InfoSheet";
@@ -31,6 +31,21 @@ describe("InfoSheet", () => {
     expect(events[events.length - 1].year).toBe(2026);
     expect(screen.getByText(/1049 · Khởi dựng/)).toBeTruthy();
     expect(screen.getByText(/2026 · Hiện nay/)).toBeTruthy();
+  });
+
+  it("moves focus to the close button on open and restores it on close", async () => {
+    render(<InfoSheet />);
+    const trigger = screen.getByRole("button", { name: "Thông tin" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const close = screen.getByRole("button", { name: "Đóng" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(close);
+    });
+    fireEvent.click(close);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(trigger);
+    });
   });
 
   it("translates to English and closes from the close button", () => {

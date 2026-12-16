@@ -86,9 +86,12 @@ test("opens the inspector from the parts drawer and closes it with Esc", async (
   await expect(dialog.getByText("Stone pillar")).toBeVisible();
   await expect(dialog.getByText("4 m", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "[F15]" })).toBeVisible();
+  // Selecting from the drawer moves focus to the inspector heading.
+  await expect(dialog.getByRole("heading", { name: "Cột đá" })).toBeFocused();
 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Bộ phận" })).toBeFocused();
 });
 
 test("toggles provenance and sees the legend", async ({ page }) => {

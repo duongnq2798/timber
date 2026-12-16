@@ -99,7 +99,13 @@ function detectMobile(): boolean {
  * shadow-catcher floor, one crisp directional sun, the procedural pagoda and
  * the camera rig. A performance monitor drops the DPR on slow devices.
  */
-export function Scene(): JSX.Element {
+export function Scene({
+  topInsetPx = 0,
+  bottomInsetPx = 0,
+}: {
+  topInsetPx?: number;
+  bottomInsetPx?: number;
+}): JSX.Element {
   const [isMobile] = useState(detectMobile);
   const [tier, setTier] = useState<Tier>(() => pickTier(60, isMobile));
   const [shot] = useState<ShotName | null>(() =>
@@ -109,7 +115,7 @@ export function Scene(): JSX.Element {
 
   return (
     <Canvas
-      shadows
+      shadows="percentage"
       dpr={[1, maxDpr(tier)]}
       gl={{
         antialias: true,
@@ -120,6 +126,7 @@ export function Scene(): JSX.Element {
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1;
+        gl.shadowMap.type = THREE.PCFShadowMap;
         gl.shadowMap.autoUpdate = false;
         gl.shadowMap.needsUpdate = true;
       }}
@@ -138,7 +145,11 @@ export function Scene(): JSX.Element {
       <ChuaMotCot />
       <ShadowUpdater />
       <ShotController shot={shot} />
-      <CameraRig shot={shot} />
+      <CameraRig
+        shot={shot}
+        topInsetPx={topInsetPx}
+        bottomInsetPx={bottomInsetPx}
+      />
     </Canvas>
   );
 }

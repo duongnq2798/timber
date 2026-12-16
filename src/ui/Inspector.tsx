@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type JSX } from "react";
+import { useEffect, useId, useRef, type JSX } from "react";
 import { PARTS, type PartId } from "@/geometry/parts";
 import { citationsForParam } from "@/lib/citations";
 import { getBuilding } from "@/lib/data/load";
@@ -44,9 +44,29 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
   const lang = useTimber((state) => state.lang);
   const selectPart = useTimber((state) => state.selectPart);
   const headingId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const part = PARTS[partId];
   const building = getBuilding();
   const tier = partProvenance(partId, building);
+
+  // Move focus into the card on open and restore it to whatever opened it
+  // (e.g. the Bộ phận trigger when a part was chosen from the drawer).
+  useEffect(() => {
+    const active = document.activeElement;
+    triggerRef.current =
+      active instanceof HTMLElement && active !== document.body ? active : null;
+    return () => {
+      const trigger = triggerRef.current;
+      if (trigger !== null && trigger.isConnected) {
+        trigger.focus();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [partId]);
 
   return (
     <aside
@@ -59,7 +79,9 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
         <div>
           <h2
             id={headingId}
-            className="font-display text-[22px] font-medium leading-tight tracking-[0.03em] text-muc"
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-display text-[22px] font-medium leading-tight tracking-[0.03em] text-muc focus:outline-none"
           >
             {nfc(part.label[lang])}
           </h2>
@@ -93,18 +115,18 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
         </p>
       </div>
 
-      <table className="mt-3 w-full border-collapse text-left">
+      <table className="mt-3 w-full table-auto border-collapse text-left">
         <caption className="sr-only">{t("inspector.params", lang)}</caption>
         <thead>
           <tr className="border-b border-ke font-ui text-[11px] uppercase tracking-[0.06em] text-muc-nhat">
-            <th scope="col" className="py-1 font-medium">
+            <th scope="col" className="whitespace-nowrap py-1 font-medium">
               {t("inspector.params", lang)}
             </th>
-            <th scope="col" className="py-1 text-right font-medium">
+            <th
+              scope="col"
+              className="w-px whitespace-nowrap py-1 pl-3 text-right font-medium"
+            >
               {lang === "vi" ? "Giá trị" : "Value"}
-            </th>
-            <th scope="col" className="py-1 pl-2 font-medium">
-              {lang === "vi" ? "Nguồn" : "Status"}
             </th>
           </tr>
         </thead>
@@ -115,41 +137,40 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
             const citations = citationsForParam(key);
             return (
               <tr key={key} className="border-b border-ke align-top">
-                <th scope="row" className="py-1.5 pr-2 font-text text-[14px] font-normal text-muc">
-                  {nfc(PARAM_LABELS[key][lang])}
+                <th
+                  scope="row"
+                  className="py-1.5 pr-3 font-text text-[14px] font-normal text-muc"
+                >
+                  <span className="block">{nfc(PARAM_LABELS[key][lang])}</span>
                   {estimated && param.note ? (
                     <span className="mt-0.5 block font-text text-[12px] leading-snug text-muc-nhat">
                       {nfc(param.note[lang])}
                     </span>
                   ) : null}
-                </th>
-                <td className="py-1.5 text-right font-ui text-[12px] tabular-nums text-muc">
-                  {formatParamValue(param.value, param.unit)}
-                </td>
-                <td className="py-1.5 pl-2 font-ui text-[11px]">
-                  <span
-                    className={`inline-block rounded-[2px] border px-1.5 py-0.5 ${
-                      estimated ? "border-vang text-muc" : "border-sen text-sen"
-                    }`}
-                  >
-                    {t(estimated ? "param.estimated" : "param.sourced", lang)}
-                  </span>
-                  {citations.length > 0 ? (
-                    <span className="mt-1 flex flex-wrap gap-1">
-                      {citations.map(({ factId, fact, sources }) => (
-                        <a
-                          key={factId}
-                          href={sources[0].url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={`${fact[lang]} — ${sources.map((source) => source.title).join("; ")}`}
-                          className="ui-transition text-sen underline decoration-[1px] underline-offset-2 hover:text-muc"
-                        >
-                          [{factId}]
-                        </a>
-                      ))}
+                  <span className="mt-1 flex flex-wrap items-center gap-1.5 font-ui text-[11px]">
+                    <span
+                      className={`inline-block whitespace-nowrap rounded-[2px] border px-1.5 py-0.5 ${
+                        estimated ? "border-vang text-muc" : "border-sen text-sen"
+                      }`}
+                    >
+                      {t(estimated ? "param.estimated" : "param.sourced", lang)}
                     </span>
-                  ) : null}
+                    {citations.map(({ factId, fact, sources }) => (
+                      <a
+                        key={factId}
+                        href={sources[0].url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`${fact[lang]} — ${sources.map((source) => source.title).join("; ")}`}
+                        className="ui-transition whitespace-nowrap text-sen underline decoration-[1px] underline-offset-2 hover:text-muc"
+                      >
+                        [{factId}]
+                      </a>
+                    ))}
+                  </span>
+                </th>
+                <td className="whitespace-nowrap py-1.5 pl-3 text-right align-top font-ui text-[12px] tabular-nums text-muc">
+                  {formatParamValue(param.value, param.unit)}
                 </td>
               </tr>
             );

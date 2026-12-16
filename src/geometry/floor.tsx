@@ -4,6 +4,7 @@ import type {} from "@react-three/fiber";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "./materials";
+import { AlignedBox } from "./AlignedBox";
 
 export type FloorSpec = {
   side: number;
@@ -46,25 +47,35 @@ export function FloorFrame() {
     <group name="floorFrame">
       {/* The deck is its own assembly step, so V5c needs a live handle on it:
           noMerge keeps mergeStaticSubtree from baking it away and losing the
-          userData tag. */}
-      <mesh
+          userData tag. The square deck forces its grain along X. */}
+      <AlignedBox
+        size={[side, thickness, side]}
+        forceLongAxis={0}
         position={[0, topY - thickness / 2, 0]}
         material={limWood}
         userData={{ assembly: { stage: "floor" }, noMerge: true }}
         castShadow
         receiveShadow
-      >
-        <boxGeometry args={[side, thickness, side]} />
-      </mesh>
+      />
       {beams.map(({ position, size }) => (
-        <mesh key={position.join(",")} position={position} material={limWood} castShadow receiveShadow>
-          <boxGeometry args={size} />
-        </mesh>
+        <AlignedBox
+          key={position.join(",")}
+          size={size}
+          position={position}
+          material={limWood}
+          castShadow
+          receiveShadow
+        />
       ))}
       {joists.map(({ position, size }) => (
-        <mesh key={`joist-${position[2]}`} position={position} material={limWood} castShadow receiveShadow>
-          <boxGeometry args={size} />
-        </mesh>
+        <AlignedBox
+          key={`joist-${position[2]}`}
+          size={size}
+          position={position}
+          material={limWood}
+          castShadow
+          receiveShadow
+        />
       ))}
     </group>
   );

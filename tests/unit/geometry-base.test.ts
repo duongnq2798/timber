@@ -65,6 +65,20 @@ describe("pondLayout", () => {
     const backRails = layout.rails.filter((rail) => rail.position[2] < 0);
     expect(backRails).toHaveLength(2);
   });
+
+  it("fills the bays between posts with inset glazed panels", () => {
+    expect(layout.panels.length).toBeGreaterThan(0);
+    expect(layout.panels.length).toBeLessThan(layout.posts.length);
+    for (const panel of layout.panels) {
+      expect(panel.size[1]).toBeCloseTo(
+        POND_RAILING_HEIGHT - 0.12,
+        6,
+      );
+      expect(Math.min(panel.size[0], panel.size[2])).toBeLessThan(
+        POND_RAILING_THICKNESS,
+      );
+    }
+  });
 });
 
 describe("stepsLayout", () => {

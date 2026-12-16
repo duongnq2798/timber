@@ -5,7 +5,8 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
-import { material } from "./materials";
+import { material, stoneWithoutMoss } from "./materials";
+import { AlignedBox } from "./AlignedBox";
 import { floorSpec } from "./floor";
 import { POND_BANK_THICKNESS, STEP_WALL_THICKNESS } from "./pond";
 
@@ -196,9 +197,11 @@ export function Steps() {
     [layout],
   );
 
-  // The whole stair is dressed stone: the same weathered grey as the pillar,
-  // with the masonry mortar lines coming from the shared stone map.
-  const stone = material("stone");
+  // Photo-accurate split: red-brown brick treads and risers, pale lime-plaster
+  // side walls, copings and footing, and stone kept for the pale nosings only.
+  const brick = material("brick");
+  const plaster = material("plasteredBrick");
+  const stone = stoneWithoutMoss();
 
   const { startZ, endZ } = layout;
   const run = endZ - startZ;
@@ -216,7 +219,7 @@ export function Steps() {
       {/* Sloped stair mass: stepped top, straight soffit. */}
       <mesh
         geometry={body}
-        material={stone}
+        material={brick}
         position={[layout.width / 2, 0, 0]}
         rotation={[0, -Math.PI / 2, 0]}
         castShadow
@@ -227,42 +230,39 @@ export function Steps() {
         <group key={side}>
           <mesh
             geometry={wall}
-            material={stone}
+            material={plaster}
             position={[x + STEP_WALL_THICKNESS / 2, 0, 0]}
             rotation={[0, -Math.PI / 2, 0]}
             castShadow
             receiveShadow
           />
-          <mesh
+          <AlignedBox
             position={[x, copingY, copingZ]}
             rotation={[-slopeAngle, 0, 0]}
-            material={stone}
+            material={plaster}
             castShadow
             receiveShadow
-          >
-            <boxGeometry args={[copingWidth, STEP_COPING_HEIGHT, slopeLength]} />
-          </mesh>
+            size={[copingWidth, STEP_COPING_HEIGHT, slopeLength]}
+          />
         </group>
       ))}
 
-      <mesh
+      <AlignedBox
         position={layout.footing.position}
-        material={stone}
+        material={plaster}
         receiveShadow
-      >
-        <boxGeometry args={layout.footing.size} />
-      </mesh>
+        size={layout.footing.size}
+      />
 
       {/* Pale stone nosings give every tread and riser a readable edge. */}
       {layout.steps.map((step) => (
-        <mesh
+        <AlignedBox
           key={`nosing-${step.index}`}
           position={[0, step.treadY - 0.02, step.zFront + 0.05]}
           material={stone}
           receiveShadow
-        >
-          <boxGeometry args={[layout.width + 0.06, 0.05, 0.14]} />
-        </mesh>
+          size={[layout.width + 0.06, 0.05, 0.14]}
+        />
       ))}
     </group>
   );

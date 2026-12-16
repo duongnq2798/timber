@@ -5,6 +5,9 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { getBuilding } from "@/lib/data/load";
 import { material } from "./materials";
+import { AlignedBox } from "./AlignedBox";
+import { alignBoxUV, scaleCylinderUV, UV_TILE_METRES } from "./uv";
+import { applyTileVariation } from "./tileVariation";
 import {
   TILE_RADIUS,
   dauDaoSpec,
@@ -61,11 +64,20 @@ function fillInstances(
  * A single closed surface for the four hip faces. The eave edges follow
  * `eaveLift`; each face then rises in a straight slope to the short ridge.
  */
-function buildRoofSurface(spec: RoofSpec, yOffset: number): THREE.BufferGeometry {
+function buildRoofSurface(
+  spec: RoofSpec,
+  yOffset: number,
+  uvMode: "metres" | "tiles",
+): THREE.BufferGeometry {
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
   const stride = SEGMENTS_SLOPE + 1;
+  const eaveWidth = spec.eaveHalf * 2;
+  const slopeLength = Math.hypot(
+    spec.eaveHalf - spec.ridgeHalf,
+    spec.ridgeY - spec.eaveY,
+  );
 
   for (const face of roofFaces(spec)) {
     const base = positions.length / 3;
@@ -78,9 +90,17 @@ function buildRoofSurface(spec: RoofSpec, yOffset: number): THREE.BufferGeometry
           spec.cornerLift,
         );
         positions.push(point.x, point.y + yOffset, point.z);
-        // u runs along the eave, v up the slope: the tile normal map needs
-        // this so the courses read across the roof instead of a flat colour.
-        uvs.push(i / SEGMENTS_ALONG, j / SEGMENTS_SLOPE);
+        // u runs along the eave, v up the slope. Lim-wood surfaces scale to
+        // physical metres (grain up the slope); the tile base surface repeats
+        // twice along the eave for its single-tile normal map.
+        if (uvMode === "metres") {
+          uvs.push(
+            (i / SEGMENTS_ALONG) * (eaveWidth / UV_TILE_METRES),
+            (j / SEGMENTS_SLOPE) * (slopeLength / UV_TILE_METRES),
+          );
+        } else {
+          uvs.push((i / SEGMENTS_ALONG) * 2, j / SEGMENTS_SLOPE);
+        }
       }
     }
     for (let i = 0; i < SEGMENTS_ALONG; i += 1) {
@@ -135,6 +155,7 @@ function buildNoseInstances(
     -placement.scale[1] / 2 + TILE_RADIUS * 0.15,
     0,
   ]);
+  applyTileVariation(mesh);
   mesh.castShadow = true;
   mesh.name = "tileNoses";
   mesh.userData.assembly = { stage: "roofTiles", ordered: true };
@@ -155,6 +176,7 @@ function buildTileRows(spec: RoofSpec): THREE.Group {
     tiles.length,
   );
   fillInstances(courses, tiles);
+  applyTileVariation(courses);
   courses.castShadow = true;
   courses.receiveShadow = true;
   courses.name = "tileCourses";
@@ -173,7 +195,7 @@ function buildTileRows(spec: RoofSpec): THREE.Group {
 function buildRafters(spec: RoofSpec): THREE.InstancedMesh {
   const rafters: RafterPlacement[] = rafterLayout(spec);
   const mesh = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.06, 1, 0.09),
+    alignBoxUV(new THREE.BoxGeometry(0.06, 1, 0.09)),
     material("limWood"),
     rafters.length,
   );
@@ -188,7 +210,7 @@ function buildRafters(spec: RoofSpec): THREE.InstancedMesh {
 function buildFascia(spec: RoofSpec): THREE.InstancedMesh {
   const fascia: FasciaPlacement[] = fasciaLayout(spec);
   const mesh = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(1, 0.12, 0.05),
+    alignBoxUV(new THREE.BoxGeometry(1, 0.12, 0.05)),
     material("limWood"),
     fascia.length,
   );
@@ -222,10 +244,9 @@ function buildHipCaps(spec: RoofSpec): THREE.Mesh[] {
       new THREE.Vector3(0, 1, 0),
       direction.normalize(),
     );
-    const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.085, 0.085, length, 8),
-      terracotta,
-    );
+    const hipGeometry = new THREE.CylinderGeometry(0.085, 0.085, length, 8);
+    scaleCylinderUV(hipGeometry, 0.085, length);
+    const mesh = new THREE.Mesh(hipGeometry, terracotta);
     mesh.position.copy(mid);
     mesh.quaternion.copy(quaternion);
     mesh.castShadow = true;
@@ -237,10 +258,13 @@ function buildHipCaps(spec: RoofSpec): THREE.Mesh[] {
 /** The rafter frame, fascia boards and the ridge beam. */
 export function RoofFrame() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
-  const surface = useMemo(() => buildRoofSurface(spec, 0), [spec]);
+  const surface = useMemo(() => buildRoofSurface(spec, 0, "metres"), [spec]);
   // A closed timber soffit just under the shell so the eave is not see-through
-  // from below; the interior glow then lights it.
-  const soffit = useMemo(() => buildRoofSurface(spec, -0.02), [spec]);
+  // from below; it shares the weathered lim maps, kept a shade lighter.
+  const soffit = useMemo(
+    () => buildRoofSurface(spec, -0.02, "metres"),
+    [spec],
+  );
   const rafters = useMemo(() => buildRafters(spec), [spec]);
   const fascia = useMemo(() => buildFascia(spec), [spec]);
 
@@ -250,14 +274,13 @@ export function RoofFrame() {
       <mesh geometry={soffit} material={material("soffit")} receiveShadow />
       <primitive object={rafters} />
       <primitive object={fascia} />
-      <mesh
+      <AlignedBox
         position={[0, spec.ridgeY, 0]}
         material={material("limWood")}
         castShadow
         receiveShadow
-      >
-        <boxGeometry args={[spec.ridgeHalf * 2 + 0.16, 0.12, 0.16]} />
-      </mesh>
+        size={[spec.ridgeHalf * 2 + 0.16, 0.12, 0.16]}
+      />
     </group>
   );
 }
@@ -265,7 +288,7 @@ export function RoofFrame() {
 /** The tiled outer surface of the roof. */
 export function RoofTiles() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
-  const surface = useMemo(() => buildRoofSurface(spec, 0.04), [spec]);
+  const surface = useMemo(() => buildRoofSurface(spec, 0.04, "tiles"), [spec]);
   const tiles = useMemo(() => buildTileRows(spec), [spec]);
   const hips = useMemo(() => buildHipCaps(spec), [spec]);
 
@@ -284,14 +307,14 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 /**
  * Four upswept corner pieces (đầu đao). Each is a tapered sweep that grows out
- * of its hip end, continues the hip direction and curls up, terracotta with a
- * gold tip.
+ * of its hip end, continues the hip direction and curls up: weathered
+ * terracotta body with a pale plaster tip (never gold on the exterior).
  */
 export function DauDao() {
   const spec = useMemo(() => roofSpec(getBuilding()), []);
   const pieces = useMemo(() => dauDaoSpec(spec), [spec]);
   const terracotta = material("terracotta");
-  const gold = material("gold");
+  const plaster = material("plasteredBrick");
 
   return (
     <group name="dauDao">
@@ -314,7 +337,7 @@ export function DauDao() {
                 key={i}
                 position={[mid.x, mid.y, mid.z]}
                 quaternion={quaternion}
-                material={tip ? gold : terracotta}
+                material={tip ? plaster : terracotta}
                 castShadow
               >
                 <cylinderGeometry
@@ -325,7 +348,7 @@ export function DauDao() {
           })}
           <mesh
             position={piece.tip}
-            material={gold}
+            material={plaster}
             castShadow
           >
             <sphereGeometry args={[piece.radii[piece.radii.length - 1], 8, 6]} />

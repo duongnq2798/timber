@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "@/geometry/materials";
+import { AlignedBox } from "./AlignedBox";
+import { alignBracketUV, alignLatheUV, scaleCylinderUV } from "./uv";
 
 export type Vec3 = [number, number, number];
 
@@ -122,7 +124,7 @@ function buildBracketGeometry(): THREE.ExtrudeGeometry {
   shape.quadraticCurveTo(0.33, 0.0, 0.18, -0.03);
   shape.lineTo(0, -0.03);
   shape.closePath();
-  return new THREE.ExtrudeGeometry(shape, {
+  const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: 0.13,
     bevelEnabled: true,
     bevelSize: 0.008,
@@ -131,20 +133,22 @@ function buildBracketGeometry(): THREE.ExtrudeGeometry {
     curveSegments: 6,
     steps: 1,
   });
+  geometry.translate(0, 0, -0.065);
+  // The bracket arm runs along local +x: map V to x so the fibre follows it.
+  return alignBracketUV(geometry);
 }
 
 export function Columns(): JSX.Element {
   const spec = useMemo(() => pavilionSpec(getBuilding()), []);
   const height = spec.eaveY - spec.baseY;
-  const redLacquer = material("redLacquer");
+  const limWood = material("limWood");
 
   const brackets = useMemo(() => {
     const geometry = buildBracketGeometry();
-    geometry.translate(0, 0, -0.065);
     const placements = bracketLayout(spec);
     const mesh = new THREE.InstancedMesh(
       geometry,
-      redLacquer,
+      limWood,
       placements.length,
     );
     const matrix = new THREE.Matrix4();
@@ -165,23 +169,41 @@ export function Columns(): JSX.Element {
     mesh.name = "brackets";
     mesh.userData.assembly = { stage: "columns", ordered: true };
     return mesh;
-  }, [spec, redLacquer]);
+  }, [spec, limWood]);
+
+  const columns = useMemo(
+    () =>
+      spec.columns.map(({ pos, radius, kind }) => {
+        const geometry = new THREE.CylinderGeometry(
+          radius * 0.92,
+          radius,
+          height,
+          kind === "large" ? 20 : 16,
+        );
+        // U around the circumference, V along the column height: already the
+        // grain direction; scale to metres.
+        scaleCylinderUV(geometry, radius, height);
+        const [x, z] = pos;
+        return {
+          key: `${kind}-${x}-${z}`,
+          geometry,
+          position: [x, spec.baseY + height / 2, z] as [number, number, number],
+        };
+      }),
+    [spec, height],
+  );
 
   return (
     <group name="columns">
-      {spec.columns.map(({ pos, radius, kind }) => {
-        const [x, z] = pos;
-        return (
-          <mesh
-            key={`${kind}-${x}-${z}`}
-            position={[x, spec.baseY + height / 2, z]}
-            material={redLacquer}
-            castShadow
-          >
-            <cylinderGeometry args={[radius * 0.92, radius, height, kind === "large" ? 20 : 16]} />
-          </mesh>
-        );
-      })}
+      {columns.map(({ key, geometry, position }) => (
+        <mesh
+          key={key}
+          geometry={geometry}
+          position={position}
+          material={limWood}
+          castShadow
+        />
+      ))}
       <primitive object={brackets} />
     </group>
   );
@@ -190,7 +212,6 @@ export function Columns(): JSX.Element {
 export function Beams(): JSX.Element {
   const spec = useMemo(() => pavilionSpec(getBuilding()), []);
   const limWood = material("limWood");
-  const gold = material("gold");
   const beamHeight = 0.16;
   const beamDepth = 0.12;
 
@@ -206,28 +227,18 @@ export function Beams(): JSX.Element {
           (beam.from[1] + beam.to[1]) / 2,
           (beam.from[2] + beam.to[2]) / 2,
         ];
-        // The trim sits proud of the beam's outer face.
-        const outwardX = alongX ? 0 : Math.sign(mid[0]);
-        const outwardZ = alongX ? Math.sign(mid[2]) : 0;
-        const trim: Vec3 = [
-          mid[0] + outwardX * (beamDepth / 2 + 0.004),
-          mid[1] + beamHeight / 2 - 0.028,
-          mid[2] + outwardZ * (beamDepth / 2 + 0.004),
-        ];
         return (
-          <group key={index}>
-            <mesh position={mid} material={limWood} castShadow>
-              <boxGeometry
-                args={alongX ? [length, beamHeight, beamDepth] : [beamDepth, beamHeight, length]}
-              />
-            </mesh>
-            {/* A thin gold line runs along every beam, catching the daylight on its edges. */}
-            <mesh position={trim} material={gold}>
-              <boxGeometry
-                args={alongX ? [length, 0.018, 0.012] : [0.012, 0.018, length]}
-              />
-            </mesh>
-          </group>
+          <AlignedBox
+            key={index}
+            position={mid}
+            material={limWood}
+            castShadow
+            size={
+              alongX
+                ? [length, beamHeight, beamDepth]
+                : [beamDepth, beamHeight, length]
+            }
+          />
         );
       })}
     </group>
@@ -242,27 +253,46 @@ function LatticePanel({ width, height }: { width: number; height: number }): JSX
 
   return (
     <group>
-      <mesh position={[0, height / 2 - frame / 2, 0]} material={limWood} castShadow>
-        <boxGeometry args={[width, frame, frame]} />
-      </mesh>
-      <mesh position={[0, -height / 2 + frame / 2, 0]} material={limWood} castShadow>
-        <boxGeometry args={[width, frame, frame]} />
-      </mesh>
-      <mesh position={[-width / 2 + frame / 2, 0, 0]} material={limWood} castShadow>
-        <boxGeometry args={[frame, height, frame]} />
-      </mesh>
-      <mesh position={[width / 2 - frame / 2, 0, 0]} material={limWood} castShadow>
-        <boxGeometry args={[frame, height, frame]} />
-      </mesh>
-      <mesh position={[0, 0, 0]} material={limWood} castShadow>
-        <boxGeometry args={[innerWidth, frame * 0.8, frame * 0.8]} />
-      </mesh>
+      <AlignedBox
+        position={[0, height / 2 - frame / 2, 0]}
+        material={limWood}
+        castShadow
+        size={[width, frame, frame]}
+      />
+      <AlignedBox
+        position={[0, -height / 2 + frame / 2, 0]}
+        material={limWood}
+        castShadow
+        size={[width, frame, frame]}
+      />
+      <AlignedBox
+        position={[-width / 2 + frame / 2, 0, 0]}
+        material={limWood}
+        castShadow
+        size={[frame, height, frame]}
+      />
+      <AlignedBox
+        position={[width / 2 - frame / 2, 0, 0]}
+        material={limWood}
+        castShadow
+        size={[frame, height, frame]}
+      />
+      <AlignedBox
+        position={[0, 0, 0]}
+        material={limWood}
+        castShadow
+        size={[innerWidth, frame * 0.8, frame * 0.8]}
+      />
       {Array.from({ length: slats - 1 }, (_, index) => {
         const x = -innerWidth / 2 + ((index + 1) * innerWidth) / slats;
         return (
-          <mesh key={index} position={[x, 0, 0]} material={limWood} castShadow>
-            <boxGeometry args={[0.035, height - frame * 2, 0.04]} />
-          </mesh>
+          <AlignedBox
+            key={index}
+            position={[x, 0, 0]}
+            material={limWood}
+            castShadow
+            size={[0.035, height - frame * 2, 0.04]}
+          />
         );
       })}
     </group>
@@ -351,10 +381,13 @@ function buildBalusterGeometry(): THREE.LatheGeometry {
     [0.04, 0.9],
     [0.055, 1],
   ];
-  return new THREE.LatheGeometry(
+  const geometry = new THREE.LatheGeometry(
     profile.map(([radius, y]) => new THREE.Vector2(radius, y)),
     8,
   );
+  // U around the revolution, V along the vertical profile: V already follows
+  // the baluster; scale to metres.
+  return alignLatheUV(geometry, 0.055, 1);
 }
 
 function Railing({ half, baseY }: { half: number; baseY: number }): JSX.Element {
@@ -413,16 +446,13 @@ function Railing({ half, baseY }: { half: number; baseY: number }): JSX.Element 
           : [{ offset: 0, size: length }];
 
         return segments.map((segment, segmentIndex) => (
-          <mesh
+          <AlignedBox
             key={`${index}-${segmentIndex}`}
             position={alongX ? [midX + segment.offset, y, midZ] : [midX, y, midZ + segment.offset]}
             material={limWood}
             castShadow
-          >
-            <boxGeometry
-              args={alongX ? [segment.size, post, post] : [post, post, segment.size]}
-            />
-          </mesh>
+            size={alongX ? [segment.size, post, post] : [post, post, segment.size]}
+          />
         ));
       })}
       <primitive object={balusters} />

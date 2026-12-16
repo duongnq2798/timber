@@ -1,17 +1,11 @@
 /**
- * Scene material colours consumed by src/geometry/materials.ts and
- * src/geometry/textures.ts. Colour tuning for the Light Studio stage belongs
- * to V8c (material-spec.json); the Option C UI tokens live in
+ * Scene colours still consumed by geometry code. The material palette now
+ * lives in material-spec.json and src/geometry/materials.ts; only the pillar
+ * moss tint remains a shared token. The Option C UI tokens live in
  * src/app/globals.css.
  */
 export const SCENE = {
-  lacquerRed: "#9E2B25",
-  gold: "#D4A24C",
-  roofTile: "#5A2E22",
-  stone: "#8E8A80",
   moss: "#4F5A3A",
-  lawnDeep: "#8FB04A",
-  lawnLight: "#A9BF5A",
 } as const;
 
 export type SceneToken = keyof typeof SCENE;

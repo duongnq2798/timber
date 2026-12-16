@@ -1,16 +1,6 @@
 import * as THREE from "three";
 import { SCENE } from "@/lib/theme";
-import {
-  brickPattern,
-  lacquerGrain,
-  mossMask,
-  normalFromHeightMap,
-  stoneMasonry,
-  stoneNoise,
-  tileAlbedo,
-  tileNormal,
-  woodGrain,
-} from "./textures";
+import { TEXTURE_FILES, loadTexture } from "./textures";
 
 export type MaterialId =
   | "stone"
@@ -21,117 +11,231 @@ export type MaterialId =
   | "terracotta"
   | "glazedGreenBrick"
   | "brick"
-  | "plasteredBrick";
+  | "plasteredBrick"
+  | "paintedRed"
+  | "water";
 
-type MaterialSpec = {
+export type MaterialSpec = {
+  /** Base colour: a tint multiplier for mapped materials, the albedo for direct ones. */
   color: string;
+  albedoTarget: string;
+  roughnessRange: [number, number];
+  /** Three.js scalar roughness; 1.0 whenever a roughnessMap carries the range. */
   roughness: number;
-  metalness?: number;
+  metalness: number;
+  normalScale: number;
+  aoMapIntensity: number;
+  clearcoat: number;
+  clearcoatRoughness?: number;
+  emissive?: string;
+  emissiveIntensity?: number;
 };
 
 /**
- * Base colours for the daylight Light Studio stage: natural lim timber,
- * terracotta, weathered lime and restrained lacquer/gold against the dó-paper
- * backdrop. The texture maps are neutral or brightness-only where possible so
- * these hues stay in charge. V8c tunes the palette from material-spec.json.
+ * Material values from material-spec.json (Step 2, approved). Every night-tuned
+ * colour and emissive is gone; exterior timber is dark weathered lim, and
+ * redLacquer/gold are reserved for interior shrine geometry.
  */
-const SPECS: Record<MaterialId, MaterialSpec> = {
-  // Dressed limestone for the pillar, stair and copings; colour comes from
-  // the shared SCENE block.
-  stone: { color: SCENE.stone, roughness: 0.9 },
-  // Aged lim timber: dark weathered brown that reads naturally under the
-  // daylight sun without going black.
-  limWood: { color: "#5C3A26", roughness: 0.74 },
-  // Rich, saturated lacquer: the warm note the cool jade and greens sit against.
-  redLacquer: { color: SCENE.lacquerRed, roughness: 0.4 },
-  // Gilded accents: beam trim and the ridge ornament.
-  gold: { color: SCENE.gold, roughness: 0.32, metalness: 0.8 },
-  // Warm timber underside of the roof. Double-sided so the eave soffit reads
-  // from below under the soft daylight fill.
-  soffit: { color: "#6E4A2C", roughness: 0.82 },
-  // Old fired-clay tiles; must read warm terracotta under the daylight sun.
-  terracotta: { color: SCENE.roofTile, roughness: 0.78 },
-  glazedGreenBrick: { color: "#2E5446", roughness: 0.55 },
-  brick: { color: "#4A2A20", roughness: 0.88 },
-  // Weathered stone-grey brick for the pond bank: reads against the
-  // moss-green daytime water.
-  plasteredBrick: { color: "#6B6154", roughness: 0.95 },
+export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
+  stone: {
+    color: "#F2EDE0",
+    albedoTarget: "#C9C3B4",
+    roughnessRange: [0.82, 0.94],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.45,
+    aoMapIntensity: 0.65,
+    clearcoat: 0,
+  },
+  limWood: {
+    color: "#9A8B7E",
+    albedoTarget: "#54463A",
+    roughnessRange: [0.68, 0.88],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.55,
+    aoMapIntensity: 0.55,
+    clearcoat: 0,
+  },
+  redLacquer: {
+    color: "#8C2B22",
+    albedoTarget: "#8C2B22",
+    roughnessRange: [0.38, 0.52],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.15,
+    aoMapIntensity: 0.4,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.28,
+  },
+  gold: {
+    color: "#C89B45",
+    albedoTarget: "#C89B45",
+    roughnessRange: [0.3, 0.42],
+    roughness: 1,
+    metalness: 0.85,
+    normalScale: 0.15,
+    aoMapIntensity: 0.3,
+    clearcoat: 0,
+    emissive: "#000000",
+    emissiveIntensity: 0,
+  },
+  soffit: {
+    color: "#A99B8C",
+    albedoTarget: "#6A5949",
+    roughnessRange: [0.72, 0.88],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.45,
+    aoMapIntensity: 0.55,
+    clearcoat: 0,
+  },
+  terracotta: {
+    color: "#9A6248",
+    albedoTarget: "#86553F",
+    roughnessRange: [0.8, 0.94],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.6,
+    aoMapIntensity: 0.5,
+    clearcoat: 0,
+  },
+  glazedGreenBrick: {
+    color: "#3A6B4E",
+    albedoTarget: "#3A6B4E",
+    roughnessRange: [0.42, 0.55],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.35,
+    aoMapIntensity: 0.4,
+    clearcoat: 0,
+  },
+  brick: {
+    color: "#9A634E",
+    albedoTarget: "#7E4E3D",
+    roughnessRange: [0.84, 0.94],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.4,
+    aoMapIntensity: 0.45,
+    clearcoat: 0,
+  },
+  plasteredBrick: {
+    color: "#E8E2D5",
+    albedoTarget: "#C8C2B3",
+    roughnessRange: [0.88, 0.96],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.5,
+    aoMapIntensity: 0.55,
+    clearcoat: 0,
+  },
+  paintedRed: {
+    color: "#8C2F24",
+    albedoTarget: "#8C2F24",
+    roughnessRange: [0.72, 0.86],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.1,
+    aoMapIntensity: 0.3,
+    clearcoat: 0,
+  },
+  water: {
+    color: "#2F4A3F",
+    albedoTarget: "#2F4A3F",
+    roughnessRange: [0.12, 0.22],
+    roughness: 0.17,
+    metalness: 0,
+    normalScale: 0.2,
+    aoMapIntensity: 0,
+    clearcoat: 0,
+  },
 };
 
-/** One fixed seed per texture, so the scene looks the same on every load. */
-const SEEDS = {
-  wood: 101,
-  stone: 211,
-  stoneGrain: 223,
-  stoneMasonry: 241,
-  brick: 307,
-  tile: 401,
-  tileAlbedo: 419,
-  moss: 509,
-  lacquerGrain: 607,
-  lacquerRough: 613,
-} as const;
-
 const MOSS_COLOR = new THREE.Color(SCENE.moss);
-/** World-space height (metres) of the damp band at the waterline. */
-const MOSS_LINE = 0.55;
-const MOSS_FADE = 0.35;
+/** Pillar-local height (metres) of the damp band at the waterline. */
+export const MOSS_LINE = 0.55;
+export const MOSS_FADE = 0.35;
+
+function albedo(file: (typeof TEXTURE_FILES)[keyof typeof TEXTURE_FILES]) {
+  return loadTexture(file, { colorSpace: THREE.SRGBColorSpace });
+}
+
+function data(
+  file: (typeof TEXTURE_FILES)[keyof typeof TEXTURE_FILES],
+  repeat?: [number, number],
+) {
+  return loadTexture(file, { colorSpace: THREE.NoColorSpace, repeat });
+}
+
+function scaleVector(scale: number): THREE.Vector2 {
+  return new THREE.Vector2(scale, scale);
+}
 
 function baseMaterial(id: MaterialId): THREE.MeshStandardMaterial {
-  const spec = SPECS[id];
+  const spec = MATERIAL_SPECS[id];
   return new THREE.MeshStandardMaterial({
     color: new THREE.Color(spec.color),
     roughness: spec.roughness,
-    metalness: spec.metalness ?? 0,
+    metalness: spec.metalness,
+    normalScale: scaleVector(spec.normalScale),
+    aoMapIntensity: spec.aoMapIntensity,
   });
 }
 
 function createLimWood(): THREE.MeshStandardMaterial {
-  const grain = woodGrain(SEEDS.wood);
-  const normal = normalFromHeightMap(grain, 4);
+  const spec = MATERIAL_SPECS.limWood;
   return new THREE.MeshStandardMaterial({
-    color: new THREE.Color(SPECS.limWood.color),
-    roughness: SPECS.limWood.roughness,
-    map: grain,
-    normalMap: normal,
-    normalScale: new THREE.Vector2(0.28, 0.28),
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.limwoodAlbedo),
+    normalMap: data(TEXTURE_FILES.limwoodNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.limwoodRough),
+    aoMap: data(TEXTURE_FILES.limwoodArm),
+    aoMapIntensity: spec.aoMapIntensity,
   });
 }
 
 /**
- * Stone varies across its surface and turns mossy near the waterline. The
- * moss is applied in the shader from the fragment's world position, so it
- * stays at the real waterline wherever the same stone material is used (the
- * pillar foot, the coping, the stair) instead of following per-part UVs.
+ * Stone uses ambientCG Rock032. The moss band is evaluated in the pillar
+ * part's object space (the pillar geometries are baked into part-local
+ * coordinates, base at y = 0), so it stays at the pillar foot when the part
+ * explodes. `mossEnabled` is 1 only for pillar meshes; copings and stair
+ * nosings use the same stone with `mossEnabled = 0`.
  */
-function createStone(): THREE.MeshStandardMaterial {
-  const variation = stoneMasonry(SEEDS.stoneMasonry);
-  const grain = stoneNoise(SEEDS.stoneGrain);
-  const moss = mossMask(SEEDS.moss);
+function createStone(mossEnabled: boolean): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.stone;
   const material = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(SPECS.stone.color),
-    roughness: SPECS.stone.roughness,
-    map: variation,
-    bumpMap: grain,
-    bumpScale: 0.015,
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.stoneAlbedo),
+    normalMap: data(TEXTURE_FILES.stoneNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.stoneRough),
+    aoMap: data(TEXTURE_FILES.stoneAo),
+    aoMapIntensity: spec.aoMapIntensity,
   });
 
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uMossMap = { value: moss };
+    shader.uniforms.uMossMap = { value: data(TEXTURE_FILES.mossMask) };
     shader.uniforms.uMossColor = { value: MOSS_COLOR };
     shader.uniforms.uMossLine = { value: MOSS_LINE };
     shader.uniforms.uMossFade = { value: MOSS_FADE };
+    shader.uniforms.uMossEnabled = { value: mossEnabled ? 1 : 0 };
 
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
         `#include <common>
-varying vec3 vMossWorldPos;`,
+varying vec3 vMossLocalPos;`,
       )
       .replace(
-        "#include <worldpos_vertex>",
-        `#include <worldpos_vertex>
-vMossWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+vMossLocalPos = transformed;`,
       );
 
     shader.fragmentShader = shader.fragmentShader
@@ -142,106 +246,162 @@ uniform sampler2D uMossMap;
 uniform vec3 uMossColor;
 uniform float uMossLine;
 uniform float uMossFade;
-varying vec3 vMossWorldPos;`,
+uniform float uMossEnabled;
+varying vec3 vMossLocalPos;`,
       )
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
 float mossWobble =
-  (texture2D(uMossMap, vMossWorldPos.xz * 0.22).r - 0.5) * 0.22;
+  (texture2D(uMossMap, vMossLocalPos.xz * 0.22).r - 0.5) * 0.22;
 float mossBelow = smoothstep(
   uMossLine + uMossFade + mossWobble,
   uMossLine + mossWobble,
-  vMossWorldPos.y
+  vMossLocalPos.y
 );
 float mossPatch = smoothstep(
   0.34,
   0.72,
-  texture2D(uMossMap, vMossWorldPos.xz * 0.85).r
+  texture2D(uMossMap, vMossLocalPos.xz * 0.85).r
 );
 diffuseColor.rgb = mix(
   diffuseColor.rgb,
   uMossColor,
-  mossBelow * mossPatch * 0.6
+  mossBelow * mossPatch * 0.6 * uMossEnabled
 );`,
       );
   };
-  material.customProgramCacheKey = () => "timber-stone-moss-v1";
+  material.customProgramCacheKey = () => "timber-stone-moss-v2";
 
   return material;
 }
 
-/** Red lacquer with a clearcoat and a faint, uneven wear in the sheen. */
 function createRedLacquer(): THREE.MeshPhysicalMaterial {
-  const grain = lacquerGrain(SEEDS.lacquerGrain);
-  const grainNormal = normalFromHeightMap(grain, 2);
-  const sheen = stoneNoise(SEEDS.lacquerRough);
+  const spec = MATERIAL_SPECS.redLacquer;
   return new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(SPECS.redLacquer.color),
-    roughness: 0.38,
-    metalness: 0,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.2,
-    envMapIntensity: 1.15,
-    map: grain,
-    normalMap: grainNormal,
-    normalScale: new THREE.Vector2(0.14, 0.14),
-    roughnessMap: sheen,
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    clearcoat: spec.clearcoat,
+    clearcoatRoughness: spec.clearcoatRoughness,
+    map: albedo(TEXTURE_FILES.lacquerAlbedo),
+    normalMap: data(TEXTURE_FILES.lacquerNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.lacquerRough),
+    aoMapIntensity: spec.aoMapIntensity,
   });
 }
 
-/**
- * The roof soffit: warm timber seen from below the eave. Double-sided so the
- * same surface closes the roof shell from underneath and catches the interior
- * glow, which is the scene's hero effect.
- */
+/** The roof soffit: the same weathered lim maps, kept a shade lighter. */
 function createSoffit(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.soffit;
   return new THREE.MeshStandardMaterial({
-    color: new THREE.Color(SPECS.soffit.color),
-    roughness: SPECS.soffit.roughness,
-    metalness: 0,
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
     side: THREE.DoubleSide,
+    map: albedo(TEXTURE_FILES.limwoodAlbedo),
+    normalMap: data(TEXTURE_FILES.limwoodNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.limwoodRough),
+    aoMapIntensity: spec.aoMapIntensity,
   });
 }
 
-/** Warm gilded brass for the beam trim and the ridge ornament. */
 function createGold(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.gold;
   return new THREE.MeshStandardMaterial({
-    color: new THREE.Color(SPECS.gold.color),
-    roughness: SPECS.gold.roughness,
-    metalness: SPECS.gold.metalness,
-    // A whisper of self-light keeps the gold legible in the indigo shadows.
-    emissive: new THREE.Color("#3A2606"),
-    emissiveIntensity: 0.55,
-    envMapIntensity: 1.4,
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    normalMap: data(TEXTURE_FILES.goldNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.goldRough),
+    aoMapIntensity: spec.aoMapIntensity,
+    emissive: new THREE.Color(spec.emissive ?? "#000000"),
+    emissiveIntensity: spec.emissiveIntensity ?? 0,
   });
 }
 
 function createTerracotta(): THREE.MeshStandardMaterial {
-  const normal = tileNormal(SEEDS.tile);
-  const albedo = tileAlbedo(SEEDS.tileAlbedo);
-  // The roof surface spans one UV unit per face while the tile courses are
-  // fifteen rows wide, so repeat the eight-ridge pattern twice to line up.
-  normal.repeat.set(2, 1);
-  return new THREE.MeshStandardMaterial({
-    color: new THREE.Color(SPECS.terracotta.color),
-    roughness: SPECS.terracotta.roughness,
-    map: albedo,
-    normalMap: normal,
-    normalScale: new THREE.Vector2(0.7, 0.7),
-  });
-}
-
-function createBrick(plastered: boolean): THREE.MeshStandardMaterial {
-  const pattern = brickPattern(SEEDS.brick);
-  const id: MaterialId = plastered ? "plasteredBrick" : "brick";
-  const spec = SPECS[id];
+  const spec = MATERIAL_SPECS.terracotta;
   return new THREE.MeshStandardMaterial({
     color: new THREE.Color(spec.color),
     roughness: spec.roughness,
-    bumpMap: pattern,
-    // The lime-washed stair brick keeps only a ghost of the mortar relief.
-    bumpScale: plastered ? 0.008 : 0.022,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.tileAlbedo),
+    normalMap: data(TEXTURE_FILES.tileNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.tileRough),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+}
+
+function createGlazedGreenBrick(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.glazedGreenBrick;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.glazedAlbedo),
+    normalMap: data(TEXTURE_FILES.glazedNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.glazedRough),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+}
+
+function createBrick(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.brick;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.brickAlbedo),
+    normalMap: data(TEXTURE_FILES.brickNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.brickRough),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+}
+
+function createPlasteredBrick(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.plasteredBrick;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.plasterAlbedo),
+    normalMap: data(TEXTURE_FILES.plasterNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.plasterRough),
+    aoMap: data(TEXTURE_FILES.plasterArm),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+}
+
+function createPaintedRed(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.paintedRed;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.paintedRedAlbedo),
+    roughnessMap: data(TEXTURE_FILES.paintedRedRough),
+    normalScale: scaleVector(spec.normalScale),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+}
+
+function createWater(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.water;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    normalMap: data(TEXTURE_FILES.waterNormal),
+    normalScale: scaleVector(spec.normalScale),
+    aoMapIntensity: spec.aoMapIntensity,
   });
 }
 
@@ -250,7 +410,7 @@ function create(id: MaterialId): THREE.MeshStandardMaterial {
     case "limWood":
       return createLimWood();
     case "stone":
-      return createStone();
+      return createStone(true);
     case "redLacquer":
       return createRedLacquer();
     case "gold":
@@ -259,16 +419,23 @@ function create(id: MaterialId): THREE.MeshStandardMaterial {
       return createSoffit();
     case "terracotta":
       return createTerracotta();
+    case "glazedGreenBrick":
+      return createGlazedGreenBrick();
     case "brick":
-      return createBrick(false);
+      return createBrick();
     case "plasteredBrick":
-      return createBrick(true);
+      return createPlasteredBrick();
+    case "paintedRed":
+      return createPaintedRed();
+    case "water":
+      return createWater();
     default:
       return baseMaterial(id);
   }
 }
 
 const cache = new Map<MaterialId, THREE.MeshStandardMaterial>();
+let plainStone: THREE.MeshStandardMaterial | null = null;
 
 export function material(id: MaterialId): THREE.MeshStandardMaterial {
   const cached = cache.get(id);
@@ -278,4 +445,25 @@ export function material(id: MaterialId): THREE.MeshStandardMaterial {
   const created = create(id);
   cache.set(id, created);
   return created;
+}
+
+/**
+ * Stone without the pillar's moss band, for pond copings and stair nosings.
+ * Shares the Rock032 maps but compiles with `uMossEnabled = 0`.
+ */
+export function stoneWithoutMoss(): THREE.MeshStandardMaterial {
+  if (plainStone === null) {
+    plainStone = createStone(false);
+  }
+  return plainStone;
+}
+
+/** Dispose every cached material (tests / scene teardown). */
+export function disposeMaterials(): void {
+  for (const cached of cache.values()) {
+    cached.dispose();
+  }
+  cache.clear();
+  plainStone?.dispose();
+  plainStone = null;
 }

@@ -68,7 +68,8 @@ export function RidgeOrnament() {
     [ornament],
   );
   const dragon = useMemo(() => buildDragonGeometry(), []);
-  const ornamentMaterial = material("gold");
+  const plaster = material("plasteredBrick");
+  const paintedRed = material("paintedRed");
   const dragonScale: [number, number, number] = [
     ornament.dragonScaleX,
     ornament.dragonScaleY,
@@ -79,20 +80,20 @@ export function RidgeOrnament() {
     <group name="ridgeOrnament">
       <mesh
         geometry={moon}
-        material={ornamentMaterial}
+        material={paintedRed}
         position={[0, ornament.moonCenterY, -0.025]}
         castShadow
       />
       <mesh
         geometry={dragon}
-        material={ornamentMaterial}
+        material={plaster}
         position={[-ornament.dragonBaseX, ornament.dragonBaseY, -0.025]}
         scale={dragonScale}
         castShadow
       />
       <mesh
         geometry={dragon}
-        material={ornamentMaterial}
+        material={plaster}
         position={[ornament.dragonBaseX, ornament.dragonBaseY, 0.025]}
         rotation={[0, Math.PI, 0]}
         scale={dragonScale}

@@ -3,17 +3,7 @@ import { SCENE, contrastRatio } from "@/lib/theme";
 
 describe("scene material tokens", () => {
   it("keeps only the tokens still consumed by geometry", () => {
-    expect(Object.keys(SCENE).sort()).toEqual(
-      [
-        "gold",
-        "lawnDeep",
-        "lawnLight",
-        "lacquerRed",
-        "moss",
-        "roofTile",
-        "stone",
-      ].sort(),
-    );
+    expect(Object.keys(SCENE).sort()).toEqual(["moss"]);
   });
 
   it("has no night / Đêm rằm tokens left", () => {
@@ -28,6 +18,10 @@ describe("scene material tokens", () => {
       "groundNight",
       "silhouette",
       "fog",
+      "stone",
+      "roofTile",
+      "lacquerRed",
+      "gold",
     ]) {
       expect(text).not.toContain(token);
     }

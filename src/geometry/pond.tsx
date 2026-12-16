@@ -1,11 +1,11 @@
 "use client";
 
 import type {} from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
-import * as THREE from "three";
+import { useMemo } from "react";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
-import { material } from "./materials";
+import { material, stoneWithoutMoss } from "./materials";
+import { AlignedBox } from "./AlignedBox";
 import {
   POND_COPING_OVERHANG,
   POND_RAILING_HEIGHT,
@@ -54,6 +54,8 @@ export type PondLayout = {
   copings: PondSegment[];
   rails: PondSegment[];
   posts: PondSegment[];
+  /** Green-glazed inset panels between the posts. */
+  panels: PondSegment[];
 };
 
 type Run = { axis: "x" | "z"; fixed: number; from: number; to: number };
@@ -117,6 +119,10 @@ export function pondLayout(b: Building): PondLayout {
   const railY = bankHeight + railingHeight - POND_RAIL_CAP_HEIGHT / 2;
   const rails: PondSegment[] = [];
   const posts: PondSegment[] = [];
+  const panels: PondSegment[] = [];
+  const panelHeight = railingHeight - POND_RAIL_CAP_HEIGHT;
+  const panelY = bankHeight + panelHeight / 2;
+  const panelThickness = 0.06;
 
   for (const { axis, fixed, from, to } of runs) {
     const length = to - from;
@@ -134,14 +140,36 @@ export function pondLayout(b: Building): PondLayout {
     }
 
     const bays = Math.max(1, Math.round(length / POND_POST_SPACING));
+    const postCenters: number[] = [];
     for (let i = 0; i <= bays; i += 1) {
       const at = from + (length * i) / bays;
+      postCenters.push(at);
       posts.push({
         position:
           axis === "x"
             ? [at, bankHeight + railingHeight / 2, fixed]
             : [fixed, bankHeight + railingHeight / 2, at],
         size: [POND_POST_SIZE, railingHeight, POND_POST_SIZE],
+      });
+    }
+    // Green-glazed openwork panels fill the bays between consecutive posts.
+    for (let i = 0; i < bays; i += 1) {
+      const start = postCenters[i] + POND_POST_SIZE / 2;
+      const end = postCenters[i + 1] - POND_POST_SIZE / 2;
+      const panelLength = end - start;
+      if (panelLength <= 0.05) {
+        continue;
+      }
+      const center = (start + end) / 2;
+      panels.push({
+        position:
+          axis === "x"
+            ? [center, panelY, fixed]
+            : [fixed, panelY, center],
+        size:
+          axis === "x"
+            ? [panelLength, panelHeight, panelThickness]
+            : [panelThickness, panelHeight, panelLength],
       });
     }
   }
@@ -154,32 +182,15 @@ export function pondLayout(b: Building): PondLayout {
     copings,
     rails,
     posts,
+    panels,
   };
 }
 
-/** Calm, moss-green daytime pond surface (V8c tunes it later). */
-export const WATER_COLOR = "#4E6B4F";
+/** Calm, moss-green daytime pond surface (material-spec.json → water). */
+export const WATER_COLOR = "#2F4A3F";
 
 function WaterSurface({ side }: { side: number }) {
-  const water = useMemo(
-    () =>
-      new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(WATER_COLOR),
-        roughness: 0.28,
-        metalness: 0,
-        clearcoat: 0.55,
-        clearcoatRoughness: 0.25,
-        envMapIntensity: 0.6,
-      }),
-    [],
-  );
-
-  useEffect(() => {
-    return () => {
-      water.dispose();
-    };
-  }, [water]);
-
+  const water = material("water");
   return (
     <mesh
       rotation={[-Math.PI / 2, 0, 0]}
@@ -197,61 +208,67 @@ export function Pond() {
   const building = getBuilding();
   const layout = useMemo(() => pondLayout(building), [building]);
 
-  // Lighter weathered brick so the 1 m bank does not read as a heavy dark mass.
-  const brickMaterial = material("plasteredBrick");
-  const copingMaterial = material("stone");
-  const railMaterial = material("glazedGreenBrick");
+  const plaster = material("plasteredBrick");
+  const glazed = material("glazedGreenBrick");
+  const copingMaterial = stoneWithoutMoss();
 
   return (
     <group name="pond">
       <WaterSurface side={layout.side} />
 
       {layout.banks.map(({ position, size }) => (
-        <mesh
+        <AlignedBox
           key={position.join(",")}
           position={position}
-          material={brickMaterial}
+          material={plaster}
           castShadow
           receiveShadow
-        >
-          <boxGeometry args={size} />
-        </mesh>
+          size={size}
+        />
       ))}
 
       {layout.copings.map(({ position, size }) => (
-        <mesh
+        <AlignedBox
           key={position.join(",")}
           position={position}
           material={copingMaterial}
           castShadow
           receiveShadow
-        >
-          <boxGeometry args={size} />
-        </mesh>
+          size={size}
+        />
       ))}
 
       {layout.rails.map(({ position, size }) => (
-        <mesh
+        <AlignedBox
           key={position.join(",")}
           position={position}
-          material={railMaterial}
+          material={plaster}
           castShadow
           receiveShadow
-        >
-          <boxGeometry args={size} />
-        </mesh>
+          size={size}
+        />
       ))}
 
       {layout.posts.map(({ position, size }) => (
-        <mesh
+        <AlignedBox
           key={position.join(",")}
           position={position}
-          material={railMaterial}
+          material={plaster}
           castShadow
           receiveShadow
-        >
-          <boxGeometry args={size} />
-        </mesh>
+          size={size}
+        />
+      ))}
+
+      {layout.panels.map(({ position, size }) => (
+        <AlignedBox
+          key={position.join(",")}
+          position={position}
+          material={glazed}
+          castShadow
+          receiveShadow
+          size={size}
+        />
       ))}
     </group>
   );

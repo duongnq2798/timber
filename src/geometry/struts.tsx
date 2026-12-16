@@ -7,6 +7,7 @@ import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "./materials";
 import { floorSpec } from "./floor";
+import { alignTubeUV } from "./uv";
 import type { Vec3 } from "./pillar";
 
 export type { Vec3 } from "./pillar";
@@ -61,7 +62,10 @@ export function Struts() {
           control,
           new THREE.Vector3(tip[0], tip[1], tip[2]),
         );
-        return new THREE.TubeGeometry(curve, 24, 0.06, 8, false);
+        const tube = new THREE.TubeGeometry(curve, 24, 0.06, 8, false);
+        // rough_wood's grain runs along V; swap the tube's U/V so the fibre
+        // runs along the strut, and scale to metres (0.8 m per repeat).
+        return alignTubeUV(tube, curve.getLength(), 0.06);
       }),
     [roots, tips],
   );

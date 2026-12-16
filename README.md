@@ -58,7 +58,7 @@ the `?shot=` contract.
 
 | Close-up: struts and stone pillar | Close-up: roof tiles |
 | --- | --- |
-| ![Close-up of the wooden struts meeting the stone pillar, with the carved balustrade and plank floor above](docs/shots/mvp-0.2/02-closeup-struts-pillar.png) | ![Close-up of the curved roof with overlapping terracotta tiles, upturned đầu đao corners and the red moon disc on the ridge](docs/shots/mvp-0.2/03-closeup-roof-tiles.png) |
+| ![Close-up of the curved wooden struts seated in the stone pillar and rising to the under-floor timber frame, with the carved balustrade and plank floor above](docs/shots/mvp-0.2/02-closeup-struts-pillar.png) | ![Close-up of the curved roof with overlapping terracotta tiles, upturned đầu đao corners and the red moon disc on the ridge](docs/shots/mvp-0.2/03-closeup-roof-tiles.png) |
 
 | `Tách kết cấu` at 100% | `Nguồn dữ liệu` with the legend |
 | --- | --- |

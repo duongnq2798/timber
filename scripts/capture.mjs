@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+/**
+ * Deterministic MVP 0.2 capture contract.
+ *
+ * Usage:
+ *   node scripts/capture.mjs [--allow-software]
+ *
+ * Writes five 1280x800 PNGs into docs/shots/mvp-0.2/ using the `?shot=`
+ * query contract (fixed camera pose + mode/shading, waits for
+ * window.__timberShotReady):
+ *   01-hero-light-studio.png
+ *   02-closeup-struts-pillar.png
+ *   03-closeup-roof-tiles.png
+ *   04-exploded-structure.png
+ *   05-provenance-mode.png
+ *
+ * It reads WEBGL_debug_renderer_info and REFUSES to save when the renderer is
+ * SwiftShader or llvmpipe, unless --allow-software is passed; in that case the
+ * files are written with a `-software` suffix.
+ */
+import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const allowSoftware = process.argv.includes("--allow-software");
+const port = Number(process.env.SHOT_PORT ?? 3000);
+const baseUrl = process.env.SHOT_BASE_URL ?? `http://localhost:${port}`;
+const outDir = path.join(root, "docs", "shots", "mvp-0.2");
+
+const SHOTS = [
+  { shot: "hero", file: "01-hero-light-studio.png" },
+  { shot: "struts", file: "02-closeup-struts-pillar.png" },
+  { shot: "roof", file: "03-closeup-roof-tiles.png" },
+  { shot: "exploded", file: "04-exploded-structure.png" },
+  { shot: "provenance", file: "05-provenance-mode.png" },
+];
+
+const SOFTWARE = /swiftshader|llvmpipe|software/i;
+
+async function reachable(url) {
+  try {
+    const response = await fetch(url, { method: "HEAD" });
+    return response.status < 500;
+  } catch {
+    return false;
+  }
+}
+
+async function waitForServer(url, timeoutMs = 120_000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    if (await reachable(url)) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return false;
+}
+
+async function readRenderer(page) {
+  return page.evaluate(() => {
+    const canvas = document.querySelector("canvas");
+    if (canvas === null) {
+      return { vendor: null, renderer: null };
+    }
+    const gl =
+      canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+    if (gl === null) {
+      return { vendor: null, renderer: null };
+    }
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    if (ext !== null) {
+      return {
+        vendor: gl.getParameter(ext.UNMASKED_VENDOR_WEBGL),
+        renderer: gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+      };
+    }
+    return {
+      vendor: gl.getParameter(gl.VENDOR),
+      renderer: gl.getParameter(gl.RENDERER),
+    };
+  });
+}
+
+function softwareSuffix(file) {
+  if (!allowSoftware) {
+    return file;
+  }
+  return file.replace(/\.png$/, "-software.png");
+}
+
+async function main() {
+  let server;
+  if (!(await reachable(baseUrl))) {
+    console.log(`Starting dev server on port ${port}...`);
+    server = spawn("npm", ["run", "dev", "--", "--port", String(port)], {
+      cwd: root,
+      stdio: "inherit",
+      detached: true,
+    });
+    if (!(await waitForServer(baseUrl))) {
+      throw new Error(`Dev server did not answer at ${baseUrl}`);
+    }
+  }
+
+  const browser = await chromium.launch({
+    args: ["--ignore-gpu-blocklist", "--enable-gpu"],
+  });
+
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      deviceScaleFactor: 1,
+      reducedMotion: "reduce",
+    });
+
+    for (const { shot, file } of SHOTS) {
+      const page = await context.newPage();
+      await page.goto(`${baseUrl}/?shot=${shot}`, {
+        waitUntil: "load",
+        timeout: 90_000,
+      });
+      await page.waitForSelector("canvas", { timeout: 90_000 });
+      await page.waitForFunction(
+        () => window.__timberShotReady === true,
+        undefined,
+        { timeout: 90_000 },
+      );
+
+      const { vendor, renderer } = await readRenderer(page);
+      const info = `${vendor ?? "unknown"} / ${renderer ?? "unknown"}`;
+      if (renderer === null) {
+        throw new Error("No WebGL renderer reported; refusing to save.");
+      }
+      if (SOFTWARE.test(`${vendor} ${renderer}`)) {
+        if (!allowSoftware) {
+          throw new Error(
+            `Refusing to save: software renderer detected (${info}). ` +
+              "Run on a real GPU, or pass --allow-software to write *-software.png files.",
+          );
+        }
+        console.warn(`Software renderer (${info}); writing with -software suffix.`);
+      }
+
+      await mkdir(outDir, { recursive: true });
+      const target = path.join(outDir, softwareSuffix(file));
+      await page.screenshot({
+        path: target,
+        timeout: 120_000,
+        animations: "disabled",
+      });
+      console.log(`saved ${path.relative(root, target)} (${info})`);
+      await page.close();
+    }
+
+    await context.close();
+  } finally {
+    await browser.close();
+    if (server?.pid !== undefined) {
+      try {
+        process.kill(-server.pid, "SIGTERM");
+      } catch {
+        // The server may already have exited.
+      }
+    }
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

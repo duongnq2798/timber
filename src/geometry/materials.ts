@@ -13,6 +13,8 @@ export type MaterialId =
   | "brick"
   | "plasteredBrick"
   | "paintedRed"
+  | "gateWood"
+  | "tympanum"
   | "water";
 
 export type MaterialSpec = {
@@ -153,6 +155,26 @@ export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
     metalness: 0,
     normalScale: 0.1,
     aoMapIntensity: 0.3,
+    clearcoat: 0,
+  },
+  gateWood: {
+    color: "#6B3324",
+    albedoTarget: "#4A241A",
+    roughnessRange: [0.66, 0.86],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0.55,
+    aoMapIntensity: 0.4,
+    clearcoat: 0,
+  },
+  tympanum: {
+    color: "#2A1E17",
+    albedoTarget: "#1E1611",
+    roughnessRange: [0.9, 0.98],
+    roughness: 1,
+    metalness: 0,
+    normalScale: 0,
+    aoMapIntensity: 0,
     clearcoat: 0,
   },
   water: {
@@ -427,6 +449,33 @@ function createPaintedRed(): THREE.MeshStandardMaterial {
   });
 }
 
+/** Dark red-brown carved gate timber: weathered lim maps under a red stain. */
+function createGateWood(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.gateWood;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.limwoodAlbedo),
+    normalMap: data(TEXTURE_FILES.limwoodNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.limwoodRough),
+    aoMap: data(TEXTURE_FILES.limwoodArm),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+}
+
+/** Dark recess behind the open gable tympanum, visible from both sides. */
+function createTympanum(): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.tympanum;
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    side: THREE.DoubleSide,
+  });
+}
+
 function createWater(): THREE.MeshStandardMaterial {
   const spec = MATERIAL_SPECS.water;
   return new THREE.MeshStandardMaterial({
@@ -461,6 +510,10 @@ function create(id: MaterialId): THREE.MeshStandardMaterial {
       return createPlasteredBrick();
     case "paintedRed":
       return createPaintedRed();
+    case "gateWood":
+      return createGateWood();
+    case "tympanum":
+      return createTympanum();
     case "water":
       return createWater();
     default:

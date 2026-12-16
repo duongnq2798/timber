@@ -40,7 +40,12 @@ export type Derived = {
   eaveY: number;
   eaveHalf: number;
   ridgeY: number;
+  ridgeHalf: number;
+  gableBaseY: number;
+  gableHeight: number;
+  gableBaseWidth: number;
   ornamentTopY: number;
+  ornamentLength: number;
   pondSide: number;
   pondHalf: number;
   pondInnerHalf: number;
@@ -78,8 +83,16 @@ export function derived(b: Building): Derived {
 
   const eaveY = floorTopY + p(b, "pavilion.floorToEave");
   const eaveHalf = p(b, "roof.eaveSide") / 2;
-  const ridgeY = eaveY + p(b, "roof.height");
+  const roofHeight = p(b, "roof.height");
+  const ridgeY = eaveY + roofHeight;
+  const ridgeHalf = p(b, "roof.ridgeLength") / 2;
+  // The gable base sits where the main roof plane (y = eaveY + H(1 - |z|/h))
+  // meets the gable plane at |z| = ridgeHalf.
+  const gableBaseY = eaveY + roofHeight * (1 - ridgeHalf / eaveHalf);
+  const gableHeight = ridgeY - gableBaseY;
+  const gableBaseWidth = ridgeHalf * 2;
   const ornamentTopY = ridgeY + p(b, "ridge.ornamentHeight");
+  const ornamentLength = p(b, "ridge.ornamentLength");
 
   const pondSide = p(b, "pond.side");
   const pondHalf = pondSide / 2;
@@ -114,7 +127,12 @@ export function derived(b: Building): Derived {
     eaveY,
     eaveHalf,
     ridgeY,
+    ridgeHalf,
+    gableBaseY,
+    gableHeight,
+    gableBaseWidth,
     ornamentTopY,
+    ornamentLength,
     pondSide,
     pondHalf,
     pondInnerHalf,

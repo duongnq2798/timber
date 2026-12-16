@@ -8,25 +8,40 @@
     "pillar.diameter": {
       "value": 1.2,
       "unit": "m",
-      "sourceIds": ["nhandan-2010", "tienphong-2012", "hanoi-capital-2010", "bpl-pillar"],
+      "sourceIds": [
+        "nhandan-2010",
+        "tienphong-2012",
+        "hanoi-capital-2010",
+        "bpl-pillar"
+      ],
       "status": "sourced"
     },
     "pillar.height": {
-      "value": 4.0,
+      "value": 4,
       "unit": "m",
-      "sourceIds": ["nhandan-2010", "tienphong-2012", "hanoi-capital-2010"],
+      "sourceIds": [
+        "nhandan-2010",
+        "tienphong-2012",
+        "hanoi-capital-2010"
+      ],
       "status": "sourced"
     },
     "pillar.blocks": {
       "value": 2,
       "unit": "count",
-      "sourceIds": ["nhandan-2010", "bpl-pillar"],
+      "sourceIds": [
+        "nhandan-2010",
+        "bpl-pillar"
+      ],
       "status": "sourced"
     },
     "pillar.plinthHeight": {
       "value": 0.24,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; vòng chân cột giữ trong giới hạn Ø 1,30 m. Chưa đo đạc; sai số ±0,05 m.",
@@ -36,7 +51,10 @@
     "pillar.plinthProjection": {
       "value": 0.05,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ vươn tối đa 0,05 m giữ chân cột Ø ≤ 1,30 m. Chưa đo đạc; sai số ±0,02 m.",
@@ -46,7 +64,10 @@
     "pillar.capitalHeight": {
       "value": 0.2,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; đầu cột nằm trong dải dầm sàn 0,24 m (3,76–4,0 m). Chưa đo đạc; sai số ±0,05 m.",
@@ -56,7 +77,10 @@
     "pillar.capitalProjection": {
       "value": 0.05,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ vươn tối đa 0,05 m giữ đầu cột Ø ≤ 1,30 m. Chưa đo đạc; sai số ±0,02 m.",
@@ -64,15 +88,23 @@
       }
     },
     "pavilion.side": {
-      "value": 3.0,
+      "value": 3,
       "unit": "m",
-      "sourceIds": ["nhandan-2010", "tienphong-2012", "hanoi-capital-2010", "vi-wiki-mot-cot"],
+      "sourceIds": [
+        "nhandan-2010",
+        "tienphong-2012",
+        "hanoi-capital-2010",
+        "vi-wiki-mot-cot"
+      ],
       "status": "sourced"
     },
     "pavilion.columnInset": {
       "value": 0.3,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu (tỉ lệ mặt sàn ÷ mặt cột ≈ 1,13); chưa đo đạc; sai số ±0,1 m.",
@@ -82,7 +114,9 @@
     "pavilion.floorToEave": {
       "value": 2.2,
       "unit": "m",
-      "sourceIds": ["bpl-2021"],
+      "sourceIds": [
+        "bpl-2021"
+      ],
       "status": "sourced",
       "note": {
         "vi": "Một nguồn, độ tin cậy trung bình: BPL2021 cho 2,20 m từ sàn tới diềm mái.",
@@ -92,19 +126,26 @@
     "pavilion.columns": {
       "value": 8,
       "unit": "count",
-      "sourceIds": ["nhandan-2010"],
+      "sourceIds": [
+        "nhandan-2010"
+      ],
       "status": "sourced"
     },
     "struts.count": {
       "value": 8,
       "unit": "count",
-      "sourceIds": ["nhandan-2010"],
+      "sourceIds": [
+        "nhandan-2010"
+      ],
       "status": "sourced"
     },
     "struts.rootDrop": {
       "value": 0.8,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "hocquard-1884"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "hocquard-1884"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Chân cánh gỗ bám dưới khung treo: 0,8 m dưới đỉnh cột 4,0 m đặt chân ở 3,2 m, ngay dưới dầm vòng dưới (3,26 m) và vẫn trên thân cột. Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt; chưa đo đạc; sai số ±0,15 m.",
@@ -114,7 +155,10 @@
     "struts.radius": {
       "value": 0.1,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu (cánh gỗ chắc, đường kính ~18–20 cm); chưa đo đạc; sai số ±0,03 m.",
@@ -124,7 +168,10 @@
     "struts.seatDepth": {
       "value": 0.015,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; chân cánh gỗ cắm sâu 1,5 cm vào đá. Chưa đo đạc; sai số ±0,01 m.",
@@ -134,7 +181,10 @@
     "struts.bowOut": {
       "value": 0.35,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ cong ra tỉ lệ với chiều cao nhịp 0,8 m; chưa đo đạc; sai số ±0,1 m.",
@@ -144,7 +194,10 @@
     "struts.bowRise": {
       "value": 0.15,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ cong lên nhẹ; chưa đo đạc; sai số ±0,05 m.",
@@ -154,7 +207,9 @@
     "floor.zoneHeight": {
       "value": 0.2,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo"],
+      "sourceIds": [
+        "salles-1896-photo"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Suy ra từ đỉnh cột 4,0 m và bề dày sàn: đáy sàn 4,0 m, mặt sàn 4,2 m, khớp tỉ lệ đỉnh bậc ÷ chiều cao cột ≈ 1,05 trong ảnh tham chiếu. Ước tính từ ảnh năm 1896 (công trình trước 1954); chưa đo đạc; sai số ±0,1 m.",
@@ -164,7 +219,10 @@
     "floor.deckThickness": {
       "value": 0.2,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; bề dày sàn ván; chưa đo đạc; sai số ±0,05 m.",
@@ -174,7 +232,10 @@
     "floor.beamWidth": {
       "value": 0.16,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; bề rộng dầm khung gỗ; chưa đo đạc; sai số ±0,04 m.",
@@ -184,7 +245,10 @@
     "floor.beamHeight": {
       "value": 0.24,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; dầm khung ôm quanh đầu cột (3,76–4,0 m); chưa đo đạc; sai số ±0,05 m.",
@@ -194,7 +258,10 @@
     "floor.gridOffset": {
       "value": 0.45,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ lệch mỗi dầm giằng so với đường tâm trên đầu cột; các dầm giằng ăn vào đầu cột đá; chưa đo đạc; sai số ±0,1 m.",
@@ -204,7 +271,10 @@
     "floor.postSize": {
       "value": 0.18,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; tiết diện cột treo; chưa đo đạc; sai số ±0,04 m.",
@@ -214,7 +284,10 @@
     "floor.postDrop": {
       "value": 0.2,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; cột ngắn treo dưới dầm khung, nâng lên 0,2 m để dầm vòng nằm trên chân cánh gỗ và mở tầm nhìn đầu cột; chưa đo đạc; sai số ±0,1 m.",
@@ -224,7 +297,10 @@
     "floor.ringBeamWidth": {
       "value": 0.16,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; bề rộng dầm vòng giằng dưới; chưa đo đạc; sai số ±0,04 m.",
@@ -234,7 +310,10 @@
     "floor.ringBeamHeight": {
       "value": 0.12,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "sourceIds": [
+        "salles-1896-photo",
+        "bpl-pillar"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Đọc cấu trúc từ ảnh tham chiếu; chiều cao dầm vòng giằng dưới, thu mỏng còn 0,12 m để khung dưới sàn nhẹ hơn; chưa đo đạc; sai số ±0,05 m.",
@@ -244,81 +323,119 @@
     "roof.slopes": {
       "value": 4,
       "unit": "count",
-      "sourceIds": ["nhandan-2010", "bpl-2021"],
-      "status": "sourced"
+      "sourceIds": [
+        "nhandan-2010",
+        "bpl-2021"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Bốn dốc ở phần mái dưới; phần trên có hai dốc chính và hai tam giác đầu hồi lộ hồi (xem roof.gableCount).",
+        "en": "Four slopes on the lower roof; the upper part has two main slopes plus two open gable triangles (see roof.gableCount)."
+      }
     },
     "roof.cornerCount": {
       "value": 4,
       "unit": "count",
-      "sourceIds": ["nhandan-2010", "bpl-2021"],
+      "sourceIds": [
+        "nhandan-2010",
+        "bpl-2021"
+      ],
       "status": "sourced"
     },
     "roof.eaveSide": {
       "value": 4.2,
       "unit": "m",
-      "sourceIds": ["bpl-2021"],
+      "sourceIds": [
+        "bpl-2021",
+        "commons-dsc03500",
+        "commons-p2024-halun"
+      ],
       "status": "estimated",
       "note": {
-        "vi": "BPL2021 cho 4,20 m cho 'mặt bằng vuông phía trên, phục nguyên'; mâu thuẫn với mặt bằng gian 3 m (độ tin cậy cao) và chưa được giải quyết trong nghiên cứu. Dùng ở đây làm mặt bằng mái hiên, khớp với tỉ lệ mái hiên/sàn trong ảnh tham chiếu (~1,44 diềm mái, ~1,60 đầu đao); chưa có bản vẽ đo đạc; sai số ±0,3 m.",
-        "en": "BPL2021 gives 4.20 m for the 'upper square plan, restored'; this conflicts with the 3 m pavilion plan (high confidence) and is unresolved in the research. Used here as the eave plan, consistent with the reference-photo eave/floor ratio (~1.44 fascia, ~1.60 tips); no measured drawing exists; uncertainty ±0.3 m."
+        "vi": "BPL2021 cho 4,20 m cho 'mặt bằng vuông phía trên, phục nguyên'; ảnh DSC03500 (nhìn chính diện đầu hồi) cho tỉ lệ đầu đao/cửa mái ÷ mặt sàn ≈ 1,35–1,44, khớp với mái hiên 4,2 m nếu mặt sàn 3,0 m. Chưa có bản vẽ đo đạc; sai số ±0,3 m. Lưu ý: phép đo trụ đá Ø 1,2 m trong cùng ảnh gợi ý mặt sàn thực tế có thể ~4,2 m (3 m là lưới cột); xung đột 3 m / 4,2 m (F18) vẫn chưa giải quyết.",
+        "en": "BPL2021 gives 4.20 m for the 'upper square plan, restored'; the frontal gable-end photo DSC03500 gives corner/fascia span ÷ floor span ≈ 1.35–1.44, consistent with a 4.2 m eave if the floor is 3.0 m. No measured drawing exists; uncertainty ±0.3 m. Caveat: the 1.2 m pillar diameter in the same photo suggests the visible deck may be ~4.2 m (3 m being the column grid); the 3 m / 4.2 m conflict (F18) remains unresolved."
       }
     },
     "roof.height": {
-      "value": 1.6,
+      "value": 1.5,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo"],
+      "sourceIds": [
+        "commons-dsc03500",
+        "bpl-2021"
+      ],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,3 m.",
-        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.3 m."
+        "vi": "Đọc từ ảnh chính diện DSC03500: từ diềm mái giữa (y≈325 px) tới đỉnh bờ nóc ở đầu hồi (y≈120 px) = 205 px; với thang 568 px = 4,2 m (135 px/m) cho 1,52 m. Mái dốc thẳng, góc mái hơi cong lên. Chưa đo đạc; sai số ±0,25 m.",
+        "en": "Read from the frontal DSC03500 photo: mid-eave fascia (y≈325 px) to ridge top at the gable apex (y≈120 px) = 205 px; at 568 px = 4.2 m (135 px/m) this gives 1.52 m. Straight slope, gently upturned eave. No measurement recorded; uncertainty ±0.25 m."
       }
     },
     "roof.cornerLift": {
-      "value": 0.5,
+      "value": 0.4,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo"],
+      "sourceIds": [
+        "commons-dsc03500",
+        "nhandan-2010",
+        "bpl-2021"
+      ],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,1 m.",
-        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.1 m."
+        "vi": "Đọc từ ảnh DSC03500: diềm mái giữa y≈325 px, góc mái y≈268 px, chênh 56 px ≈ 0,41 m (thang 135 px/m). Đường diềm cong đều trên suốt cạnh (nâng ở nửa nhịp ≈ 0,4–0,45 lần góc, xấp xỉ |u|^1,5), không phẳng ở giữa. Chưa đo đạc; sai số ±0,1 m.",
+        "en": "Read from DSC03500: mid-eave fascia y≈325 px, corner y≈268 px, difference 56 px ≈ 0.41 m (135 px/m scale). The eave curves gently along its whole length (lift at half-span ≈ 0.4–0.45 of corner, about |u|^1.5), not flat in the middle. No measurement recorded; uncertainty ±0.1 m."
       }
     },
     "roof.ridgeLength": {
-      "value": 1.2,
+      "value": 2.6,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo"],
+      "sourceIds": [
+        "commons-dsc03500",
+        "commons-p2024-halun",
+        "salles-1896-photo"
+      ],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,2 m.",
-        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.2 m."
+        "vi": "Chiều dài nóc bằng bề rộng chân tam giác đầu hồi (360 px ≈ 2,65 m) theo giả thiết mái vuông đối xứng, đường hồi 45° trong mặt bằng; trang trí lưỡng long chầu nguyệt chạy gần hết chiều dài nóc (ảnh tham chiếu và ảnh 2024). Chưa đo đạc; sai số ±0,4 m.",
+        "en": "Ridge length equals the gable base width (360 px ≈ 2.65 m) assuming a square, symmetric roof with 45° hip lines in plan; the luong-long-chau-nguyet ornament spans almost the whole ridge (reference photo and 2024 photo). No measurement recorded; uncertainty ±0.4 m."
       }
     },
     "ridge.ornamentHeight": {
       "value": 0.6,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo", "bpl-2021"],
+      "sourceIds": [
+        "bpl-2021",
+        "nhandan-2010",
+        "commons-dsc03500",
+        "commons-p2024-halun"
+      ],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,15 m.",
-        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.15 m."
+        "vi": "Giữ 0,60 m: tỉ lệ cao trang trí ÷ dài nóc ≈ 0,21–0,23 ở ảnh tham chiếu và ảnh 2024; với nóc 2,6 m cho 0,55–0,60 m. Nguồn chữ xác nhận mô-típ lưỡng long chầu nguyệt nhưng không cho kích thước. Chưa đo đạc; sai số ±0,1 m.",
+        "en": "Keep 0.60 m: ornament height ÷ ridge length ≈ 0.21–0.23 in the reference and 2024 photos; with a 2.6 m ridge this gives 0.55–0.60 m. Text sources confirm the luong-long-chau-nguyet motif but give no dimensions. No measurement recorded; uncertainty ±0.1 m."
       }
     },
     "steps.count": {
       "value": 13,
       "unit": "count",
-      "sourceIds": ["nhandan-2010", "bpl-2021"],
+      "sourceIds": [
+        "nhandan-2010",
+        "bpl-2021"
+      ],
       "status": "sourced"
     },
     "steps.width": {
       "value": 1.4,
       "unit": "m",
-      "sourceIds": ["nhandan-2010", "bpl-2021"],
+      "sourceIds": [
+        "nhandan-2010",
+        "bpl-2021"
+      ],
       "status": "sourced"
     },
     "pond.side": {
       "value": 16,
       "unit": "m",
-      "sourceIds": ["bpl-pillar"],
+      "sourceIds": [
+        "bpl-pillar"
+      ],
       "status": "sourced",
       "note": {
         "vi": "Một nguồn, giá trị gần đúng: BPL-pillar dẫn Nguyễn Bá Lăng 'khoảng 16 m'; độ tin cậy trung bình, đơn nguồn.",
@@ -326,13 +443,183 @@
       }
     },
     "pond.bankHeight": {
-      "value": 1.0,
+      "value": 1,
       "unit": "m",
-      "sourceIds": ["salles-1896-photo"],
+      "sourceIds": [
+        "salles-1896-photo"
+      ],
       "status": "estimated",
       "note": {
         "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,2 m.",
         "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.2 m."
+      }
+    },
+    "roof.gableCount": {
+      "value": 2,
+      "unit": "count",
+      "sourceIds": [
+        "commons-dsc03500",
+        "commons-p2024-halun",
+        "commons-p2025-stanley"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Hai tam giác đầu hồi (lộ hồi) ở hai mặt đối diện, trên hai đầu hồi của nóc; ảnh 2010–2025 đều thấy rõ. Nguồn chữ chỉ nói 'bốn mái', không nhắc đầu hồi. Chưa có nguồn đo đạc.",
+        "en": "Two open gable triangles (lo hoi) on two opposite faces at the two ends of the ridge; clearly visible in all photos 2010–2025. Text sources say only 'four slopes' and do not mention the gables. No measured source."
+      }
+    },
+    "roof.gableBaseWidth": {
+      "value": 2.65,
+      "unit": "m",
+      "sourceIds": [
+        "commons-dsc03500"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc từ ảnh DSC03500: hai góc ngoài chân tam giác đầu hồi cách nhau ~360 px; với 135 px/m cho 2,67 m. Có thể nhỏ hơn ~5% do mặt đầu hồi xa máy ảnh hơn mái hiên; sai số ±0,3 m.",
+        "en": "Read from DSC03500: outer base corners of the gable triangle ~360 px apart; at 135 px/m this is 2.67 m. May be ~5% larger because the gable plane is farther from the camera than the eave; uncertainty ±0.3 m."
+      }
+    },
+    "roof.gableHeight": {
+      "value": 0.95,
+      "unit": "m",
+      "sourceIds": [
+        "commons-dsc03500"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc từ ảnh DSC03500: từ xà ngang chân tam giác (y≈249 px) tới đỉnh ngoài bờ diềm (y≈120 px) = 129 px ≈ 0,96 m; góc dốc atan(129/180) ≈ 35,6°, cùng độ dốc với mái chính (~35°). Chưa đo đạc; sai số ±0,15 m.",
+        "en": "Read from DSC03500: horizontal tie beam at the gable base (y≈249 px) to the outer bargeboard apex (y≈120 px) = 129 px ≈ 0.96 m; pitch atan(129/180) ≈ 35.6°, matching the main slope (~35°). No measurement recorded; uncertainty ±0.15 m."
+      }
+    },
+    "roof.gableBaseHeight": {
+      "value": 0.55,
+      "unit": "m",
+      "sourceIds": [
+        "commons-dsc03500"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc từ ảnh DSC03500: chân tam giác đầu hồi (y≈249 px) cao hơn diềm mái giữa (y≈325 px) 76 px ≈ 0,56 m; khớp với mặt phẳng mái chính: 1,5 × (1 − 1,3/2,1) = 0,57 m. Chưa đo đạc; sai số ±0,1 m.",
+        "en": "Read from DSC03500: gable base (y≈249 px) is 76 px ≈ 0.56 m above the mid-eave fascia (y≈325 px); consistent with the main roof plane: 1.5 × (1 − 1.3/2.1) = 0.57 m. No measurement recorded; uncertainty ±0.1 m."
+      }
+    },
+    "roof.gableMedallionWidth": {
+      "value": 0.4,
+      "unit": "m",
+      "sourceIds": [
+        "commons-dsc03500",
+        "vi-wiki-quy-thuc"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Tấm chạm lộ kỹ (ván lá đề) treo giữa tam giác đầu hồi, ~50 px rộng × 40 px cao ≈ 0,37 × 0,30 m; Quy thức kiến trúc cổ Việt Nam gọi tấm chạm trang trí dưới rường là ván lá đề. Chưa đo đạc; sai số ±0,1 m.",
+        "en": "Openwork carved medallion (van la de) hanging in the gable tympanum, ~50 px wide × 40 px tall ≈ 0.37 × 0.30 m; Quy thức kiến trúc cổ Việt Nam calls the carved board under the roof frame a van la de. No measurement recorded; uncertainty ±0.1 m."
+      }
+    },
+    "roof.cornerFinialHeight": {
+      "value": 0.55,
+      "unit": "m",
+      "sourceIds": [
+        "commons-dsc03500",
+        "nhandan-2010",
+        "bpl-2021"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Đầu đao (hình đầu rồng, thạch cao/vữa trắng) nhô cao hơn góc mái ~55–80 px ≈ 0,55 m và vươn ra ngoài ~35 px ≈ 0,26 m; các nguồn chỉ mô tả định tính 'đắp hình đầu rồng'. Chưa đo đạc; sai số ±0,15 m.",
+        "en": "The corner finial (dau dao, dragon-head form, white plaster) rises ~55–80 px ≈ 0.55 m above the eave corner and reaches outward ~35 px ≈ 0.26 m; sources describe it only qualitatively as moulded dragon heads. No measurement recorded; uncertainty ±0.15 m."
+      }
+    },
+    "roof.cornerFinialReach": {
+      "value": 0.26,
+      "unit": "m",
+      "sourceIds": [
+        "commons-dsc03500"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc từ ảnh DSC03500: đầu đao vươn ra ngoài góc mái ~35 px ≈ 0,26 m (theo phương ngang, mỗi cạnh). Chưa đo đạc; sai số ±0,1 m.",
+        "en": "Read from DSC03500: the corner finial reaches ~35 px ≈ 0.26 m beyond the eave corner horizontally (per axis). No measurement recorded; uncertainty ±0.1 m."
+      }
+    },
+    "roof.tileModuleWidth": {
+      "value": 0.12,
+      "unit": "m",
+      "sourceIds": [
+        "commons-p2024-halun",
+        "vi-wiki-quy-thuc"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc từ ảnh cận mái 2024: ngói vảy/ngói mũi hài đất nung xếp lớp như vảy cá, theo hàng ngang song song diềm mái; bề rộng mỗi viên ~0,10–0,14 m, phần lộ ~0,10–0,14 m. Nguồn chữ chỉ ghi 'ngói ta'. Chưa đo đạc; sai số ±0,04 m.",
+        "en": "Read from the 2024 roof close-up: flat terracotta scale tiles (ngoi vay / ngoi mui hai) laid like fish scales in horizontal courses parallel to the eave; each ~0.10–0.14 m wide, ~0.10–0.14 m exposed. Text sources say only 'ngoi ta'. No measurement recorded; uncertainty ±0.04 m."
+      }
+    },
+    "ridge.ornamentLength": {
+      "value": 2.5,
+      "unit": "m",
+      "sourceIds": [
+        "commons-dsc03500",
+        "commons-p2024-halun"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Trang trí hai rồng chầu mặt nguyệt chạy gần hết chiều dài nóc (ảnh tham chiếu và ảnh 2024); ước ~2,5 m. Chưa đo đạc; sai số ±0,4 m.",
+        "en": "The two-dragons-facing-moon ornament spans almost the whole ridge (reference and 2024 photos); estimated ~2.5 m. No measurement recorded; uncertainty ±0.4 m."
+      }
+    },
+    "ridge.moonDiameter": {
+      "value": 0.3,
+      "unit": "m",
+      "sourceIds": [
+        "commons-dsc03500",
+        "commons-p2024-halun"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Đường kính mặt nguyệt ÷ chiều dài nóc ≈ 0,10–0,11 ở ảnh tham chiếu và ảnh 2024; với nóc 2,6 m cho ~0,28 m; quầng lửa cao ~0,5 m. Chưa đo đạc; sai số ±0,05 m.",
+        "en": "Moon disc diameter ÷ ridge length ≈ 0.10–0.11 in the reference and 2024 photos; with a 2.6 m ridge this gives ~0.28 m; the flame aureole is ~0.5 m tall. No measurement recorded; uncertainty ±0.05 m."
+      }
+    },
+    "gate.width": {
+      "value": 1.4,
+      "unit": "m",
+      "sourceIds": [
+        "commons-panoramio-1-knowles",
+        "commons-p2024-halun",
+        "commons-p2025-stanley"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Cổng gỗ hai cánh chạm khắc ở chân cầu thang, bề rộng bằng bề rộng thang (1,4 m, đã dẫn nguồn ở steps.width); ảnh 2012, 2024, 2025 và ảnh tham chiếu đều thấy. Không phải tam quan có mái. Sai số ±0,1 m.",
+        "en": "Two-leaf carved wooden gate at the foot of the stair, width equal to the stair width (1.4 m, sourced at steps.width); visible in the reference, 2012, 2024 and 2025 photos. Not a roofed tam quan. Uncertainty ±0.1 m."
+      }
+    },
+    "gate.height": {
+      "value": 1.6,
+      "unit": "m",
+      "sourceIds": [
+        "commons-panoramio-1-knowles",
+        "commons-p2024-halun"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Ước theo tỉ lệ với bề rộng thang 1,4 m trong ảnh 2012 và 2024: cánh cổng gỗ sơn son để mộc, đỉnh vòm, chạm lộng chim/hoa, cao ~1,5–1,7 m; mỗi cánh ~0,68 m. Chưa đo đạc; sai số ±0,2 m.",
+        "en": "Estimated against the 1.4 m stair width in the 2012 and 2024 photos: dark red-brown carved wooden leaves with arched tops and openwork bird/flower panels, ~1.5–1.7 m tall; each leaf ~0.68 m. No measurement recorded; uncertainty ±0.2 m."
+      }
+    },
+    "gate.leafCount": {
+      "value": 2,
+      "unit": "count",
+      "sourceIds": [
+        "commons-panoramio-1-knowles",
+        "commons-p2024-halun"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Hai cánh đối xứng, mở quay ra ngoài; ảnh tham chiếu và ảnh 2012 cho thấy cặp cánh vòm đối xứng. Không có nguồn chữ.",
+        "en": "Two mirrored leaves, swung open outward; the reference and 2012 photos show the mirrored pair of arched leaves. No text source."
       }
     }
   }

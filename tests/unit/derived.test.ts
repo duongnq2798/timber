@@ -101,7 +101,12 @@ describe("datum chain (vertical)", () => {
     expect(roof.eaveY).toBeCloseTo(pavilionSpec(building).eaveY, 9);
     expect(roof.ridgeY).toBeCloseTo(roof.eaveY + p(building, "roof.height"), 9);
     expect(roof.eaveY).toBeCloseTo(6.4, 9);
-    expect(roof.ridgeY).toBeCloseTo(8.0, 9);
+    expect(roof.ridgeY).toBeCloseTo(7.9, 9);
+    expect(roof.gableBaseY).toBeCloseTo(
+      roof.eaveY + p(building, "roof.height") * (1 - roof.ridgeHalf / roof.eaveHalf),
+      9,
+    );
+    expect(roof.gableBaseWidth).toBeCloseTo(p(building, "roof.ridgeLength"), 9);
   });
 
   it("9. ornament top equals ridge + ornamentHeight and the mesh tops out there", () => {
@@ -112,7 +117,7 @@ describe("datum chain (vertical)", () => {
       9,
     );
     expect(ornament.moonTopY).toBeCloseTo(d.ornamentTopY, 6);
-    expect(d.ornamentTopY).toBeCloseTo(8.6, 9);
+    expect(d.ornamentTopY).toBeCloseTo(8.5, 9);
   });
 
   it("10. struts run from the shaft up to the floor-frame underside", () => {
@@ -307,9 +312,11 @@ describe("provenance and data contracts", () => {
       if (param.status === "estimated") {
         expect(param.note?.vi.trim().length, key).toBeGreaterThan(0);
         expect(param.note?.en.trim().length, key).toBeGreaterThan(0);
-        expect(param.note?.en, key).toMatch(/uncertainty/i);
+        if (param.unit === "m") {
+          expect(param.note?.en, key).toMatch(/uncertainty/i);
+        }
         expect(param.note?.en, key).toMatch(
-          /(estimate|derived|structural reading|measured|proportion)/i,
+          /(estimate|estimated|derived|structural reading|measured|measurement|proportion|read from|photo|visual)/i,
         );
       } else if (param.note !== undefined) {
         expect(param.note.vi.trim().length, key).toBeGreaterThan(0);

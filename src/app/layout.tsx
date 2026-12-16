@@ -1,17 +1,32 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Noto_Serif } from "next/font/google";
+import {
+  Be_Vietnam_Pro,
+  Cormorant_Garamond,
+  EB_Garamond,
+} from "next/font/google";
 import "./globals.css";
 
-const beVietnamPro = Be_Vietnam_Pro({
-  variable: "--font-be-vietnam-pro",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
-const notoSerif = Noto_Serif({
-  variable: "--font-noto-serif",
+const ebGaramond = EB_Garamond({
+  variable: "--font-eb-garamond",
   subsets: ["vietnamese", "latin"],
   weight: ["400", "500"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const beVietnamPro = Be_Vietnam_Pro({
+  variable: "--font-be-vietnam",
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -26,9 +41,9 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${beVietnamPro.variable} ${notoSerif.variable} h-full antialiased`}
+      className={`${cormorant.variable} ${ebGaramond.variable} ${beVietnamPro.variable} h-full antialiased`}
     >
-      <body className="min-h-full font-sans">{children}</body>
+      <body className="min-h-full font-text">{children}</body>
     </html>
   );
 }

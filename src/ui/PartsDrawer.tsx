@@ -1,0 +1,76 @@
+"use client";
+
+import type { JSX } from "react";
+import { PARTS, type PartId } from "@/geometry/parts";
+import { nfc, t } from "@/lib/i18n/strings";
+import { useTimber } from "@/lib/store";
+
+const PART_ORDER = Object.keys(PARTS) as PartId[];
+
+/** Top-left `Bộ phận` link that opens the parts drawer. */
+export function PartsDrawer(): JSX.Element {
+  const lang = useTimber((state) => state.lang);
+  const open = useTimber((state) => state.partsDrawerOpen);
+  const selected = useTimber((state) => state.selectedPartId);
+  const selectPart = useTimber((state) => state.selectPart);
+  const setOpen = useTimber((state) => state.setPartsDrawerOpen);
+  const toggle = useTimber((state) => state.togglePartsDrawer);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        className="ui-transition rounded-[2px] font-text text-[15px] text-muc underline decoration-[1px] underline-offset-4 hover:text-sen"
+      >
+        {t("parts.label", lang)}
+      </button>
+
+      {open ? (
+        <section
+          aria-label={t("parts.label", lang)}
+          className="paper-grain no-scrollbar fixed left-3 top-16 z-30 max-h-[60dvh] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[2px] border border-ke bg-giay p-3 sm:left-4"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-ke pb-2">
+            <h2 className="font-ui text-[12px] font-medium uppercase tracking-[0.06em] text-muc-nhat">
+              {t("parts.label", lang)}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={t("parts.close", lang)}
+              className="ui-transition rounded-[2px] border border-ke px-2 py-0.5 font-ui text-[12px] text-muc hover:border-sen hover:text-sen"
+            >
+              {t("info.close", lang)}
+            </button>
+          </div>
+          <ul className="mt-2 grid grid-cols-1 gap-1">
+            {PART_ORDER.map((id) => {
+              const active = selected === id;
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      selectPart(id);
+                      setOpen(false);
+                    }}
+                    className={`ui-transition w-full rounded-[2px] border px-2 py-1 text-left font-ui text-[13px] ${
+                      active
+                        ? "border-sen text-sen"
+                        : "border-transparent text-muc hover:border-ke hover:bg-giay-sau"
+                    }`}
+                  >
+                    {nfc(PARTS[id].label[lang])}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}

@@ -1,70 +1,35 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { BUILD_STRINGS } from "@/lib/i18n/build";
-import { DEFAULT_BUILD, useView } from "@/lib/store";
+import { BUILD_STRINGS, formatSpeed } from "@/lib/i18n/build";
+import { INITIAL_TIMBER_STATE, useTimber } from "@/lib/store";
 import { BuildControls } from "@/ui/BuildControls";
 
 beforeEach(() => {
-  useView.setState({
-    lang: "vi",
-    exploded: false,
-    selectedPart: null,
-    build: { ...DEFAULT_BUILD },
-    buildSpeed: 1,
-  });
-  window.sessionStorage.clear();
+  useTimber.setState({ ...INITIAL_TIMBER_STATE, mode: "build" });
 });
 
 afterEach(() => {
   cleanup();
 });
 
-describe("BuildControls census gate", () => {
-  it("records the autoplay session flag only once a build starts", () => {
-    useView.getState().setBuildTotal(1000);
+describe("BuildControls", () => {
+  it("does not autoplay on mount", () => {
     render(<BuildControls />);
+    expect(useTimber.getState().buildPlaying).toBe(false);
+    expect(screen.getByRole("button", { name: "Chạy" })).toBeTruthy();
+  });
 
-    // Mounting must not mark the session, or the first visit would never
-    // autoplay (Home's hydrate reads the flag after child effects run).
-    expect(window.sessionStorage.getItem("timber.build.autoplayed.v1")).toBeNull();
+  it("shows the stage name and the piece counter in both languages", () => {
+    useTimber.getState().setBuildTotal(1000);
+    useTimber.getState().setBuildProgress(0.7);
+    const { rerender } = render(<BuildControls />);
+    expect(screen.getByText("Lợp ngói · 700 / 1 000 cấu kiện")).toBeTruthy();
 
     act(() => {
-      useView.getState().startBuild();
+      useTimber.getState().setLang("en");
     });
-    expect(
-      window.sessionStorage.getItem("timber.build.autoplayed.v1"),
-    ).toBe("1");
-  });
-
-  it("waits for the scene census before rendering", () => {
-    const { container } = render(<BuildControls />);
-    expect(container.querySelector("section")).toBeNull();
-    expect(screen.queryByRole("slider")).toBeNull();
-  });
-});
-
-describe("BuildControls readouts", () => {
-  beforeEach(() => {
-    window.sessionStorage.setItem("timber.build.autoplayed.v1", "1");
-    useView.getState().setBuildTotal(1000);
-    useView.getState().setBuildProgress(0.7);
-  });
-
-  it("shows the stage name and the piece counter in Vietnamese", () => {
-    render(<BuildControls />);
-    expect(
-      screen.getByRole("heading", { name: "Dựng chùa" }),
-    ).toBeTruthy();
-    expect(screen.getByText("Lợp ngói")).toBeTruthy();
-    expect(screen.getByText("700 / 1 000 cấu kiện")).toBeTruthy();
-  });
-
-  it("shows the stage name and the piece counter in English", () => {
-    useView.setState({ lang: "en" });
-    render(<BuildControls />);
-    expect(screen.getByText("Building the pagoda")).toBeTruthy();
-    expect(screen.getByText("Laying tiles")).toBeTruthy();
-    expect(screen.getByText("700 / 1,000 pieces")).toBeTruthy();
+    rerender(<BuildControls />);
+    expect(screen.getByText("Laying tiles · 700 / 1,000 pieces")).toBeTruthy();
   });
 
   it("has a bilingual string for every control and stage", () => {
@@ -74,96 +39,48 @@ describe("BuildControls readouts", () => {
     }
   });
 
-  it("derives the stage and scrubber from progress, not the piece count", () => {
-    // A scrub can land on a stage whose piece density is nothing like its
-    // share of the time; the readout must follow time.
-    useView.getState().setBuildProgress(0.7, 100);
+  it("plays, pauses and replays from mid-build", () => {
+    useTimber.getState().setBuildTotal(1000);
+    useTimber.getState().setBuildProgress(0.4);
     render(<BuildControls />);
-
-    expect(screen.getByText("Lợp ngói")).toBeTruthy();
-    expect(screen.getByText("100 / 1 000 cấu kiện")).toBeTruthy();
-    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("700");
-  });
-});
-
-describe("BuildControls actions", () => {
-  beforeEach(() => {
-    window.sessionStorage.setItem("timber.build.autoplayed.v1", "1");
-    useView.getState().setBuildTotal(1000);
-    useView.getState().setBuildProgress(0.4);
-  });
-
-  it("plays and pauses from mid-build", () => {
-    render(<BuildControls />);
-    fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
-    expect(useView.getState().build.playing).toBe(true);
-    expect(useView.getState().build.progress).toBeCloseTo(0.4, 10);
-    expect(screen.getByRole("button", { name: "Dừng" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Dừng" }));
-    expect(useView.getState().build.playing).toBe(false);
-  });
-
-  it("replays in one click from the collapsed Dựng chùa button", () => {
-    useView.getState().setBuildProgress(1);
-    render(<BuildControls />);
-
-    expect(screen.queryByRole("slider")).toBeNull();
-    const collapsed = screen.getByRole("button", { name: "Dựng chùa" });
-    expect(collapsed.getAttribute("aria-expanded")).toBe("false");
-
-    fireEvent.click(collapsed);
-    // One click: the build restarts and the full panel is there.
-    expect(useView.getState().build.progress).toBe(0);
-    expect(useView.getState().build.playing).toBe(true);
-    expect(screen.getByRole("slider")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Dừng" })).toBeTruthy();
-  });
-
-  it("resets to the empty stage", () => {
-    render(<BuildControls />);
-    fireEvent.click(screen.getByRole("button", { name: "Đặt lại" }));
-    expect(useView.getState().build).toMatchObject({
-      progress: 0,
-      playing: false,
-      step: 0,
-    });
-  });
-
-  it("replays from the Dựng chùa button", () => {
-    render(<BuildControls />);
-    fireEvent.click(screen.getByRole("button", { name: "Dựng chùa" }));
-    expect(useView.getState().build).toMatchObject({
-      progress: 0,
-      playing: true,
-    });
-  });
-
-  it("scrubs to any step and pauses, keeping the thumb where it was dropped", () => {
-    render(<BuildControls />);
-    const slider = screen.getByRole("slider") as HTMLInputElement;
-    fireEvent.change(slider, { target: { value: "412" } });
-    const { build } = useView.getState();
-    expect(build.progress).toBeCloseTo(0.412, 10);
-    expect(build.step).toBe(412);
-    expect(build.playing).toBe(false);
-    // The thumb is positioned from progress, so it stays at 412 even if the
-    // driver later rewrites the piece count.
-    expect(slider.value).toBe("412");
 
     fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
-    expect(useView.getState().build.playing).toBe(true);
-    expect(useView.getState().build.progress).toBeCloseTo(0.412, 10);
+    expect(useTimber.getState().buildPlaying).toBe(true);
+    expect(useTimber.getState().buildProgress).toBeCloseTo(0.4, 10);
+    fireEvent.click(screen.getByRole("button", { name: "Tạm dừng" }));
+    expect(useTimber.getState().buildPlaying).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Dựng lại" }));
+    expect(useTimber.getState().buildProgress).toBe(0);
+    expect(useTimber.getState().buildPlaying).toBe(true);
   });
 
-  it("switches the playback speed", () => {
+  it("scrubs and pauses, keeping the slider where it was dropped", () => {
+    useTimber.getState().setBuildTotal(1000);
+    useTimber.getState().setBuildProgress(0.4);
     render(<BuildControls />);
+
+    const slider = screen.getByRole("slider", {
+      name: "Tiến trình dựng chùa",
+    }) as HTMLInputElement;
+    fireEvent.change(slider, { target: { value: "0.412" } });
+    const state = useTimber.getState();
+    expect(state.buildProgress).toBeCloseTo(0.412, 10);
+    expect(state.buildStep).toBe(412);
+    expect(state.buildPlaying).toBe(false);
+    expect(slider.value).toBe("0.412");
+  });
+
+  it("offers the four speeds 0.5x, 1x, 2x and 4x", () => {
+    render(<BuildControls />);
+    for (const speed of [0.5, 1, 2, 4]) {
+      const label = formatSpeed(speed, "vi");
+      expect(screen.getByRole("button", { name: `Tốc độ ${label}` })).toBeTruthy();
+    }
     fireEvent.click(screen.getByRole("button", { name: "Tốc độ 4×" }));
-    expect(useView.getState().buildSpeed).toBe(4);
+    expect(useTimber.getState().buildSpeed).toBe(4);
     expect(
-      screen.getByRole("button", { name: "Tốc độ 4×" }).getAttribute(
-        "aria-pressed",
-      ),
+      screen.getByRole("button", { name: "Tốc độ 4×" }).getAttribute("aria-pressed"),
     ).toBe("true");
   });
 });

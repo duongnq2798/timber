@@ -27,15 +27,14 @@ export type BuildStringKey =
   | "stage.roofFrame"
   | "stage.roofTiles"
   | "stage.dauDao"
-  | "stage.ridge"
-  | "stage.lanterns";
+  | "stage.ridge";
 
 export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
   "build.title": { vi: "Dựng chùa", en: "Building the pagoda" },
   "build.play": { vi: "Chạy", en: "Play" },
-  "build.pause": { vi: "Dừng", en: "Pause" },
+  "build.pause": { vi: "Tạm dừng", en: "Pause" },
   "build.reset": { vi: "Đặt lại", en: "Reset" },
-  "build.replay": { vi: "Dựng chùa", en: "Build again" },
+  "build.replay": { vi: "Dựng lại", en: "Replay" },
   "build.speed": { vi: "Tốc độ", en: "Speed" },
   "build.scrub": { vi: "Tiến trình dựng chùa", en: "Build progress" },
   "stage.bank": { vi: "Bờ hồ", en: "Pond bank" },
@@ -52,7 +51,6 @@ export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
   "stage.roofTiles": { vi: "Lợp ngói", en: "Laying tiles" },
   "stage.dauDao": { vi: "Uốn đầu đao", en: "Turning the roof corners" },
   "stage.ridge": { vi: "Đặt lưỡng long", en: "Setting the ridge" },
-  "stage.lanterns": { vi: "Thắp đèn", en: "Lighting the lanterns" },
 };
 
 const STAGE_KEY: Record<StageId, BuildStringKey> = {
@@ -70,11 +68,10 @@ const STAGE_KEY: Record<StageId, BuildStringKey> = {
   roofTiles: "stage.roofTiles",
   dauDao: "stage.dauDao",
   ridge: "stage.ridge",
-  lanterns: "stage.lanterns",
 };
 
 export function buildString(key: BuildStringKey, lang: Lang): string {
-  return BUILD_STRINGS[key][lang];
+  return BUILD_STRINGS[key][lang].normalize("NFC");
 }
 
 /** The current stage's name in the active language. */

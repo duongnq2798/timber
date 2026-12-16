@@ -2,7 +2,7 @@
 
 import type { JSX } from "react";
 import { t } from "@/lib/i18n/strings";
-import { useView } from "@/lib/store";
+import { useTimber } from "@/lib/store";
 
 /**
  * Whether the browser can create a WebGL context at all. Lives beside the
@@ -21,19 +21,13 @@ export function hasWebGL(): boolean {
   }
 }
 
-/**
- * Shown instead of the canvas when the browser cannot create a WebGL context.
- * The timeline and guide stay available around it.
- */
+/** Shown instead of the canvas when the browser cannot create a WebGL context. */
 export function WebGLNotice(): JSX.Element {
-  const lang = useView((state) => state.lang);
+  const lang = useTimber((state) => state.lang);
 
   return (
-    <div
-      role="status"
-      className="flex h-full items-center justify-center p-6"
-    >
-      <p className="panel-surface max-w-md rounded-md px-6 py-5 text-center text-sm leading-relaxed text-ui-text">
+    <div role="status" className="flex h-full items-center justify-center p-6">
+      <p className="max-w-md rounded-[2px] border border-ke bg-giay px-6 py-5 text-center font-text text-[15px] leading-relaxed text-muc">
         {t("webgl.unavailable", lang)}
       </p>
     </div>

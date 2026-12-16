@@ -1,150 +1,185 @@
 import type { Bilingual, Lang } from "@/lib/data/schema";
 
 export type StringKey =
-  | "app.tagline"
+  | "app.subtitle"
   | "lang.switch"
   | "webgl.unavailable"
-  | "lighting.dusk"
-  | "lighting.day"
-  | "explode.open"
-  | "explode.close"
-  | "explode.building"
+  | "mode.label"
+  | "mode.overview"
+  | "mode.build"
+  | "mode.explode"
   | "parts.label"
-  | "info.estimated"
-  | "info.sources"
+  | "parts.close"
+  | "info.label"
+  | "info.title"
+  | "info.intro"
   | "info.close"
-  | "timeline.label"
-  | "timeline.formUndocumented"
-  | "guide.title"
-  | "guide.pill"
-  | "guide.placeholder"
-  | "guide.ask"
-  | "guide.offline"
-  | "guide.notCovered"
-  | "guide.suggested"
-  | "guide.badInput"
-  | "guide.noSource"
-  | "dock.label"
-  | "dock.guideTab"
-  | "panel.collapse"
-  | "interface.hide"
-  | "interface.show";
+  | "inspector.close"
+  | "inspector.role"
+  | "inspector.params"
+  | "shading.label"
+  | "shading.material"
+  | "shading.provenance"
+  | "provenance.legend"
+  | "provenance.sourced"
+  | "provenance.partial"
+  | "provenance.estimated"
+  | "param.sourced"
+  | "param.estimated"
+  | "param.note"
+  | "build.controls"
+  | "build.play"
+  | "build.pause"
+  | "build.replay"
+  | "build.speed"
+  | "build.scrub"
+  | "explode.controls"
+  | "explode.scrub";
 
 export const STRINGS: Record<StringKey, Bilingual> = {
-  "app.tagline": {
-    vi: "Một công trình Việt Nam, kể lại bằng không gian ba chiều.",
-    en: "A Vietnamese landmark, told in three dimensions.",
+  "app.subtitle": {
+    vi: "One Pillar Pagoda, Hà Nội",
+    en: "One Pillar Pagoda, Hà Nội",
   },
   "lang.switch": {
     vi: "Ngôn ngữ",
     en: "Language",
   },
   "webgl.unavailable": {
-    vi: "Trình duyệt của bạn không hỗ trợ WebGL nên không thể hiển thị cảnh 3D. Bạn vẫn có thể xem dòng thời gian và trò chuyện với hướng dẫn viên.",
-    en: "Your browser does not support WebGL, so the 3D scene cannot be shown. You can still read the timeline and chat with the guide.",
+    vi: "Trình duyệt của bạn không hỗ trợ WebGL nên không thể hiển thị cảnh 3D.",
+    en: "Your browser does not support WebGL, so the 3D scene cannot be shown.",
   },
-  "lighting.dusk": {
-    vi: "Hoàng hôn",
-    en: "Dusk",
+  "mode.label": {
+    vi: "Chế độ xem",
+    en: "View mode",
   },
-  "lighting.day": {
-    vi: "Ban ngày",
-    en: "Day",
+  "mode.overview": {
+    vi: "Xem",
+    en: "View",
   },
-  "explode.open": {
+  "mode.build": {
+    vi: "Dựng chùa",
+    en: "Build",
+  },
+  "mode.explode": {
     vi: "Tách kết cấu",
-    en: "Explode joinery",
-  },
-  "explode.close": {
-    vi: "Lắp lại",
-    en: "Reassemble",
-  },
-  "explode.building": {
-    vi: "Đang dựng chùa",
-    en: "Building the pagoda",
+    en: "Explode",
   },
   "parts.label": {
     vi: "Bộ phận",
     en: "Parts",
   },
-  "info.estimated": {
-    vi: "ước tính",
-    en: "estimate",
+  "parts.close": {
+    vi: "Đóng danh sách bộ phận",
+    en: "Close parts list",
   },
-  "info.sources": {
-    vi: "Nguồn",
-    en: "Sources",
+  "info.label": {
+    vi: "Thông tin",
+    en: "About",
+  },
+  "info.title": {
+    vi: "Chùa Một Cột",
+    en: "One Pillar Pagoda",
+  },
+  "info.intro": {
+    vi: "Chùa Một Cột (Liên Hoa Đài) là ngôi chùa gỗ trên một cột đá giữa hồ Linh Chiểu, biểu tượng của Hà Nội. Công trình hiện nay là bản dựng lại năm 1955 theo thiết kế thời Nguyễn.",
+    en: "The One Pillar Pagoda (Liên Hoa Đài) is a wooden shrine on a single stone pillar in Linh Chiểu Pond, a symbol of Hà Nội. The present building is the 1955 rebuild in the Nguyễn-era design.",
   },
   "info.close": {
     vi: "Đóng",
     en: "Close",
   },
-  "timeline.label": {
-    vi: "Dòng thời gian",
-    en: "Timeline",
+  "inspector.close": {
+    vi: "Đóng",
+    en: "Close",
   },
-  "timeline.formUndocumented": {
-    vi: "Hình dạng của giai đoạn này không có tư liệu đo đạc; phần mô hình là ước lệ.",
-    en: "The shape in this era is not documented; the model here is an approximation.",
+  "inspector.role": {
+    vi: "Vai trò kết cấu",
+    en: "Structural role",
   },
-  "guide.title": {
-    vi: "Hướng dẫn viên",
-    en: "Guide",
+  "inspector.params": {
+    vi: "Thông số",
+    en: "Parameters",
   },
-  "guide.pill": {
-    vi: "Hỏi hướng dẫn viên",
-    en: "Ask the guide",
+  "shading.label": {
+    vi: "Cách hiển thị",
+    en: "Display",
   },
-  "guide.placeholder": {
-    vi: "Hỏi về Chùa Một Cột…",
-    en: "Ask about the One Pillar Pagoda…",
+  "shading.material": {
+    vi: "Chất liệu",
+    en: "Material",
   },
-  "guide.ask": {
-    vi: "Gửi câu hỏi",
-    en: "Ask",
+  "shading.provenance": {
+    vi: "Nguồn dữ liệu",
+    en: "Provenance",
   },
-  "guide.offline": {
-    vi: "Hướng dẫn viên đang ngoại tuyến. Dưới đây là một số câu trả lời có sẵn.",
-    en: "The guide is offline. Here are some ready-made answers.",
+  "provenance.legend": {
+    vi: "Chú giải nguồn dữ liệu",
+    en: "Provenance legend",
   },
-  "guide.notCovered": {
-    vi: "Tôi không biết; tư liệu hiện có không đề cập đến điều này.",
-    en: "I don't know; the available sources do not cover this.",
+  "provenance.sourced": {
+    vi: "Có nguồn",
+    en: "Sourced",
   },
-  "guide.suggested": {
-    vi: "Câu hỏi gợi ý",
-    en: "Suggested questions",
+  "provenance.partial": {
+    vi: "Một phần",
+    en: "Partial",
   },
-  "guide.badInput": {
-    vi: "Câu hỏi không hợp lệ: vui lòng nhập từ 1 đến 500 ký tự.",
-    en: "Invalid question: please enter between 1 and 500 characters.",
+  "provenance.estimated": {
+    vi: "Ước lượng",
+    en: "Estimated",
   },
-  "guide.noSource": {
-    vi: "Không tìm thấy nguồn cho thông tin này.",
-    en: "No source found for this fact.",
+  "param.sourced": {
+    vi: "Có nguồn",
+    en: "Sourced",
   },
-  "dock.label": {
-    vi: "Khu vực điều khiển",
-    en: "Controls",
+  "param.estimated": {
+    vi: "Ước lượng",
+    en: "Estimated",
   },
-  "dock.guideTab": {
-    vi: "Hỏi đáp",
-    en: "Ask",
+  "param.note": {
+    vi: "Ghi chú",
+    en: "Note",
   },
-  "panel.collapse": {
-    vi: "Thu gọn",
-    en: "Collapse",
+  "build.controls": {
+    vi: "Điều khiển dựng chùa",
+    en: "Build controls",
   },
-  "interface.hide": {
-    vi: "Thu gọn giao diện",
-    en: "Hide interface",
+  "build.play": {
+    vi: "Chạy",
+    en: "Play",
   },
-  "interface.show": {
-    vi: "Hiện giao diện",
-    en: "Show interface",
+  "build.pause": {
+    vi: "Tạm dừng",
+    en: "Pause",
+  },
+  "build.replay": {
+    vi: "Dựng lại",
+    en: "Replay",
+  },
+  "build.speed": {
+    vi: "Tốc độ",
+    en: "Speed",
+  },
+  "build.scrub": {
+    vi: "Tiến trình dựng chùa",
+    en: "Build progress",
+  },
+  "explode.controls": {
+    vi: "Điều khiển tách kết cấu",
+    en: "Explode controls",
+  },
+  "explode.scrub": {
+    vi: "Mức tách kết cấu",
+    en: "Explode amount",
   },
 };
 
+/** Unicode NFC normalisation for Vietnamese diacritics. */
+export function nfc(text: string): string {
+  return text.normalize("NFC");
+}
+
 export function t(key: StringKey, lang: Lang): string {
-  return STRINGS[key][lang];
+  return nfc(STRINGS[key][lang]);
 }

@@ -1,0 +1,44 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { getTimelineEvents } from "@/lib/data/timeline";
+import { INITIAL_TIMBER_STATE, useTimber } from "@/lib/store";
+import { InfoSheet } from "@/ui/InfoSheet";
+
+beforeEach(() => {
+  useTimber.setState({ ...INITIAL_TIMBER_STATE });
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("InfoSheet", () => {
+  it("is closed by default", () => {
+    render(<InfoSheet />);
+    const trigger = screen.getByRole("button", { name: "Thông tin" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens a text sheet with the intro and the 1049 -> today events", () => {
+    render(<InfoSheet />);
+    fireEvent.click(screen.getByRole("button", { name: "Thông tin" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByText(/Chùa Một Cột \(Liên Hoa Đài\)/)).toBeTruthy();
+
+    const events = getTimelineEvents();
+    expect(events[0].year).toBe(1049);
+    expect(events[events.length - 1].year).toBe(2026);
+    expect(screen.getByText(/1049 · Khởi dựng/)).toBeTruthy();
+    expect(screen.getByText(/2026 · Hiện nay/)).toBeTruthy();
+  });
+
+  it("translates to English and closes from the close button", () => {
+    useTimber.setState({ lang: "en" });
+    render(<InfoSheet />);
+    fireEvent.click(screen.getByRole("button", { name: "About" }));
+    expect(screen.getByText(/1049 · Founded/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(useTimber.getState().infoOpen).toBe(false);
+  });
+});

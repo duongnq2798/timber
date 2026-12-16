@@ -1,0 +1,60 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { getSource } from "@/lib/data/load";
+import { INITIAL_TIMBER_STATE, useTimber } from "@/lib/store";
+import { Inspector } from "@/ui/Inspector";
+
+beforeEach(() => {
+  useTimber.setState({ ...INITIAL_TIMBER_STATE, selectedPartId: "pillar" });
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("Inspector card", () => {
+  it("shows the part name in VI and EN, tier, role, parameters and [Fxx] links", () => {
+    render(<Inspector />);
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Cột đá" })).toBeTruthy();
+    expect(screen.getByText("Stone pillar")).toBeTruthy();
+    expect(screen.getAllByText("Có nguồn").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/Hai khối đá tròn ghép lại/),
+    ).toBeTruthy();
+
+    // Parameter rows marked sourced.
+    expect(screen.getByText("4 m")).toBeTruthy();
+    expect(screen.getAllByText("Có nguồn").length).toBeGreaterThan(1);
+
+    // [Fxx] citation link resolves through data/sources.json.
+    const citation = screen.getByRole("link", { name: "[F15]" });
+    expect(citation.getAttribute("href")).toBe(getSource("nhandan-2010").url);
+  });
+
+  it("marks estimated parameters as estimated with their note", () => {
+    useTimber.setState({ selectedPartId: "floorFrame" });
+    render(<Inspector />);
+    expect(screen.getAllByText("Ước lượng").length).toBeGreaterThan(1);
+    expect(screen.getAllByText(/Ước tính từ ảnh năm 1896/).length).toBeGreaterThan(0);
+  });
+
+  it("switches to English and closes via the close button", () => {
+    useTimber.setState({ lang: "en" });
+    render(<Inspector />);
+    expect(screen.getByRole("heading", { name: "Stone pillar" })).toBeTruthy();
+    expect(screen.getByText("Cột đá")).toBeTruthy();
+    expect(screen.getAllByText("Sourced").length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(useTimber.getState().selectedPartId).toBeNull();
+  });
+
+  it("renders nothing without a selected part", () => {
+    useTimber.setState({ selectedPartId: null });
+    render(<Inspector />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});

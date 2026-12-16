@@ -131,7 +131,7 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
           </tr>
         </thead>
         <tbody>
-          {part.paramKeys.map((key) => {
+          {[...part.paramKeys, ...(part.extraParamKeys ?? [])].map((key) => {
             const param = building.params[key];
             const estimated = param.status === "estimated";
             const citations = citationsForParam(key);

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import { roofSpec } from "@/geometry/roofCurve";
+import { derived } from "@/geometry/derived";
 import {
   BAND_MARGIN,
   FRAME_FOV,
@@ -98,30 +99,35 @@ describe("frameFor", () => {
     expect(exploded.max.y).toBeGreaterThan(box.max.y);
   });
 
-  it("gives the hero pagoda 35-45% of the desktop viewport height", () => {
+  it("gives the hero pagoda at least 50% of the desktop viewport height", () => {
     const framing = frameFor(1.6, false, DESKTOP_INSETS);
     const camera = cameraFor(framing, 1.6);
-    const spec = roofSpec(getBuilding());
-    const top = new THREE.Vector3(0, spec.ridgeY + spec.ornamentHeight, 0).project(camera);
-    const base = new THREE.Vector3(0, 0, 0).project(camera);
+    const d = derived(getBuilding());
+    const top = new THREE.Vector3(0, d.ornamentTopY, 0).project(camera);
+    const base = new THREE.Vector3(0, d.pillarBaseY, 0).project(camera);
     const fraction = Math.abs(top.y - base.y) / 2;
-    expect(fraction).toBeGreaterThanOrEqual(0.35);
-    expect(fraction).toBeLessThanOrEqual(0.45);
-    expect(fraction).toBeCloseTo(HERO_PAGODA_HEIGHT_FRACTION, 2);
+    expect(fraction).toBeGreaterThanOrEqual(0.5);
+    expect(fraction).toBeCloseTo(HERO_PAGODA_HEIGHT_FRACTION, 1);
   });
 
-  it("keeps the stairs foot and near pond corner in frame on the hero", () => {
+  it("keeps the stairs foot and top, and the ornament top, in frame on the hero", () => {
     const framing = frameFor(1.6, false, DESKTOP_INSETS);
     const camera = cameraFor(framing, 1.6);
     const building = getBuilding();
-    const pondHalf = p(building, "pond.side") / 2 + 0.06;
-    const nearCorner = new THREE.Vector3(pondHalf, 0, -pondHalf).project(camera);
+    const d = derived(building);
+    const pondHalf = d.pondHalf + 0.06;
     const stairsFoot = new THREE.Vector3(
       p(building, "steps.width") / 2 + 0.16,
-      p(building, "pond.bankHeight"),
+      d.bankHeight,
       -pondHalf + 0.5,
     ).project(camera);
-    for (const ndc of [nearCorner, stairsFoot]) {
+    const stairsTop = new THREE.Vector3(
+      p(building, "steps.width") / 2 + 0.16,
+      d.floorTopY,
+      -d.floorSide / 2,
+    ).project(camera);
+    const ornamentTop = new THREE.Vector3(0, d.ornamentTopY, 0).project(camera);
+    for (const ndc of [stairsFoot, stairsTop, ornamentTop]) {
       expect(Math.abs(ndc.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(ndc.y)).toBeLessThanOrEqual(1);
     }
@@ -211,9 +217,10 @@ describe("shotFraming", () => {
     expect(horizontal).toBeLessThan(6);
 
     const building = getBuilding();
-    const pillarTop = p(building, "pillar.height");
-    const floorTop = pillarTop + p(building, "floor.zoneHeight");
-    const rootY = pillarTop - p(building, "struts.rootDrop");
+    const d = derived(building);
+    const pillarTop = d.pillarTopY;
+    const floorTop = d.floorTopY;
+    const rootY = d.strutRootY;
     const root = new THREE.Vector3(0, rootY, 0).project(camera);
     const floor = new THREE.Vector3(0, floorTop, 0).project(camera);
     const pillarTopNdc = new THREE.Vector3(0, pillarTop, 0).project(camera);

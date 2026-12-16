@@ -7,15 +7,18 @@ import type { Building } from "@/lib/data/schema";
 import { material, stoneWithoutMoss } from "./materials";
 import { AlignedBox } from "./AlignedBox";
 import {
+  POND_BANK_THICKNESS,
   POND_COPING_OVERHANG,
   POND_RAILING_HEIGHT,
   STEP_WALL_THICKNESS,
 } from "./dimensions";
 
-export { POND_COPING_OVERHANG, POND_RAILING_HEIGHT, STEP_WALL_THICKNESS };
-
-/** Thickness of the brick bank that rings the pond (shared with the stair run). */
-export const POND_BANK_THICKNESS = 0.5;
+export {
+  POND_BANK_THICKNESS,
+  POND_COPING_OVERHANG,
+  POND_RAILING_HEIGHT,
+  STEP_WALL_THICKNESS,
+};
 
 /** Slim green-glazed railing: 0.6 m tall, 0.2 m thick, on a balustrade rhythm. */
 export const POND_RAILING_THICKNESS = 0.2;

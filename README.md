@@ -10,11 +10,11 @@ A bilingual, source-cited procedural 3D reconstruction of Hà Nội's One Pillar
 
 Timber · Mộc Bản is a bilingual (Vietnamese/English) web app about **Chùa Một
 Cột**, the One Pillar Pagoda in Hà Nội. The building is generated procedurally
-from parameters in [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 33
+from parameters in [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 38
 parameters across 12 named parts, with no 3D assets.
 
 The data is honest about its own limits. Each parameter is marked `sourced` or
-`estimated`: 12 of the 33 values come from cited sources, and 21 are estimates
+`estimated`: 12 of the 38 values come from cited sources, and 26 are estimates
 derived from the rest of the building. No public measured drawing exists, and
 the total height and the pillar's buried depth are not published (fact F13).
 The app shows that distinction directly: every part has a provenance tier, and
@@ -228,7 +228,7 @@ Measured by this session:
 
 - [`data/sources.json`](data/sources.json) — the bibliography: 11 sources with
   links.
-- [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 33 building parameters
+- [`data/chua-mot-cot.json`](data/chua-mot-cot.json) — 38 building parameters
   (12 sourced, 9 estimated); estimated values carry a bilingual note.
 - [`data/facts.chua-mot-cot.md`](data/facts.chua-mot-cot.md) — 34 curated fact
   lines (`[F01]`–`[F34]`) with source ids; the inspector's `[Fxx]` citations

@@ -19,6 +19,11 @@ export type PartInfo = {
   label: Bilingual;
   description: Bilingual;
   paramKeys: ParamKey[];
+  /**
+   * Secondary estimated details shown in the inspector without changing the
+   * part's provenance tier, which is derived from `paramKeys` alone.
+   */
+  extraParamKeys?: ParamKey[];
   explodeOffset: [number, number, number];
 };
 
@@ -53,6 +58,12 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "Two round stone blocks joined as one, 4 m tall, carrying the whole lotus pavilion.",
     },
     paramKeys: ["pillar.diameter", "pillar.height", "pillar.blocks"],
+    extraParamKeys: [
+      "pillar.plinthHeight",
+      "pillar.plinthProjection",
+      "pillar.capitalHeight",
+      "pillar.capitalProjection",
+    ],
     explodeOffset: [0, 0.8, 0],
   },
   struts: {
@@ -76,8 +87,8 @@ export const PARTS: Record<PartId, PartInfo> = {
     id: "floorFrame",
     label: { vi: "Khung sàn", en: "Floor frame" },
     description: {
-      vi: "Khung gỗ vuông đặt trên các cánh gỗ, tạo mặt bằng cho đài sen.",
-      en: "A square wooden frame resting on the struts, forming the floor of the lotus pavilion.",
+      vi: "Khung gỗ vuông có lưới dầm chữ # ôm đầu cột, cột treo và dầm vòng giằng dưới, tạo mặt bằng cho đài sen.",
+      en: "A square timber frame with a # tie-beam grid locked over the pillar head, hanging posts and a lower ring, forming the floor of the lotus pavilion.",
     },
     paramKeys: [
       "floor.zoneHeight",
@@ -101,6 +112,7 @@ export const PARTS: Record<PartId, PartInfo> = {
       en: "Four large and four secondary columns carry the roof beams.",
     },
     paramKeys: ["pavilion.side", "pavilion.columns"],
+    extraParamKeys: ["pavilion.columnInset"],
     explodeOffset: [0, 3.0, 0],
   },
   walls: {

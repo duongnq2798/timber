@@ -30,8 +30,8 @@ describe("Inspector card", () => {
     expect(screen.getAllByText("Có nguồn").length).toBeGreaterThan(1);
 
     // [Fxx] citation link resolves through data/sources.json.
-    const citation = screen.getByRole("link", { name: "[F15]" });
-    expect(citation.getAttribute("href")).toBe(getSource("nhandan-2010").url);
+    const citations = screen.getAllByRole("link", { name: "[F15]" });
+    expect(citations[0].getAttribute("href")).toBe(getSource("nhandan-2010").url);
   });
 
   it("marks estimated parameters as estimated with their note", () => {

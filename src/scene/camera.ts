@@ -1,13 +1,15 @@
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
+import type { Building } from "@/lib/data/schema";
 import { PARTS, type PartId } from "@/geometry/parts";
 import { buildingBounds, partBaseTops } from "@/geometry/extents";
-import { roofSpec } from "@/geometry/roofCurve";
 import {
-  POND_COPING_OVERHANG,
-  POND_RAILING_HEIGHT,
-  STEP_WALL_THICKNESS,
-} from "@/geometry/dimensions";
+  DAU_DAO_TIP_RADIUS,
+  dauDaoSpec,
+  roofSpec,
+} from "@/geometry/roofCurve";
+import { POND_COPING_OVERHANG, STEP_WALL_THICKNESS } from "@/geometry/dimensions";
+import { derived } from "@/geometry/derived";
 
 export type Vec3 = [number, number, number];
 
@@ -21,7 +23,7 @@ export const HERO_RIGHT_BIAS = 0;
 export const HERO_ELEVATION_DEG = 18;
 
 /** Desktop hero target: pagoda height (pillar base to ornament) / viewport height. */
-export const HERO_PAGODA_HEIGHT_FRACTION = 0.4;
+export const HERO_PAGODA_HEIGHT_FRACTION = 0.55;
 
 /** How far inside the pond edge the stair-foot framing sample sits (metres). */
 export const STAIR_FOOT_LEAD_IN = 0.5;
@@ -41,6 +43,16 @@ export const BAND_MARGIN = 0.94;
  */
 const VIEW_DIRECTION_XZ = new THREE.Vector2(1, -1).normalize();
 
+/**
+ * The struts close-up looks between the hanging corner and mid-side posts
+ * (22.5° off the x axis) so the pillar head and the strut roots stay visible
+ * through the under-floor frame.
+ */
+const STRUTS_VIEW_XZ = new THREE.Vector2(
+  Math.cos(Math.PI / 8),
+  -Math.sin(Math.PI / 8),
+);
+
 export type Framing = {
   position: Vec3;
   target: Vec3;
@@ -48,11 +60,13 @@ export type Framing = {
 };
 
 /** The pagoda only (pavilion + sweeping corners + ridge ornament). */
-export function pavilionBounds(exploded: boolean): THREE.Box3 {
-  const building = getBuilding();
-  const roof = roofSpec(building);
-  const half = roof.eaveHalf + 0.75;
-  let top = roof.ridgeY + roof.ornamentHeight;
+export function pavilionBounds(
+  exploded: boolean,
+  building: Building = getBuilding(),
+): THREE.Box3 {
+  const d = derived(building);
+  const half = d.eaveHalf + 0.75;
+  let top = d.ornamentTopY;
 
   if (exploded) {
     const tops = partBaseTops();
@@ -93,12 +107,14 @@ export function boxCorners(box: THREE.Box3): THREE.Vector3[] {
  * Tight sample points for the exploded stack: the pond footprint and railing
  * top, the stair strip and the pavilion/stack.
  */
-export function subjectPoints(exploded: boolean): THREE.Vector3[] {
-  const building = getBuilding();
-  const pondHalf = p(building, "pond.side") / 2 + POND_COPING_OVERHANG;
-  const bankTop = p(building, "pond.bankHeight") + POND_RAILING_HEIGHT;
-  const floorTop =
-    p(building, "pillar.height") + p(building, "floor.zoneHeight");
+export function subjectPoints(
+  exploded: boolean,
+  building: Building = getBuilding(),
+): THREE.Vector3[] {
+  const d = derived(building);
+  const pondHalf = d.pondHalf + POND_COPING_OVERHANG;
+  const bankTop = d.railingTop;
+  const floorTop = d.floorTopY;
   const halfStairs = p(building, "steps.width") / 2 + STEP_WALL_THICKNESS;
   const pondY = exploded ? PARTS.pond.explodeOffset[1] : 0;
   const stepsY = exploded ? PARTS.steps.explodeOffset[1] : 0;
@@ -112,11 +128,11 @@ export function subjectPoints(exploded: boolean): THREE.Vector3[] {
     }
   }
   for (const x of [-halfStairs, halfStairs]) {
-    for (const z of [-pondHalf, -p(building, "floor.side") / 2]) {
+    for (const z of [-pondHalf, -d.floorSide / 2]) {
       points.push(new THREE.Vector3(x, floorTop + stepsY, z));
     }
   }
-  points.push(...boxCorners(pavilionBounds(exploded)));
+  points.push(...boxCorners(pavilionBounds(exploded, building)));
   return points;
 }
 
@@ -125,29 +141,35 @@ export function subjectPoints(exploded: boolean): THREE.Vector3[] {
  * corner. Far pond corners are deliberately omitted so they may run off the
  * left/right edges while the pagoda and stairs stay the subject.
  */
-export function heroPoints(): THREE.Vector3[] {
-  const building = getBuilding();
-  const pondHalf = p(building, "pond.side") / 2 + POND_COPING_OVERHANG;
-  const bankTop = p(building, "pond.bankHeight") + POND_RAILING_HEIGHT;
-  const floorTop =
-    p(building, "pillar.height") + p(building, "floor.zoneHeight");
+export function heroPoints(building: Building = getBuilding()): THREE.Vector3[] {
+  const d = derived(building);
+  const pondHalf = d.pondHalf + POND_COPING_OVERHANG;
+  const floorTop = d.floorTopY;
   const halfStairs = p(building, "steps.width") / 2 + STEP_WALL_THICKNESS;
-  const points: THREE.Vector3[] = [...boxCorners(pavilionBounds(false))];
+  const points: THREE.Vector3[] = [
+    new THREE.Vector3(0, d.ornamentTopY, 0),
+    new THREE.Vector3(0, d.pillarBaseY, 0),
+  ];
+  for (const piece of dauDaoSpec(roofSpec(building))) {
+    points.push(
+      new THREE.Vector3(
+        piece.tip[0] + Math.sign(piece.tip[0]) * DAU_DAO_TIP_RADIUS,
+        piece.tip[1] + DAU_DAO_TIP_RADIUS,
+        piece.tip[2] + Math.sign(piece.tip[2]) * DAU_DAO_TIP_RADIUS,
+      ),
+    );
+  }
 
   for (const x of [-halfStairs, halfStairs]) {
     // Stairs foot on the pond bank, and top at the floor edge.
     points.push(
       new THREE.Vector3(
         x,
-        p(building, "pond.bankHeight"),
+        d.bankHeight,
         -pondHalf + STAIR_FOOT_LEAD_IN,
       ),
     );
-    points.push(new THREE.Vector3(x, floorTop, -p(building, "floor.side") / 2));
-  }
-  // Near pond corner (toward the camera at +x, -z), waterline and railing top.
-  for (const y of [0, bankTop]) {
-    points.push(new THREE.Vector3(pondHalf, y, -pondHalf));
+    points.push(new THREE.Vector3(x, floorTop, -d.floorSide / 2));
   }
   return points;
 }
@@ -248,9 +270,9 @@ function heroFraming(aspect: number, options: FrameOptions): Framing {
     THREE.MathUtils.degToRad(options.elevationDeg ?? HERO_ELEVATION_DEG),
   );
   const building = getBuilding();
-  const roof = roofSpec(building);
-  const pagodaTop = new THREE.Vector3(0, roof.ridgeY + roof.ornamentHeight, 0);
-  const pagodaBase = new THREE.Vector3(0, 0, 0);
+  const d = derived(building);
+  const pagodaTop = new THREE.Vector3(0, d.ornamentTopY, 0);
+  const pagodaBase = new THREE.Vector3(0, d.pillarBaseY, 0);
   const points = heroPoints();
 
   const eyeRiseAt = (distance: number) =>
@@ -491,17 +513,17 @@ export function shotFraming(
   if (shot === "struts") {
     // Close-up of the stone pillar top, the eight wooden struts and the floor
     // frame: low, slightly looking up, filling at least half the frame.
-    const centerY =
-      p(building, "pillar.height") - p(building, "struts.rootDrop") * 0.45;
-    const distance = 4.8;
+    const d = derived(building);
+    const centerY = d.pillarTopY - p(building, "struts.rootDrop") * 0.45;
+    const distance = 4.4;
     const eyeRise = -1.6;
     const desiredY = band.center - 0.15;
     const target = new THREE.Vector3(0, centerY, 0);
     target.y += shiftForNdcY(desiredY, distance, eyeRise, tanV);
     const position = new THREE.Vector3(
-      target.x + VIEW_DIRECTION_XZ.x * distance,
+      target.x + STRUTS_VIEW_XZ.x * distance,
       target.y + eyeRise,
-      target.z + VIEW_DIRECTION_XZ.y * distance,
+      target.z + STRUTS_VIEW_XZ.y * distance,
     );
     return {
       position: [position.x, position.y, position.z],

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
+import { derived } from "./derived";
 
 /**
  * Vertical lift of the eave line at position `u` along one eave.
@@ -33,13 +34,14 @@ export type RoofSpec = {
 /**
  * Turn the cited building parameters into the numbers the roof geometry needs.
  *
- * eaveY = pillar.height + floor.zoneHeight + pavilion.floorToEave = 6.9.
+ * eaveY = derived.eaveY (floor top 4.2 + 2.2 = 6.4) and
+ * ridgeY = derived.ridgeY (eaveY + roof.height = 8.0).
  */
 export function roofSpec(b: Building): RoofSpec {
-  const eaveY =
-    p(b, "pillar.height") + p(b, "floor.zoneHeight") + p(b, "pavilion.floorToEave");
-  const eaveHalf = p(b, "roof.eaveSide") / 2;
-  const ridgeY = eaveY + p(b, "roof.height");
+  const d = derived(b);
+  const eaveY = d.eaveY;
+  const eaveHalf = d.eaveHalf;
+  const ridgeY = d.ridgeY;
   const ridgeHalf = p(b, "roof.ridgeLength") / 2;
   const cornerLift = p(b, "roof.cornerLift");
   const ornamentHeight = p(b, "ridge.ornamentHeight");

@@ -1,40 +1,42 @@
 import * as THREE from "three";
-import { getBuilding, p } from "@/lib/data/load";
+import { getBuilding } from "@/lib/data/load";
+import type { Building } from "@/lib/data/schema";
 import { PARTS, type PartId } from "./parts";
 import {
   DAU_DAO_TIP_RADIUS,
   dauDaoSpec,
   roofSpec,
 } from "./roofCurve";
-import { POND_COPING_OVERHANG, POND_RAILING_HEIGHT } from "./dimensions";
+import { POND_COPING_OVERHANG } from "./dimensions";
+import { derived } from "./derived";
 
 /**
  * The top of each part in its assembled (un-exploded) position, derived from
  * the cited building parameters. Used to frame the camera and to lay out the
  * exploded labels without measuring the rendered meshes.
  */
-export function partBaseTops(): Record<PartId, number> {
-  const building = getBuilding();
+export function partBaseTops(
+  building: Building = getBuilding(),
+): Record<PartId, number> {
   const roof = roofSpec(building);
-  const floorTop =
-    p(building, "pillar.height") + p(building, "floor.zoneHeight");
+  const d = derived(building);
   const dauDaoTop =
     Math.max(...dauDaoSpec(roof).map((piece) => piece.tip[1])) +
     DAU_DAO_TIP_RADIUS;
 
   return {
-    pond: p(building, "pond.bankHeight") + POND_RAILING_HEIGHT,
-    steps: floorTop,
-    pillar: p(building, "pillar.height"),
-    struts: floorTop,
-    floorFrame: floorTop,
-    columns: roof.eaveY,
-    walls: roof.eaveY,
-    beams: roof.eaveY,
-    roofFrame: roof.ridgeY,
-    roofTiles: roof.ridgeY,
+    pond: d.railingTop,
+    steps: d.floorTopY,
+    pillar: d.pillarTopY,
+    struts: d.floorTopY,
+    floorFrame: d.floorTopY,
+    columns: d.eaveY,
+    walls: d.eaveY,
+    beams: d.eaveY,
+    roofFrame: d.ridgeY,
+    roofTiles: d.ridgeY,
     dauDao: dauDaoTop,
-    ridgeOrnament: roof.ridgeY + roof.ornamentHeight,
+    ridgeOrnament: d.ornamentTopY,
   } as Record<PartId, number>;
 }
 
@@ -43,13 +45,15 @@ export function partBaseTops(): Record<PartId, number> {
  * and its coping; the height reaches the ridge ornament, or, when exploded,
  * the highest part after its explode offset is applied.
  */
-export function buildingBounds(exploded: boolean): THREE.Box3 {
-  const building = getBuilding();
-  const roof = roofSpec(building);
-  const half = p(building, "pond.side") / 2 + POND_COPING_OVERHANG;
+export function buildingBounds(
+  exploded: boolean,
+  building: Building = getBuilding(),
+): THREE.Box3 {
+  const d = derived(building);
+  const half = d.pondHalf + POND_COPING_OVERHANG;
 
-  const tops = partBaseTops();
-  let top = roof.ridgeY + roof.ornamentHeight;
+  const tops = partBaseTops(building);
+  let top = d.ornamentTopY;
   let bottom = 0;
   if (exploded) {
     for (const id of Object.keys(tops) as PartId[]) {

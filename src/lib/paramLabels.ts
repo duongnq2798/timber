@@ -5,7 +5,15 @@ export const PARAM_LABELS: Record<ParamKey, Bilingual> = {
   "pillar.diameter": { vi: "Đường kính cột", en: "Pillar diameter" },
   "pillar.height": { vi: "Chiều cao cột", en: "Pillar height" },
   "pillar.blocks": { vi: "Số khối đá", en: "Stone blocks" },
+  "pillar.plinthHeight": { vi: "Cao chân cột", en: "Plinth height" },
+  "pillar.plinthProjection": { vi: "Độ vươn chân cột", en: "Plinth projection" },
+  "pillar.capitalHeight": { vi: "Cao đầu cột", en: "Capital height" },
+  "pillar.capitalProjection": {
+    vi: "Độ vươn đầu cột",
+    en: "Capital projection",
+  },
   "pavilion.side": { vi: "Cạnh gian thờ", en: "Pavilion side" },
+  "pavilion.columnInset": { vi: "Độ thụt cột", en: "Column inset" },
   "pavilion.floorToEave": {
     vi: "Cao sàn tới diềm mái",
     en: "Floor to eave",

@@ -5,6 +5,7 @@ import {
   balusterLayout,
   bracketLayout,
   pavilionSpec,
+  railingHalf,
 } from "@/geometry/pavilion";
 
 const building = getBuilding();
@@ -30,7 +31,7 @@ describe("pavilionSpec", () => {
       .map((column) => column.pos)
       .map(([x, z]) => `${x},${z}`)
       .sort();
-    expect(corners).toEqual(["1.5,1.5", "1.5,-1.5", "-1.5,1.5", "-1.5,-1.5"].sort());
+    expect(corners).toEqual(["1.2,1.2", "1.2,-1.2", "-1.2,1.2", "-1.2,-1.2"].sort());
   });
 
   it("has four secondary columns at the mid-sides", () => {
@@ -42,7 +43,7 @@ describe("pavilionSpec", () => {
       .map((column) => column.pos)
       .map(([x, z]) => `${x},${z}`)
       .sort();
-    expect(mids).toEqual(["0,1.5", "0,-1.5", "1.5,0", "-1.5,0"].sort());
+    expect(mids).toEqual(["0,1.2", "0,-1.2", "1.2,0", "-1.2,0"].sort());
   });
 
   it("has as many columns as the cited pavilion.columns value", () => {
@@ -53,22 +54,22 @@ describe("pavilionSpec", () => {
     expect(() => pavilionSpec(withColumnCount(6))).toThrow(/Unsupported pavilion\.columns value: 6/);
   });
 
-  it("sets baseY to 4.7 and eaveY to 6.9", () => {
-    expect(spec.baseY).toBe(4.7);
-    expect(spec.eaveY).toBe(6.9);
+  it("sets baseY to 4.2 and eaveY to 6.4", () => {
+    expect(spec.baseY).toBe(4.2);
+    expect(spec.eaveY).toBe(6.4);
   });
 
   it("joins the corner columns with four ring beams at eaveY", () => {
     expect(spec.beams).toHaveLength(4);
     for (const beam of spec.beams) {
-      expect(beam.from[1]).toBe(6.9);
-      expect(beam.to[1]).toBe(6.9);
+      expect(beam.from[1]).toBe(6.4);
+      expect(beam.to[1]).toBe(6.4);
       const [x1, , z1] = beam.from;
       const [x2, , z2] = beam.to;
-      expect(Math.abs(x1)).toBe(1.5);
-      expect(Math.abs(x2)).toBe(1.5);
-      expect(Math.abs(z1)).toBe(1.5);
-      expect(Math.abs(z2)).toBe(1.5);
+      expect(Math.abs(x1)).toBe(1.2);
+      expect(Math.abs(x2)).toBe(1.2);
+      expect(Math.abs(z1)).toBe(1.2);
+      expect(Math.abs(z2)).toBe(1.2);
     }
   });
 });
@@ -93,7 +94,7 @@ describe("bracketLayout", () => {
 });
 
 describe("balusterLayout", () => {
-  const half = 1.72;
+  const half = railingHalf(building);
   const baseY = spec.baseY;
   const balusters = balusterLayout(building, half, baseY);
 

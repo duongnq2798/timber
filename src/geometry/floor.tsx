@@ -5,6 +5,7 @@ import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material } from "./materials";
 import { AlignedBox } from "./AlignedBox";
+import { derived } from "./derived";
 
 export type FloorSegment = {
   position: [number, number, number];
@@ -18,11 +19,10 @@ export type FloorSpec = {
   thickness: number;
   beamWidth: number;
   beamHeight: number;
-  /**
-   * Underside of the main floor frame (perimeter beams + the "#" tie-beam
-   * grid) over the pillar head. The stone pillar's capital meets this plane.
-   */
-  undersideY: number;
+  /** Underside of the deck; the beam grid's top plane (meets the pillar top). */
+  beamTopY: number;
+  /** Underside of the frame beams, which lock around the pillar head. */
+  beamBottomY: number;
   /** Offset of each tie beam from the centreline, forming the "#" grid. */
   gridOffset: number;
   postSize: number;
@@ -31,30 +31,28 @@ export type FloorSpec = {
   postBottomY: number;
   ringBeamWidth: number;
   ringBeamHeight: number;
-  /** Underside of the lower tie ring, where the strut tips seat. */
+  /** Underside of the lower tie ring, which the hanging posts tie into. */
   ringUndersideY: number;
 };
 
 export function floorSpec(b: Building): FloorSpec {
-  const side = p(b, "floor.side");
-  const topY = p(b, "pillar.height") + p(b, "floor.zoneHeight");
-  const thickness = p(b, "floor.deckThickness");
+  const d = derived(b);
   const beamWidth = p(b, "floor.beamWidth");
   const beamHeight = p(b, "floor.beamHeight");
-  const undersideY = topY - thickness - beamHeight;
   const gridOffset = p(b, "floor.gridOffset");
   const postSize = p(b, "floor.postSize");
   const postDrop = p(b, "floor.postDrop");
   const ringBeamWidth = p(b, "floor.ringBeamWidth");
   const ringBeamHeight = p(b, "floor.ringBeamHeight");
-  const postBottomY = undersideY - postDrop;
+  const postBottomY = d.floorFrameBeamBottomY - postDrop;
   return {
-    side,
-    topY,
-    thickness,
+    side: d.floorSide,
+    topY: d.floorTopY,
+    thickness: d.floorDeckThickness,
     beamWidth,
     beamHeight,
-    undersideY,
+    beamTopY: d.floorFrameBeamTopY,
+    beamBottomY: d.floorFrameBeamBottomY,
     gridOffset,
     postSize,
     postDrop,
@@ -78,10 +76,12 @@ export type FloorFrameLayout = {
 };
 
 /**
- * Pure layout for the floor frame. Under the plank deck a timber frame carries
- * the floor: perimeter beams, a "#" grid of tie beams crossing over the pillar
- * head (the pillar top seats directly against it), and a hanging box frame of
- * eight short posts at the corners and mid-sides tied by a lower ring beam.
+ * Pure layout for the floor frame. The plank deck sits directly on the pillar
+ * head (deck underside = pillar top). Its timber frame carries the floor:
+ * perimeter beams and a "#" grid of tie beams that lock around the pillar head
+ * (beam top at the deck underside, beam bottom below the pillar top), plus a
+ * hanging box frame of eight short posts at the corners and mid-sides tied by
+ * a lower ring beam.
  */
 export function floorFrameLayout(b: Building): FloorFrameLayout {
   const spec = floorSpec(b);
@@ -91,7 +91,8 @@ export function floorFrameLayout(b: Building): FloorFrameLayout {
     thickness,
     beamWidth,
     beamHeight,
-    undersideY,
+    beamTopY,
+    beamBottomY,
     gridOffset,
     postSize,
     postDrop,
@@ -100,7 +101,7 @@ export function floorFrameLayout(b: Building): FloorFrameLayout {
     ringBeamHeight,
   } = spec;
   const half = side / 2;
-  const beamY = undersideY + beamHeight / 2;
+  const beamY = beamTopY - beamHeight / 2;
   const gridLength = side - 2 * beamWidth;
 
   const beams: FloorSegment[] = [
@@ -108,7 +109,7 @@ export function floorFrameLayout(b: Building): FloorFrameLayout {
     { position: [0, beamY, -half + beamWidth / 2], size: [side, beamHeight, beamWidth] },
     { position: [half - beamWidth / 2, beamY, 0], size: [beamWidth, beamHeight, side] },
     { position: [-half + beamWidth / 2, beamY, 0], size: [beamWidth, beamHeight, side] },
-    // "#" tie-beam grid crossing over the pillar head.
+    // "#" tie-beam grid crossing over and locking around the pillar head.
     { position: [0, beamY, gridOffset], size: [gridLength, beamHeight, beamWidth] },
     { position: [0, beamY, -gridOffset], size: [gridLength, beamHeight, beamWidth] },
     { position: [gridOffset, beamY, 0], size: [beamWidth, beamHeight, gridLength] },
@@ -125,7 +126,7 @@ export function floorFrameLayout(b: Building): FloorFrameLayout {
 
   // Eight hanging posts at the outer edge: four corners and four mid-sides.
   const postEdge = half - postSize / 2;
-  const postY = undersideY - postDrop / 2;
+  const postY = beamBottomY - postDrop / 2;
   const postPositions: [number, number][] = [];
   for (const x of [-postEdge, 0, postEdge]) {
     for (const z of [-postEdge, 0, postEdge]) {

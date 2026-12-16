@@ -51,9 +51,9 @@ describe("eaveLift", () => {
 describe("roofSpec", () => {
   it("derives the roof frame from the cited building parameters", () => {
     expect(roofSpec(getBuilding())).toEqual({
-      eaveY: 6.9,
+      eaveY: 6.4,
       eaveHalf: 2.1,
-      ridgeY: 8.5,
+      ridgeY: 8.0,
       ridgeHalf: 0.6,
       cornerLift: 0.5,
       ornamentHeight: 0.6,
@@ -165,7 +165,7 @@ describe("ridgeOrnamentSpec", () => {
     const spec = roofSpec(getBuilding());
     const ornament = ridgeOrnamentSpec(spec);
     expect(ornament.moonTopY).toBeCloseTo(spec.ridgeY + spec.ornamentHeight, 12);
-    expect(ornament.moonTopY).toBeCloseTo(9.1, 12);
+    expect(ornament.moonTopY).toBeCloseTo(8.6, 12);
   });
 
   it("follows a changed ornamentHeight instead of a hard-coded size", () => {

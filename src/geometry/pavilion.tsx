@@ -8,6 +8,7 @@ import type { Building } from "@/lib/data/schema";
 import { material } from "@/geometry/materials";
 import { AlignedBox } from "./AlignedBox";
 import { alignBracketUV, alignLatheUV, scaleCylinderUV } from "./uv";
+import { derived } from "./derived";
 
 export type Vec3 = [number, number, number];
 
@@ -31,15 +32,16 @@ const round = (value: number): number => Math.round(value * 1e6) / 1e6;
 /**
  * Turns the cited parameters into the numbers the pavilion body needs.
  *
- * The floor top is pillar.height + floor.zoneHeight (4.7 m) and the eave sits
- * pavilion.floorToEave above it (6.9 m). Four large columns stand on the
- * corner grid of `pavilion.side`; when the cited count is 8, four secondary
- * columns split each side.
+ * The floor top is derived.floorTopY (4.2 m) and the eave sits
+ * pavilion.floorToEave above it (6.4 m). Four large columns stand on the
+ * corner grid (pavilion.side minus twice pavilion.columnInset = 2.4 m); when
+ * the cited count is 8, four secondary columns split each side.
  */
 export function pavilionSpec(b: Building): PavilionSpec {
-  const half = p(b, "pavilion.side") / 2;
-  const baseY = round(p(b, "pillar.height") + p(b, "floor.zoneHeight"));
-  const eaveY = round(baseY + p(b, "pavilion.floorToEave"));
+  const d = derived(b);
+  const half = d.columnHalf;
+  const baseY = round(d.floorTopY);
+  const eaveY = round(d.eaveY);
   const columnCount = p(b, "pavilion.columns");
 
   if (columnCount !== 8 && columnCount !== 4) {
@@ -466,11 +468,15 @@ function Railing({ half, baseY }: { half: number; baseY: number }): JSX.Element 
   );
 }
 
+/** Half-width of the floor railing: the floor edge inset by the rail post. */
+export function railingHalf(b: Building): number {
+  return derived(b).floorSide / 2 - 0.08;
+}
+
 export function Walls(): JSX.Element {
   const spec = useMemo(() => pavilionSpec(getBuilding()), []);
   const building = getBuilding();
-  const half = p(building, "pavilion.side") / 2;
-  const floorHalf = p(building, "floor.side") / 2;
+  const half = derived(building).columnHalf;
 
   const panelWidth = half * 2 - 0.24;
   const panelHeight = 1.5;
@@ -488,7 +494,7 @@ export function Walls(): JSX.Element {
       <group position={[-half, panelY, 0]} rotation={[0, Math.PI / 2, 0]}>
         <LatticePanel width={panelWidth} height={panelHeight} />
       </group>
-      <Railing half={floorHalf - 0.08} baseY={spec.baseY} />
+      <Railing half={railingHalf(building)} baseY={spec.baseY} />
     </group>
   );
 }

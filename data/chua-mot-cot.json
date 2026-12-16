@@ -23,17 +23,71 @@
       "sourceIds": ["nhandan-2010", "bpl-pillar"],
       "status": "sourced"
     },
+    "pillar.plinthHeight": {
+      "value": 0.24,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; vòng chân cột giữ trong giới hạn Ø 1,30 m. Chưa đo đạc; sai số ±0,05 m.",
+        "en": "Structural reading of the reference photo; plinth ring kept within the Ø 1.30 m chamfer. No measurement recorded; uncertainty ±0.05 m."
+      }
+    },
+    "pillar.plinthProjection": {
+      "value": 0.05,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ vươn tối đa 0,05 m giữ chân cột Ø ≤ 1,30 m. Chưa đo đạc; sai số ±0,02 m.",
+        "en": "Structural reading of the reference photo; maximum projection 0.05 m keeps the base Ø ≤ 1.30 m. No measurement recorded; uncertainty ±0.02 m."
+      }
+    },
+    "pillar.capitalHeight": {
+      "value": 0.2,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; đầu cột nằm trong dải dầm sàn 0,24 m (3,76–4,0 m). Chưa đo đạc; sai số ±0,05 m.",
+        "en": "Structural reading of the reference photo; capital sits inside the 0.24 m frame-beam zone (3.76–4.0 m). No measurement recorded; uncertainty ±0.05 m."
+      }
+    },
+    "pillar.capitalProjection": {
+      "value": 0.05,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ vươn tối đa 0,05 m giữ đầu cột Ø ≤ 1,30 m. Chưa đo đạc; sai số ±0,02 m.",
+        "en": "Structural reading of the reference photo; maximum projection 0.05 m keeps the capital Ø ≤ 1.30 m. No measurement recorded; uncertainty ±0.02 m."
+      }
+    },
     "pavilion.side": {
       "value": 3.0,
       "unit": "m",
       "sourceIds": ["nhandan-2010", "tienphong-2012", "hanoi-capital-2010", "vi-wiki-mot-cot"],
       "status": "sourced"
     },
+    "pavilion.columnInset": {
+      "value": 0.3,
+      "unit": "m",
+      "sourceIds": ["salles-1896-photo", "bpl-pillar"],
+      "status": "estimated",
+      "note": {
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu (tỉ lệ mặt sàn ÷ mặt cột ≈ 1,13); chưa đo đạc; sai số ±0,1 m.",
+        "en": "Structural reading of the reference photo (floor-face ÷ column-face ratio ≈ 1.13); no measurement recorded; uncertainty ±0.1 m."
+      }
+    },
     "pavilion.floorToEave": {
       "value": 2.2,
       "unit": "m",
       "sourceIds": ["bpl-2021"],
-      "status": "sourced"
+      "status": "sourced",
+      "note": {
+        "vi": "Một nguồn, độ tin cậy trung bình: BPL2021 cho 2,20 m từ sàn tới diềm mái.",
+        "en": "Single source, medium confidence: BPL2021 gives 2.20 m from floor to eave fascia."
+      }
     },
     "pavilion.columns": {
       "value": 8,
@@ -48,23 +102,23 @@
       "status": "sourced"
     },
     "struts.rootDrop": {
-      "value": 0.9,
+      "value": 0.8,
       "unit": "m",
       "sourceIds": ["salles-1896-photo", "hocquard-1884"],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
-        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+        "vi": "Chân cánh gỗ bám dưới khung treo: 0,8 m dưới đỉnh cột 4,0 m đặt chân ở 3,2 m, ngay dưới dầm vòng dưới (3,26 m) và vẫn trên thân cột. Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt; chưa đo đạc; sai số ±0,15 m.",
+        "en": "Brackets spring from the shaft just below the hanging frame: 0.8 m below the 4.0 m pillar top puts the roots at 3.2 m, just under the lower ring beam (3.26 m) and still on the shaft. Visual estimate from the 1896 photograph of the pre-1954 building; no measurement recorded; uncertainty ±0.15 m."
       }
     },
     "struts.radius": {
-      "value": 0.06,
+      "value": 0.1,
       "unit": "m",
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu (cánh gỗ chắc, đường kính ~18–20 cm); chưa đo đạc; sai số ±0,03 m.",
+        "en": "Structural reading of the reference photo (substantial carved brackets, ~18–20 cm diameter); no measurement recorded; uncertainty ±0.03 m."
       }
     },
     "struts.seatDepth": {
@@ -73,18 +127,18 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; chân cánh gỗ cắm sâu 1,5 cm vào đá. Chưa đo đạc; sai số ±0,01 m.",
+        "en": "Structural reading of the reference photo; the foot is seated 1.5 cm into the stone. No measurement recorded; uncertainty ±0.01 m."
       }
     },
     "struts.bowOut": {
-      "value": 0.45,
+      "value": 0.35,
       "unit": "m",
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ cong ra tỉ lệ với chiều cao nhịp ngắn 0,6 m; chưa đo đạc; sai số ±0,1 m.",
+        "en": "Structural reading of the reference photo; outward bow proportional to the shorter 0.6 m rise; no measurement recorded; uncertainty ±0.1 m."
       }
     },
     "struts.bowRise": {
@@ -93,28 +147,28 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ cong lên nhẹ; chưa đo đạc; sai số ±0,05 m.",
+        "en": "Structural reading of the reference photo; slight upward bow; no measurement recorded; uncertainty ±0.05 m."
       }
     },
     "floor.zoneHeight": {
-      "value": 0.7,
+      "value": 0.2,
       "unit": "m",
       "sourceIds": ["salles-1896-photo"],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
-        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+        "vi": "Suy ra từ đỉnh cột 4,0 m và bề dày sàn: đáy sàn 4,0 m, mặt sàn 4,2 m, khớp tỉ lệ đỉnh bậc ÷ chiều cao cột ≈ 1,05 trong ảnh tham chiếu. Ước tính từ ảnh năm 1896 (công trình trước 1954); chưa đo đạc; sai số ±0,1 m.",
+        "en": "Derived so the floor frame sits on the sourced 4.0 m pillar head (deck underside 4.0 m, floor top 4.2 m), matching the reference photo's stair-top ÷ pillar-height ratio ≈ 1.05. Visual estimate from the 1896 photograph of the pre-1954 building; no measurement recorded; uncertainty ±0.1 m."
       }
     },
     "floor.side": {
-      "value": 3.6,
+      "value": 3.0,
       "unit": "m",
       "sourceIds": ["salles-1896-photo"],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
-        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+        "vi": "Suy từ pavilion.side có nguồn (3,0 m), không phải ước lượng độc lập; khớp tỉ lệ mái hiên/sàn trong ảnh tham chiếu (~1,44 diềm mái, ~1,60 đầu đao); sai số ±0,1 m.",
+        "en": "Derived from the sourced pavilion.side (3.0 m), not an independent estimate; matches the reference-photo eave/floor ratios (~1.44 fascia, ~1.60 tips); uncertainty ±0.1 m."
       }
     },
     "floor.deckThickness": {
@@ -123,8 +177,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; bề dày sàn ván; chưa đo đạc; sai số ±0,05 m.",
+        "en": "Structural reading of the reference photo; plank deck thickness; no measurement recorded; uncertainty ±0.05 m."
       }
     },
     "floor.beamWidth": {
@@ -133,8 +187,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; bề rộng dầm khung gỗ; chưa đo đạc; sai số ±0,04 m.",
+        "en": "Structural reading of the reference photo; timber frame beam width; no measurement recorded; uncertainty ±0.04 m."
       }
     },
     "floor.beamHeight": {
@@ -143,8 +197,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; dầm khung ôm quanh đầu cột (3,76–4,0 m); chưa đo đạc; sai số ±0,05 m.",
+        "en": "Structural reading of the reference photo; frame beams lock around the pillar head (3.76–4.0 m); no measurement recorded; uncertainty ±0.05 m."
       }
     },
     "floor.gridOffset": {
@@ -153,8 +207,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; độ lệch mỗi dầm giằng so với đường tâm trên đầu cột; chưa đo đạc; sai số ±0,1 m.",
+        "en": "Structural reading of the reference photo; offset of each tie beam from the centreline over the pillar head; no measurement recorded; uncertainty ±0.1 m."
       }
     },
     "floor.postSize": {
@@ -163,8 +217,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; tiết diện cột treo; chưa đo đạc; sai số ±0,04 m.",
+        "en": "Structural reading of the reference photo; hanging post section; no measurement recorded; uncertainty ±0.04 m."
       }
     },
     "floor.postDrop": {
@@ -173,8 +227,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; cột ngắn treo dưới dầm khung; chưa đo đạc; sai số ±0,1 m.",
+        "en": "Structural reading of the reference photo; short posts hanging below the frame beams; no measurement recorded; uncertainty ±0.1 m."
       }
     },
     "floor.ringBeamWidth": {
@@ -183,8 +237,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; bề rộng dầm vòng giằng dưới; chưa đo đạc; sai số ±0,04 m.",
+        "en": "Structural reading of the reference photo; lower tie-ring beam width; no measurement recorded; uncertainty ±0.04 m."
       }
     },
     "floor.ringBeamHeight": {
@@ -193,8 +247,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-pillar"],
       "status": "estimated",
       "note": {
-        "vi": "Đọc cấu trúc từ ảnh tham chiếu của chủ dự án; chưa có bản vẽ đo đạc công khai.",
-        "en": "Structural reading of the reference photo; no public measured drawing exists."
+        "vi": "Đọc cấu trúc từ ảnh tham chiếu; chiều cao dầm vòng giằng dưới; chưa đo đạc; sai số ±0,05 m.",
+        "en": "Structural reading of the reference photo; lower tie-ring beam height; no measurement recorded; uncertainty ±0.05 m."
       }
     },
     "roof.slopes": {
@@ -215,8 +269,8 @@
       "sourceIds": ["bpl-2021"],
       "status": "estimated",
       "note": {
-        "vi": "Con số 4,2 m của BPL2021 được đọc ở đây là chiều rộng mái hiên; con số 3 m là lưới cột.",
-        "en": "BPL2021's 4.2 m figure is read here as the eave width; the 3 m figure is the column grid."
+        "vi": "BPL2021 cho 4,20 m cho 'mặt bằng vuông phía trên, phục nguyên'; mâu thuẫn với mặt bằng gian 3 m (độ tin cậy cao) và chưa được giải quyết trong nghiên cứu. Dùng ở đây làm mặt bằng mái hiên, khớp với tỉ lệ mái hiên/sàn trong ảnh tham chiếu (~1,44 diềm mái, ~1,60 đầu đao); chưa có bản vẽ đo đạc; sai số ±0,3 m.",
+        "en": "BPL2021 gives 4.20 m for the 'upper square plan, restored'; this conflicts with the 3 m pavilion plan (high confidence) and is unresolved in the research. Used here as the eave plan, consistent with the reference-photo eave/floor ratio (~1.44 fascia, ~1.60 tips); no measured drawing exists; uncertainty ±0.3 m."
       }
     },
     "roof.height": {
@@ -225,8 +279,8 @@
       "sourceIds": ["salles-1896-photo"],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
-        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,3 m.",
+        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.3 m."
       }
     },
     "roof.cornerLift": {
@@ -235,8 +289,8 @@
       "sourceIds": ["salles-1896-photo"],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
-        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,1 m.",
+        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.1 m."
       }
     },
     "roof.ridgeLength": {
@@ -245,8 +299,8 @@
       "sourceIds": ["salles-1896-photo"],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
-        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,2 m.",
+        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.2 m."
       }
     },
     "ridge.ornamentHeight": {
@@ -255,8 +309,8 @@
       "sourceIds": ["salles-1896-photo", "bpl-2021"],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
-        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,15 m.",
+        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.15 m."
       }
     },
     "steps.count": {
@@ -275,7 +329,11 @@
       "value": 16,
       "unit": "m",
       "sourceIds": ["bpl-pillar"],
-      "status": "sourced"
+      "status": "sourced",
+      "note": {
+        "vi": "Một nguồn, giá trị gần đúng: BPL-pillar dẫn Nguyễn Bá Lăng 'khoảng 16 m'; độ tin cậy trung bình, đơn nguồn.",
+        "en": "Single source, approximate: BPL-pillar quotes Nguyễn Bá Lăng's 'about 16 m'; research confidence medium, single source."
+      }
     },
     "pond.bankHeight": {
       "value": 1.0,
@@ -283,8 +341,8 @@
       "sourceIds": ["salles-1896-photo"],
       "status": "estimated",
       "note": {
-        "vi": "Ước tính từ ảnh năm 1896 và tỉ lệ công trình; chưa có bản vẽ đo đạc công khai.",
-        "en": "Estimated from the 1896 photograph and the building's proportions; no public measured drawing exists."
+        "vi": "Ước tính từ ảnh năm 1896 (công trình trước 1954) bằng mắt và tỉ lệ công trình; chưa đo đạc; sai số ±0,2 m.",
+        "en": "Visual estimate from the 1896 photograph of the pre-1954 building and building proportions; no measurement recorded; uncertainty ±0.2 m."
       }
     }
   }

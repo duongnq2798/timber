@@ -129,6 +129,8 @@ describe("pillarSpec", () => {
     const spec = pillarSpec(building);
     expect(spec.radius).toBeCloseTo(0.6, 6);
     expect(spec.height).toBeCloseTo(4, 6);
+    expect(spec.baseY).toBeCloseTo(0, 6);
+    expect(spec.topY).toBeCloseTo(4, 6);
   });
 
   it("stacks two blocks that cover [0, 4] without a gap", () => {
@@ -141,26 +143,34 @@ describe("pillarSpec", () => {
     }
   });
 
-  it("adds a capital derived from the floor zone up to the frame underside", () => {
+  it("keeps the plinth and capital mouldings within the Ø 1.30 m chamfer", () => {
     const spec = pillarSpec(building);
-    const floor = floorSpec(building);
-    expect(spec.capitalHeight).toBeCloseTo(0.26, 6);
-    expect(spec.topY).toBeCloseTo(spec.height + spec.capitalHeight, 6);
-    expect(spec.topY).toBeCloseTo(floor.undersideY, 6);
+    expect(spec.plinthHeight).toBeCloseTo(0.24, 6);
+    expect(spec.capitalHeight).toBeCloseTo(0.2, 6);
+    expect(2 * (spec.radius + spec.plinthProjection)).toBeLessThanOrEqual(1.3 + 1e-9);
+    expect(2 * (spec.radius + spec.capitalProjection)).toBeLessThanOrEqual(1.3 + 1e-9);
+    // The capital sits inside the frame-beam zone, flush with the pillar top.
+    expect(spec.topY - spec.capitalHeight).toBeGreaterThanOrEqual(
+      floorSpec(building).beamBottomY - 1e-9,
+    );
+    expect(spec.topY).toBeCloseTo(floorSpec(building).beamTopY, 6);
   });
 });
 
 describe("floorSpec", () => {
-  it("sits at pillar height plus the floor zone, 3.6 m square", () => {
+  it("sits on the pillar head at 4.2 m top, 3.0 m square", () => {
     const spec = floorSpec(building);
-    expect(spec.topY).toBeCloseTo(4.7, 6);
-    expect(spec.side).toBeCloseTo(3.6, 6);
+    expect(spec.topY).toBeCloseTo(4.2, 6);
+    expect(spec.side).toBeCloseTo(3.0, 6);
+    expect(spec.thickness).toBeCloseTo(0.2, 6);
   });
 
-  it("has a frame underside at 4.26 m and a hanging ring underside at 3.76 m", () => {
+  it("has beams locking around the pillar head (3.76–4.0) and a ring underside at 3.26", () => {
     const spec = floorSpec(building);
-    expect(spec.undersideY).toBeCloseTo(4.26, 6);
-    expect(spec.ringUndersideY).toBeCloseTo(3.76, 6);
+    expect(spec.beamTopY).toBeCloseTo(4.0, 6);
+    expect(spec.beamBottomY).toBeCloseTo(3.76, 6);
+    expect(spec.ringUndersideY).toBeCloseTo(3.26, 6);
+    expect(spec.postBottomY).toBeCloseTo(3.26, 6);
   });
 
   it("builds a # tie-beam grid, eight hanging posts and a ring", () => {
@@ -178,6 +188,11 @@ describe("floorSpec", () => {
       );
     });
     expect(gridBeams).toHaveLength(4);
+    // The beam grid's top is the deck underside; its bottom wraps the pillar.
+    for (const beam of layout.beams) {
+      expect(beam.position[1] + beam.size[1] / 2).toBeCloseTo(spec.beamTopY, 6);
+      expect(beam.position[1] - beam.size[1] / 2).toBeCloseTo(spec.beamBottomY, 6);
+    }
     // Corners and mid-sides: eight posts at the outer edge.
     expect(layout.posts).toHaveLength(8);
     const postEdge = spec.side / 2 - spec.postSize / 2;
@@ -185,7 +200,7 @@ describe("floorSpec", () => {
       const [x, y, z] = post.position;
       expect(Math.max(Math.abs(x), Math.abs(z))).toBeCloseTo(postEdge, 6);
       expect(y - post.size[1] / 2).toBeCloseTo(spec.ringUndersideY, 6);
-      expect(y + post.size[1] / 2).toBeCloseTo(spec.undersideY, 6);
+      expect(y + post.size[1] / 2).toBeCloseTo(spec.beamBottomY, 6);
     }
     expect(layout.ring).toHaveLength(8);
     for (const beam of layout.ring) {
@@ -201,7 +216,7 @@ describe("strut, pillar and floor contact", () => {
   it("meets the pillar top and the floor-frame underside within 1 mm", () => {
     const pillar = pillarSpec(building);
     const floor = floorSpec(building);
-    expect(Math.abs(pillar.topY - floor.undersideY)).toBeLessThanOrEqual(0.001);
+    expect(Math.abs(pillar.topY - floor.beamTopY)).toBeLessThanOrEqual(0.001);
   });
 
   it("seats every strut root within 2 cm of the pillar surface", () => {
@@ -211,9 +226,9 @@ describe("strut, pillar and floor contact", () => {
     for (const [x, y, z] of roots) {
       const surfaceDistance = Math.abs(Math.hypot(x, z) - pillar.radius);
       expect(surfaceDistance).toBeLessThanOrEqual(0.02);
-      // Seated slightly into the stone, below the capital.
-      expect(Math.hypot(x, z)).toBeLessThanOrEqual(pillar.radius + 1e-9);
-      expect(y).toBeLessThan(pillar.height);
+      // On the shaft, below the capital.
+      expect(Math.hypot(x, z)).toBeCloseTo(pillar.radius, 6);
+      expect(y).toBeLessThan(pillar.topY - pillar.capitalHeight);
     }
   });
 
@@ -223,31 +238,36 @@ describe("strut, pillar and floor contact", () => {
     const postEdge = floor.side / 2 - floor.postSize / 2;
     expect(tips).toHaveLength(8);
     for (const [x, y, z] of tips) {
-      // The outer hanging frame's underside is the lowest floor-frame face
-      // the strut meets.
-      expect(Math.abs(y - floor.ringUndersideY)).toBeLessThanOrEqual(0.02);
-      expect(y).toBeLessThanOrEqual(floor.undersideY);
-      // The tip is inside the footprint of a hanging post.
+      expect(Math.abs(y - floor.beamTopY)).toBeLessThanOrEqual(0.02);
+      // The tip is inside the footprint of a perimeter beam and hanging post.
       const onPost =
         Math.abs(Math.abs(x) - postEdge) < 1e-6 ||
         Math.abs(Math.abs(z) - postEdge) < 1e-6;
       expect(onPost).toBe(true);
       expect(Math.max(Math.abs(x), Math.abs(z))).toBeCloseTo(postEdge, 6);
+      expect(Math.max(Math.abs(x), Math.abs(z))).toBeGreaterThanOrEqual(
+        floor.side / 2 - floor.beamWidth,
+      );
+      expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThanOrEqual(
+        floor.side / 2,
+      );
     }
   });
 });
 
 describe("strutsSpec", () => {
-  it("has eight roots seated in the pillar side at y = 3.1", () => {
-    const { roots, seatDepth } = strutsSpec(building);
+  it("has eight roots on the pillar surface at y = 3.2", () => {
+    const { roots, rootRadius, rootY } = strutsSpec(building);
     const pillar = pillarSpec(building);
     expect(roots).toHaveLength(8);
+    expect(rootRadius).toBeCloseTo(pillar.radius, 6);
+    expect(rootY).toBeCloseTo(3.2, 6);
     for (const root of roots) {
       expect(Math.hypot(root[0], root[2])).toBeCloseTo(
-        pillar.radius - seatDepth,
+        pillar.radius,
         6,
       );
-      expect(root[1]).toBeCloseTo(3.1, 6);
+      expect(root[1]).toBeCloseTo(3.2, 6);
     }
   });
 
@@ -277,9 +297,9 @@ describe("stepsSpec", () => {
     const floor = floorSpec(building);
     expect(spec.count).toBe(13);
     expect(spec.width).toBeCloseTo(1.4, 6);
-    expect(spec.riser).toBeCloseTo((4.7 - 1.0) / 13, 6);
-    // The top step's inner edge lands at the floor edge, z = -1.8.
-    expect(spec.startZ + spec.count * spec.tread).toBeCloseTo(-1.8, 6);
+    expect(spec.riser).toBeCloseTo((4.2 - 1.0) / 13, 6);
+    // The top step's inner edge lands at the floor edge, z = -1.5.
+    expect(spec.startZ + spec.count * spec.tread).toBeCloseTo(-1.5, 6);
     expect(spec.startZ + spec.count * spec.tread).toBeCloseTo(-floor.side / 2, 6);
   });
 

@@ -85,7 +85,7 @@ test("opens the inspector from the parts drawer and closes it with Esc", async (
   ).toBeVisible();
   await expect(dialog.getByText("Stone pillar")).toBeVisible();
   await expect(dialog.getByText("4 m", { exact: true })).toBeVisible();
-  await expect(dialog.getByRole("link", { name: "[F15]" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "[F15]" }).first()).toBeVisible();
   // Selecting from the drawer moves focus to the inspector heading.
   await expect(dialog.getByRole("heading", { name: "Cột đá" })).toBeFocused();
 

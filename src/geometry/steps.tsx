@@ -7,8 +7,8 @@ import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { material, stoneWithoutMoss } from "./materials";
 import { AlignedBox } from "./AlignedBox";
-import { floorSpec } from "./floor";
-import { POND_BANK_THICKNESS, STEP_WALL_THICKNESS } from "./pond";
+import { derived } from "./derived";
+import { STEP_WALL_THICKNESS } from "./pond";
 
 export type StepsSpec = {
   count: number;
@@ -19,18 +19,17 @@ export type StepsSpec = {
 };
 
 export function stepsSpec(b: Building): StepsSpec {
-  const count = Math.round(p(b, "steps.count"));
+  const d = derived(b);
   const width = p(b, "steps.width");
-  const bankHeight = p(b, "pond.bankHeight");
-  const floor = floorSpec(b);
-  const riser = (floor.topY - bankHeight) / count;
   // The staircase comes in from -z and spans the whole run: its lowest step
   // meets the pond bank's inner face, its top step meets the floor edge.
-  const bankInnerZ = p(b, "pond.side") / 2 - POND_BANK_THICKNESS;
-  const floorEdgeZ = floor.side / 2;
-  const tread = (bankInnerZ - floorEdgeZ) / count;
-  const startZ = -bankInnerZ;
-  return { count, width, riser, tread, startZ };
+  return {
+    count: d.stepsCount,
+    width,
+    riser: d.riser,
+    tread: d.tread,
+    startZ: d.stairStartZ,
+  };
 }
 
 /** Height of the stair side wall above each tread's nosing. */
@@ -92,7 +91,7 @@ export type StepsLayout = {
 export function stepsLayout(b: Building): StepsLayout {
   const { count, width, riser, tread, startZ } = stepsSpec(b);
   const bankHeight = p(b, "pond.bankHeight");
-  const endZ = startZ + count * tread;
+  const endZ = derived(b).stairEndZ;
   const slope = riser / tread;
 
   const nosingLineY = (z: number) => bankHeight + riser + (z - startZ) * slope;

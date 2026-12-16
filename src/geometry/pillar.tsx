@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type JSX } from "react";
+import { useEffect, useMemo, type JSX } from "react";
 import type {} from "@react-three/fiber";
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
@@ -26,10 +26,57 @@ export function pillarSpec(b: Building): PillarSpec {
   return { radius: p(b, "pillar.diameter") / 2, height, blocks };
 }
 
-type PillarMesh = {
+export type PillarMesh = {
   key: string;
   geometry: THREE.CylinderGeometry;
 };
+
+/**
+ * Build the pillar's cylinder geometries in pillar part-local coordinates:
+ * each mesh is translated to its height inside the pillar (base at y = 0) so
+ * the stone shader can evaluate the moss band from `transformed` alone. This
+ * survives `mergeStaticSubtree` (which normalises by the part-group inverse)
+ * and the explode offset (which moves the outer group, not local geometry).
+ */
+export function buildPillarMeshes(spec: PillarSpec): PillarMesh[] {
+  const { radius, height, blocks } = spec;
+  const list: { key: string; args: [number, number, number, number]; y: number }[] = [];
+  blocks.forEach((block, index) => {
+    list.push({
+      key: `block-${index}`,
+      args: [radius, radius, block.y1 - block.y0, 32],
+      y: (block.y0 + block.y1) / 2,
+    });
+  });
+  // A shallow collar marks the joint between the two stone blocks.
+  list.push({
+    key: "collar",
+    args: [radius * 1.03, radius * 1.03, 0.04, 32],
+    y: blocks[0]?.y1 ?? 0,
+  });
+  // A moulded plinth at the waterline and a capital under the struts.
+  list.push({
+    key: "plinth",
+    args: [radius * 1.16, radius * 1.2, 0.24, 32],
+    y: 0.12,
+  });
+  list.push({
+    key: "capital",
+    args: [radius * 1.14, radius * 1.06, 0.2, 32],
+    y: height - 0.1,
+  });
+  return list.map(({ key, args, y }) => {
+    const geometry = new THREE.CylinderGeometry(
+      args[0],
+      args[1],
+      args[2],
+      args[3],
+    );
+    geometry.translate(0, y, 0);
+    scaleCylinderUV(geometry, Math.max(args[0], args[1]), args[2]);
+    return { key, geometry };
+  });
+}
 
 /**
  * The stone pillar. Each mesh's geometry is baked into the pillar part's
@@ -38,47 +85,15 @@ type PillarMesh = {
  * the part is lifted in "Tách kết cấu", and never slides with world height.
  */
 export function Pillar(): JSX.Element {
-  const { radius, height, blocks } = pillarSpec(getBuilding());
+  const spec = useMemo(() => pillarSpec(getBuilding()), []);
   const stone = material("stone");
+  const meshes = useMemo<PillarMesh[]>(() => buildPillarMeshes(spec), [spec]);
 
-  const meshes = useMemo<PillarMesh[]>(() => {
-    const list: { key: string; args: [number, number, number, number]; y: number }[] = [];
-    blocks.forEach((block, index) => {
-      list.push({
-        key: `block-${index}`,
-        args: [radius, radius, block.y1 - block.y0, 32],
-        y: (block.y0 + block.y1) / 2,
-      });
-    });
-    // A shallow collar marks the joint between the two stone blocks.
-    list.push({
-      key: "collar",
-      args: [radius * 1.03, radius * 1.03, 0.04, 32],
-      y: blocks[0]?.y1 ?? 0,
-    });
-    // A moulded plinth at the waterline and a capital under the struts.
-    list.push({
-      key: "plinth",
-      args: [radius * 1.16, radius * 1.2, 0.24, 32],
-      y: 0.12,
-    });
-    list.push({
-      key: "capital",
-      args: [radius * 1.14, radius * 1.06, 0.2, 32],
-      y: height - 0.1,
-    });
-    return list.map(({ key, args, y }) => {
-      const geometry = new THREE.CylinderGeometry(
-        args[0],
-        args[1],
-        args[2],
-        args[3],
-      );
-      geometry.translate(0, y, 0);
-      scaleCylinderUV(geometry, Math.max(args[0], args[1]), args[2]);
-      return { key, geometry };
-    });
-  }, [radius, height, blocks]);
+  useEffect(() => {
+    return () => {
+      meshes.forEach(({ geometry }) => geometry.dispose());
+    };
+  }, [meshes]);
 
   return (
     <group name="pillar">

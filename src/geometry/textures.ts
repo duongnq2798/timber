@@ -91,14 +91,6 @@ export function loadTexture(
   return texture;
 }
 
-/** Drop every cached texture (tests / unmount). */
-export function clearTextureCache(): void {
-  for (const texture of cache.values()) {
-    texture.dispose();
-  }
-  cache.clear();
-}
-
 /**
  * Derive a tangent-space normal map from the luminance of an existing height
  * or colour texture. The dimensions come from `source.image.width/height` —

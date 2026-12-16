@@ -13,6 +13,7 @@
  *
  * Usage:
  *   node scripts/bake-textures.mjs [--sources <dir>] [--skip-cc0]
+ *                                   [--out <dir>] [--seed-offset <n>]
  *
  * `--sources` points at a directory holding the downloaded CC0 JPGs (looked up
  * by basename, recursively). Only image magic bytes are accepted; nothing from
@@ -25,22 +26,27 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = path.join(root, "public", "textures");
 
 function argValue(flag) {
   const index = process.argv.indexOf(flag);
   return index === -1 ? null : (process.argv[index + 1] ?? null);
 }
 
+const outArg = argValue("--out");
+const outDir = outArg
+  ? path.resolve(outArg)
+  : path.join(root, "public", "textures");
 const sourceDir = argValue("--sources");
 const skipCc0 = process.argv.includes("--skip-cc0") || sourceDir === null;
+/** Test hook: shifts every noise seed so seed-sensitivity can be verified. */
+const SEED_OFFSET = Number(argValue("--seed-offset") ?? 0) | 0;
 
 // ---------------------------------------------------------------------------
 // Deterministic noise (same family as the old runtime generators)
 // ---------------------------------------------------------------------------
 
 function hash2(ix, iy, seed) {
-  let h = seed | 0;
+  let h = (seed + SEED_OFFSET) | 0;
   h = Math.imul(h ^ ix, 0x27d4eb2d);
   h = Math.imul(h ^ iy, 0x165667b1);
   h ^= h >>> 15;
@@ -805,7 +811,12 @@ async function main() {
   console.log(`total: ${(total / 1024).toFixed(1)} KB`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : "";
+if (invokedPath === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
+
+export { magicOk };

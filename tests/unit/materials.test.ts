@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { MATERIAL_SPECS, MOSS_FADE, MOSS_LINE } from "@/geometry/materials";
+import * as THREE from "three";
+import { getBuilding } from "@/lib/data/load";
+import {
+  MATERIAL_SPECS,
+  MOSS_FADE,
+  MOSS_LINE,
+  applyStoneMossShader,
+  type StoneMossShader,
+} from "@/geometry/materials";
+import { buildPillarMeshes, pillarSpec } from "@/geometry/pillar";
+import { mergeStaticSubtree } from "@/scene/mergeStatic";
 
 describe("material spec", () => {
-  it("matches the approved base colours, roughness ranges and PBR fields", () => {
+  it("matches the approved spec plus the documented round-1 deviations", () => {
     expect(MATERIAL_SPECS.limWood).toMatchObject({
       color: "#9A8B7E",
       albedoTarget: "#54463A",
@@ -89,5 +99,71 @@ describe("material spec", () => {
   it("keeps the pillar moss band in pillar-local metres", () => {
     expect(MOSS_LINE).toBe(0.55);
     expect(MOSS_FADE).toBe(0.35);
+  });
+});
+
+describe("pillar moss object-space behaviour", () => {
+  it("bakes pillar geometries into part-local Y so mergeStatic and explode preserve the band", () => {
+    const spec = pillarSpec(getBuilding());
+    const meshes = buildPillarMeshes(spec);
+    const union = new THREE.Box3();
+    for (const { geometry } of meshes) {
+      geometry.computeBoundingBox();
+      const box = geometry.boundingBox!;
+      // Local geometry spans the pillar from its base (0) to its full height.
+      expect(box.min.y).toBeGreaterThanOrEqual(-1e-6);
+      expect(box.max.y).toBeLessThanOrEqual(spec.height + 1e-6);
+      union.union(box);
+    }
+    expect(union.min.y).toBeCloseTo(0, 5);
+    expect(union.max.y).toBeCloseTo(spec.height, 5);
+
+    // Merge the pillar under an exploded outer group (the part group stays at
+    // the origin): merged local Y must still match pillar-local 0..height.
+    const outer = new THREE.Group();
+    outer.position.set(0, 0.8, 0);
+    const part = new THREE.Group();
+    outer.add(part);
+    const material = new THREE.MeshStandardMaterial();
+    for (const { geometry } of meshes) {
+      part.add(new THREE.Mesh(geometry, material));
+    }
+    outer.updateMatrixWorld(true);
+    mergeStaticSubtree(part);
+    const merged = part.children.find(
+      (child) => child.name === "merged-static",
+    ) as THREE.Mesh | undefined;
+    expect(merged).toBeDefined();
+    merged!.geometry.computeBoundingBox();
+    expect(merged!.geometry.boundingBox!.min.y).toBeCloseTo(0, 5);
+    expect(merged!.geometry.boundingBox!.max.y).toBeCloseTo(spec.height, 5);
+
+    // Moving the outer group afterwards (explodeT) leaves local Y untouched.
+    outer.position.set(0, 1.4, 0);
+    outer.updateMatrixWorld(true);
+    merged!.geometry.computeBoundingBox();
+    expect(merged!.geometry.boundingBox!.min.y).toBeCloseTo(0, 5);
+    expect(merged!.geometry.boundingBox!.max.y).toBeCloseTo(spec.height, 5);
+  });
+
+  it("reads transformed (local) position in the stone shader, not modelMatrix", () => {
+    const makeShader = (): StoneMossShader => ({
+      uniforms: {},
+      vertexShader:
+        "#include <common>\n#include <begin_vertex>\n#include <worldpos_vertex>",
+      fragmentShader: "#include <common>\n#include <map_fragment>",
+    });
+    const pillar = makeShader();
+    applyStoneMossShader(pillar, true);
+    expect(pillar.vertexShader).toContain("vMossLocalPos = transformed;");
+    expect(pillar.vertexShader).not.toContain("modelMatrix");
+    expect(pillar.fragmentShader).toContain("vMossLocalPos.y");
+    expect(pillar.fragmentShader).toContain("vMossLocalPos.xz");
+    expect(pillar.uniforms.uMossEnabled.value).toBe(1);
+
+    const plain = makeShader();
+    applyStoneMossShader(plain, false);
+    expect(plain.uniforms.uMossEnabled.value).toBe(0);
+    expect(plain.vertexShader).toContain("vMossLocalPos = transformed;");
   });
 });

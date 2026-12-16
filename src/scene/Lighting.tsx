@@ -17,6 +17,17 @@ export const SUN_POSITION: [number, number, number] = [-23.5, 25.7, -19.7];
 export const SUN_COLOR = "#FFF2DF";
 export const SUN_INTENSITY = 3.0;
 
+/**
+ * DEVIATIONS from material-spec.json's lighting block, deliberate and made
+ * for the visual critic round 1 (see commit 28089fa):
+ * - HEMISPHERE_INTENSITY: 0.85 → 2.4
+ * - AMBIENT_INTENSITY: 0.12 → 0.3
+ * The fill was lifted so lim-wood grain and the pale stone/plaster stay
+ * readable in shade at native exposure (beam front luma ≥ 45, pillar shade
+ * luma ≥ 110) without changing the sun, shadow frustum, shadow-catcher or
+ * camera. Colours, sun direction/intensity, shadow map size/bias/radius and
+ * tone mapping/exposure below match the spec.
+ */
 export const HEMISPHERE_SKY = "#F6EFE0";
 export const HEMISPHERE_GROUND = "#D8CBB4";
 export const HEMISPHERE_INTENSITY = 2.4;

@@ -32,8 +32,23 @@ export type MaterialSpec = {
 };
 
 /**
- * Material values from material-spec.json (Step 2, approved). Every night-tuned
- * colour and emissive is gone; exterior timber is dark weathered lim, and
+ * Material values from material-spec.json (Step 2, approved), with the
+ * following deliberate deviations from the binding spec, made for the visual
+ * critic round 1 (see commit eebc4e5) and kept for review:
+ *
+ * DEVIATIONS (material-spec.json → this file)
+ * - limWood.aoMapIntensity: 0.55 → 0.35. Reducing the baked AO keeps the
+ *   lim-wood grain readable on shaded faces at native exposure.
+ * - soffit.color: #A99B8C → #C0AD9C. limwood_albedo was lifted ~1.9× in
+ *   linear light, so the soffit tint is raised to keep its effective albedo
+ *   on the approved target #6A5949.
+ * - terracotta.color: #9A6248 → #8A7468 and albedoTarget: #86553F → #7B7069.
+ *   A multiplier tint cannot render grey-white dust tiles below its own
+ *   saturation; the cooler tint lets ~30% of tiles read grey while the
+ *   rendered roof lands at R−B 35–45 (weathered old ngói mũi hài).
+ *
+ * Every other value below matches material-spec.json. Night-tuned colours and
+ * emissives are gone; exterior timber is dark weathered lim, and
  * redLacquer/gold are reserved for interior shrine geometry.
  */
 export const MATERIAL_SPECS: Record<MaterialId, MaterialSpec> = {
@@ -205,53 +220,53 @@ function createLimWood(): THREE.MeshStandardMaterial {
  * explodes. `mossEnabled` is 1 only for pillar meshes; copings and stair
  * nosings use the same stone with `mossEnabled = 0`.
  */
-function createStone(mossEnabled: boolean): THREE.MeshStandardMaterial {
-  const spec = MATERIAL_SPECS.stone;
-  const material = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(spec.color),
-    roughness: spec.roughness,
-    metalness: spec.metalness,
-    map: albedo(TEXTURE_FILES.stoneAlbedo),
-    normalMap: data(TEXTURE_FILES.stoneNormal),
-    normalScale: scaleVector(spec.normalScale),
-    roughnessMap: data(TEXTURE_FILES.stoneRough),
-    aoMap: data(TEXTURE_FILES.stoneAo),
-    aoMapIntensity: spec.aoMapIntensity,
-  });
+export type StoneMossShader = {
+  uniforms: Record<string, { value: unknown }>;
+  vertexShader: string;
+  fragmentShader: string;
+};
 
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uMossMap = { value: data(TEXTURE_FILES.mossMask) };
-    shader.uniforms.uMossColor = { value: MOSS_COLOR };
-    shader.uniforms.uMossLine = { value: MOSS_LINE };
-    shader.uniforms.uMossFade = { value: MOSS_FADE };
-    shader.uniforms.uMossEnabled = { value: mossEnabled ? 1 : 0 };
+/**
+ * Inject the object-space moss band into a stone shader. The band reads
+ * `transformed` (pillar part-local space, base at y = 0) and never the world
+ * model matrix, so it stays at the pillar foot when the part explodes;
+ * `uMossEnabled = 0` disables it for copings and stair nosings.
+ */
+export function applyStoneMossShader(
+  shader: StoneMossShader,
+  mossEnabled: boolean,
+): void {
+  shader.uniforms.uMossColor = { value: MOSS_COLOR };
+  shader.uniforms.uMossLine = { value: MOSS_LINE };
+  shader.uniforms.uMossFade = { value: MOSS_FADE };
+  shader.uniforms.uMossEnabled = { value: mossEnabled ? 1 : 0 };
 
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        "#include <common>",
-        `#include <common>
+  shader.vertexShader = shader.vertexShader
+    .replace(
+      "#include <common>",
+      `#include <common>
 varying vec3 vMossLocalPos;`,
-      )
-      .replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>
+    )
+    .replace(
+      "#include <begin_vertex>",
+      `#include <begin_vertex>
 vMossLocalPos = transformed;`,
-      );
+    );
 
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        "#include <common>",
-        `#include <common>
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      "#include <common>",
+      `#include <common>
 uniform sampler2D uMossMap;
 uniform vec3 uMossColor;
 uniform float uMossLine;
 uniform float uMossFade;
 uniform float uMossEnabled;
 varying vec3 vMossLocalPos;`,
-      )
-      .replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
+    )
+    .replace(
+      "#include <map_fragment>",
+      `#include <map_fragment>
 float mossWobble =
   (texture2D(uMossMap, vMossLocalPos.xz * 0.22).r - 0.5) * 0.22;
 float mossBelow = smoothstep(
@@ -269,7 +284,26 @@ diffuseColor.rgb = mix(
   uMossColor,
   mossBelow * mossPatch * 0.6 * uMossEnabled
 );`,
-      );
+    );
+}
+
+function createStone(mossEnabled: boolean): THREE.MeshStandardMaterial {
+  const spec = MATERIAL_SPECS.stone;
+  const material = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(spec.color),
+    roughness: spec.roughness,
+    metalness: spec.metalness,
+    map: albedo(TEXTURE_FILES.stoneAlbedo),
+    normalMap: data(TEXTURE_FILES.stoneNormal),
+    normalScale: scaleVector(spec.normalScale),
+    roughnessMap: data(TEXTURE_FILES.stoneRough),
+    aoMap: data(TEXTURE_FILES.stoneAo),
+    aoMapIntensity: spec.aoMapIntensity,
+  });
+
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uMossMap = { value: data(TEXTURE_FILES.mossMask) };
+    applyStoneMossShader(shader, mossEnabled);
   };
   material.customProgramCacheKey = () => "timber-stone-moss-v2";
 
@@ -456,14 +490,4 @@ export function stoneWithoutMoss(): THREE.MeshStandardMaterial {
     plainStone = createStone(false);
   }
   return plainStone;
-}
-
-/** Dispose every cached material (tests / scene teardown). */
-export function disposeMaterials(): void {
-  for (const cached of cache.values()) {
-    cached.dispose();
-  }
-  cache.clear();
-  plainStone?.dispose();
-  plainStone = null;
 }

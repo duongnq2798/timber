@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type JSX } from "react";
+import { useEffect, useMemo, type JSX } from "react";
 import type {} from "@react-three/fiber";
 import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
@@ -193,6 +193,12 @@ export function Columns(): JSX.Element {
     [spec, height],
   );
 
+  useEffect(() => {
+    return () => {
+      brackets.geometry.dispose();
+      columns.forEach(({ geometry }) => geometry.dispose());
+    };
+  }, [brackets, columns]);
   return (
     <group name="columns">
       {columns.map(({ key, geometry, position }) => (

@@ -1,7 +1,7 @@
 "use client";
 
 import type {} from "@react-three/fiber";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { getBuilding } from "@/lib/data/load";
 import { material } from "./materials";
@@ -291,6 +291,12 @@ export function RoofTiles() {
   const surface = useMemo(() => buildRoofSurface(spec, 0.04, "tiles"), [spec]);
   const tiles = useMemo(() => buildTileRows(spec), [spec]);
   const hips = useMemo(() => buildHipCaps(spec), [spec]);
+
+  useEffect(() => {
+    return () => {
+      hips.forEach((hip) => hip.geometry.dispose());
+    };
+  }, [hips]);
 
   return (
     <group name="roofTiles">

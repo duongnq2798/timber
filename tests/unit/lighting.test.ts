@@ -16,11 +16,11 @@ import {
 import { boxCorners } from "@/scene/camera";
 
 describe("Light Studio shadow frustum", () => {
-  it("uses the approved Light Studio values", () => {
+  it("uses the Light Studio values with the fill lifted for shade visibility", () => {
     expect(SUN_POSITION).toEqual([-23.5, 25.7, -19.7]);
     expect(SUN_INTENSITY).toBe(3.0);
-    expect(HEMISPHERE_INTENSITY).toBe(0.85);
-    expect(AMBIENT_INTENSITY).toBe(0.12);
+    expect(HEMISPHERE_INTENSITY).toBe(2.4);
+    expect(AMBIENT_INTENSITY).toBe(0.3);
     expect(SHADOW_MAP_SIZE).toBe(2048);
     expect(SHADOW_BIAS).toBe(-0.0004);
     expect(SHADOW_NORMAL_BIAS).toBe(0.02);

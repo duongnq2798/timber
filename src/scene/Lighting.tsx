@@ -19,10 +19,10 @@ export const SUN_INTENSITY = 3.0;
 
 export const HEMISPHERE_SKY = "#F6EFE0";
 export const HEMISPHERE_GROUND = "#D8CBB4";
-export const HEMISPHERE_INTENSITY = 0.85;
+export const HEMISPHERE_INTENSITY = 2.4;
 
 export const AMBIENT_COLOR = "#F2EADB";
-export const AMBIENT_INTENSITY = 0.12;
+export const AMBIENT_INTENSITY = 0.3;
 
 export const TONE_MAPPING_EXPOSURE = 1.05;
 export const SHADOW_MAP_SIZE = 2048;

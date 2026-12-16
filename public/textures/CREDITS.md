@@ -7,17 +7,20 @@ listed here for provenance. Every map is at most 1024 px and is stored as WebP.
 - "Rough Wood" (rough_wood) by Rob Tuytel — https://polyhaven.com/a/rough_wood
   Files: limwood_albedo.webp, limwood_normal.webp, limwood_rough.webp, limwood_arm.webp
   Derived: downloaded 1K JPG (https://dl.polyhaven.org), converted to WebP, resized to 1024/512 px;
-  the roughness map is remapped into 0.68–0.88.
+  the albedo is lifted in linear light (~1.9×) so the tint lands on #54463A, and the roughness
+  map is remapped into 0.68–0.88.
 - "Worn Mossy Plasterwall" (worn_mossy_plasterwall) — https://polyhaven.com/a/worn_mossy_plasterwall
   Files: plaster_albedo.webp, plaster_normal.webp, plaster_rough.webp, plaster_arm.webp
   Derived: downloaded 1K JPG (https://dl.polyhaven.org), converted to WebP, resized to 512 px;
-  the roughness map is remapped into 0.88–0.96.
+  the albedo is desaturated ~50%, lifted to #DCDBD7 and overlaid with a procedural vertical
+  rain-streak/mould layer; the roughness map is remapped into 0.88–0.96.
 
 ## ambientCG — https://ambientcg.com (CC0 1.0 Universal)
 - "Rock 032" (Rock032) — https://ambientcg.com/view?id=Rock032
   Files: stone_albedo.webp, stone_normal.webp, stone_rough.webp, stone_ao.webp
   Derived: downloaded 1K-JPG archive, converted to WebP, resized to 512 px;
-  the roughness map is remapped into 0.82–0.94.
+  the albedo is levels-lifted to a pale limestone mean (#D4D2CD) and the roughness map is
+  remapped into 0.82–0.94.
 
 ## Original work
 - Terracotta tile maps (`tile_albedo.webp`, `tile_normal.webp`, `tile_rough.webp`) are generated

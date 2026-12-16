@@ -135,6 +135,44 @@ async function writeRawWebp(file, data, width, height) {
     .toFile(path.join(outDir, file));
 }
 
+async function writeRgbWebp(file, data, width, height, quality = 82) {
+  await sharp(Buffer.from(data), {
+    raw: { width, height, channels: 3 },
+  })
+    .webp({ quality, effort: 6 })
+    .toFile(path.join(outDir, file));
+}
+
+function srgbToLinear(value) {
+  const c = value / 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+function linearToSrgb(linear) {
+  const c = Math.max(0, Math.min(1, linear));
+  return Math.round(
+    (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255,
+  );
+}
+
+/** Read a verified source image as RGB bytes at `size` px. */
+async function readSourceRgb(sources, sourceName, size) {
+  const file = sources.get(sourceName.toLowerCase());
+  if (file === undefined) {
+    throw new Error(`Missing CC0 source: ${sourceName}`);
+  }
+  const buffer = await readFile(file);
+  if (!magicOk(buffer)) {
+    throw new Error(`Refusing non-image source: ${sourceName}`);
+  }
+  const { data, info } = await sharp(buffer)
+    .resize(size, size, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height };
+}
+
 // ---------------------------------------------------------------------------
 // Procedural maps
 // ---------------------------------------------------------------------------
@@ -142,20 +180,67 @@ async function writeRawWebp(file, data, width, height) {
 async function bakeProcedural() {
   const S = 512;
 
-  // terracotta — brightness-only fired-clay field, mottling + edge darkening.
+  // terracotta — weathered old ngói mũi hài clay field: pale fired-clay field
+  // with ~30% cool grey-white dust patches, dark run-off streaks along V (up
+  // the slope) and moss patches near the tile ends. The map is authored so
+  // that the tint #8A7468 multiplies it to a weathered grey-brown roof
+  // (effective mean R−B ≈ 20, rendered R−B ≈ 35–45 under the warm sun).
   {
     const mottle = fbm(S, 401);
     const grain = valueNoise(S, 48, 407);
-    const data = grayRgba(S, (x, y, i) => {
-      const u = x / S;
-      const v = y / S;
-      const edge = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v)) * 2;
-      const edgeDarken = Math.pow(Math.max(0, 1 - edge / 0.18), 2);
-      return (
-        228 + (mottle[i] - 0.5) * 30 + (grain[i] - 0.5) * 12 - edgeDarken * 56
-      );
-    });
-    await writeRawWebp("tile_albedo.webp", data, S, S);
+    const dustField = fbm(S, 411);
+    const colNoise = valueNoise(S, 18, 431);
+    const streakVary = valueNoise(S, 6, 433);
+    const mossField = fbm(S, 443);
+    const dustColor = [147, 210, 238]; // cool grey-white dust under the tint
+    const streakColor = [70, 100, 130];
+    const mossColor = [110, 165, 155];
+    const rgba = new Uint8Array(S * S * 4);
+    let dustPixels = 0;
+    for (let y = 0; y < S; y += 1) {
+      for (let x = 0; x < S; x += 1) {
+        const i = y * S + x;
+        const u = x / S;
+        const v = y / S;
+        const edge = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v)) * 2;
+        const edgeDarken = Math.pow(Math.max(0, 1 - edge / 0.18), 2);
+
+        let r = 234 + (mottle[i] - 0.5) * 14 + (grain[i] - 0.5) * 6;
+        let g = 233 + (mottle[i] - 0.5) * 12 + (grain[i] - 0.5) * 5;
+        let b = 224 + (mottle[i] - 0.5) * 10 + (grain[i] - 0.5) * 4;
+
+        const dust = smoothstep(clamp01((dustField[i] - 0.524) / 0.1));
+        if (dust > 0.5) dustPixels += 1;
+        const dustShade = 0.94 + mottle[i] * 0.06;
+        r = mix(r, dustColor[0] * dustShade, dust * 0.95);
+        g = mix(g, dustColor[1] * dustShade, dust * 0.95);
+        b = mix(b, dustColor[2] * dustShade, dust * 0.95);
+
+        // Narrow columns of dark run-off, broken up slowly along V.
+        const col = smoothstep(clamp01((colNoise[x] - 0.5) / 0.18));
+        const streak = col * (0.5 + 0.5 * streakVary[i]);
+        r = mix(r, streakColor[0], streak * 0.7);
+        g = mix(g, streakColor[1], streak * 0.7);
+        b = mix(b, streakColor[2], streak * 0.7);
+
+        const endBand = Math.min(v, 1 - v) < 0.12 ? 1 : 0;
+        const moss = smoothstep(clamp01((mossField[i] - 0.56) / 0.12)) * (0.35 + 0.65 * endBand);
+        r = mix(r, mossColor[0], moss * 0.35);
+        g = mix(g, mossColor[1], moss * 0.35);
+        b = mix(b, mossColor[2], moss * 0.35);
+
+        const edgeFactor = 1 - edgeDarken * 0.22;
+        const offset = i * 4;
+        rgba[offset] = byte(r * edgeFactor);
+        rgba[offset + 1] = byte(g * edgeFactor);
+        rgba[offset + 2] = byte(b * edgeFactor);
+        rgba[offset + 3] = 255;
+      }
+    }
+    console.log(
+      `tile_albedo dust coverage: ${((dustPixels / (S * S)) * 100).toFixed(1)}%`,
+    );
+    await writeRawWebp("tile_albedo.webp", rgba, S, S);
   }
 
   // terracotta — single-tile clay relief (pores, kiln warp, chipped edges).
@@ -253,10 +338,10 @@ async function bakeProcedural() {
         let value = 242 + (mottle[i] - 0.5) * 18 + (grain[i] - 0.5) * 10;
         value -= pool * 52;
         const offset = i * 4;
-        const ochre = fleck[i] > 0.8 ? (fleck[i] - 0.8) / 0.2 : 0;
-        data[offset] = byte(value);
-        data[offset + 1] = byte(value * (1 - ochre * 0.1));
-        data[offset + 2] = byte(value * (1 - ochre * 0.34));
+        const ochre = smoothstep(clamp01((fleck[i] - 0.66) / 0.12));
+        data[offset] = byte(Math.min(255, value * (1 + ochre * 0.05)));
+        data[offset + 1] = byte(value * (1 - ochre * 0.12));
+        data[offset + 2] = byte(value * (1 - ochre * 0.46));
         data[offset + 3] = 255;
       }
     }
@@ -494,11 +579,154 @@ async function convertRoughness(sources, sourceName, outFile, size, range) {
     .toFile(path.join(outDir, outFile));
 }
 
+/** Lift a colour map with per-channel linear gain in linear RGB. */
+async function convertLinearGain(
+  sources,
+  sourceName,
+  outFile,
+  size,
+  gains,
+) {
+  const { data } = await readSourceRgb(sources, sourceName, size);
+  for (let i = 0; i < data.length; i += 3) {
+    for (let c = 0; c < 3; c += 1) {
+      data[i + c] = linearToSrgb(srgbToLinear(data[i + c]) * gains[c]);
+    }
+  }
+  await writeRgbWebp(outFile, data, size, size, 82);
+}
+
+/**
+ * Lift a colour map to a target sRGB mean with a levels contrast around it,
+ * keeping the map's texture detail (used for the pale limestone pillar).
+ */
+async function convertLevels(
+  sources,
+  sourceName,
+  outFile,
+  size,
+  targetMean,
+  contrast,
+) {
+  const { data } = await readSourceRgb(sources, sourceName, size);
+  const pixels = size * size;
+  const sourceMean = [0, 0, 0];
+  for (let i = 0; i < pixels; i += 1) {
+    for (let c = 0; c < 3; c += 1) {
+      sourceMean[c] += data[i * 3 + c];
+    }
+  }
+  for (let c = 0; c < 3; c += 1) sourceMean[c] /= pixels;
+  const offset = targetMean.map((t, c) => t - contrast * sourceMean[c]);
+  const out = new Uint8Array(data.length);
+  for (let pass = 0; pass < 3; pass += 1) {
+    const mean = [0, 0, 0];
+    for (let i = 0; i < pixels; i += 1) {
+      for (let c = 0; c < 3; c += 1) {
+        const value = byte(offset[c] + contrast * data[i * 3 + c]);
+        out[i * 3 + c] = value;
+        mean[c] += value;
+      }
+    }
+    for (let c = 0; c < 3; c += 1) {
+      mean[c] /= pixels;
+      offset[c] += targetMean[c] - mean[c];
+    }
+  }
+  await writeRgbWebp(outFile, out, size, size, 82);
+}
+
+/**
+ * Re-bake the lime plaster: desaturate the mossy source by ~50%, lift it to a
+ * grey-white plaster mean (#DCDBD7) and overlay a deterministic vertical
+ * rain-streak / mould layer covering roughly 10–20% of the surface.
+ */
+async function bakePlasterAlbedo(sources) {
+  const S = 512;
+  const targetMean = [220, 219, 215]; // #DCDBD7
+  const contrast = 0.8;
+  const { data } = await readSourceRgb(
+    sources,
+    "worn_mossy_plasterwall_diff_1k.jpg",
+    S,
+  );
+  const pixels = S * S;
+  const desat = new Float32Array(pixels * 3);
+  const sourceMean = [0, 0, 0];
+  for (let i = 0; i < pixels; i += 1) {
+    const r = data[i * 3];
+    const g = data[i * 3 + 1];
+    const b = data[i * 3 + 2];
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    for (let c = 0; c < 3; c += 1) {
+      const value = 0.5 * data[i * 3 + c] + 0.5 * luma;
+      desat[i * 3 + c] = value;
+      sourceMean[c] += value;
+    }
+  }
+  for (let c = 0; c < 3; c += 1) sourceMean[c] /= pixels;
+
+  // Vertical rain streaks: narrow columns modulated slowly down V, plus a
+  // wider faint wash so the streaks read as run-off rather than stripes.
+  const colNoise = valueNoise(S, 18, 911);
+  const fineNoise = valueNoise(S, 42, 917);
+  const streakVary = valueNoise(S, 5, 919);
+  const factor = new Float32Array(pixels);
+  let covered = 0;
+  let meanFactor = 0;
+  for (let y = 0; y < S; y += 1) {
+    for (let x = 0; x < S; x += 1) {
+      const i = y * S + x;
+      const col = smoothstep(clamp01((colNoise[x] - 0.74) / 0.1));
+      const fine = smoothstep(clamp01((fineNoise[x] - 0.8) / 0.08));
+      const vary = 0.55 + 0.45 * streakVary[i];
+      const streak = clamp01(col * vary + fine * vary * 0.25);
+      const mask = streak * 0.55;
+      factor[i] = 1 - mask;
+      if (mask > 0.1) covered += 1;
+      meanFactor += factor[i];
+    }
+  }
+  meanFactor /= pixels;
+
+  const baseMean = targetMean.map((t) => t / meanFactor);
+  const offset = baseMean.map((t, c) => t - contrast * sourceMean[c]);
+  const out = new Uint8Array(pixels * 3);
+  for (let pass = 0; pass < 3; pass += 1) {
+    const mean = [0, 0, 0];
+    for (let i = 0; i < pixels; i += 1) {
+      const f = factor[i];
+      for (let c = 0; c < 3; c += 1) {
+        const base = byte(offset[c] + contrast * desat[i * 3 + c]);
+        const value = byte(base * f);
+        out[i * 3 + c] = value;
+        mean[c] += value;
+      }
+    }
+    for (let c = 0; c < 3; c += 1) {
+      mean[c] /= pixels;
+      offset[c] += (targetMean[c] - mean[c]) / meanFactor;
+    }
+  }
+  console.log(
+    `plaster_albedo streak coverage: ${((covered / pixels) * 100).toFixed(1)}%`,
+  );
+  await writeRgbWebp("plaster_albedo.webp", out, S, S, 82);
+}
+
 async function bakeCc0() {
   const sources = await collectSources(sourceDir);
 
-  // Poly Haven rough_wood — limWood + soffit.
-  await convertMap(sources, "rough_wood_diff_1k.jpg", "limwood_albedo.webp", 1024);
+  // Poly Haven rough_wood — limWood + soffit. The source is mid-dark; a
+  // linear gain of ~1.9 lifts the map mean to #8F867C so tint #9A8B7E lands
+  // on the approved effective albedo #54463A and the grain stays legible.
+  await convertLinearGain(
+    sources,
+    "rough_wood_diff_1k.jpg",
+    "limwood_albedo.webp",
+    1024,
+    [1.81, 1.87, 2.03],
+  );
   await convertMap(sources, "rough_wood_nor_gl_1k.jpg", "limwood_normal.webp", 1024);
   await convertRoughness(
     sources,
@@ -509,8 +737,16 @@ async function bakeCc0() {
   );
   await convertMap(sources, "rough_wood_arm_1k.jpg", "limwood_arm.webp", 512);
 
-  // ambientCG Rock032 — stone.
-  await convertMap(sources, "Rock032_1K-JPG_Color.jpg", "stone_albedo.webp", 512);
+  // ambientCG Rock032 — stone. Lifted to map mean #D4D2CD so tint #F2EDE0
+  // lands on the pale limestone target #C9C3B4, clearly lighter than limWood.
+  await convertLevels(
+    sources,
+    "Rock032_1K-JPG_Color.jpg",
+    "stone_albedo.webp",
+    512,
+    [212, 210, 205],
+    1.4,
+  );
   await convertMap(sources, "Rock032_1K-JPG_NormalGL.jpg", "stone_normal.webp", 512);
   await convertRoughness(
     sources,
@@ -527,12 +763,7 @@ async function bakeCc0() {
   );
 
   // Poly Haven worn_mossy_plasterwall — plasteredBrick.
-  await convertMap(
-    sources,
-    "worn_mossy_plasterwall_diff_1k.jpg",
-    "plaster_albedo.webp",
-    512,
-  );
+  await bakePlasterAlbedo(sources);
   await convertMap(
     sources,
     "worn_mossy_plasterwall_nor_gl_1k.jpg",

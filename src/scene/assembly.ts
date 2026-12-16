@@ -26,8 +26,7 @@ export type StageId =
   | "roofFrame"
   | "roofTiles"
   | "dauDao"
-  | "ridge"
-  | "lanterns";
+  | "ridge";
 
 export type Stage = {
   id: StageId;
@@ -71,7 +70,6 @@ const STAGE_SPEC: readonly {
   { id: "roofTiles", seconds: 4.0, parts: ["roofTiles"] },
   { id: "dauDao", seconds: 1.0, parts: ["dauDao"] },
   { id: "ridge", seconds: 1.0, parts: ["ridgeOrnament"] },
-  { id: "lanterns", seconds: 1.4, parts: [] },
 ];
 
 /** Stages in build order, with contiguous windows over 0..1. */
@@ -220,12 +218,4 @@ export function getStage(id: StageId): Stage {
     throw new Error(`Unknown assembly stage: ${id}`);
   }
   return stage;
-}
-
-/**
- * Autoplay the build on the first visit of a session, but never against the
- * visitor's reduced-motion preference.
- */
-export function shouldAutoplay(seen: boolean, reducedMotion: boolean): boolean {
-  return !seen && !reducedMotion;
 }

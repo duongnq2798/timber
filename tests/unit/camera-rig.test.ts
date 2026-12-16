@@ -3,20 +3,16 @@ import * as THREE from "three";
 import {
   FRAME_FOV,
   HERO_EYE_RISE,
+  HERO_RIGHT_BIAS,
   boxCorners,
   frameFor,
+  shotFraming,
   subjectBounds,
 } from "@/scene/camera";
-import {
-  LABEL_GAP,
-  explodedLabelAnchors,
-  separateLabelYs,
-} from "@/scene/labels";
 
 const ASPECTS = [0.46, 1.0, 1.6, 2.2];
 
-function cameraFor(aspect: number, exploded: boolean): THREE.PerspectiveCamera {
-  const framing = frameFor(aspect, exploded);
+function cameraFor(framing: ReturnType<typeof frameFor>, aspect: number): THREE.PerspectiveCamera {
   const camera = new THREE.PerspectiveCamera(framing.fov, aspect, 0.1, 5000);
   camera.position.set(...framing.position);
   camera.lookAt(new THREE.Vector3(...framing.target));
@@ -34,10 +30,17 @@ describe("frameFor", () => {
     expect(frameFor(1, false).fov).toBe(FRAME_FOV);
   });
 
+  it("centres the pagoda on a landscape frame (HERO_RIGHT_BIAS = 0)", () => {
+    expect(HERO_RIGHT_BIAS).toBe(0);
+    const camera = cameraFor(frameFor(1.6, false), 1.6);
+    const ndc = subjectCenter(false).clone().project(camera);
+    expect(Math.abs(ndc.x)).toBeLessThan(0.05);
+  });
+
   it("keeps the pagoda subject inside NDC ±0.95 for every aspect", () => {
     for (const aspect of ASPECTS) {
       for (const exploded of [false, true]) {
-        const camera = cameraFor(aspect, exploded);
+        const camera = cameraFor(frameFor(aspect, exploded), aspect);
         for (const corner of boxCorners(subjectBounds(exploded))) {
           const ndc = corner.clone().project(camera);
           expect(Math.abs(ndc.x)).toBeLessThanOrEqual(0.95 + 1e-6);
@@ -62,24 +65,11 @@ describe("frameFor", () => {
     expect(position[1]).toBeLessThanOrEqual(7);
   });
 
-  it("puts the pagoda on the right third of a landscape frame", () => {
-    const camera = cameraFor(1.6, false);
-    const ndc = subjectCenter(false).clone().project(camera);
-    expect(ndc.x).toBeGreaterThan(0.3);
-    expect(ndc.x).toBeLessThan(0.55);
-  });
-
   it("centres the pagoda on a portrait frame", () => {
-    const camera = cameraFor(0.46, false);
+    const camera = cameraFor(frameFor(0.46, false), 0.46);
     const ndc = subjectCenter(false).clone().project(camera);
     expect(Math.abs(ndc.x)).toBeLessThan(0.05);
-  });
-
-  it("lifts the pagoda above the mobile dock on a portrait frame", () => {
-    const camera = cameraFor(0.46, false);
-    const ndc = subjectCenter(false).clone().project(camera);
-    // The dock covers the bottom ~45%, so the pagoda centre must sit high.
-    expect(ndc.y).toBeGreaterThan(0.25);
+    expect(Math.abs(ndc.y)).toBeLessThan(0.05);
   });
 
   it("pulls back for the taller exploded stack", () => {
@@ -109,34 +99,20 @@ describe("frameFor", () => {
   });
 });
 
-describe("exploded labels", () => {
-  it("keeps every label at least LABEL_GAP apart", () => {
-    const resolved = separateLabelYs(explodedLabelAnchors());
-    const ys = [...resolved.values()].sort((a, b) => a - b);
-
-    expect(ys).toHaveLength(explodedLabelAnchors().length);
-    for (let i = 1; i < ys.length; i += 1) {
-      expect(ys[i] - ys[i - 1]).toBeGreaterThanOrEqual(LABEL_GAP - 1e-9);
-    }
+describe("shotFraming", () => {
+  it("uses the hero and exploded framings for their shots", () => {
+    expect(shotFraming("hero", 1.6)).toEqual(frameFor(1.6, false));
+    expect(shotFraming("exploded", 1.6)).toEqual(frameFor(1.6, true));
+    expect(shotFraming("provenance", 1.6)).toEqual(frameFor(1.6, false));
   });
 
-  it("separates the pond and stair labels, which share a low height", () => {
-    const anchors = explodedLabelAnchors();
-    const resolved = separateLabelYs(anchors);
-    const pond = resolved.get("pond");
-    const steps = resolved.get("steps");
-    expect(pond).toBeDefined();
-    expect(steps).toBeDefined();
-    expect(Math.abs((steps ?? 0) - (pond ?? 0))).toBeGreaterThanOrEqual(
-      LABEL_GAP - 1e-9,
-    );
-  });
-
-  it("never pulls a label below its part", () => {
-    const anchors = explodedLabelAnchors();
-    const resolved = separateLabelYs(anchors);
-    for (const anchor of anchors) {
-      expect(resolved.get(anchor.id)).toBeGreaterThanOrEqual(anchor.desiredY);
-    }
+  it("gives the closeups their own fixed poses", () => {
+    const struts = shotFraming("struts", 1.6);
+    const roof = shotFraming("roof", 1.6);
+    const hero = shotFraming("hero", 1.6);
+    expect(struts.position).not.toEqual(hero.position);
+    expect(roof.position).not.toEqual(hero.position);
+    expect(roof.target[1]).toBeGreaterThan(struts.target[1]);
+    expect(struts.fov).toBe(FRAME_FOV);
   });
 });

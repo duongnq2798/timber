@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { getBuilding } from "@/lib/data/load";
+import { getBuilding, p } from "@/lib/data/load";
 import { PARTS, type PartId } from "@/geometry/parts";
 import { partBaseTops } from "@/geometry/extents";
 import { roofSpec } from "@/geometry/roofCurve";
@@ -21,16 +21,15 @@ export const HERO_HEIGHT_FRACTION = 0.7;
 export const HERO_EXPLODED_FRACTION = 0.82;
 /** Portrait leaves more headroom so the whole pagoda sits above the dock. */
 export const PORTRAIT_HEIGHT_FRACTION = 0.34;
-/** NDC x the pagoda centre sits at on a landscape frame (the right third). */
-export const HERO_RIGHT_BIAS = 0.42;
+/** NDC x the pagoda centre sits at; 0 centres the pagoda (Option C). */
+export const HERO_RIGHT_BIAS = 0;
 /** How far the camera eye rises above the subject centre (metres). */
 export const HERO_EYE_RISE = 1.65;
 /**
- * On a portrait screen the UI dock covers the bottom of the frame, so the
- * look-at point drops below the subject to lift the pagoda and pond rim into
- * the top half.
+ * Portrait look-at drop. Option C's bottom bar is slim and no panel opens by
+ * default, so the pagoda stays vertically centred on a phone.
  */
-export const PORTRAIT_TARGET_DROP = 9;
+export const PORTRAIT_TARGET_DROP = 0;
 
 /**
  * Direction from the target to the camera in plan: a three-quarter view from
@@ -193,4 +192,68 @@ export function frameFor(
   }
 
   return buildFraming(distance);
+}
+
+/**
+ * Camera reset command. The camera is a live three.js object owned by
+ * CameraRig, so the store's `resetCamera` action emits this event rather than
+ * storing a tick in the UI state.
+ */
+const resetListeners = new Set<() => void>();
+
+export function onCameraReset(listener: () => void): () => void {
+  resetListeners.add(listener);
+  return () => {
+    resetListeners.delete(listener);
+  };
+}
+
+export function emitCameraReset(): void {
+  for (const listener of resetListeners) {
+    listener();
+  }
+}
+
+/**
+ * Fixed camera pose for the deterministic capture contract
+ * (`?shot=hero|struts|roof|exploded|provenance`). The closeups frame the
+ * building from the cited parameters, never from hard-coded dimensions.
+ */
+export function shotFraming(
+  shot: "hero" | "struts" | "roof" | "exploded" | "provenance",
+  aspect: number,
+): Framing {
+  if (shot === "exploded") {
+    return frameFor(aspect, true);
+  }
+  if (shot === "hero" || shot === "provenance") {
+    return frameFor(aspect, false);
+  }
+  const building = getBuilding();
+  if (shot === "struts") {
+    const targetY =
+      p(building, "pillar.height") + p(building, "floor.zoneHeight") * 0.45;
+    const distance = 7.5;
+    return {
+      position: [
+        VIEW_DIRECTION_XZ.x * distance,
+        targetY + 1.4,
+        VIEW_DIRECTION_XZ.y * distance,
+      ],
+      target: [0, targetY, 0],
+      fov: FRAME_FOV,
+    };
+  }
+  const roof = roofSpec(building);
+  const targetY = (roof.eaveY + roof.ridgeY) / 2;
+  const distance = 9;
+  return {
+    position: [
+      VIEW_DIRECTION_XZ.x * distance,
+      roof.ridgeY + 1.8,
+      VIEW_DIRECTION_XZ.y * distance,
+    ],
+    target: [0, targetY, 0],
+    fov: FRAME_FOV,
+  };
 }

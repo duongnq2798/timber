@@ -16,18 +16,13 @@ import {
   partLanded,
   progressForStep,
   revealCount,
-  shouldAutoplay,
   stageAt,
   stageIndexAt,
   stageLocal,
   stepForProgress,
   type StageId,
 } from "@/scene/assembly";
-import {
-  easeInOutCubic,
-  partPosition,
-  visibleParts,
-} from "@/scene/ChuaMotCot";
+import { easeInOutCubic, partPosition } from "@/scene/ChuaMotCot";
 
 describe("scene assembly", () => {
   it("leaves a part at the origin when it is not exploded", () => {
@@ -36,34 +31,6 @@ describe("scene assembly", () => {
 
   it("moves a part by its explode offset at full explosion", () => {
     expect(partPosition("roofTiles", 1)).toEqual(PARTS.roofTiles.explodeOffset);
-  });
-
-  it("keeps only the water, stairs, pillar and struts in the destroyed era", () => {
-    expect(visibleParts("destroyed")).toEqual([
-      "pond",
-      "steps",
-      "pillar",
-      "struts",
-    ]);
-  });
-
-  it("keeps every part in the intact era", () => {
-    expect(visibleParts("intact")).toEqual(
-      expect.arrayContaining([
-        "pond",
-        "steps",
-        "pillar",
-        "struts",
-        "floorFrame",
-        "columns",
-        "beams",
-        "walls",
-        "roofFrame",
-        "roofTiles",
-        "dauDao",
-        "ridgeOrnament",
-      ]),
-    );
   });
 });
 
@@ -92,7 +59,7 @@ describe("explode easing", () => {
 });
 
 describe("build ordering", () => {
-  it("runs the stages in the brief's order, pond to lanterns", () => {
+  it("runs the stages in the brief's order, pond to ridge", () => {
     expect(STAGES.map((stage) => stage.id)).toEqual([
       "bank",
       "water",
@@ -108,7 +75,6 @@ describe("build ordering", () => {
       "roofTiles",
       "dauDao",
       "ridge",
-      "lanterns",
     ]);
   });
 
@@ -149,7 +115,7 @@ describe("build ordering", () => {
 
   it("maps a progress to the stage whose window contains it", () => {
     expect(stageAt(0).id).toBe("bank");
-    expect(stageAt(1).id).toBe("lanterns");
+    expect(stageAt(1).id).toBe("ridge");
     expect(stageIndexAt(0)).toBe(0);
     expect(stageIndexAt(1)).toBe(STAGES.length - 1);
     for (const stage of STAGES) {
@@ -247,13 +213,6 @@ describe("instanced reveal and scrubbing", () => {
 });
 
 describe("reduced motion", () => {
-  it("skips the autoplay for a first visit when reduced motion is set", () => {
-    expect(shouldAutoplay(false, false)).toBe(true);
-    expect(shouldAutoplay(false, true)).toBe(false);
-    expect(shouldAutoplay(true, false)).toBe(false);
-    expect(shouldAutoplay(true, true)).toBe(false);
-  });
-
   it("snaps the ease to its endpoints", () => {
     expect(easeOutCubic(0)).toBe(0);
     expect(easeOutCubic(1)).toBe(1);

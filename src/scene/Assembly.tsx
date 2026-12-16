@@ -12,7 +12,7 @@ import {
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { PartId } from "@/geometry/parts";
-import { useView } from "@/lib/store";
+import { useTimber } from "@/lib/store";
 import {
   BUILD_DURATION_S,
   DROP_HEIGHT_M,
@@ -274,12 +274,12 @@ function AssemblyDriver({
   const writtenRef = useRef(1);
   const writeClock = useRef(0);
   const reducedMotion = useRef(false);
-  const setBuildTotal = useView((state) => state.setBuildTotal);
+  const setBuildTotal = useTimber((state) => state.setBuildTotal);
 
   useLayoutEffect(() => {
-    const state = useView.getState();
-    progressRef.current = state.build.progress;
-    writtenRef.current = state.build.progress;
+    const state = useTimber.getState();
+    progressRef.current = state.buildProgress;
+    writtenRef.current = state.buildProgress;
     reducedMotion.current = prefersReducedMotion();
     if (censusDone.current || groups.size === 0) {
       return;
@@ -291,8 +291,15 @@ function AssemblyDriver({
   }, [groups, setBuildTotal]);
 
   useFrame((_, delta) => {
-    const state = useView.getState();
-    const { build, buildSpeed, setBuildProgress, setBuildPlaying } = state;
+    const state = useTimber.getState();
+    const {
+      mode,
+      buildPlaying,
+      buildSpeed,
+      buildProgress,
+      setBuildProgress,
+      setBuildPlaying,
+    } = state;
 
     // Defensive: if the layout effect ran before the part refs attached, take
     // the census on the first frame that can see the parts.
@@ -303,14 +310,35 @@ function AssemblyDriver({
       setBuildTotal(result.total);
     }
 
-    // A scrub (or autoplay) changed the store behind our back: adopt it.
-    if (Math.abs(build.progress - writtenRef.current) > 1e-6) {
-      progressRef.current = build.progress;
-      writtenRef.current = build.progress;
+    const data = censusRef.current;
+
+    if (mode !== "build") {
+      // Overview and explode always show the whole pagoda, assembled in the
+      // case of overview and separated by explodeT in explode.
+      groups.forEach((group) => {
+        if (!group.visible) {
+          group.visible = true;
+        }
+        if (group.position.y !== 0) {
+          group.position.y = 0;
+        }
+      });
+      if (data !== null) {
+        applyReveal(data.units, 1, true);
+      }
+      progressRef.current = 1;
+      writtenRef.current = buildProgress;
+      return;
+    }
+
+    // A scrub or replay changed the store behind our back: adopt it.
+    if (Math.abs(buildProgress - writtenRef.current) > 1e-6) {
+      progressRef.current = buildProgress;
+      writtenRef.current = buildProgress;
     }
 
     let progress = progressRef.current;
-    if (build.playing) {
+    if (buildPlaying) {
       progress = Math.min(
         1,
         progress + (delta * buildSpeed) / BUILD_DURATION_S,
@@ -345,7 +373,6 @@ function AssemblyDriver({
       }
     });
 
-    const data = censusRef.current;
     if (data === null) {
       return;
     }
@@ -361,10 +388,10 @@ function AssemblyDriver({
     writeClock.current += delta;
     const finished = progress >= 1;
     const progressChanged = Math.abs(progress - writtenRef.current) > 1e-6;
-    const stepChanged = build.step !== revealed;
+    const stepChanged = state.buildStep !== revealed;
     if (
       (progressChanged || stepChanged) &&
-      (finished || !build.playing || writeClock.current >= 0.05)
+      (finished || !buildPlaying || writeClock.current >= 0.05)
     ) {
       writeClock.current = 0;
       setBuildProgress(progress, revealed);

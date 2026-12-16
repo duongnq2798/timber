@@ -3,12 +3,8 @@
 import type {} from "@react-three/fiber";
 import { useMemo } from "react";
 import * as THREE from "three";
-import { MeshReflectorMaterial } from "@react-three/drei";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
-import { SCENE } from "@/lib/theme";
-import { reflectionsEnabled, useQualityTier } from "@/scene/quality";
-import { MOON_AZIMUTH_DEG } from "@/scene/Lighting";
 import { material } from "./materials";
 
 /** Thickness of the brick bank that rings the pond (shared with the stair run). */
@@ -159,111 +155,31 @@ export function pondLayout(b: Building): PondLayout {
   };
 }
 
-/** Near-black water base for đêm rằm (brief V5 palette). */
-export const WATER_DARK = SCENE.waterDark;
+/** Calm, moss-green daytime pond surface (V8c tunes it later). */
+export const WATER_COLOR = "#4E6B4F";
 
-/** Reflection buffer size on the high tier. The low tier fakes the moon path. */
-export const WATER_REFLECTION_RESOLUTION = 128;
-
-/** Horizontal direction toward the moon, used for the fake moon path. */
-const MOON_DIRECTION = new THREE.Vector2(
-  Math.sin(THREE.MathUtils.degToRad(MOON_AZIMUTH_DEG)),
-  Math.cos(THREE.MathUtils.degToRad(MOON_AZIMUTH_DEG)),
-).normalize();
-
-/**
- * Dark-mirror pond surface. On the high tier a planar reflection shows the
- * pagoda, the lanterns and the moon; on the low tier a near-black physical
- * material carries a faked warm moon-path streak, so the water still reads at
- * night without a reflection pass.
- */
 function WaterSurface({ side }: { side: number }) {
-  const tier = useQualityTier();
-  const reflective = reflectionsEnabled(tier);
-
-  const lowWater = useMemo(() => {
-    const moonColor = new THREE.Color("#FFE0A0");
-    // Almost no environment specular: the night sky's bright moon lightformer
-    // would otherwise turn the low-tier pond into a blue pool. The warm moon
-    // path below is the only bright reflection on this tier.
-    const water = new THREE.MeshPhysicalMaterial({
-      color: WATER_DARK,
-      roughness: 0.75,
-      metalness: 0,
-      clearcoat: 0,
-      // Kill the broad blue specular the low moon throws across the plane; the
-      // warm moon path below is the only reflection this tier should show.
-      specularIntensity: 0.1,
-      ior: 1.33,
-      envMapIntensity: 0,
-      // A whisper of indigo so the near water is not pure black on mobile.
-      emissive: new THREE.Color("#050B12"),
-      emissiveIntensity: 1,
-    });
-    water.onBeforeCompile = (shader) => {
-      shader.uniforms.uMoonDir = { value: MOON_DIRECTION.clone() };
-      shader.uniforms.uMoonColor = { value: moonColor };
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          "#include <common>",
-          `#include <common>
-varying vec3 vWaterWorld;`,
-        )
-        .replace(
-          "#include <worldpos_vertex>",
-          `#include <worldpos_vertex>
-vWaterWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
-        );
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          "#include <common>",
-          `#include <common>
-uniform vec2 uMoonDir;
-uniform vec3 uMoonColor;
-varying vec3 vWaterWorld;`,
-        )
-        .replace(
-          "#include <opaque_fragment>",
-          `#include <opaque_fragment>
-vec2 waterRel = vWaterWorld.xz;
-float moonAlong = dot(waterRel, uMoonDir);
-float moonPerp = abs(dot(waterRel, vec2(-uMoonDir.y, uMoonDir.x)));
-float moonRipple = 0.72 + 0.28 * sin(moonAlong * 5.0 + 1.0);
-float moonStreak =
-  exp(-moonPerp * moonPerp * 1.8) *
-  (1.0 - smoothstep(0.8, 7.4, abs(moonAlong - 0.8))) *
-  moonRipple;
-gl_FragColor.rgb += uMoonColor * moonStreak * 0.6;`,
-        );
-    };
-    water.customProgramCacheKey = () => "timber-water-moonpath-v1";
-    return water;
-  }, []);
+  const water = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(WATER_COLOR),
+        roughness: 0.28,
+        metalness: 0,
+        clearcoat: 0.55,
+        clearcoatRoughness: 0.25,
+        envMapIntensity: 0.6,
+      }),
+    [],
+  );
 
   return (
     <mesh
       rotation={[-Math.PI / 2, 0, 0]}
       name="water"
       userData={{ noMerge: true, assembly: { stage: "water" } }}
-      material={reflective ? undefined : lowWater}
+      material={water}
     >
       <planeGeometry args={[side, side]} />
-      {reflective ? (
-        <MeshReflectorMaterial
-          resolution={WATER_REFLECTION_RESOLUTION}
-          // No blur pass on the reflection: the night mirror is dark enough
-          // that a crisp 128 px reflection reads well and costs less.
-          blur={[0, 0]}
-          mixBlur={0}
-          mixStrength={1.6}
-          roughness={0.15}
-          metalness={0.1}
-          depthScale={0.2}
-          minDepthThreshold={0.2}
-          maxDepthThreshold={1.0}
-          color={WATER_DARK}
-        />
-      ) : null}
     </mesh>
   );
 }

@@ -3,11 +3,8 @@ import {
   HIGH_TIER_MAX_DPR,
   LOW_TIER_FPS,
   LOW_TIER_MAX_DPR,
-  aoEnabled,
-  bloomEnabled,
   maxDpr,
   pickTier,
-  reflectionsEnabled,
 } from "@/scene/quality";
 
 describe("quality tiers", () => {
@@ -32,14 +29,5 @@ describe("quality tiers", () => {
     expect(LOW_TIER_MAX_DPR).toBe(1);
     expect(maxDpr("high")).toBe(1.5);
     expect(maxDpr("low")).toBe(1);
-  });
-
-  it("turns ambient occlusion, bloom and reflections off on the low tier", () => {
-    expect(aoEnabled("high")).toBe(true);
-    expect(aoEnabled("low")).toBe(false);
-    expect(bloomEnabled("high")).toBe(true);
-    expect(bloomEnabled("low")).toBe(false);
-    expect(reflectionsEnabled("high")).toBe(true);
-    expect(reflectionsEnabled("low")).toBe(false);
   });
 });

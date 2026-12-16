@@ -1,23 +1,10 @@
 /**
- * Quality tiers for the "Nắng sớm" scene. The high tier keeps every effect on;
- * the low tier drops the expensive ones so the scene stays fluid on phones and
- * older laptops. The values are pure so they can be unit-tested without WebGL.
+ * Quality tiers for the Light Studio scene. The high tier keeps the device
+ * pixel ratio sharp; the low tier renders at 1x so phones and older laptops
+ * stay fluid. The values are pure so they can be unit-tested without WebGL.
  */
-
-import { createContext, useContext } from "react";
 
 export type Tier = "high" | "low";
-
-/**
- * The active tier is published through this context so any scene part can
- * adapt without prop drilling — the water reflector reads it to decide whether
- * to run its reflection pass, and the post grade reads it to drop AO/bloom.
- */
-export const QualityContext = createContext<Tier>("high");
-
-export function useQualityTier(): Tier {
-  return useContext(QualityContext);
-}
 
 /** Below this frame rate a desktop scene drops to the low tier. */
 export const LOW_TIER_FPS = 40;
@@ -44,19 +31,4 @@ export function pickTier(fps: number, isMobile: boolean): Tier {
 /** Maximum device pixel ratio for a tier. */
 export function maxDpr(tier: Tier): number {
   return tier === "high" ? HIGH_TIER_MAX_DPR : LOW_TIER_MAX_DPR;
-}
-
-/** Ambient occlusion is only affordable on the high tier. */
-export function aoEnabled(tier: Tier): boolean {
-  return tier === "high";
-}
-
-/** Bloom is only affordable on the high tier. */
-export function bloomEnabled(tier: Tier): boolean {
-  return tier === "high";
-}
-
-/** Reflections are only affordable on the high tier (used by the pond water). */
-export function reflectionsEnabled(tier: Tier): boolean {
-  return tier === "high";
 }

@@ -7,58 +7,42 @@
  */
 /* eslint-disable react-hooks/immutability */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
+import { useEffect, useMemo, useRef, type JSX } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useView } from "@/lib/store";
-import { useTour } from "@/lib/tour";
-import { frameFor } from "./camera";
-import { Tour } from "./Tour";
+import { useTimber } from "@/lib/store";
+import type { ShotName } from "@/lib/shot";
+import { frameFor, onCameraReset, shotFraming, type Framing } from "./camera";
 
-/** Idle time before the camera begins its slow orbit. */
-const IDLE_MS = 6000;
-/** OrbitControls speed that works out to about 3°/s (6·speed deg/s). */
-const AUTO_ROTATE_SPEED = 0.5;
 /** The exploded stack is tall; allow the camera to pull back far enough. */
 const MAX_DISTANCE = 90;
 
 /**
- * Frames the building on mount and whenever the viewport or explode state
- * changes, then drifts the camera in a slow orbit after a spell of no input.
- * Any pointer or wheel input stops the orbit and restarts the idle timer; it
- * never runs under `prefers-reduced-motion`.
+ * Frames the pagoda centred (HERO_RIGHT_BIAS = 0) on mount and when the
+ * viewport changes, and re-frames once when entering `explode`. Dragging the
+ * explode slider never moves the camera. `R` resets to the current framing.
  */
-export function CameraRig(): JSX.Element {
+export function CameraRig({ shot = null }: { shot?: ShotName | null }): JSX.Element {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
-  const gl = useThree((state) => state.gl);
-  const exploded = useView((state) => state.exploded);
-  const tourActive = useTour((state) => state.active);
-
+  const mode = useTimber((state) => state.mode);
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
-  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [orbiting, setOrbiting] = useState(false);
 
-  const framing = useMemo(
-    () => frameFor(size.width / Math.max(1, size.height), exploded),
-    [size.width, size.height, exploded],
-  );
-
-  // Reset the camera to the computed framing. Runs on mount, on resize and
-  // when the joinery explodes, so the building always stays fully in frame.
-  useEffect(() => {
-    // The tour owns the camera while it runs; this re-frames on its end.
-    if (tourActive) {
-      return;
+  const framing: Framing = useMemo(() => {
+    const aspect = size.width / Math.max(1, size.height);
+    if (shot !== null) {
+      return shotFraming(shot, aspect);
     }
+    return frameFor(aspect, mode === "explode");
+  }, [size.width, size.height, mode, shot]);
+
+  useEffect(() => {
     camera.position.set(...framing.position);
     if (camera instanceof THREE.PerspectiveCamera) {
       camera.fov = framing.fov;
       camera.updateProjectionMatrix();
     }
-
     const orbit = controls.current;
     if (orbit !== null) {
       orbit.target.set(...framing.target);
@@ -66,96 +50,36 @@ export function CameraRig(): JSX.Element {
     } else {
       camera.lookAt(...framing.target);
     }
-  }, [camera, framing, tourActive]);
+  }, [camera, framing]);
 
-  const startIdleTimer = useCallback(() => {
-    if (idleTimer.current !== null) {
-      clearTimeout(idleTimer.current);
-      idleTimer.current = null;
-    }
-    if (reducedMotion) {
-      return;
-    }
-    idleTimer.current = setTimeout(() => setOrbiting(true), IDLE_MS);
-  }, [reducedMotion]);
-
-  const onUserInput = useCallback(() => {
-    setOrbiting(false);
-    startIdleTimer();
-  }, [startIdleTimer]);
-
-  // Track the preference live, and stop any orbit already in progress when it
-  // turns on. Under reduced motion the camera never moves on its own, so the
-  // screen-space part labels stay put between frames.
+  // `R` resets the camera to the current framing (e.g. after the user orbits).
   useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return;
-    }
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => {
-      setReducedMotion(query.matches);
-      if (query.matches) {
-        setOrbiting(false);
+    return onCameraReset(() => {
+      camera.position.set(...framing.position);
+      if (camera instanceof THREE.PerspectiveCamera) {
+        camera.fov = framing.fov;
+        camera.updateProjectionMatrix();
       }
-    };
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
-  }, []);
-
-  // Stop the idle orbit as soon as the tour takes over; resume it after.
-  useEffect(() => {
-    if (tourActive) {
-      if (idleTimer.current !== null) {
-        clearTimeout(idleTimer.current);
-        idleTimer.current = null;
+      const orbit = controls.current;
+      if (orbit !== null) {
+        orbit.target.set(...framing.target);
+        orbit.update();
+      } else {
+        camera.lookAt(...framing.target);
       }
-    } else {
-      startIdleTimer();
-    }
-  }, [tourActive, startIdleTimer]);
-
-  useEffect(() => {
-    startIdleTimer();
-    return () => {
-      if (idleTimer.current !== null) {
-        clearTimeout(idleTimer.current);
-      }
-    };
-  }, [startIdleTimer]);
-
-  // Wheel and pointer-down are the inputs OrbitControls may not surface as a
-  // `start` event on every browser; listen for them directly as well.
-  useEffect(() => {
-    const element = gl.domElement;
-    element.addEventListener("pointerdown", onUserInput);
-    element.addEventListener("wheel", onUserInput, { passive: true });
-    return () => {
-      element.removeEventListener("pointerdown", onUserInput);
-      element.removeEventListener("wheel", onUserInput);
-    };
-  }, [gl, onUserInput]);
+    });
+  }, [camera, framing]);
 
   return (
-    <>
-      <Tour />
-      <OrbitControls
-        ref={controls}
-        makeDefault
-        enableDamping
-        enablePan={false}
-        enabled={!tourActive}
-        minPolarAngle={0.15}
-        maxPolarAngle={Math.PI / 2 - 0.06}
-        minDistance={9}
-        maxDistance={MAX_DISTANCE}
-        autoRotate={orbiting && !reducedMotion && !tourActive}
-        autoRotateSpeed={AUTO_ROTATE_SPEED}
-        onStart={onUserInput}
-      />
-    </>
+    <OrbitControls
+      ref={controls}
+      makeDefault
+      enableDamping
+      enablePan={false}
+      minPolarAngle={0.15}
+      maxPolarAngle={Math.PI / 2 - 0.06}
+      minDistance={9}
+      maxDistance={MAX_DISTANCE}
+    />
   );
 }

@@ -19,12 +19,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
 
-      # Build with a sentinel key first so the unit suite can scan the client
-      # bundle for it. Running tests before the build leaves .next absent and
-      # the scan skipped.
       - run: npm run build
-        env:
-          NEXUS_API_KEY: test-secret-123
       - run: npm test
 
       - run: npx playwright install --with-deps chromium

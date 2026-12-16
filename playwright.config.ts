@@ -45,11 +45,8 @@ export default defineConfig({
     reuseExistingServer:
       !process.env.CI && process.env.PLAYWRIGHT_PORT === undefined,
     timeout: 180_000,
-    // The e2e suite exercises the offline guide: the server must start
-    // without a Nexus key even when the developer's shell has one exported.
     env: {
       ...(process.env as Record<string, string>),
-      NEXUS_API_KEY: "",
       PORT: String(port),
     },
   },

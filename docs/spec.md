@@ -1,3 +1,5 @@
+> Superseded by docs/mvp-spec.md (MVP 0.2).
+
 # Design: Timber (Mộc Bản) — 3D showcase of Vietnamese heritage architecture
 
 Date: 2026-12-15 · Event: Fireworks Ultra-fast Buildathon, Indie track, Open + closed weights · Solo builder

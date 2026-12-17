@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest";
+import { generateScripts, PART_NAMES } from "../src/generate";
+import {
+  fmt,
+  loadBuildingData,
+  modelDimensions,
+  param,
+  type BuildingData,
+} from "../src/load-data";
+
+function withParams(
+  data: BuildingData,
+  overrides: Record<string, number>,
+): BuildingData {
+  const clone = structuredClone(data);
+  for (const [key, value] of Object.entries(overrides)) {
+    clone.params[key].value = value;
+  }
+  return clone;
+}
+
+const data = loadBuildingData();
+
+describe("loadBuildingData", () => {
+  it("loads the shared building data with the twelve sourced parameters", () => {
+    expect(data.id).toBe("chua-mot-cot");
+    expect(param(data, "pond.side")).toBe(16);
+    expect(param(data, "pillar.diameter")).toBe(1.2);
+    expect(param(data, "pillar.height")).toBe(4);
+    expect(param(data, "pillar.blocks")).toBe(2);
+    expect(param(data, "steps.count")).toBe(13);
+    expect(param(data, "steps.width")).toBe(1.4);
+    expect(data.params["pond.side"].status).toBe("sourced");
+  });
+
+  it("throws a clear error for a missing parameter", () => {
+    expect(() => param(data, "does.not.exist")).toThrow(/Missing parameter/);
+  });
+
+  it("derives the stair run from the pond bank inner face to the floor edge", () => {
+    const dims = modelDimensions(data);
+    expect(dims.stairStartY).toBeCloseTo(-7.5, 6);
+    expect(dims.stairEndY).toBeCloseTo(-1.5, 6);
+    expect(dims.stepsGapWidth).toBeCloseTo(1.4 + 2 * 0.16, 6);
+    expect(dims.floorTopY).toBeCloseTo(4.2, 6);
+    expect(dims.stairRiser * dims.stepsCount).toBeCloseTo(4.2 - 1.0, 6);
+    expect(dims.stairTread * dims.stepsCount).toBeCloseTo(6.0, 6);
+  });
+});
+
+describe("generateScripts", () => {
+  const scripts = generateScripts(data);
+
+  it("generates the three parts and a combined assembly scene", () => {
+    for (const name of PART_NAMES) {
+      expect(scripts[name].length, name).toBeGreaterThan(0);
+      expect(scripts[name], name).toContain('units("m")');
+      expect(scripts[name], name).toContain("| unwrap()");
+    }
+    expect(scripts.assembly).toContain(scripts.pond);
+    expect(scripts.assembly).toContain(scripts.pillar);
+    expect(scripts.assembly).toContain(scripts.steps);
+    expect(scripts.assembly).toMatch(/^pond = /m);
+    expect(scripts.assembly).toMatch(/^pillar = /m);
+    expect(scripts.assembly).toMatch(/^steps = /m);
+  });
+
+  it("writes the sourced dimensions from the data into the scripts", () => {
+    expect(scripts.pond).toContain("pond_side = 16");
+    expect(scripts.pond).toContain("pond_bank = 1");
+    expect(scripts.pond).toContain("pond_gap = 1.72");
+    expect(scripts.pillar).toContain("pillar_dia = 1.2");
+    expect(scripts.pillar).toContain("pillar_h = 4");
+    expect(scripts.pillar).toContain("pillar_blocks = 2");
+    expect(scripts.steps).toContain("steps_count = 13");
+    expect(scripts.steps).toContain("steps_width = 1.4");
+    expect(scripts.steps).toContain("steps_start_y = -7.5");
+    expect(scripts.steps).toContain("steps_end_y = -1.5");
+    expect(scripts.steps).toContain("steps_floor_top = 4.2");
+  });
+
+  it("follows the data when a sourced parameter changes", () => {
+    const changed = withParams(data, {
+      "pond.side": 20,
+      "pillar.diameter": 1.6,
+      "pillar.height": 4.6,
+      "pillar.blocks": 3,
+      "steps.count": 11,
+      "steps.width": 1.9,
+      "pavilion.side": 4,
+    });
+    const next = generateScripts(changed);
+    expect(next.pond).toContain("pond_side = 20");
+    expect(next.pond).toContain("pond_gap = 2.22");
+    expect(next.pond).not.toContain("pond_side = 16");
+    expect(next.pillar).toContain("pillar_dia = 1.6");
+    expect(next.pillar).toContain("pillar_r = 0.8");
+    expect(next.pillar).toContain("pillar_h = 4.6");
+    expect(next.pillar.match(/cut\(pipe\(/g)).toHaveLength(2);
+    expect(next.steps).toContain("steps_count = 11");
+    expect(next.steps).toContain("steps_width = 1.9");
+    expect(next.steps).toContain("steps_start_y = -9.5");
+    expect(next.steps).toContain("steps_end_y = -2");
+    expect(next.steps).toContain("steps_floor_top = 4.8");
+    expect(next.steps).not.toContain("steps_count = 13");
+  });
+
+  it("places the pillar at the centre of the pond and keeps its plinth/capital from the data", () => {
+    expect(scripts.pillar).toContain("pillar_plinth_h = 0.24");
+    expect(scripts.pillar).toContain("pillar_plinth_proj = 0.05");
+    expect(scripts.pillar).toContain("pillar_capital_h = 0.2");
+    expect(scripts.pillar).toContain("pillar_capital_proj = 0.05");
+    expect(scripts.pillar).toContain("z0=0");
+    expect(scripts.pillar).toContain("z0=pillar_h - pillar_capital_h");
+  });
+
+  it("builds the stair as a solid mass from the pond floor with 13 risers", () => {
+    expect(scripts.steps).toContain(
+      "box(steps_width, steps_tread, steps_bank + (i + 1) * steps_riser, z0=0",
+    );
+    expect(scripts.steps).toContain("for i in range(steps_count)");
+    expect(scripts.steps).toContain("_steps_wall_l");
+    expect(scripts.steps).toContain("_steps_wall_r");
+    expect(scripts.steps).toContain("_steps_posts");
+    expect(scripts.steps).toContain("_steps_bud_foot_l");
+    expect(scripts.steps).toContain("_steps_bud_head_r");
+  });
+
+  it("gives every part exactly one material", () => {
+    for (const name of PART_NAMES) {
+      expect(scripts[name].match(/\| mat\(/g), name).toHaveLength(1);
+    }
+  });
+});
+
+describe("fmt", () => {
+  it("prints plain decimals without exponent notation", () => {
+    expect(fmt(0.1 + 0.2)).toBe("0.3");
+    expect(fmt(-0)).toBe("0");
+    expect(fmt(0.46153846153846156)).toBe("0.461538");
+  });
+});

@@ -1,0 +1,26 @@
+{
+  "name": "timber-model-builder",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "generate": "tsx src/generate.ts",
+    "build": "tsx src/build.ts",
+    "check": "tsx src/check.ts"
+  },
+  "dependencies": {
+    "sculta-3d": "^0.4.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "tsx": "^4.20.6",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

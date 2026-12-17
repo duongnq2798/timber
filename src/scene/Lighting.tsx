@@ -2,6 +2,7 @@
 
 import { useMemo, type JSX } from "react";
 import * as THREE from "three";
+import { Environment, Lightformer } from "@react-three/drei";
 import { buildingBounds } from "@/geometry/extents";
 import { boxCorners } from "./camera";
 
@@ -9,37 +10,59 @@ import { boxCorners } from "./camera";
 export const STUDIO_BACKGROUND = "#EFE6D3";
 
 /**
- * Light Studio sun from material-spec.json: azimuth 230°, elevation 40°,
- * distance 40 → a single warm key from screen-right that throws a crisp
- * shadow to screen-left, as in visual-reference.jpg.
+ * v0.7 soft wooden-maquette studio: the key light sits in front of the stair
+ * side (-z) and offset to the left (-x), a 3/4 key that lights the stair
+ * faces, the struts and the roof tiles. Never a backlight.
  */
-export const SUN_POSITION: [number, number, number] = [-23.5, 25.7, -19.7];
-export const SUN_COLOR = "#FFF2DF";
-export const SUN_INTENSITY = 3.0;
+export const SUN_POSITION: [number, number, number] = [-14, 20, -16];
+export const SUN_COLOR = "#FFF1DC";
+export const SUN_INTENSITY = 2.2;
 
-/**
- * DEVIATIONS from material-spec.json's lighting block, deliberate and made
- * for the visual critic round 1 (see commit 28089fa):
- * - HEMISPHERE_INTENSITY: 0.85 → 2.4
- * - AMBIENT_INTENSITY: 0.12 → 0.3
- * The fill was lifted so lim-wood grain and the pale stone/plaster stay
- * readable in shade at native exposure (beam front luma ≥ 45, pillar shade
- * luma ≥ 110) without changing the sun, shadow frustum, shadow-catcher or
- * camera. Colours, sun direction/intensity, shadow map size/bias/radius and
- * tone mapping/exposure below match the spec.
- */
-export const HEMISPHERE_SKY = "#F6EFE0";
-export const HEMISPHERE_GROUND = "#D8CBB4";
-export const HEMISPHERE_INTENSITY = 2.4;
+export const HEMISPHERE_SKY = "#FBF4E6";
+export const HEMISPHERE_GROUND = "#E2D3BC";
+export const HEMISPHERE_INTENSITY = 1.0;
 
 export const AMBIENT_COLOR = "#F2EADB";
-export const AMBIENT_INTENSITY = 0.3;
+export const AMBIENT_INTENSITY = 0.1;
 
-export const TONE_MAPPING_EXPOSURE = 1.05;
+export const TONE_MAPPING_EXPOSURE = 0.95;
 export const SHADOW_MAP_SIZE = 2048;
-export const SHADOW_BIAS = -0.0004;
-export const SHADOW_NORMAL_BIAS = 0.02;
-export const SHADOW_RADIUS = 1.5;
+export const SHADOW_BIAS = -0.0005;
+export const SHADOW_NORMAL_BIAS = 0.025;
+export const SHADOW_RADIUS = 2.0;
+
+/** Studio softbox rig rendered into the PMREM environment map. */
+export const ENVIRONMENT_INTENSITY = 0.4;
+export const ENVIRONMENT_RESOLUTION = 256;
+export const STUDIO_SOFTBOXES: readonly {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  scale: [number, number, number];
+  intensity: number;
+  color: string;
+}[] = [
+  {
+    position: [0, 12, 0],
+    rotation: [Math.PI / 2, 0, 0],
+    scale: [16, 16, 1],
+    intensity: 1.6,
+    color: "#FFF7E8",
+  },
+  {
+    position: [-12, 6, -8],
+    rotation: [0, Math.PI / 2, 0],
+    scale: [10, 8, 1],
+    intensity: 1.0,
+    color: "#F7EFE2",
+  },
+  {
+    position: [12, 5, 4],
+    rotation: [0, -Math.PI / 2, 0],
+    scale: [10, 8, 1],
+    intensity: 0.6,
+    color: "#EFE6D6",
+  },
+];
 
 export type ShadowFrustum = {
   left: number;
@@ -53,9 +76,7 @@ export type ShadowFrustum = {
 
 /**
  * Tight orthographic shadow frustum around the scene bounds (including the
- * exploded stack), in the light's own view space. The spec's fixed ±14/16/-8
- * box would clip the exploded ridge ornament, so the frustum stays tight
- * around the building at the spec's 2048 px map size.
+ * exploded stack), in the light's own view space.
  */
 export function shadowFrustumFor(
   lightPosition: [number, number, number] = SUN_POSITION,
@@ -99,9 +120,9 @@ export function shadowFrustumFor(
 }
 
 /**
- * Light Studio: one directional sun with crisp shadows plus a soft warm
- * hemisphere and ambient fill. No fog, night sky, hills, forest, bloom or
- * vignette; no post-processing.
+ * Soft studio lighting for the wooden maquette: one warm 3/4 key with clean
+ * soft shadows, a gentle hemisphere fill and a procedural softbox environment
+ * so the bevelled wood edges catch thin highlights.
  */
 export function Lighting(): JSX.Element {
   const frustum = useMemo(() => shadowFrustumFor(), []);
@@ -129,6 +150,24 @@ export function Lighting(): JSX.Element {
         shadow-normalBias={SHADOW_NORMAL_BIAS}
         shadow-radius={SHADOW_RADIUS}
       />
+
+      <Environment
+        resolution={ENVIRONMENT_RESOLUTION}
+        frames={1}
+        environmentIntensity={ENVIRONMENT_INTENSITY}
+      >
+        {STUDIO_SOFTBOXES.map((softbox) => (
+          <Lightformer
+            key={`${softbox.position.join(",")}-${softbox.rotation.join(",")}`}
+            form="rect"
+            color={softbox.color}
+            intensity={softbox.intensity}
+            position={softbox.position}
+            rotation={softbox.rotation}
+            scale={softbox.scale}
+          />
+        ))}
+      </Environment>
     </>
   );
 }

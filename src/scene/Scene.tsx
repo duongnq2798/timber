@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type JSX,
+} from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, Stats } from "@react-three/drei";
@@ -74,7 +81,11 @@ function ShotController({ shot }: { shot: ShotName | null }): null {
   }, [shot]);
 
   useFrame(() => {
-    if (shot === null || window.__timberShotReady === true) {
+    if (
+      shot === null ||
+      window.__timberShotReady === true ||
+      window.__timberModelsReady !== true
+    ) {
       return;
     }
     frames.current += 1;
@@ -146,7 +157,9 @@ export function Scene({
       <DevStats />
       <Lighting />
       <Ground />
-      <ChuaMotCot />
+      <Suspense fallback={null}>
+        <ChuaMotCot />
+      </Suspense>
       <ShadowUpdater />
       <ShotController shot={shot} />
       <CameraRig

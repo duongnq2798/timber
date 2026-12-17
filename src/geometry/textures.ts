@@ -49,6 +49,9 @@ export const TEXTURE_FILES = {
   paintedRedRough: "paintedred_rough.webp",
   waterNormal: "water_normal.webp",
   mossMask: "moss_mask.webp",
+  woodGrainAlbedo: "wood_grain_albedo.webp",
+  woodGrainNormal: "wood_grain_normal.webp",
+  woodGrainRough: "wood_grain_rough.webp",
 } as const;
 
 export type TextureFile = (typeof TEXTURE_FILES)[keyof typeof TEXTURE_FILES];

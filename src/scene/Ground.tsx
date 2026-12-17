@@ -6,6 +6,8 @@ import * as THREE from "three";
 
 /** Far beyond the camera's view so the plane never shows an edge. */
 const GROUND_HALF = 200;
+/** Pond plinth underside datum: the shadow plane sits flush with it. */
+export const GROUND_Y = -0.24;
 /** Warm umber shadow tint on the dó-paper studio floor. */
 export const SHADOW_COLOR = "#2A1A10";
 export const SHADOW_OPACITY = 0.55;
@@ -37,7 +39,7 @@ export function Ground(): JSX.Element {
     <mesh
       name="ground"
       rotation={[-Math.PI / 2, 0, 0]}
-      position={[0, 0.01, 0]}
+      position={[0, GROUND_Y, 0]}
       material={material}
       receiveShadow
     >

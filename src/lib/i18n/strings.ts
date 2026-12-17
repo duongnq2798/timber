@@ -14,6 +14,9 @@ export type StringKey =
   | "info.label"
   | "info.title"
   | "info.intro"
+  | "info.blueprint"
+  | "info.blueprint.open"
+  | "info.blueprint.download"
   | "info.close"
   | "inspector.close"
   | "inspector.role"
@@ -89,6 +92,18 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "info.intro": {
     vi: "Chùa Một Cột (Liên Hoa Đài) là ngôi chùa gỗ trên một cột đá giữa hồ Linh Chiểu, biểu tượng của Hà Nội. Công trình hiện nay là bản dựng lại năm 1955 theo thiết kế thời Nguyễn.",
     en: "The One Pillar Pagoda (Liên Hoa Đài) is a wooden shrine on a single stone pillar in Linh Chiểu Pond, a symbol of Hà Nội. The present building is the 1955 rebuild in the Nguyễn-era design.",
+  },
+  "info.blueprint": {
+    vi: "Bản vẽ kỹ thuật (CAD Blueprint)",
+    en: "Technical drawing (CAD Blueprint)",
+  },
+  "info.blueprint.open": {
+    vi: "Mở .svg",
+    en: "Open .svg",
+  },
+  "info.blueprint.download": {
+    vi: "Tải .svg",
+    en: "Download .svg",
   },
   "info.close": {
     vi: "Đóng",

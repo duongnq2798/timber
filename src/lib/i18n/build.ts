@@ -79,6 +79,70 @@ export function stageString(stage: StageId, lang: Lang): string {
   return buildString(STAGE_KEY[stage], lang);
 }
 
+const STAGE_CAPTIONS: Record<StageId, Bilingual> = {
+  bank: {
+    vi: "Hồ Linh Chiểu vuông cạnh 16 m bao quanh đài chùa, định vị móng trụ.",
+    en: "Square Linh Chiểu pond, 16 m a side, framing the pagoda and anchoring its base.",
+  },
+  water: {
+    vi: "Mặt nước Linh Chiểu nâng đóa sen Liên Hoa Đài vươn lên.",
+    en: "Linh Chiểu's water surface lifts the lotus pavilion above it.",
+  },
+  pillar: {
+    vi: "Trụ đá đường kính 1,2 m cao 4 m đỡ toàn bộ Liên Hoa Đài.",
+    en: "Stone pillar (1.2 m wide, 4 m tall) supporting the entire pavilion.",
+  },
+  struts: {
+    vi: "Tám thanh kẻ gỗ vươn chéo tỏa tải từ sàn xuống đầu trụ.",
+    en: "Eight diagonal timber struts spreading the pavilion load onto the pillar.",
+  },
+  floorFrame: {
+    vi: "Khung dầm gỗ đỡ sàn Liên Hoa Đài vuông 3 m mỗi cạnh.",
+    en: "Timber beam frame carrying the 3 m square pavilion floor.",
+  },
+  floor: {
+    vi: "Sàn gỗ Liên Hoa Đài rộng 3 m mỗi cạnh, cách diềm mái 2,2 m.",
+    en: "Wooden pavilion floor, 3 m per side, 2.2 m below the eaves.",
+  },
+  steps: {
+    vi: "Mười ba bậc gạch rộng 1,4 m có tường gạch hai bên.",
+    en: "Thirteen brick steps, 1.4 m wide, with brick walls on both sides.",
+  },
+  columns: {
+    vi: "Tám cột gỗ: bốn cột lớn, bốn cột phụ đỡ dầm mái.",
+    en: "Eight timber columns, four large and four secondary, carrying roof beams.",
+  },
+  beams: {
+    vi: "Dầm mái ngang liên kết tám cột bằng mộng khít, không cần chêm.",
+    en: "Horizontal roof beams tie the eight columns with tight mortise-and-tenon joints.",
+  },
+  walls: {
+    vi: "Vách gỗ và lan can bao sàn, bên trong đặt tượng Quan Âm.",
+    en: "Timber walls and railing enclose the floor around the Quan Âm statue.",
+  },
+  roofFrame: {
+    vi: "Khung mái hồi bốn dốc với hai tam giác đầu hồi lộ hồi.",
+    en: "Hip-and-gable roof frame with four slopes and two open gables.",
+  },
+  roofTiles: {
+    vi: "Mái lợp ngói ta phẳng xếp lớp như vảy cá theo hàng ngang.",
+    en: "Flat traditional tiles laid in overlapping horizontal courses like fish scales.",
+  },
+  dauDao: {
+    vi: "Bốn góc đao uốn cong đắp hình đầu rồng.",
+    en: "Four upturned corners (đầu đao) moulded as dragon heads.",
+  },
+  ridge: {
+    vi: "Lưỡng long chầu nguyệt: hai đầu rồng hướng vào mặt nguyệt bốc lửa.",
+    en: "Lưỡng long chầu nguyệt: two dragon heads facing a flaming moon disc.",
+  },
+};
+
+/** One-line structural caption for the build stage, bilingual and NFC. */
+export function stageCaption(stage: StageId, lang: Lang): string {
+  return STAGE_CAPTIONS[stage][lang].normalize("NFC");
+}
+
 /**
  * Group thousands the way each locale reads them: a space in Vietnamese
  * ("1 640"), a comma in English ("1,640").

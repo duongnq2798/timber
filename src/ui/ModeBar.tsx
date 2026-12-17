@@ -4,6 +4,7 @@ import { Fragment, type JSX } from "react";
 import { t, type StringKey } from "@/lib/i18n/strings";
 import { useTimber, type ViewMode } from "@/lib/store";
 import { BuildControls } from "./BuildControls";
+import { CameraPresets } from "./CameraPresets";
 import { ExplodeControls } from "./ExplodeControls";
 
 const MODES: readonly { id: ViewMode; key: StringKey }[] = [
@@ -23,6 +24,7 @@ export function ModeBar(): JSX.Element {
 
   return (
     <div className="pointer-events-auto flex flex-col items-center gap-2">
+      {mode === "overview" ? <CameraPresets /> : null}
       {mode === "build" ? <BuildControls /> : null}
       {mode === "explode" ? <ExplodeControls /> : null}
 

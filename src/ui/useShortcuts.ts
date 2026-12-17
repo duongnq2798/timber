@@ -5,7 +5,8 @@ import { handleKey, isTypingTarget } from "@/lib/shortcuts";
 
 /**
  * Global keyboard shortcuts: H (hide/show UI), Esc (close inspector or
- * drawer and deselect), Space (play/pause in build only), R (reset camera).
+ * drawer and deselect), Space (play/pause in build only), R (reset camera),
+ * 1-4 (camera presets).
  * None fire while typing in an input or with a modifier held.
  */
 export function useShortcuts(): void {

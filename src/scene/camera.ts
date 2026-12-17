@@ -19,6 +19,7 @@ import {
   SHRINE_CENTRE_Z_M,
   lotusClusterCentroid,
 } from "@/geometry/heritageDecor";
+import type { CameraPresetId } from "@/lib/store";
 
 export type Vec3 = [number, number, number];
 
@@ -564,6 +565,136 @@ export function emitCameraReset(): void {
   }
 }
 
+/** Duration of the smooth move between two camera presets, in ms. */
+export const CAMERA_PRESET_ANIMATION_MS = 550;
+
+/** Cubic ease-out shared by the camera preset glide. */
+function easeOut(progress: number): number {
+  const clamped = Math.min(1, Math.max(0, progress));
+  return 1 - (1 - clamped) ** 3;
+}
+
+/** Interpolate two framings with cubic ease-out (progress 0..1). */
+export function lerpFraming(
+  from: Framing,
+  to: Framing,
+  progress: number,
+): Framing {
+  const k = easeOut(progress);
+  const mix = (a: Vec3, b: Vec3): Vec3 => [
+    a[0] + (b[0] - a[0]) * k,
+    a[1] + (b[1] - a[1]) * k,
+    a[2] + (b[2] - a[2]) * k,
+  ];
+  return {
+    position: mix(from.position, to.position),
+    target: mix(from.target, to.target),
+    fov: from.fov + (to.fov - from.fov) * k,
+  };
+}
+
+/**
+ * Roof close-up: the tiled hip-and-gable roof, the luong long chau nguyet
+ * ridge ornament and the four upturned dau dao corners, kept below the header.
+ */
+export function roofFraming(aspect: number, options: FrameOptions = {}): Framing {
+  const building = getBuilding();
+  const band = bandFor(options);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
+  const elevationTan = Math.tan(
+    THREE.MathUtils.degToRad(options.elevationDeg ?? HERO_ELEVATION_DEG),
+  );
+  const roof = roofSpec(building);
+  const centerY = (roof.eaveY + roof.ridgeY) / 2;
+  const distance = 9;
+  const eyeRise = options.eyeRise ?? distance * elevationTan;
+  const target = new THREE.Vector3(0, centerY, 0);
+  target.y += shiftForNdcY(band.center, distance, eyeRise, tanV);
+  const position = new THREE.Vector3(
+    target.x + VIEW_DIRECTION_XZ.x * distance,
+    target.y + eyeRise,
+    target.z + VIEW_DIRECTION_XZ.y * distance,
+  );
+  return {
+    position: [position.x, position.y, position.z],
+    target: [target.x, target.y, target.z],
+    fov: FRAME_FOV,
+  };
+}
+
+/**
+ * Struts close-up: the eight diagonal timber struts and the pillar head,
+ * seen from below the slim lower ring so the load path reads clearly.
+ */
+export function strutsFraming(aspect: number, options: FrameOptions = {}): Framing {
+  const building = getBuilding();
+  const d = derived(building);
+  const band = bandFor(options);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
+  const centerY = d.strutRootY + 0.15;
+  const distance = 4.0;
+  const eyeRise = -2.2;
+  const desiredY = band.center - 0.15;
+  const target = new THREE.Vector3(0, centerY, 0);
+  target.y += shiftForNdcY(desiredY, distance, eyeRise, tanV);
+  const position = new THREE.Vector3(
+    target.x + STRUTS_VIEW_XZ.x * distance,
+    target.y + eyeRise,
+    target.z + STRUTS_VIEW_XZ.y * distance,
+  );
+  return {
+    position: [position.x, position.y, position.z],
+    target: [target.x, target.y, target.z],
+    fov: FRAME_FOV,
+  };
+}
+
+/**
+ * Pillar close-up: a three-quarter view of the two-block stone pillar, the
+ * Linh Chieu pond surface and the stair approach in front of it.
+ */
+export function pillarFraming(aspect: number, options: FrameOptions = {}): Framing {
+  const building = getBuilding();
+  const d = derived(building);
+  const band = bandFor(options);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
+  const distance = 7.5;
+  const elevationTan = Math.tan(
+    THREE.MathUtils.degToRad(options.elevationDeg ?? 12),
+  );
+  const eyeRise = options.eyeRise ?? distance * elevationTan;
+  const target = new THREE.Vector3(0, (d.waterY + d.pillarTopY) / 2, 0);
+  target.y += shiftForNdcY(band.center, distance, eyeRise, tanV);
+  const position = new THREE.Vector3(
+    target.x + VIEW_DIRECTION_XZ.x * distance,
+    target.y + eyeRise,
+    target.z + VIEW_DIRECTION_XZ.y * distance,
+  );
+  return {
+    position: [position.x, position.y, position.z],
+    target: [target.x, target.y, target.z],
+    fov: FRAME_FOV,
+  };
+}
+
+/** The guided camera pose for a preset id. */
+export function presetFraming(
+  preset: CameraPresetId,
+  aspect: number,
+  options: FrameOptions = {},
+): Framing {
+  switch (preset) {
+    case "hero":
+      return frameFor(aspect, false, options);
+    case "roof":
+      return roofFraming(aspect, options);
+    case "struts":
+      return strutsFraming(aspect, options);
+    case "pillar":
+      return pillarFraming(aspect, options);
+  }
+}
+
 /**
  * Fixed camera pose for the deterministic capture contract
  * (`?shot=hero|struts|roof|exploded|provenance`). The closeups frame the
@@ -630,52 +761,8 @@ export function shotFraming(
       fov: FRAME_FOV,
     };
   }
-  const band = bandFor(options);
-  const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
-  const safeAspect = Math.max(aspect, 1e-3);
-  const elevationTan = Math.tan(
-    THREE.MathUtils.degToRad(options.elevationDeg ?? HERO_ELEVATION_DEG),
-  );
-  void safeAspect;
-
   if (shot === "struts") {
-    // Close-up of the stone pillar top, the eight wooden struts and the floor
-    // frame: low, slightly looking up, filling at least half the frame.
-    const d = derived(building);
-    // Aim at the strut seats and look nearly level so the sightline passes
-    // under the lower ring beam and shows the roots against the pillar shaft.
-    const centerY = d.strutRootY + 0.15;
-    const distance = 4.0;
-    const eyeRise = -2.2;
-    const desiredY = band.center - 0.15;
-    const target = new THREE.Vector3(0, centerY, 0);
-    target.y += shiftForNdcY(desiredY, distance, eyeRise, tanV);
-    const position = new THREE.Vector3(
-      target.x + STRUTS_VIEW_XZ.x * distance,
-      target.y + eyeRise,
-      target.z + STRUTS_VIEW_XZ.y * distance,
-    );
-    return {
-      position: [position.x, position.y, position.z],
-      target: [target.x, target.y, target.z],
-      fov: FRAME_FOV,
-    };
+    return strutsFraming(aspect, options);
   }
-
-  const roof = roofSpec(building);
-  const centerY = (roof.eaveY + roof.ridgeY) / 2;
-  const distance = 9;
-  const eyeRise = options.eyeRise ?? distance * elevationTan;
-  const target = new THREE.Vector3(0, centerY, 0);
-  target.y += shiftForNdcY(band.center, distance, eyeRise, tanV);
-  const position = new THREE.Vector3(
-    target.x + VIEW_DIRECTION_XZ.x * distance,
-    target.y + eyeRise,
-    target.z + VIEW_DIRECTION_XZ.y * distance,
-  );
-  return {
-    position: [position.x, position.y, position.z],
-    target: [target.x, target.y, target.z],
-    fov: FRAME_FOV,
-  };
+  return roofFraming(aspect, options);
 }

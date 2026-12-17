@@ -566,29 +566,75 @@ export function emitCameraReset(): void {
 }
 
 /** Duration of the smooth move between two camera presets, in ms. */
-export const CAMERA_PRESET_ANIMATION_MS = 550;
+export const CAMERA_PRESET_ANIMATION_MS = 1100;
 
-/** Cubic ease-out shared by the camera preset glide. */
-function easeOut(progress: number): number {
-  const clamped = Math.min(1, Math.max(0, progress));
-  return 1 - (1 - clamped) ** 3;
+/** Cubic ease-in-out shared by the camera preset glide. */
+function easeInOutCubic(progress: number): number {
+  const t = Math.min(1, Math.max(0, progress));
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
-/** Interpolate two framings with cubic ease-out (progress 0..1). */
+function mixVec3(a: Vec3, b: Vec3, k: number): Vec3 {
+  return [
+    a[0] + (b[0] - a[0]) * k,
+    a[1] + (b[1] - a[1]) * k,
+    a[2] + (b[2] - a[2]) * k,
+  ];
+}
+
+/** Wrap an angle delta into [-pi, pi] so the glide takes the short arc. */
+function shortestAngleDelta(delta: number): number {
+  return THREE.MathUtils.euclideanModulo(delta + Math.PI, Math.PI * 2) - Math.PI;
+}
+
+/**
+ * Interpolate two framings with cubic ease-in-out (progress 0..1). The target
+ * and fov lerp linearly on the eased curve; the camera position orbits the
+ * target on a spherical shortest-arc path so it sweeps around the pagoda
+ * instead of cutting straight through it.
+ */
 export function lerpFraming(
   from: Framing,
   to: Framing,
   progress: number,
 ): Framing {
-  const k = easeOut(progress);
-  const mix = (a: Vec3, b: Vec3): Vec3 => [
-    a[0] + (b[0] - a[0]) * k,
-    a[1] + (b[1] - a[1]) * k,
-    a[2] + (b[2] - a[2]) * k,
-  ];
+  if (progress <= 0) {
+    return {
+      position: [...from.position],
+      target: [...from.target],
+      fov: from.fov,
+    };
+  }
+  if (progress >= 1) {
+    return {
+      position: [...to.position],
+      target: [...to.target],
+      fov: to.fov,
+    };
+  }
+  const k = easeInOutCubic(progress);
+  const target = mixVec3(from.target, to.target, k);
+  const targetVec = new THREE.Vector3(...target);
+  const fromSpherical = new THREE.Spherical().setFromVector3(
+    new THREE.Vector3(...from.position).sub(new THREE.Vector3(...from.target)),
+  );
+  const toSpherical = new THREE.Spherical().setFromVector3(
+    new THREE.Vector3(...to.position).sub(new THREE.Vector3(...to.target)),
+  );
+  const theta =
+    fromSpherical.theta +
+    shortestAngleDelta(toSpherical.theta - fromSpherical.theta) * k;
+  const spherical = new THREE.Spherical(
+    fromSpherical.radius + (toSpherical.radius - fromSpherical.radius) * k,
+    fromSpherical.phi + (toSpherical.phi - fromSpherical.phi) * k,
+    theta,
+  );
+  const position = targetVec
+    .clone()
+    .add(new THREE.Vector3().setFromSpherical(spherical));
   return {
-    position: mix(from.position, to.position),
-    target: mix(from.target, to.target),
+    position: [position.x, position.y, position.z],
+    target,
     fov: from.fov + (to.fov - from.fov) * k,
   };
 }

@@ -93,7 +93,7 @@ const STAGE_CAPTIONS: Record<StageId, Bilingual> = {
     en: "Stone pillar (1.2 m wide, 4 m tall) supporting the entire pavilion.",
   },
   struts: {
-    vi: "Tám thanh kẻ gỗ vươn chéo tỏa tải từ sàn xuống đầu trụ.",
+    vi: "Tám cánh gỗ đỡ vươn chéo tỏa tải từ sàn xuống đầu trụ.",
     en: "Eight diagonal timber struts spreading the pavilion load onto the pillar.",
   },
   floorFrame: {

@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, type JSX } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useTimber } from "@/lib/store";
 import type { ShotName } from "@/lib/shot";
 import {
@@ -61,7 +61,9 @@ export function CameraRig({
   const cameraResetTick = useTimber((state) => state.cameraResetTick);
   const isExplode = mode === "explode";
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
-  const glideFrame = useRef<number | null>(null);
+  const glide = useRef<{ from: Framing; to: Framing; startedAt: number } | null>(
+    null,
+  );
 
   const framing: Framing = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
@@ -105,12 +107,19 @@ export function CameraRig({
     [camera],
   );
 
-  const cancelGlide = useCallback(() => {
-    if (glideFrame.current !== null) {
-      cancelAnimationFrame(glideFrame.current);
-      glideFrame.current = null;
+  const setDamping = useCallback((enabled: boolean) => {
+    const orbit = controls.current;
+    if (orbit !== null) {
+      orbit.enableDamping = enabled;
     }
   }, []);
+
+  const cancelGlide = useCallback(() => {
+    if (glide.current !== null) {
+      glide.current = null;
+      setDamping(true);
+    }
+  }, [setDamping]);
 
   // Smoothly glide to a camera preset; a user drag, wheel or touch cancels the
   // glide at once so the camera never fights the pointer.
@@ -121,16 +130,12 @@ export function CameraRig({
         typeof window !== "undefined" &&
         typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (
-        reduced ||
-        typeof requestAnimationFrame !== "function" ||
-        typeof performance === "undefined"
-      ) {
+      if (reduced || typeof performance === "undefined") {
         applyFraming(next);
         return;
       }
       const orbit = controls.current;
-      const start: Framing = {
+      const from: Framing = {
         position: [
           camera.position.x,
           camera.position.y,
@@ -142,33 +147,29 @@ export function CameraRig({
             : [...next.target],
         fov: camera instanceof THREE.PerspectiveCamera ? camera.fov : next.fov,
       };
-      const startedAt = performance.now();
-      const tick = (now: number) => {
-        glideFrame.current = null;
-        const progress = Math.min(
-          1,
-          Math.max(0, now - startedAt) / CAMERA_PRESET_ANIMATION_MS,
-        );
-        const step = lerpFraming(start, next, progress);
-        camera.position.set(...step.position);
-        if (camera instanceof THREE.PerspectiveCamera) {
-          camera.fov = step.fov;
-          camera.updateProjectionMatrix();
-        }
-        if (orbit !== null) {
-          orbit.target.set(...step.target);
-          orbit.update();
-        } else {
-          camera.lookAt(...step.target);
-        }
-        if (progress < 1) {
-          glideFrame.current = requestAnimationFrame(tick);
-        }
-      };
-      glideFrame.current = requestAnimationFrame(tick);
+      glide.current = { from, to: next, startedAt: performance.now() };
+      setDamping(false);
     },
-    [applyFraming, camera, cancelGlide],
+    [applyFraming, camera, cancelGlide, setDamping],
   );
+
+  // Drive the glide inside R3F's render loop so it stays frame-synced, and
+  // keep OrbitControls damping off while it runs so damping never pulls back.
+  useFrame(() => {
+    const active = glide.current;
+    if (active === null) {
+      return;
+    }
+    const progress = Math.min(
+      1,
+      Math.max(0, (performance.now() - active.startedAt) / CAMERA_PRESET_ANIMATION_MS),
+    );
+    applyFraming(lerpFraming(active.from, active.to, progress));
+    if (progress >= 1) {
+      glide.current = null;
+      setDamping(true);
+    }
+  });
 
   // Cancel the glide on any pointer, wheel or touch input on the canvas.
   useEffect(() => {
@@ -188,8 +189,8 @@ export function CameraRig({
 
   // Reframe on mount, resize, entering/leaving explode, a new shot, a layout
   // change that moves the header/mode bar (insets change), or R — but never on
-  // overview <-> build, where the action bar changes the footer without the
-  // user asking for a new camera pose.
+  // overview <-> build, where entering build glides via the preset tick and
+  // the action bar changes the footer without asking for a new pose.
   const applied = useRef<{
     trigger: string;
     insets: string;
@@ -205,6 +206,16 @@ export function CameraRig({
       !isExplode &&
       previous.trigger === trigger;
     applied.current = { trigger, insets: insetsKey, mode };
+    const enteringBuild =
+      previous !== null &&
+      previous.mode !== "build" &&
+      mode === "build" &&
+      shot === null;
+    if (enteringBuild && previous.trigger !== trigger) {
+      // Entering build from explode glides from the current pose via the
+      // preset tick instead of jumping to hero.
+      return;
+    }
     if (previous === null || previous.trigger !== trigger) {
       applyFraming(framing);
       return;

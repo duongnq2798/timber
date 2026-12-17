@@ -71,8 +71,21 @@ describe("mode transitions", () => {
     expect(useTimber.getState().buildPlaying).toBe(false);
   });
 
-  it("does not autoplay when entering build", () => {
+  it("starts the build animation when entering build", () => {
+    useTimber.getState().setBuildProgress(1);
     useTimber.getState().setMode("build");
+    const state = useTimber.getState();
+    expect(state.mode).toBe("build");
+    expect(state.buildProgress).toBe(0);
+    expect(state.buildStep).toBe(0);
+    expect(state.buildPlaying).toBe(true);
+  });
+
+  it("does not restart the build when setMode is called with build again", () => {
+    useTimber.getState().setMode("build");
+    useTimber.getState().scrubBuild(0.4);
+    useTimber.getState().setMode("build");
+    expect(useTimber.getState().buildProgress).toBeCloseTo(0.4, 10);
     expect(useTimber.getState().buildPlaying).toBe(false);
   });
 

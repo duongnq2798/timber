@@ -13,10 +13,44 @@ afterEach(() => {
 });
 
 describe("BuildControls", () => {
-  it("does not autoplay on mount", () => {
-    render(<BuildControls />);
-    expect(useTimber.getState().buildPlaying).toBe(false);
+  it("shows one dynamic button: Replay when finished, Play when paused, Pause when playing", () => {
+    useTimber.setState({ buildProgress: 1, buildPlaying: false });
+    const { rerender } = render(<BuildControls />);
+    expect(screen.getByRole("button", { name: "Dựng lại" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Chạy" })).toBeNull();
+
+    act(() => {
+      useTimber.setState({ buildProgress: 0.4, buildPlaying: false });
+    });
+    rerender(<BuildControls />);
     expect(screen.getByRole("button", { name: "Chạy" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Dựng lại" })).toBeNull();
+
+    act(() => {
+      useTimber.setState({ buildPlaying: true });
+    });
+    rerender(<BuildControls />);
+    expect(screen.getByRole("button", { name: "Tạm dừng" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Chạy" })).toBeNull();
+  });
+
+  it("plays, pauses and replays with the single button", () => {
+    useTimber.getState().setBuildTotal(1000);
+    useTimber.getState().setBuildProgress(0.4);
+    render(<BuildControls />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
+    expect(useTimber.getState().buildPlaying).toBe(true);
+    expect(useTimber.getState().buildProgress).toBeCloseTo(0.4, 10);
+    fireEvent.click(screen.getByRole("button", { name: "Tạm dừng" }));
+    expect(useTimber.getState().buildPlaying).toBe(false);
+
+    act(() => {
+      useTimber.setState({ buildProgress: 1, buildPlaying: false });
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Dựng lại" }));
+    expect(useTimber.getState().buildProgress).toBe(0);
+    expect(useTimber.getState().buildPlaying).toBe(true);
   });
 
   it("shows the stage name and the piece counter in both languages", () => {
@@ -39,29 +73,13 @@ describe("BuildControls", () => {
     }
   });
 
-  it("plays, pauses and replays from mid-build", () => {
-    useTimber.getState().setBuildTotal(1000);
-    useTimber.getState().setBuildProgress(0.4);
-    render(<BuildControls />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
-    expect(useTimber.getState().buildPlaying).toBe(true);
-    expect(useTimber.getState().buildProgress).toBeCloseTo(0.4, 10);
-    fireEvent.click(screen.getByRole("button", { name: "Tạm dừng" }));
-    expect(useTimber.getState().buildPlaying).toBe(false);
-
-    fireEvent.click(screen.getByRole("button", { name: "Dựng lại" }));
-    expect(useTimber.getState().buildProgress).toBe(0);
-    expect(useTimber.getState().buildPlaying).toBe(true);
-  });
-
   it("scrubs and pauses, keeping the slider where it was dropped", () => {
     useTimber.getState().setBuildTotal(1000);
     useTimber.getState().setBuildProgress(0.4);
     render(<BuildControls />);
 
     const slider = screen.getByRole("slider", {
-      name: "Tiến trình dựng chùa",
+      name: "Tiến trình dựng",
     }) as HTMLInputElement;
     fireEvent.change(slider, { target: { value: "0.412" } });
     const state = useTimber.getState();

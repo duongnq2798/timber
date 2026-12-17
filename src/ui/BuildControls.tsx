@@ -13,8 +13,10 @@ import { stageAt } from "@/scene/assembly";
 const SPEEDS: readonly BuildSpeed[] = [0.5, 1, 2, 4];
 
 /**
- * Compact `Dựng chùa` scrubber: play/pause, replay, slider, speeds 0.5x-4x,
- * the stage name and `buildStep / buildTotal`. Never autoplays on load.
+ * Compact `Dựng` scrubber: one dynamic play/pause/replay button, slider,
+ * speeds 0.5x-4x, the stage name and `buildStep / buildTotal`. Entering the
+ * build mode starts the animation from the store; the page itself never
+ * autoplays on load.
  */
 export function BuildControls(): JSX.Element {
   const lang = useTimber((state) => state.lang);
@@ -29,6 +31,19 @@ export function BuildControls(): JSX.Element {
   const setBuildSpeed = useTimber((state) => state.setBuildSpeed);
 
   const stage = stageAt(progress);
+  const finished = !playing && progress >= 1;
+  const actionLabel = playing
+    ? t("build.pause", lang)
+    : finished
+      ? t("build.replay", lang)
+      : t("build.play", lang);
+  const onAction = () => {
+    if (!playing && finished) {
+      replayBuild();
+    } else {
+      toggleBuildPlaying();
+    }
+  };
 
   return (
     <section
@@ -37,17 +52,10 @@ export function BuildControls(): JSX.Element {
     >
       <button
         type="button"
-        onClick={toggleBuildPlaying}
+        onClick={onAction}
         className="ui-transition rounded-[2px] border border-ke px-2.5 py-1 font-ui text-[12px] font-medium text-muc hover:border-sen hover:text-sen"
       >
-        {playing ? t("build.pause", lang) : t("build.play", lang)}
-      </button>
-      <button
-        type="button"
-        onClick={replayBuild}
-        className="ui-transition rounded-[2px] border border-ke px-2.5 py-1 font-ui text-[12px] font-medium text-muc hover:border-sen hover:text-sen"
-      >
-        {t("build.replay", lang)}
+        {actionLabel}
       </button>
 
       <input

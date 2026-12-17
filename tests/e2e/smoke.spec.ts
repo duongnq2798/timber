@@ -33,33 +33,40 @@ test("loads with no panel open, renders the canvas and logs no console errors", 
     "aria-expanded",
     "false",
   );
-  await expect(
-    page.getByRole("button", { name: "Nguồn dữ liệu" }),
-  ).toHaveAttribute("aria-pressed", "false");
+  // v1.1 HUD: no explode button and no material/provenance toggle.
+  await expect(page.getByRole("button", { name: "Tách kết cấu" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Nguồn dữ liệu" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Chất liệu" })).toHaveCount(0);
+  // The page opens on Xem and never autoplays.
+  await expect(page.getByRole("button", { name: "Xem" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByRole("slider")).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });
 
-test("switches between the three modes", async ({ page }) => {
+test("switches between Xem and Dựng, auto-playing the build and hiding explode", async ({
+  page,
+}) => {
   await page.goto("/");
   await awaitCanvas(page);
 
-  await page.getByRole("button", { name: "Dựng chùa" }).click();
-  await expect(
-    page.getByRole("button", { name: "Dựng chùa" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("slider", { name: "Tiến trình dựng chùa" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tách kết cấu" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Tách kết cấu" }).click();
+  await page.getByRole("button", { name: "Dựng" }).click();
+  await expect(page.getByRole("button", { name: "Dựng" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(
-    page.getByRole("button", { name: "Tách kết cấu" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  const explode = page.getByRole("slider", { name: "Mức tách kết cấu" });
-  await expect(explode).toBeVisible();
-  await explode.fill("50");
-  await expect(page.getByText("50%")).toBeVisible();
+    page.getByRole("slider", { name: "Tiến trình dựng" }),
+  ).toBeVisible();
+  // Entering Dựng starts the animation right away, so the single button is Pause.
+  await expect(page.getByRole("button", { name: "Tạm dừng" })).toBeVisible();
+  await page.getByRole("button", { name: "Tạm dừng" }).click();
+  await expect(page.getByRole("button", { name: "Chạy" })).toBeVisible();
 
   await page.getByRole("button", { name: "Xem" }).click();
   await expect(page.getByRole("button", { name: "Xem" })).toHaveAttribute(
@@ -69,10 +76,11 @@ test("switches between the three modes", async ({ page }) => {
   await expect(page.getByRole("slider")).toHaveCount(0);
 });
 
-test("Tách kết cấu explodes the parts to 100%", async ({ page }) => {
+test("?shot=exploded still explodes the parts to 100% without an explode button", async ({
+  page,
+}) => {
   await page.goto("/");
   await awaitCanvas(page);
-
   await expect
     .poll(
       () =>
@@ -81,19 +89,27 @@ test("Tách kết cấu explodes the parts to 100%", async ({ page }) => {
     )
     .not.toBeNull();
   const before = await page.evaluate(() => window.__timberPartWorldY!("roofTiles"));
+  expect(before).not.toBeNull();
 
-  await page.getByRole("button", { name: "Tách kết cấu" }).click();
-  const explode = page.getByRole("slider", { name: "Mức tách kết cấu" });
-  await expect(explode).toHaveValue("100", { timeout: 2_000 });
+  await page.goto("/?shot=exploded");
+  await awaitCanvas(page);
+  await expect
+    .poll(() => page.evaluate(() => window.__timberShotReady === true), {
+      timeout: 60_000,
+    })
+    .toBe(true);
+  await expect(
+    page.getByRole("slider", { name: "Mức tách kết cấu" }),
+  ).toHaveValue("100");
+  await expect(page.getByRole("button", { name: "Tách kết cấu" })).toHaveCount(0);
 
   await expect
     .poll(() => page.evaluate(() => window.__timberPartWorldY!("roofTiles")), {
-      timeout: 2_000,
+      timeout: 10_000,
     })
     .not.toBe(before);
   const after = await page.evaluate(() => window.__timberPartWorldY!("roofTiles"));
   expect(after).not.toBeNull();
-  expect(before).not.toBeNull();
   expect(after as number).toBeGreaterThan(before as number);
 });
 
@@ -122,22 +138,34 @@ test("opens the inspector from the parts drawer and closes it with Esc", async (
   await expect(page.getByRole("button", { name: "Bộ phận" })).toBeFocused();
 });
 
-test("toggles provenance and sees the legend", async ({ page }) => {
+test("hides the provenance toggle by default while ?shot=provenance still works", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
   await page.goto("/");
   await awaitCanvas(page);
-
-  await page.getByRole("button", { name: "Nguồn dữ liệu" }).click();
+  await expect(page.getByRole("button", { name: "Nguồn dữ liệu" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Chất liệu" })).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Nguồn dữ liệu" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  const legend = page.getByRole("list", { name: "Chú giải nguồn dữ liệu" });
-  await expect(legend).toBeVisible();
-  await expect(legend).toContainText("Có nguồn · 5");
-  await expect(legend).toContainText("Một phần · 5");
-  await expect(legend).toContainText("Ước lượng · 3");
+    page.getByRole("list", { name: "Chú giải nguồn dữ liệu" }),
+  ).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Chất liệu" }).click();
-  await expect(page.getByRole("list", { name: "Chú giải nguồn dữ liệu" })).toHaveCount(0);
+  await page.goto("/?shot=provenance");
+  await awaitCanvas(page);
+  await expect
+    .poll(() => page.evaluate(() => window.__timberShotReady === true), {
+      timeout: 60_000,
+    })
+    .toBe(true);
+  await expect(page.getByRole("button", { name: "Nguồn dữ liệu" })).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test("switches language between Vietnamese and English", async ({ page }) => {
@@ -147,7 +175,7 @@ test("switches language between Vietnamese and English", async ({ page }) => {
   await page.getByRole("button", { name: "Việt / English" }).click();
   await expect(page.getByRole("button", { name: "View" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Build" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Explode" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Explode" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Parts" })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "CHÙA MỘT CỘT" }),

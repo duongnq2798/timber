@@ -62,7 +62,7 @@ export const STRINGS: Record<StringKey, Bilingual> = {
     en: "View",
   },
   "mode.build": {
-    vi: "Dựng chùa",
+    vi: "Dựng",
     en: "Build",
   },
   "mode.explode": {
@@ -162,7 +162,7 @@ export const STRINGS: Record<StringKey, Bilingual> = {
     en: "Note",
   },
   "build.controls": {
-    vi: "Điều khiển dựng chùa",
+    vi: "Điều khiển dựng",
     en: "Build controls",
   },
   "build.play": {
@@ -182,7 +182,7 @@ export const STRINGS: Record<StringKey, Bilingual> = {
     en: "Speed",
   },
   "build.scrub": {
-    vi: "Tiến trình dựng chùa",
+    vi: "Tiến trình dựng",
     en: "Build progress",
   },
   "explode.controls": {

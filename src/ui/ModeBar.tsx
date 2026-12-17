@@ -9,12 +9,12 @@ import { ExplodeControls } from "./ExplodeControls";
 const MODES: readonly { id: ViewMode; key: StringKey }[] = [
   { id: "overview", key: "mode.overview" },
   { id: "build", key: "mode.build" },
-  { id: "explode", key: "mode.explode" },
 ];
 
 /**
- * Bottom bar: the mode switch `Xem | Dựng chùa | Tách kết cấu` with the
- * active mode's compact action bar above it.
+ * Bottom bar: the mode switch `Xem | Dựng` with the active mode's compact
+ * action bar above it. Explode stays reachable only through state (for
+ * example `?shot=exploded`), never as a button on the main HUD.
  */
 export function ModeBar(): JSX.Element {
   const lang = useTimber((state) => state.lang);

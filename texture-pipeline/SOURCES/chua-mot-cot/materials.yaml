@@ -1,0 +1,114 @@
+# Timber · Mộc Bản — Semantic material slots for Chùa Một Cột (v1.2 spec §2.1 / §3).
+# Each material maps to the exact material.name written into the 13 Sculta GLBs
+# by model-builder/src/semantic.ts. Colours are CIE Lab (D65) targets used by
+# the calibration and ground-truth colour gate.
+monument: chua-mot-cot
+materials:
+  - id: lim_wood
+    label: Gỗ lim mộc già
+    source:
+      kind: polyhaven
+      assetId: dark_wooden_planks
+      refCrop: lim_wood.jpg
+      note: Aged dark lim wood; grain runs along each member, no red paint.
+    tileSizeM: 1.0
+    resolution: 1024
+    tileable: true
+    antiTiling: false
+    roughnessRange: [0.68, 0.88]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [32, 6, 10]
+
+  - id: lime_plaster
+    label: Vữa vôi cổ rêu phong
+    source:
+      kind: polyhaven
+      assetId: plastered_wall_02
+      refCrop: lime_plaster.jpg
+      note: Weathered lime plaster with faint moss and rain streaks.
+    tileSizeM: 1.5
+    resolution: 1024
+    tileable: true
+    antiTiling: true
+    roughnessRange: [0.86, 0.96]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [72, 1, 6]
+
+  - id: terracotta_tile
+    label: Ngói mũi hài đất nung
+    source:
+      kind: polyhaven
+      assetId: clay_roof_tiles_02
+      refCrop: terracotta_tile.jpg
+      note: Old terracotta roof tiles, ~8 rows per metre, light moss and dust.
+    tileSizeM: 1.0
+    resolution: 1024
+    tileable: true
+    antiTiling: false
+    roughnessRange: [0.78, 0.94]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [48, 16, 20]
+
+  - id: limestone
+    label: Đá vôi xám sáng
+    source:
+      kind: polyhaven
+      assetId: stone_tiles_02
+      refCrop: limestone.jpg
+      note: Pale grey limestone with mineral grains, damp base of the pillar.
+    tileSizeM: 1.2
+    resolution: 1024
+    tileable: true
+    antiTiling: true
+    roughnessRange: [0.78, 0.92]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [66, 0, 3]
+
+  - id: glazed_green
+    label: Gạch thông gió men xanh ngọc
+    source:
+      kind: photo-crop
+      refCrop: glazed_green.jpg
+      note: Green glazed ventilation bricks around the pond balustrade.
+    tileSizeM: 0.5
+    resolution: 512
+    tileable: false
+    antiTiling: false
+    roughnessRange: [0.38, 0.54]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [42, -14, 4]
+
+  - id: brick_tread
+    label: Gạch đỏ nâu mặt bậc
+    source:
+      kind: polyhaven
+      assetId: brick_floor_04
+      refCrop: brick_tread.jpg
+      note: Worn red-brown brick and stone stair treads.
+    tileSizeM: 0.8
+    resolution: 512
+    tileable: true
+    antiTiling: false
+    roughnessRange: [0.80, 0.92]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [44, 16, 16]
+
+  - id: pond_water
+    label: Mặt nước hồ Linh Chiểu
+    source:
+      kind: procedural
+      note: Calm moss-green water surface, gentle normal ripples, low roughness.
+    tileSizeM: 2.0
+    resolution: 512
+    tileable: true
+    antiTiling: false
+    roughnessRange: [0.12, 0.22]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [28, -8, 2]

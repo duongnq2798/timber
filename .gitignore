@@ -61,3 +61,11 @@ source-scraper/out/
 # model-builder local runtime
 model-builder/node_modules/
 model-builder/work/
+
+# texture-pipeline local runtime & secrets
+texture-pipeline/.env
+texture-pipeline/.env.*
+!texture-pipeline/.env.example
+texture-pipeline/node_modules/
+texture-pipeline/work/
+texture-pipeline/out/

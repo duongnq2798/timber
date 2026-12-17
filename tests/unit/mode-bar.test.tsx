@@ -12,31 +12,29 @@ afterEach(() => {
 });
 
 describe("ModeBar", () => {
-  it("reads Xem | Dựng chùa | Tách kết cấu and switches modes", () => {
+  it("shows only Xem | Dựng and switches between them", () => {
     render(<ModeBar />);
     expect(
       screen.getByRole("button", { name: "Xem" }).getAttribute("aria-pressed"),
     ).toBe("true");
+    expect(screen.queryByRole("button", { name: "Tách kết cấu" })).toBeNull();
     expect(screen.queryByRole("slider")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Dựng chùa" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dựng" }));
     expect(useTimber.getState().mode).toBe("build");
+    expect(useTimber.getState().buildPlaying).toBe(true);
+    expect(useTimber.getState().buildProgress).toBe(0);
     expect(
-      screen.getByRole("slider", { name: "Tiến trình dựng chùa" }),
-    ).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Tách kết cấu" }));
-    expect(useTimber.getState().mode).toBe("explode");
-    expect(
-      screen.getByRole("slider", { name: "Mức tách kết cấu" }),
+      screen.getByRole("slider", { name: "Tiến trình dựng" }),
     ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Xem" }));
     expect(useTimber.getState().mode).toBe("overview");
+    expect(useTimber.getState().buildPlaying).toBe(false);
     expect(screen.queryByRole("slider")).toBeNull();
   });
 
-  it("binds the explode slider 0% -> 100% to explodeT", () => {
+  it("keeps the explode controls reachable when explode state is set directly", () => {
     useTimber.setState({ mode: "explode" });
     render(<ModeBar />);
     const slider = screen.getByRole("slider", {

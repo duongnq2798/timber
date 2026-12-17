@@ -1,5 +1,5 @@
 /**
- * Strings for the "Dựng chùa" build controls, kept apart from the general UI
+ * Strings for the "Dựng" build controls, kept apart from the general UI
  * strings so the assembly owns its own vocabulary. Every entry is bilingual.
  */
 
@@ -30,13 +30,13 @@ export type BuildStringKey =
   | "stage.ridge";
 
 export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
-  "build.title": { vi: "Dựng chùa", en: "Building the pagoda" },
+  "build.title": { vi: "Dựng", en: "Build" },
   "build.play": { vi: "Chạy", en: "Play" },
   "build.pause": { vi: "Tạm dừng", en: "Pause" },
   "build.reset": { vi: "Đặt lại", en: "Reset" },
   "build.replay": { vi: "Dựng lại", en: "Replay" },
   "build.speed": { vi: "Tốc độ", en: "Speed" },
-  "build.scrub": { vi: "Tiến trình dựng chùa", en: "Build progress" },
+  "build.scrub": { vi: "Tiến trình dựng", en: "Build progress" },
   "stage.bank": { vi: "Bờ hồ", en: "Pond bank" },
   "stage.water": { vi: "Nước dâng", en: "Water fills" },
   "stage.pillar": { vi: "Dựng cột đá", en: "Raising the pillar" },

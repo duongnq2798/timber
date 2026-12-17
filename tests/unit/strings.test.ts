@@ -21,7 +21,8 @@ describe("bilingual strings", () => {
 
   it("uses the Option C labels", () => {
     expect(t("mode.overview", "vi")).toBe("Xem");
-    expect(t("mode.build", "vi")).toBe("Dựng chùa");
+    expect(t("mode.build", "vi")).toBe("Dựng");
+    expect(t("mode.build", "en")).toBe("Build");
     expect(t("mode.explode", "vi")).toBe("Tách kết cấu");
     expect(t("shading.material", "vi")).toBe("Chất liệu");
     expect(t("shading.provenance", "vi")).toBe("Nguồn dữ liệu");

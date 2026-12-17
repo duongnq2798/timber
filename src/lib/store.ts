@@ -144,9 +144,15 @@ export const useTimber = create<TimberState>((set, get) => ({
     cancelExplodeAnimation();
     set((state) => {
       const next: Partial<TimberStore> = { mode };
-      // Leaving build pauses the build.
+      // Leaving build pauses the build; entering build starts the animation
+      // right away from the empty stage.
       if (state.mode === "build") {
         next.buildPlaying = false;
+      }
+      if (mode === "build" && state.mode !== "build") {
+        next.buildProgress = 0;
+        next.buildStep = 0;
+        next.buildPlaying = true;
       }
       // Leaving explode resets explodeT to 0 so overview and build always
       // show the assembled pagoda; entering starts from the assembled pose

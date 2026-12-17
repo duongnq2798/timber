@@ -9,7 +9,6 @@ import { Inspector } from "@/ui/Inspector";
 import { LangToggle } from "@/ui/LangToggle";
 import { ModeBar } from "@/ui/ModeBar";
 import { PartsDrawer } from "@/ui/PartsDrawer";
-import { ProvenanceToggle } from "@/ui/ProvenanceToggle";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { useShortcuts } from "@/ui/useShortcuts";
 
@@ -128,7 +127,6 @@ export default function Home() {
               <InfoSheet />
             </div>
             <div className="flex flex-col items-end gap-1.5 lg:flex-row lg:items-center lg:gap-4">
-              <ProvenanceToggle />
               <LangToggle />
             </div>
           </div>

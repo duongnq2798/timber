@@ -21,6 +21,7 @@ import { disposeHeritageMaterials } from "@/geometry/heritageMaterials";
 type Vec3 = [number, number, number];
 import { useTimber } from "@/lib/store";
 import { partProvenance } from "@/lib/provenance";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
 import { AssembledPart, AssemblyScope } from "./AssemblyDriver";
 import { mergeStaticSubtree } from "./mergeStatic";
 import { ScultaPart } from "./ScultaPart";
@@ -156,7 +157,7 @@ export function ChuaMotCot(): JSX.Element {
   };
 
   return (
-    <group name="chua-mot-cot">
+    <group name={ACTIVE_MONUMENT.id}>
       <AssemblyScope>
         {PART_IDS.map((id) => (
           <group

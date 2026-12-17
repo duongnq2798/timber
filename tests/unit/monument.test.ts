@@ -1,0 +1,121 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  ACTIVE_MONUMENT,
+  MONUMENT_REGISTRY,
+  MonumentEntrySchema,
+  MonumentRegistrySchema,
+  getHeritageModelUrl,
+  getHeritageTextureDir,
+  getModelUrl,
+  getMonument,
+  listMonuments,
+} from "@/lib/monument";
+import { BuildingSchema, MonumentIdSchema } from "@/lib/data/schema";
+
+const root = path.resolve(
+  fileURLToPath(new URL(".", import.meta.url)),
+  "..",
+  "..",
+);
+const registryFile = path.join(root, "data", "monuments.json");
+
+function rawRegistry(): unknown {
+  return JSON.parse(readFileSync(registryFile, "utf8"));
+}
+
+describe("monument manifest", () => {
+  it("validates data/monuments.json against MonumentRegistrySchema", () => {
+    const parsed = MonumentRegistrySchema.parse(rawRegistry());
+    expect(parsed.activeMonument).toBe("chua-mot-cot");
+    expect(parsed.monuments).toHaveLength(1);
+    expect(MONUMENT_REGISTRY).toEqual(parsed);
+  });
+
+  it("exposes the active monument from the registry", () => {
+    expect(ACTIVE_MONUMENT.id).toBe("chua-mot-cot");
+    expect(ACTIVE_MONUMENT.slug).toBe("chua-mot-cot");
+    expect(ACTIVE_MONUMENT.name).toEqual({
+      vi: "Chùa Một Cột",
+      en: "One Pillar Pagoda",
+    });
+    expect(ACTIVE_MONUMENT.location.vi).toBe("Hà Nội");
+    expect(ACTIVE_MONUMENT.partIds).toHaveLength(13);
+    expect(ACTIVE_MONUMENT.heritageSculptPartIds).toEqual([
+      "ridgeOrnament",
+      "dauDao",
+    ]);
+    expect(ACTIVE_MONUMENT.modelRotationY).toBeCloseTo(Math.PI, 12);
+    expect(listMonuments()).toEqual([ACTIVE_MONUMENT]);
+  });
+
+  it("builds model, heritage model and heritage texture paths", () => {
+    expect(getModelUrl(ACTIVE_MONUMENT, "pillar")).toBe(
+      "/models/chua-mot-cot/pillar.glb",
+    );
+    expect(getHeritageModelUrl(ACTIVE_MONUMENT, "dauDao")).toBe(
+      "/models/chua-mot-cot/heritage/dauDao.glb",
+    );
+    expect(getHeritageTextureDir(ACTIVE_MONUMENT)).toBe(
+      "/textures/heritage/chua-mot-cot",
+    );
+  });
+
+  it("getMonument returns a known entry and throws for an unknown id", () => {
+    expect(getMonument("chua-mot-cot")).toBe(ACTIVE_MONUMENT);
+    expect(() => getMonument("khue-van-cac")).toThrow(
+      /Unknown monument "khue-van-cac"/,
+    );
+    expect(() => getMonument("khue-van-cac")).toThrow(/chua-mot-cot/);
+  });
+
+  it("accepts valid kebab-case slugs and rejects invalid ones", () => {
+    for (const slug of ["chua-mot-cot", "khue-van-cac", "thap-rua", "a1"]) {
+      expect(MonumentIdSchema.parse(slug)).toBe(slug);
+    }
+    for (const bad of ["Chua-Mot-Cot", "chua_mot_cot", "-chua", "chua-", "a--b", ""]) {
+      expect(() => MonumentIdSchema.parse(bad)).toThrow();
+    }
+  });
+
+  it("BuildingSchema accepts any valid monument slug id", () => {
+    const building = JSON.parse(
+      readFileSync(path.join(root, "data", "chua-mot-cot.json"), "utf8"),
+    ) as Record<string, unknown>;
+    expect(BuildingSchema.parse({ ...building, id: "khue-van-cac" }).id).toBe(
+      "khue-van-cac",
+    );
+    expect(() => BuildingSchema.parse({ ...building, id: "Bad_Id" })).toThrow();
+  });
+
+  it("rejects a registry whose activeMonument is missing or ids collide", () => {
+    const base = rawRegistry() as {
+      activeMonument: string;
+      monuments: Record<string, unknown>[];
+    };
+    expect(() =>
+      MonumentRegistrySchema.parse({ ...base, activeMonument: "thap-rua" }),
+    ).toThrow(/activeMonument/);
+    expect(() =>
+      MonumentRegistrySchema.parse({
+        ...base,
+        monuments: [...base.monuments, ...base.monuments],
+      }),
+    ).toThrow(/duplicate monument id/);
+  });
+
+  it("rejects a monument entry with duplicate parts or unknown heritage sculpt", () => {
+    const entry = ACTIVE_MONUMENT;
+    expect(() =>
+      MonumentEntrySchema.parse({ ...entry, partIds: ["pillar", "pillar"] }),
+    ).toThrow(/duplicate part id/);
+    expect(() =>
+      MonumentEntrySchema.parse({
+        ...entry,
+        heritageSculptPartIds: ["notAPart"],
+      }),
+    ).toThrow(/not listed in partIds/);
+  });
+});

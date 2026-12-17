@@ -1,23 +1,11 @@
 import type { PartId } from "./parts";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
 
 /** Public directory holding the synced Sculta assets. */
-export const SCULTA_MODEL_BASE = "/models/chua-mot-cot";
+export const SCULTA_MODEL_BASE = ACTIVE_MONUMENT.assets.modelsBase;
 
-export const SCULTA_PART_IDS: readonly PartId[] = [
-  "pond",
-  "steps",
-  "gate",
-  "pillar",
-  "struts",
-  "floorFrame",
-  "columns",
-  "beams",
-  "walls",
-  "roofFrame",
-  "roofTiles",
-  "dauDao",
-  "ridgeOrnament",
-];
+export const SCULTA_PART_IDS: readonly PartId[] =
+  ACTIVE_MONUMENT.partIds as readonly PartId[];
 
 /**
  * Sculta exports glTF Y-up with (x, y, z) -> (x, z, -y); the model-builder
@@ -25,28 +13,30 @@ export const SCULTA_PART_IDS: readonly PartId[] = [
  * The viewer's CameraRig and derived datums put the stair on -Z, so every
  * loaded part is turned 180 degrees around Y to line up with them.
  */
-export const SCULTA_MODEL_ROTATION_Y = Math.PI;
+export const SCULTA_MODEL_ROTATION_Y = ACTIVE_MONUMENT.modelRotationY;
 
 export function scultaModelUrl(id: PartId): string {
   return `${SCULTA_MODEL_BASE}/${id}.glb`;
 }
 
 /**
- * The two sculpted parts that swap to a Meshy heritage model in the heritage
+ * The sculpted parts that swap to a Meshy heritage model in the heritage
  * finish (v1.6). The other eleven parts stay on their Sculta CAD GLB in both
  * finishes.
  */
-export const HERITAGE_SCULPT_PART_IDS = ["ridgeOrnament", "dauDao"] as const;
+export const HERITAGE_SCULPT_PART_IDS: readonly PartId[] =
+  ACTIVE_MONUMENT.heritageSculptPartIds as readonly PartId[];
 
-export type HeritageSculptPartId = (typeof HERITAGE_SCULPT_PART_IDS)[number];
+export type HeritageSculptPartId = PartId;
 
 /** Public directory holding the normalized heritage sculpt GLBs. */
-export const HERITAGE_SCULPT_MODEL_BASE = `${SCULTA_MODEL_BASE}/heritage`;
+export const HERITAGE_SCULPT_MODEL_BASE =
+  ACTIVE_MONUMENT.assets.heritageModelsBase;
 
 /** Finish modes that pick between the CAD and heritage geometry. */
 export type ScultaFinish = "wooden" | "heritage";
 
-/** Heritage sculpt GLB URL for the two sculpt parts, null for the rest. */
+/** Heritage sculpt GLB URL for the sculpt parts, null for the rest. */
 export function heritageModelUrl(id: PartId): string | null {
   return (HERITAGE_SCULPT_PART_IDS as readonly PartId[]).includes(id)
     ? `${HERITAGE_SCULPT_MODEL_BASE}/${id}.glb`

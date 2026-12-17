@@ -1,6 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { Document, NodeIO, type Accessor, type vec3 } from "@gltf-transform/core";
+import {
+  Document,
+  NodeIO,
+  type Accessor,
+  type Mesh,
+  type Scene,
+  type vec3,
+} from "@gltf-transform/core";
 import { KHRONOS_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, getBounds, prune, quantize, simplify } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
@@ -11,20 +18,31 @@ import {
   rawSculptDir,
   sculptReportPath,
   sculptsOutDir,
+  sculptsYamlPath,
 } from "./paths";
+import {
+  DEFAULT_MAX_OUTPUT_BYTES,
+  DEFAULT_SIMPLIFY_TRIGGER_BYTES,
+  loadSculptsManifest,
+  type AnchorPlacement,
+  type CornersPlacement,
+  type Placement,
+  type SculptEntry,
+  type SculptsManifest,
+} from "./sculpt-schema";
 
-export type SculptName = "ridgeOrnament" | "dauDao";
+export type SculptName = string;
 export type Vec3 = [number, number, number];
 export type SculptBounds = { min: Vec3; max: Vec3 };
 
-/** Both heritage sculpts, in the order they are normalized and reported. */
+/** Both heritage sculpts of Chùa Một Cột, in report order (kept for back-compat). */
 export const SCULPT_NAMES: readonly SculptName[] = ["ridgeOrnament", "dauDao"];
 /** Single semantic material slot assigned to every normalized sculpt. */
 export const SCULPT_MATERIAL_NAME = "lime_plaster";
 /** Hard cap on every normalized GLB (500 KB). */
-export const MAX_OUTPUT_BYTES = 500 * 1024;
+export const MAX_OUTPUT_BYTES = DEFAULT_MAX_OUTPUT_BYTES;
 /** Quantized files above this size trigger meshoptimizer simplification. */
-export const SIMPLIFY_TRIGGER_BYTES = 450 * 1024;
+export const SIMPLIFY_TRIGGER_BYTES = DEFAULT_SIMPLIFY_TRIGGER_BYTES;
 
 /** Target X length of the ridge ornament, matching the CAD part (2.50 m). */
 export const RIDGE_LENGTH_M = 2.5;
@@ -97,6 +115,13 @@ export type SculptStats = {
   nodes: number;
 };
 
+export type CornerNodeSpec = {
+  id: string;
+  cornerCentreM: number;
+  baseYM: number;
+  corners: readonly { sx: number; sz: number }[];
+};
+
 function createIO(): NodeIO {
   return new NodeIO().registerExtensions(KHRONOS_EXTENSIONS);
 }
@@ -111,12 +136,16 @@ export async function writeSculptGlb(doc: Document): Promise<Uint8Array> {
   return createIO().writeBinary(doc);
 }
 
-/** Throw when a normalized GLB exceeds the 500 KB hard cap. */
-export function assertOutputSize(bytes: Uint8Array, label: string): void {
-  if (bytes.length > MAX_OUTPUT_BYTES) {
+/** Throw when a normalized GLB exceeds the hard size cap (default 500 KB). */
+export function assertOutputSize(
+  bytes: Uint8Array,
+  label: string,
+  maxBytes: number = MAX_OUTPUT_BYTES,
+): void {
+  if (bytes.length > maxBytes) {
     throw new Error(
-      `${label}: normalized GLB is ${bytes.length} bytes, over the ${MAX_OUTPUT_BYTES}-byte ` +
-        `(500 KB) budget; lower the simplify target or simplify the source mesh`,
+      `${label}: normalized GLB is ${bytes.length} bytes, over the ${maxBytes}-byte ` +
+        `(${Math.round(maxBytes / 1024)} KB) budget; lower the simplify target or simplify the source mesh`,
     );
   }
 }
@@ -124,14 +153,18 @@ export function assertOutputSize(bytes: Uint8Array, label: string): void {
 /**
  * Remove every embedded image/texture/sampler, drop non-essential vertex
  * attributes (keeping POSITION, NORMAL and TEXCOORD_0) and assign the single
- * shared `lime_plaster` material to every primitive.
+ * shared material to every primitive.
  *
  * @throws Error when a primitive has no POSITION or no TEXCOORD_0 UVs.
  */
-export function stripTexturesAndAssignMaterial(doc: Document, label: string): void {
+export function stripTexturesAndAssignMaterial(
+  doc: Document,
+  label: string,
+  materialName: string = SCULPT_MATERIAL_NAME,
+): void {
   const root = doc.getRoot();
   const material = doc
-    .createMaterial(SCULPT_MATERIAL_NAME)
+    .createMaterial(materialName)
     .setBaseColorFactor(PLASTER_BASE_COLOR)
     .setMetallicFactor(0)
     .setRoughnessFactor(0.92);
@@ -210,27 +243,36 @@ export function positionBounds(doc: Document): SculptBounds {
 }
 
 /**
- * Centre the ridge on X=0/Z=0, scale uniformly so X spans 2.50 m, then lift so
- * its base sits at Y = 7.885 m (1.5 cm embedded into the 7.90 m ridge base).
+ * Centre the ridge on X=0/Z=0, scale uniformly so X spans `targetLengthM`,
+ * then lift so its base sits at Y = `minYM`.
  */
-export function normalizeRidgeGeometry(doc: Document): void {
+export function normalizeRidgeGeometry(
+  doc: Document,
+  targetLengthM: number = RIDGE_LENGTH_M,
+  minYM: number = RIDGE_MIN_Y_M,
+  label: string = "ridgeOrnament",
+): void {
   const bounds = positionBounds(doc);
   const lengthX = bounds.max[0] - bounds.min[0];
   const heightY = bounds.max[1] - bounds.min[1];
   if (lengthX <= 0 || heightY <= 0) {
-    throw new Error(`ridgeOrnament: degenerate bounds ${JSON.stringify(bounds)}`);
+    throw new Error(`${label}: degenerate bounds ${JSON.stringify(bounds)}`);
   }
-  const scale = RIDGE_LENGTH_M / lengthX;
+  const scale = targetLengthM / lengthX;
   const centreX = (bounds.min[0] + bounds.max[0]) / 2;
   const centreZ = (bounds.min[2] + bounds.max[2]) / 2;
   transformPositions(doc, ([x, y, z]) => [
     (x - centreX) * scale,
-    (y - bounds.min[1]) * scale + RIDGE_MIN_Y_M,
+    (y - bounds.min[1]) * scale + minYM,
     (z - centreZ) * scale,
   ]);
 }
 
-function baseSliceCentre(doc: Document, sliceTop: number): { x: number; z: number } {
+function baseSliceCentre(
+  doc: Document,
+  sliceTop: number,
+  label: string = "dauDao",
+): { x: number; z: number } {
   let minX = Infinity;
   let maxX = -Infinity;
   let minZ = Infinity;
@@ -247,22 +289,33 @@ function baseSliceCentre(doc: Document, sliceTop: number): { x: number; z: numbe
     }
   }
   if (!Number.isFinite(minX)) {
-    throw new Error("dauDao: no vertices found in the lowest 2% Y slice for the base centre");
+    throw new Error(
+      `${label}: no vertices found in the lowest 2% Y slice for the base centre`,
+    );
   }
   return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 };
 }
 
 /**
- * Centre the finial on its square base (lowest 2% Y slice), put the base at
- * Y=0 and scale uniformly so the mesh is 0.76 m tall. The mesh keeps +X as the
- * outward curl direction; corner placement happens in createDauDaoCorners.
+ * Centre the mesh on its square base (lowest 2% Y slice), put the base at
+ * Y=0 and scale uniformly so the mesh is `targetHeightM` tall.
  */
-export function normalizeDauDaoGeometry(doc: Document): void {
+export function normalizeDauDaoGeometry(
+  doc: Document,
+  targetHeightM: number = DAODAO_HEIGHT_M,
+  label: string = "dauDao",
+): void {
   const bounds = positionBounds(doc);
   const heightY = bounds.max[1] - bounds.min[1];
-  if (heightY <= 0) throw new Error(`dauDao: degenerate bounds ${JSON.stringify(bounds)}`);
-  const base = baseSliceCentre(doc, bounds.min[1] + heightY * BASE_SLICE_FRACTION);
-  const scale = DAODAO_HEIGHT_M / heightY;
+  if (heightY <= 0) {
+    throw new Error(`${label}: degenerate bounds ${JSON.stringify(bounds)}`);
+  }
+  const base = baseSliceCentre(
+    doc,
+    bounds.min[1] + heightY * BASE_SLICE_FRACTION,
+    label,
+  );
+  const scale = targetHeightM / heightY;
   transformPositions(doc, ([x, y, z]) => [
     (x - base.x) * scale,
     (y - bounds.min[1]) * scale,
@@ -281,32 +334,78 @@ export function cornerYaw(sx: number, sz: number): number {
   return Math.atan2(-sz, sx);
 }
 
-/** Replace the scene contents with four corner nodes sharing the one mesh. */
-export function createDauDaoCorners(doc: Document): void {
-  const root = doc.getRoot();
-  const meshes = root.listMeshes();
+function yawQuaternion(yawRad: number): [number, number, number, number] {
+  return [0, Math.sin(yawRad / 2), 0, Math.cos(yawRad / 2)];
+}
+
+function requireSingleMesh(doc: Document, id: string): Mesh {
+  const meshes = doc.getRoot().listMeshes();
   if (meshes.length !== 1) {
     throw new Error(
-      `dauDao: expected exactly 1 mesh before corner placement, found ${meshes.length}`,
+      `${id}: expected exactly 1 mesh before placement, found ${meshes.length}`,
     );
   }
   const mesh = meshes[0];
-  if (!mesh) throw new Error("dauDao: mesh missing");
-  const scene = root.getDefaultScene() ?? root.listScenes()[0] ?? doc.createScene("Scene");
+  if (!mesh) throw new Error(`${id}: mesh missing`);
+  return mesh;
+}
+
+function clearSceneNodes(doc: Document): Scene {
+  const root = doc.getRoot();
+  const existing = root.getDefaultScene() ?? root.listScenes()[0] ?? null;
+  const scene = existing ?? doc.createScene("Scene");
   for (const node of [...root.listNodes()]) {
     node.setMesh(null);
     node.dispose();
   }
-  for (const { sx, sz } of DAODAO_CORNERS) {
+  if (existing === null) root.setDefaultScene(scene);
+  return scene;
+}
+
+/** Replace the scene contents with corner nodes sharing the one mesh. */
+export function createDauDaoCorners(
+  doc: Document,
+  spec: CornerNodeSpec = {
+    id: "dauDao",
+    cornerCentreM: DAODAO_CORNER_CENTRE_M,
+    baseYM: DAODAO_BASE_Y_M,
+    corners: DAODAO_CORNERS,
+  },
+): void {
+  const mesh = requireSingleMesh(doc, spec.id);
+  const scene = clearSceneNodes(doc);
+  for (const { sx, sz } of spec.corners) {
     const theta = cornerYaw(sx, sz);
     const label = `${sx > 0 ? "pos" : "neg"}X_${sz > 0 ? "pos" : "neg"}Z`;
     const node = doc
-      .createNode(`dauDao_${label}`)
+      .createNode(`${spec.id}_${label}`)
       .setMesh(mesh)
-      .setTranslation([sx * DAODAO_CORNER_CENTRE_M, DAODAO_BASE_Y_M, sz * DAODAO_CORNER_CENTRE_M])
-      .setRotation([0, Math.sin(theta / 2), 0, Math.cos(theta / 2)]);
+      .setTranslation([
+        sx * spec.cornerCentreM,
+        spec.baseYM,
+        sz * spec.cornerCentreM,
+      ])
+      .setRotation(yawQuaternion(theta));
     scene.addChild(node);
   }
+}
+
+/** Normalize the base/height then place one mesh node at an anchor point. */
+export function normalizeAnchorGeometry(
+  doc: Document,
+  placement: AnchorPlacement,
+  id: string,
+): void {
+  normalizeDauDaoGeometry(doc, placement.targetHeightM, id);
+  const mesh = requireSingleMesh(doc, id);
+  const scene = clearSceneNodes(doc);
+  const yawRad = ((placement.rotationYDeg ?? 0) * Math.PI) / 180;
+  const node = doc
+    .createNode(id)
+    .setMesh(mesh)
+    .setTranslation(placement.position)
+    .setRotation(yawQuaternion(yawRad));
+  scene.addChild(node);
 }
 
 function countTriangles(doc: Document): number {
@@ -374,8 +473,10 @@ async function simplifyDocument(doc: Document, targetTris: number): Promise<numb
 
 export type OptimizeOptions = {
   label: string;
-  /** When set and the quantized GLB exceeds 450 KB, simplify to this triangle count. */
+  /** When set and the quantized GLB exceeds the trigger size, simplify to this count. */
   simplifyTargetTris?: number;
+  simplifyTriggerBytes?: number;
+  maxOutputBytes?: number;
 };
 
 export type OptimizedSculpt = {
@@ -385,18 +486,20 @@ export type OptimizedSculpt = {
 
 /**
  * Run prune/dedup/quantize, simplify with meshoptimizer only when the
- * quantized GLB is still over 450 KB, and enforce the 500 KB hard cap.
+ * quantized GLB is still over the trigger size, and enforce the hard cap.
  */
 export async function optimizeSculpt(
   doc: Document,
   options: OptimizeOptions,
 ): Promise<OptimizedSculpt> {
+  const triggerBytes = options.simplifyTriggerBytes ?? SIMPLIFY_TRIGGER_BYTES;
+  const maxBytes = options.maxOutputBytes ?? MAX_OUTPUT_BYTES;
   await doc.transform(prune(PRUNE_OPTIONS), dedup(), quantize());
   let bytes = await writeSculptGlb(doc);
   let simplificationRatio: number | null = null;
   if (
     options.simplifyTargetTris !== undefined &&
-    bytes.length > SIMPLIFY_TRIGGER_BYTES
+    bytes.length > triggerBytes
   ) {
     simplificationRatio = await simplifyDocument(doc, options.simplifyTargetTris);
     if (simplificationRatio !== null) {
@@ -404,7 +507,7 @@ export async function optimizeSculpt(
       bytes = await writeSculptGlb(doc);
     }
   }
-  assertOutputSize(bytes, options.label);
+  assertOutputSize(bytes, options.label, maxBytes);
   return { bytes, simplificationRatio };
 }
 
@@ -433,22 +536,109 @@ function buildReportEntry(
   };
 }
 
+/** Apply a declarative placement block to a stripped, in-memory sculpt. */
+export function applyPlacement(
+  doc: Document,
+  placement: Placement,
+  id: string,
+): void {
+  if (placement.kind === "ridge") {
+    normalizeRidgeGeometry(doc, placement.targetLengthM, placement.minYM, id);
+    return;
+  }
+  if (placement.kind === "corners") {
+    normalizeDauDaoGeometry(doc, placement.targetHeightM, id);
+    const spec: CornersPlacement = placement;
+    createDauDaoCorners(doc, {
+      id,
+      cornerCentreM: spec.cornerCentreM,
+      baseYM: spec.baseYM,
+      corners: spec.corners,
+    });
+    return;
+  }
+  normalizeAnchorGeometry(doc, placement, id);
+}
+
+export type SculptLimits = {
+  simplifyTriggerBytes?: number;
+  maxOutputBytes?: number;
+};
+
+/** Strip, place, optimize and report one manifest-driven sculpt entry. */
+export async function normalizeSculptEntry(
+  doc: Document,
+  entry: SculptEntry,
+  options: NormalizeSculptOptions,
+  limits: SculptLimits = {},
+): Promise<NormalizeResult> {
+  const source = { tris: countTriangles(doc), verts: countVertices(doc) };
+  stripTexturesAndAssignMaterial(doc, entry.id, entry.material);
+  applyPlacement(doc, entry.placement, entry.id);
+  const optimized = await optimizeSculpt(doc, {
+    label: entry.id,
+    simplifyTargetTris: entry.simplifyTargetTris ?? undefined,
+    simplifyTriggerBytes: limits.simplifyTriggerBytes,
+    maxOutputBytes: limits.maxOutputBytes,
+  });
+  return {
+    bytes: optimized.bytes,
+    report: buildReportEntry(doc, entry.id, options, source, optimized),
+  };
+}
+
+function ridgeEntry(): SculptEntry {
+  return {
+    id: "ridgeOrnament",
+    sourceFile: "ridgeOrnament.glb",
+    material: SCULPT_MATERIAL_NAME,
+    simplifyTargetTris: RIDGE_TARGET_TRIS,
+    meshy: {
+      mode: "image-to-3d",
+      aiModel: "latest",
+      shouldRemesh: true,
+      shouldTexture: false,
+      targetPolycount: 30000,
+      topology: "triangle",
+    },
+    placement: {
+      kind: "ridge",
+      targetLengthM: RIDGE_LENGTH_M,
+      minYM: RIDGE_MIN_Y_M,
+    },
+  };
+}
+
+function dauDaoEntry(): SculptEntry {
+  return {
+    id: "dauDao",
+    sourceFile: "dauDao.glb",
+    material: SCULPT_MATERIAL_NAME,
+    simplifyTargetTris: null,
+    meshy: {
+      mode: "image-to-3d",
+      aiModel: "latest",
+      shouldRemesh: true,
+      shouldTexture: false,
+      targetPolycount: 30000,
+      topology: "triangle",
+    },
+    placement: {
+      kind: "corners",
+      targetHeightM: DAODAO_HEIGHT_M,
+      cornerCentreM: DAODAO_CORNER_CENTRE_M,
+      baseYM: DAODAO_BASE_Y_M,
+      corners: [...DAODAO_CORNERS],
+    },
+  };
+}
+
 /** Strip, normalize to the CAD ridge envelope and optimize a ridge ornament. */
 export async function normalizeRidgeOrnament(
   doc: Document,
   options: NormalizeSculptOptions,
 ): Promise<NormalizeResult> {
-  const source = { tris: countTriangles(doc), verts: countVertices(doc) };
-  stripTexturesAndAssignMaterial(doc, "ridgeOrnament");
-  normalizeRidgeGeometry(doc);
-  const optimized = await optimizeSculpt(doc, {
-    label: "ridgeOrnament",
-    simplifyTargetTris: RIDGE_TARGET_TRIS,
-  });
-  return {
-    bytes: optimized.bytes,
-    report: buildReportEntry(doc, "ridgeOrnament", options, source, optimized),
-  };
+  return normalizeSculptEntry(doc, ridgeEntry(), options);
 }
 
 /** Strip, normalize the finial base and replicate it on the four roof corners. */
@@ -456,15 +646,7 @@ export async function normalizeDauDao(
   doc: Document,
   options: NormalizeSculptOptions,
 ): Promise<NormalizeResult> {
-  const source = { tris: countTriangles(doc), verts: countVertices(doc) };
-  stripTexturesAndAssignMaterial(doc, "dauDao");
-  normalizeDauDaoGeometry(doc);
-  createDauDaoCorners(doc);
-  const optimized = await optimizeSculpt(doc, { label: "dauDao" });
-  return {
-    bytes: optimized.bytes,
-    report: buildReportEntry(doc, "dauDao", options, source, optimized),
-  };
+  return normalizeSculptEntry(doc, dauDaoEntry(), options);
 }
 
 /** Resolve the raw sculpt GLB, preferring the Meshy `_low_poly` download. */
@@ -473,9 +655,11 @@ export function resolveSculptInput(
   name: SculptName,
   directory: string = rawSculptDir(monument),
 ): string {
+  const stem = name.endsWith(".glb") ? name.slice(0, -4) : name;
+  const sourceFile = name.endsWith(".glb") ? name : `${name}.glb`;
   const candidates = [
-    path.join(directory, `${name}_low_poly.glb`),
-    path.join(directory, `${name}.glb`),
+    path.join(directory, `${stem}_low_poly.glb`),
+    path.join(directory, sourceFile),
   ];
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
@@ -487,32 +671,45 @@ export function resolveSculptInput(
   );
 }
 
-/** Normalize both sculpts of a monument, write the GLBs and sculpt-report.json. */
-export async function normalizeMonumentSculpts(monument: string): Promise<SculptReport> {
+function limitsFromManifest(manifest: SculptsManifest): SculptLimits {
+  return {
+    simplifyTriggerBytes: manifest.simplifyTriggerBytes,
+    maxOutputBytes: manifest.maxOutputBytes,
+  };
+}
+
+/** Normalize every sculpt of a monument from its sculpts.yaml, write report. */
+export async function normalizeMonumentSculpts(
+  monument: string,
+  manifestPath: string = sculptsYamlPath(monument),
+): Promise<SculptReport> {
+  const manifest = loadSculptsManifest(manifestPath);
   const outputDir = sculptsOutDir(monument);
   mkdirSync(outputDir, { recursive: true });
+  const limits = limitsFromManifest(manifest);
   const sculpts: SculptReportEntry[] = [];
-  for (const name of SCULPT_NAMES) {
-    const inputFile = resolveSculptInput(monument, name);
+  for (const entry of manifest.sculpts) {
+    const inputFile = resolveSculptInput(monument, entry.sourceFile);
     const doc = await readSculptGlb(new Uint8Array(readFileSync(inputFile)));
-    const outputFile = path.join(outputDir, `${name}.glb`);
+    const outputFile = path.join(outputDir, `${entry.id}.glb`);
     const options: NormalizeSculptOptions = {
       sourceFile: path.relative(PROJECT_ROOT, inputFile),
       outputFile: path.relative(PROJECT_ROOT, outputFile),
     };
-    const result =
-      name === "ridgeOrnament"
-        ? await normalizeRidgeOrnament(doc, options)
-        : await normalizeDauDao(doc, options);
+    const result = await normalizeSculptEntry(doc, entry, options, limits);
     writeFileSync(outputFile, result.bytes);
     sculpts.push(result.report);
-    const entry = result.report;
+    const report = result.report;
     console.log(
-      `${name}: ${entry.bytes} bytes, ${entry.tris} tris, ${entry.verts} verts, ` +
-        `${entry.nodes} nodes`,
+      `${entry.id}: ${report.bytes} bytes, ${report.tris} tris, ` +
+        `${report.verts} verts, ${report.nodes} nodes`,
     );
   }
-  const report: SculptReport = { monument, maxOutputBytes: MAX_OUTPUT_BYTES, sculpts };
+  const report: SculptReport = {
+    monument,
+    maxOutputBytes: manifest.maxOutputBytes,
+    sculpts,
+  };
   const reportFile = sculptReportPath(monument);
   mkdirSync(path.dirname(reportFile), { recursive: true });
   writeFileSync(reportFile, `${JSON.stringify(report, null, 2)}\n`);

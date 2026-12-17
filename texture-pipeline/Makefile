@@ -42,18 +42,4 @@ sculpts:
 	npx tsx src/normalize-sculpt.ts --monument $(MONUMENT)
 
 sculpts-sync:
-	@for name in ridgeOrnament.glb dauDao.glb; do \
-		file="out/$(MONUMENT)/sculpts/$$name"; \
-		if [ ! -f "$$file" ]; then \
-			echo "missing $$file; run 'make sculpts' first" >&2; exit 1; \
-		fi; \
-		size=$$(wc -c < "$$file" | tr -d ' '); \
-		if [ "$$size" -gt "$(SCULPT_MAX_BYTES)" ]; then \
-			echo "$$file is $$size bytes (> $(SCULPT_MAX_BYTES)); refusing to sync" >&2; exit 1; \
-		fi; \
-	done
-	@test -f out/$(MONUMENT)/sculpt-report.json || { \
-		echo "missing out/$(MONUMENT)/sculpt-report.json; run 'make sculpts' first" >&2; exit 1; }
-	mkdir -p ../public/models/$(MONUMENT)/heritage
-	cp out/$(MONUMENT)/sculpts/ridgeOrnament.glb out/$(MONUMENT)/sculpts/dauDao.glb ../public/models/$(MONUMENT)/heritage/
-	@echo "synced ridgeOrnament.glb + dauDao.glb -> ../public/models/$(MONUMENT)/heritage"
+	SCULPT_MAX_BYTES=$(SCULPT_MAX_BYTES) npx tsx src/sync-sculpts.ts --monument $(MONUMENT)

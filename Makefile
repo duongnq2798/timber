@@ -2,7 +2,9 @@ SHELL := /bin/bash
 MONUMENT ?= chua-mot-cot
 PORT ?= 3000
 
-.PHONY: install data/collect model/build model/sync texture/eval texture/build texture/sync sculpts/build sculpts/sync verify/all viewer/dev viewer/build
+.PHONY: install data/collect model/build model/sync texture/eval texture/build texture/sync \
+	sculpts/build sculpts/sync sculpts/balance sculpts/dry-run sculpts/generate \
+	monument/build monument/init verify/all viewer/dev viewer/build
 
 install:
 	npm ci
@@ -38,6 +40,27 @@ sculpts/build:
 
 sculpts/sync:
 	cd texture-pipeline && $(MAKE) sculpts-sync MONUMENT=$(MONUMENT)
+
+# Block 4: Meshy API sculpt automation (balance is free; dry-run calls no API).
+sculpts/balance:
+	cd texture-pipeline && npx tsx src/meshy-sculpts.ts --balance
+
+sculpts/dry-run:
+	cd texture-pipeline && npx tsx src/meshy-sculpts.ts --monument $(MONUMENT) --dry-run
+
+sculpts/generate:
+	cd texture-pipeline && npx tsx src/meshy-sculpts.ts --monument $(MONUMENT)
+	$(MAKE) sculpts/build MONUMENT=$(MONUMENT)
+
+# Blocks 3-4: full model + texture + sculpt pipeline for one monument.
+monument/build:
+	$(MAKE) model/build MONUMENT=$(MONUMENT)
+	$(MAKE) texture/build MONUMENT=$(MONUMENT)
+	$(MAKE) sculpts/build MONUMENT=$(MONUMENT)
+
+# Scaffold a new monument (data + SOURCES templates, never overwrites).
+monument/init:
+	node scripts/new-monument.mjs $(MONUMENT)
 
 # Blocks 2-5: every check in one target (lint, types, unit, build, e2e, scraper, builder).
 verify/all:

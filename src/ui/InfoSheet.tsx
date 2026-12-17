@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, type JSX } from "react";
 import { getTimelineEvents } from "@/lib/data/timeline";
 import { nfc, t } from "@/lib/i18n/strings";
 import { useTimber } from "@/lib/store";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
 
 /**
  * `Thông tin`: a small link, closed by default, opening a short text sheet
  * with an intro and the 1049 -> today event list as plain text.
  */
 /** Public path of the synced Sculta CAD blueprint. */
-export const BLUEPRINT_SVG_PATH = "/models/chua-mot-cot/blueprint.svg";
+export const BLUEPRINT_SVG_PATH = ACTIVE_MONUMENT.assets.blueprintSvg;
 
 export function InfoSheet(): JSX.Element {
   const lang = useTimber((state) => state.lang);
@@ -103,7 +104,7 @@ export function InfoSheet(): JSX.Element {
               </a>
               <a
                 href={BLUEPRINT_SVG_PATH}
-                download="chua-mot-cot-blueprint.svg"
+                download={ACTIVE_MONUMENT.assets.blueprintDownloadName}
                 className="text-muc-nhat underline decoration-[1px] underline-offset-4 hover:text-sen"
               >
                 {t("info.blueprint.download", lang)}

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { PartId } from "@/geometry/parts";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
 
 /**
  * Heritage PBR material slots (v1.4). Seven shared MeshStandardMaterials keyed
@@ -25,7 +26,8 @@ export const SEMANTIC_MATERIAL_IDS = [
 
 export type SemanticMaterialId = (typeof SEMANTIC_MATERIAL_IDS)[number];
 
-export const HERITAGE_TEXTURE_DIR = "/textures/heritage/chua-mot-cot";
+export const HERITAGE_TEXTURE_DIR =
+  ACTIVE_MONUMENT.assets.heritageTexturesBase;
 
 export const HERITAGE_ANISOTROPY = 8;
 export const HERITAGE_AO_INTENSITY = 0.75;

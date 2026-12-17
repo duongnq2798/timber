@@ -26,6 +26,11 @@ export function materialsYamlPath(monument: string): string {
   return path.join(SOURCES_DIR, monument, "materials.yaml");
 }
 
+/** Declarative sculpt spec for one monument (Meshy + normalization source of truth). */
+export function sculptsYamlPath(monument: string): string {
+  return path.join(SOURCES_DIR, monument, "sculpts.yaml");
+}
+
 export function refCropsDir(monument: string): string {
   return path.join(SOURCES_DIR, monument, "ref-crops");
 }
@@ -63,6 +68,11 @@ export function sculptsOutDir(monument: string): string {
 /** Size, bounds and topology report for the normalized heritage sculpts. */
 export function sculptReportPath(monument: string): string {
   return path.join(outMonumentDir(monument), "sculpt-report.json");
+}
+
+/** Secret-free receipts of every Meshy API generation run. */
+export function meshyReceiptPath(monument: string): string {
+  return path.join(workMonumentDir(monument), "meshy-receipts.json");
 }
 
 /** Heritage model directory consumed by the viewer. */

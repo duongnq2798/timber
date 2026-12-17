@@ -16,6 +16,7 @@ import {
   normalizeDauDaoGeometry,
   normalizeRidgeGeometry,
   normalizeRidgeOrnament,
+  normalizeSculptEntry,
   readSculptGlb,
   resolveSculptInput,
   SCULPT_MATERIAL_NAME,
@@ -340,5 +341,82 @@ describe("resolveSculptInput", () => {
   it("throws an actionable error when neither file exists", () => {
     const directory = mkdtempSync(path.join(tmpdir(), "sculpt-input-"));
     expect(() => resolveSculptInput("m", "dauDao", directory)).toThrow(/Missing raw sculpt/);
+  });
+});
+
+describe("anchor placement (sculpts.yaml kind: anchor)", () => {
+  const ANCHOR_OPTIONS = {
+    sourceFile: "SOURCES/test/raw-sculpts/anchor.glb",
+    outputFile: "out/test/sculpts/anchor.glb",
+  };
+
+  function anchorEntry(overrides: Record<string, unknown> = {}) {
+    return {
+      id: "anchorFinial",
+      sourceFile: "anchor.glb",
+      material: "limestone" as const,
+      simplifyTargetTris: null,
+      meshy: {
+        mode: "text-to-3d" as const,
+        prompt: "stone lotus bud",
+        aiModel: "latest",
+        shouldRemesh: true,
+        shouldTexture: false,
+        targetPolycount: 30000,
+        topology: "triangle" as const,
+      },
+      placement: {
+        kind: "anchor" as const,
+        targetHeightM: 1.2,
+        position: [3, 2, -4] as [number, number, number],
+        rotationYDeg: 90,
+        ...overrides,
+      },
+    };
+  }
+
+  it("puts one node at the anchor position with base at y=0 and target height", async () => {
+    const doc = createSyntheticDoc(finialSpec());
+    const result = await normalizeSculptEntry(doc, anchorEntry(), ANCHOR_OPTIONS);
+    const root = doc.getRoot();
+    const nodes = root.listNodes();
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]!.getName()).toBe("anchorFinial");
+    expect(result.report.name).toBe("anchorFinial");
+    expect(result.report.material).toBe("limestone");
+    expect(result.report.nodes).toBe(1);
+    const stats = measureSculpt(doc);
+    expect(stats.bounds.min[1]).toBeCloseTo(2, 2);
+    expect(stats.bounds.max[1] - stats.bounds.min[1]).toBeCloseTo(1.2, 2);
+    const centre = baseSquareCentre(worldVertices(nodes[0]!));
+    expect(centre[0]).toBeCloseTo(3, 1);
+    expect(centre[1]).toBeCloseTo(2, 2);
+    expect(centre[2]).toBeCloseTo(-4, 1);
+    expect(result.report.bytes).toBeLessThanOrEqual(MAX_OUTPUT_BYTES);
+  });
+
+  it("rotates the mesh around Y by rotationYDeg", async () => {
+    const doc = createSyntheticDoc(finialSpec());
+    await normalizeSculptEntry(doc, anchorEntry(), ANCHOR_OPTIONS);
+    const node = doc.getRoot().listNodes()[0]!;
+    const direction = worldPlusX(node);
+    expect(direction[0]).toBeCloseTo(0, 5);
+    expect(direction[1]).toBeCloseTo(0, 5);
+    expect(direction[2]).toBeCloseTo(-1, 5);
+  });
+
+  it("keeps the base square centre at the anchor x/z without rotation", async () => {
+    const doc = createSyntheticDoc(finialSpec());
+    const entry = anchorEntry({
+      targetHeightM: 0.8,
+      position: [1.5, 4.25, -2.5],
+      rotationYDeg: undefined,
+    });
+    await normalizeSculptEntry(doc, entry, ANCHOR_OPTIONS);
+    const node = doc.getRoot().listNodes()[0]!;
+    const centre = baseSquareCentre(worldVertices(node));
+    expect(centre[0]).toBeCloseTo(1.5, 2);
+    expect(centre[1]).toBeCloseTo(4.25, 3);
+    expect(centre[2]).toBeCloseTo(-2.5, 2);
   });
 });

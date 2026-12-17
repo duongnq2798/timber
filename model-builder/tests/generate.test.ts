@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { generateScripts, PART_NAMES } from "../src/generate";
 import {
+  WOOD_DARK,
+  WOOD_LIGHT,
+  WOOD_MID,
+  assemblyDimensions,
   fmt,
   loadBuildingData,
   modelDimensions,
   param,
   type BuildingData,
 } from "../src/load-data";
+import { columnPlacements } from "../src/parts/columns";
+import { strutDirections } from "../src/parts/struts";
+import { wallLayout } from "../src/parts/walls";
 
 function withParams(
   data: BuildingData,
@@ -51,18 +58,15 @@ describe("loadBuildingData", () => {
 describe("generateScripts", () => {
   const scripts = generateScripts(data);
 
-  it("generates the three parts and a combined assembly scene", () => {
+  it("generates all thirteen parts and a combined assembly scene", () => {
+    expect(PART_NAMES).toHaveLength(13);
     for (const name of PART_NAMES) {
       expect(scripts[name].length, name).toBeGreaterThan(0);
       expect(scripts[name], name).toContain('units("m")');
       expect(scripts[name], name).toContain("| unwrap()");
+      expect(scripts.assembly, name).toContain(scripts[name]);
+      expect(scripts.assembly, name).toMatch(new RegExp(`^${name} = `, "m"));
     }
-    expect(scripts.assembly).toContain(scripts.pond);
-    expect(scripts.assembly).toContain(scripts.pillar);
-    expect(scripts.assembly).toContain(scripts.steps);
-    expect(scripts.assembly).toMatch(/^pond = /m);
-    expect(scripts.assembly).toMatch(/^pillar = /m);
-    expect(scripts.assembly).toMatch(/^steps = /m);
   });
 
   it("writes the sourced dimensions from the data into the scripts", () => {
@@ -126,9 +130,89 @@ describe("generateScripts", () => {
     expect(scripts.steps).toContain("_steps_bud_head_r");
   });
 
-  it("gives every part exactly one material", () => {
+  it("gives every part exactly one material from the three-tone wood palette", () => {
+    const light = ["pond", "pillar", "steps"];
+    const mid = ["gate", "struts", "floorFrame", "columns", "beams", "walls", "roofFrame"];
+    const dark = ["roofTiles", "dauDao", "ridgeOrnament"];
+    const expected: Record<string, typeof WOOD_LIGHT> = {};
+    for (const name of light) expected[name] = WOOD_LIGHT;
+    for (const name of mid) expected[name] = WOOD_MID;
+    for (const name of dark) expected[name] = WOOD_DARK;
     for (const name of PART_NAMES) {
       expect(scripts[name].match(/\| mat\(/g), name).toHaveLength(1);
+      const tone = expected[name];
+      expect(scripts[name], name).toContain(`mat("${tone.material}", color=(${tone.color.join(", ")}), roughness=${tone.roughness})`);
+    }
+  });
+
+  it("derives the pavilion structure from the sourced parameters", () => {
+    expect(scripts.gate).toContain("gate_leaf_w = 0.6804");
+    expect(scripts.gate).toContain("revolve(");
+    expect(scripts.struts.match(/_strut_\d+ = /g)).toHaveLength(8);
+    expect(scripts.struts.match(/_tie_\d+ = /g)).toHaveLength(8);
+    expect(scripts.struts).toContain("pipe(strut_collar_ro");
+    expect(scripts.floorFrame).toContain("floor_side = 3");
+    expect(scripts.floorFrame).toContain("floor_beam_h = 0.24");
+    expect(scripts.floorFrame).toContain("floor_grid_off = 0.45");
+    expect(scripts.columns).toContain("column_h = 2.2");
+    expect(scripts.columns.match(/cyl\([^)]*segs=24, z0=0\)/g)).toHaveLength(8);
+    expect(scripts.beams).toContain("beam_span = 2.4");
+    expect(scripts.walls).toContain("walls_rail_h = 0.75");
+    expect(scripts.roofFrame.match(/sheet\(/g)).toHaveLength(20);
+    expect(scripts.roofFrame.match(/medallion/g)?.length).toBeGreaterThan(0);
+    expect(scripts.roofTiles).toContain("_tiles_main_p");
+    expect(scripts.roofTiles).toContain("_tiles_main_n");
+    expect(scripts.roofTiles).toContain("_tiles_skirt_p");
+    expect(scripts.roofTiles).toContain("_tiles_skirt_n");
+    expect(scripts.roofTiles.match(/_tiles_hip_\d = sheet/g)).toHaveLength(4);
+    expect(scripts.dauDao.match(/_daudao_block_\d = box/g)).toHaveLength(4);
+    expect(scripts.dauDao.match(/_daudao_horn_\d = sweep/g)).toHaveLength(4);
+    expect(scripts.ridgeOrnament).toContain("_orn_moon");
+    expect(scripts.ridgeOrnament).toContain("_orn_dragon_p");
+    expect(scripts.ridgeOrnament).toContain("_orn_dragon_n");
+  });
+
+  it("follows the data when the pavilion parameters change", () => {
+    const changed = withParams(data, {
+      "pavilion.side": 4,
+      "pavilion.floorToEave": 2.6,
+      "pavilion.columns": 8,
+      "struts.count": 8,
+      "roof.eaveSide": 5.2,
+      "roof.height": 1.8,
+      "gate.width": 1.6,
+      "gate.height": 1.8,
+    });
+    const next = generateScripts(changed);
+    expect(next.floorFrame).toContain("floor_side = 4");
+    expect(next.columns).toContain("column_h = 2.6");
+    expect(next.beams).toContain("beam_span = 3.4");
+    expect(next.roofTiles).toContain("at=(2.56, 2.56,");
+    expect(next.roofTiles).not.toBe(scripts.roofTiles);
+    expect(next.gate).toContain("gate_leaf_h = 1.8");
+    expect(next.gate).toContain("gate_leaf_w = 0.7776");
+  });
+
+  it("counts the strut directions and column placements from the data", () => {
+    const dims = assemblyDimensions(data);
+    const dirs = strutDirections(dims);
+    expect(dirs).toHaveLength(8);
+    expect(dirs.filter((dir) => dir.diagonal)).toHaveLength(4);
+    const cols = columnPlacements(dims);
+    expect(cols).toHaveLength(8);
+    expect(cols.filter((col) => col.radius === 0.11)).toHaveLength(4);
+    expect(cols.every((col) => Math.abs(col.x) === 1.2 || Math.abs(col.y) === 1.2)).toBe(true);
+  });
+
+  it("keeps the stair opening of the railing clear of the stair width", () => {
+    const layout = wallLayout(data);
+    const dims = assemblyDimensions(data);
+    expect(layout.railingHalf).toBeCloseTo(1.42, 6);
+    expect(layout.gapHalf * 2).toBeGreaterThanOrEqual(dims.stepsWidth);
+    for (const [x, y] of layout.balusters) {
+      if (y < 0 && Math.abs(y + layout.railingHalf) < 1e-6) {
+        expect(Math.abs(x)).toBeGreaterThanOrEqual(layout.gapHalf);
+      }
     }
   });
 });

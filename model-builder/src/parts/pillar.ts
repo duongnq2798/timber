@@ -1,13 +1,10 @@
-import { fmt, param, type BuildingData } from "../load-data";
+import { WOOD_LIGHT, fmt, materialOp, param, type BuildingData } from "../load-data";
 
 /** Joining groove between the stacked stone blocks (metres). */
 export const PILLAR_GROOVE_HEIGHT = 0.03;
 export const PILLAR_GROOVE_DEPTH = 0.025;
 /** Cylinder tessellation: smooth enough for a wooden model at this scale. */
 export const PILLAR_SEGMENTS = 48;
-
-/** Light warm wood tone (#D8B98E) as display sRGB. */
-export const PILLAR_WOOD_COLOR: [number, number, number] = [0.847, 0.725, 0.557];
 
 /** Sculta-Pipe source for the central stone pillar: plinth, shaft, capital. */
 export function pillarScript(data: BuildingData): string {
@@ -54,7 +51,7 @@ export function pillarScript(data: BuildingData): string {
     "  | add(_pillar_capital)",
     "  | bevel(top_rim, 0.02)",
     "  | unwrap()",
-    `  | mat("wood_light", color=(${PILLAR_WOOD_COLOR.join(", ")}), roughness=0.68)`,
+    materialOp(WOOD_LIGHT),
     "",
   ].join("\n");
 }

@@ -1,7 +1,9 @@
 import {
   STEP_WALL_HEIGHT,
   STEP_WALL_THICKNESS,
+  WOOD_LIGHT,
   fmt,
+  materialOp,
   modelDimensions,
   type BuildingData,
 } from "../load-data";
@@ -23,9 +25,6 @@ export const STEP_BUD_PROFILE: [number, number][] = [
 ];
 export const STEP_BUD_SEGMENTS = 16;
 export const STEP_POST_BEVEL = 0.012;
-
-/** Light warm wood tone (#D8B98E) as display sRGB. */
-export const STEPS_WOOD_COLOR: [number, number, number] = [0.847, 0.725, 0.557];
 
 function budLine(name: string, x: number, y: number, z: number): string {
   const profile = STEP_BUD_PROFILE.map(
@@ -103,7 +102,7 @@ export function stepsScript(data: BuildingData): string {
     "  | add(_steps_posts)",
     "  | add([_steps_bud_foot_l, _steps_bud_foot_r, _steps_bud_head_l, _steps_bud_head_r])",
     "  | unwrap()",
-    `  | mat("wood_light", color=(${STEPS_WOOD_COLOR.join(", ")}), roughness=0.72)`,
+    materialOp(WOOD_LIGHT),
     "",
   ].join("\n");
 }

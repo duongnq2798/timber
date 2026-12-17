@@ -5,7 +5,9 @@ import {
   POND_COPING_OVERHANG,
   POND_RAILING_HEIGHT,
   POND_WALL_THICKNESS,
+  WOOD_LIGHT,
   fmt,
+  materialOp,
   modelDimensions,
   type BuildingData,
 } from "../load-data";
@@ -14,9 +16,6 @@ export const POND_POST_SPACING = 1.5;
 export const POND_POST_SIZE = 0.12;
 export const POND_RAIL_WIDTH = 0.1;
 export const POND_RAIL_THICKNESS = 0.08;
-
-/** Wooden maquette base tone (#C69C6D) as display sRGB. */
-export const POND_WOOD_COLOR: [number, number, number] = [0.776, 0.612, 0.427];
 
 type Run = { from: [number, number]; to: [number, number] };
 
@@ -145,7 +144,7 @@ export function pondScript(data: BuildingData): string {
     "  | add(_pond_posts)",
     "  | add(_pond_rails)",
     "  | unwrap()",
-    `  | mat("wood_base", color=(${POND_WOOD_COLOR.join(", ")}), roughness=0.72)`,
+    materialOp(WOOD_LIGHT),
     "",
   ].join("\n");
 }

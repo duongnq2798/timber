@@ -13,6 +13,20 @@ import {
 
 /** Size of the studio quad preview PNG in pixels. */
 export const PREVIEW_SIZE = 1024;
+/** Size of the pavilion closeup PNG in pixels. */
+export const CLOSEUP_SIZE = 1200;
+/** Parts shown in the pavilion closeup (structure, walls and roof). */
+export const CLOSEUP_PARTS: PartName[] = [
+  "struts",
+  "floorFrame",
+  "columns",
+  "beams",
+  "walls",
+  "roofFrame",
+  "roofTiles",
+  "dauDao",
+  "ridgeOrnament",
+];
 
 export type PartBuildResult = {
   name: PartName;
@@ -25,6 +39,7 @@ export type PartBuildResult = {
 export type BuildResult = {
   parts: PartBuildResult[];
   previewBytes: number;
+  closeupBytes: number;
   blueprintBytes: number;
 };
 
@@ -90,9 +105,25 @@ export async function buildMonument(
   writeFileSync(path.join(blueprintsDir(monument), "assembly.svg"), svg);
   scene.free();
 
+  const closeup = engine.createSession();
+  evalStrict(
+    closeup,
+    CLOSEUP_PARTS.map((name) => scripts[name]).join("\n"),
+    "closeup",
+  );
+  const closeupPng = Buffer.from(
+    closeup.exportScenePngBytes(CLOSEUP_SIZE, "iso"),
+  );
+  writeFileSync(
+    path.join(previewsDir(monument), "closeup-pavilion.png"),
+    closeupPng,
+  );
+  closeup.free();
+
   return {
     parts,
     previewBytes: png.length,
+    closeupBytes: closeupPng.length,
     blueprintBytes: Buffer.byteLength(svg),
   };
 }
@@ -106,7 +137,8 @@ async function main(): Promise<void> {
       `(${result.parts.map((part) => `${part.name}.glb ${part.bytes} B`).join(", ")})`,
   );
   console.log(
-    `total GLB ${total} B, preview ${result.previewBytes} B, blueprint ${result.blueprintBytes} B`,
+    `total GLB ${total} B, preview ${result.previewBytes} B, ` +
+      `closeup ${result.closeupBytes} B, blueprint ${result.blueprintBytes} B`,
   );
 }
 

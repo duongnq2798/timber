@@ -12,6 +12,12 @@ export type Source = {
   url: string;
 };
 
+/** Slug format shared by monument ids (e.g. `chua-mot-cot`, `khue-van-cac`). */
+export const MONUMENT_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const MonumentIdSchema = z.string().regex(MONUMENT_ID_PATTERN, {
+  message: "monument id must be a lowercase kebab-case slug",
+});
+
 export const PARAM_KEYS = [
   "pillar.diameter",
   "pillar.height",
@@ -73,7 +79,7 @@ export type Param = {
 };
 
 export type Building = {
-  id: "chua-mot-cot";
+  id: string;
   name: Bilingual;
   params: Record<ParamKey, Param>;
 };
@@ -114,7 +120,7 @@ const paramsShape = Object.fromEntries(
 ) as Record<ParamKey, typeof ParamSchema>;
 
 export const BuildingSchema = z.object({
-  id: z.literal("chua-mot-cot"),
+  id: MonumentIdSchema,
   name: BilingualSchema,
   params: z.object(paramsShape),
 });

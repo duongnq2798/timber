@@ -1,0 +1,47 @@
+# Declarative heritage sculpt spec for Chùa Một Cột.
+# Source of truth for both `meshy-sculpts.ts` (Meshy API generation) and
+# `normalize-sculpt.ts` (glTF-Transform normalization + placement).
+monument: chua-mot-cot
+maxOutputBytes: 512000
+simplifyTriggerBytes: 460800
+sculpts:
+  - id: ridgeOrnament
+    sourceFile: ridgeOrnament.glb
+    material: lime_plaster
+    simplifyTargetTris: 18000
+    meshy:
+      mode: image-to-3d
+      imagePath: SOURCES/chua-mot-cot/ref-crops/lime_plaster.jpg
+      prompt: Lotus-petal ridge ornament on the Chùa Một Cột roof ridge, aged lime plaster.
+      aiModel: latest
+      shouldRemesh: true
+      shouldTexture: false
+      targetPolycount: 30000
+      topology: triangle
+    placement:
+      kind: ridge
+      targetLengthM: 2.5
+      minYM: 7.885
+  - id: dauDao
+    sourceFile: dauDao.glb
+    material: lime_plaster
+    simplifyTargetTris: null
+    meshy:
+      mode: image-to-3d
+      imagePath: SOURCES/chua-mot-cot/ref-crops/lime_plaster.jpg
+      prompt: Curled corner finial (dau dao) of the Chùa Một Cột roof, aged lime plaster.
+      aiModel: latest
+      shouldRemesh: true
+      shouldTexture: false
+      targetPolycount: 30000
+      topology: triangle
+    placement:
+      kind: corners
+      targetHeightM: 0.76
+      cornerCentreM: 2.06
+      baseYM: 6.925
+      corners:
+        - { sx: 1, sz: 1 }
+        - { sx: 1, sz: -1 }
+        - { sx: -1, sz: 1 }
+        - { sx: -1, sz: -1 }

@@ -1,0 +1,41 @@
+{
+  "activeMonument": "chua-mot-cot",
+  "monuments": [
+    {
+      "id": "chua-mot-cot",
+      "slug": "chua-mot-cot",
+      "name": {
+        "vi": "Chùa Một Cột",
+        "en": "One Pillar Pagoda"
+      },
+      "location": {
+        "vi": "Hà Nội",
+        "en": "Hà Nội"
+      },
+      "assets": {
+        "modelsBase": "/models/chua-mot-cot",
+        "heritageModelsBase": "/models/chua-mot-cot/heritage",
+        "heritageTexturesBase": "/textures/heritage/chua-mot-cot",
+        "blueprintSvg": "/models/chua-mot-cot/blueprint.svg",
+        "blueprintDownloadName": "chua-mot-cot-blueprint.svg"
+      },
+      "modelRotationY": 3.141592653589793,
+      "partIds": [
+        "pond",
+        "steps",
+        "gate",
+        "pillar",
+        "struts",
+        "floorFrame",
+        "columns",
+        "beams",
+        "walls",
+        "roofFrame",
+        "roofTiles",
+        "dauDao",
+        "ridgeOrnament"
+      ],
+      "heritageSculptPartIds": ["ridgeOrnament", "dauDao"]
+    }
+  ]
+}

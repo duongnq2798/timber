@@ -13,6 +13,7 @@ import {
   type GableSpec,
   type Vec3,
 } from "../roof-curve";
+import { semanticMaterialOp } from "../semantic";
 import { BEAM_HEIGHT } from "./beams";
 import {
   ROOF_RIDGE_CAP_HEIGHT,
@@ -133,16 +134,23 @@ function postLine(x: number, y: number, bottom: number, top: number): string {
   return `  box(${fmt(ROOF_POST_SIZE)}, ${fmt(ROOF_POST_SIZE)}, ${fmt(height)}, at=(${fmt(x)}, ${fmt(y)}, ${fmt(bottom + height / 2)}))`;
 }
 
+type GableLines = {
+  all: string[];
+  wood: string[];
+  plaster: string[];
+  names: string[];
+};
+
 /** Gable frame boards, king post and openwork medallion at one ridge end. */
-function gableLines(g: GableSpec, xPlane: number): string[] {
+function gableLines(g: GableSpec, xPlane: number): GableLines {
   const tag = g.sign > 0 ? "p" : "n";
-  const lines: string[] = [];
+  const wood: string[] = [];
+  const plaster: string[] = [];
   const tieZ = g.baseZ + ROOF_GABLE_TIE_LIFT + ROOF_GABLE_TIE_HEIGHT / 2;
   const tieLen = 2 * g.baseHalf + 2 * ROOF_GABLE_RAKE_WIDTH;
-  lines.push(
+  wood.push(
     `_frame_gable_tie_${tag} = box(${fmt(ROOF_GABLE_BOARD)}, ${fmt(tieLen)}, ${fmt(ROOF_GABLE_TIE_HEIGHT)}, at=(${fmt(xPlane)}, 0, ${fmt(tieZ)}))`,
   );
-  const rakes: string[] = [];
   for (const sy of [1, -1] as const) {
     const dy = sy * g.baseHalf;
     const dz = g.baseZ - g.apexZ;
@@ -152,30 +160,52 @@ function gableLines(g: GableSpec, xPlane: number): string[] {
     const nz = (dy * sy) / len;
     const cy = dy / 2 + ny * (ROOF_GABLE_RAKE_WIDTH / 2);
     const cz = (g.apexZ + g.baseZ) / 2 + nz * (ROOF_GABLE_RAKE_WIDTH / 2);
-    rakes.push(
+    plaster.push(
       `_frame_rake_${tag}_${sy > 0 ? "p" : "n"} = box(${fmt(ROOF_GABLE_BOARD)}, ${fmt(ROOF_GABLE_RAKE_WIDTH)}, ${fmt(len)}) | rot(${fmt(alpha)}, 0, 0) | move(${fmt(xPlane)}, ${fmt(cy)}, ${fmt(cz)})`,
     );
   }
-  lines.push(...rakes);
   const kingBottom = g.baseZ + ROOF_GABLE_TIE_LIFT + ROOF_GABLE_TIE_HEIGHT / 2;
   const kingTop = g.apexZ + 0.04;
   const kingH = kingTop - kingBottom;
-  lines.push(
+  wood.push(
     `_frame_king_${tag} = box(${fmt(ROOF_GABLE_BOARD)}, ${fmt(ROOF_KING_WIDTH)}, ${fmt(kingH)}, at=(${fmt(xPlane)}, 0, ${fmt(kingBottom + kingH / 2)}))`,
   );
   const hole = `cyl(${fmt(ROOF_MEDALLION_HOLE_RADIUS)}, 0.3, segs=24, axis=x) | move(${fmt(xPlane)}, 0, ${fmt(g.medallionCenterZ)})`;
   const slotY = g.medallionWidth * ROOF_MEDALLION_SLOT_FRACTION;
-  lines.push(
+  wood.push(
     `_frame_medallion_${tag} = box(${fmt(ROOF_GABLE_BOARD)}, ${fmt(g.medallionWidth)}, ${fmt(g.medallionHeight)}, at=(${fmt(xPlane)}, 0, ${fmt(g.medallionCenterZ)}))` +
       ` | cut(${hole})` +
       ` | cut(box(0.3, ${fmt(ROOF_MEDALLION_SLOT_WIDTH)}, ${fmt(ROOF_MEDALLION_SLOT_HEIGHT)}, at=(${fmt(xPlane)}, ${fmt(slotY)}, ${fmt(g.medallionCenterZ)})))` +
       ` | cut(box(0.3, ${fmt(ROOF_MEDALLION_SLOT_WIDTH)}, ${fmt(ROOF_MEDALLION_SLOT_HEIGHT)}, at=(${fmt(xPlane)}, ${fmt(-slotY)}, ${fmt(g.medallionCenterZ)})))`,
   );
-  return lines;
+  return {
+    all: [
+      wood[0] ?? "",
+      ...plaster,
+      wood[1] ?? "",
+      wood[2] ?? "",
+    ],
+    wood,
+    plaster,
+    names: [
+      `_frame_gable_tie_${tag}`,
+      `_frame_rake_${tag}_p`,
+      `_frame_rake_${tag}_n`,
+      `_frame_king_${tag}`,
+      `_frame_medallion_${tag}`,
+    ],
+  };
 }
 
-/** Sculta-Pipe source for the roof plates, rafters, ridge beam and gables. */
-export function roofFrameScript(data: BuildingData): string {
+type RoofFrameParts = {
+  header: string[];
+  wood: string[];
+  plaster: string[];
+  gableNames: string[];
+};
+
+/** Geometry definitions for the roof frame, grouped by semantic material. */
+function roofFrameParts(data: BuildingData): RoofFrameParts {
   const d = assemblyDimensions(data);
   const plateBottom = d.eaveZ + BEAM_HEIGHT;
   const plateTop = plateBottom + ROOF_PLATE_HEIGHT;
@@ -183,20 +213,18 @@ export function roofFrameScript(data: BuildingData): string {
   const span = 2 * d.columnHalf;
   const off = d.columnHalf;
   const rafters: string[] = [];
+  const wood: string[] = [];
   ROOF_RAFTER_FRACTIONS.forEach((fraction, i) => {
     const x = fraction * d.roofRidgeHalf;
-    rafters.push(
-      `_frame_rafter_mp_${i} = sheet(${gridLiteral(mainRafterGrid(x, 1, d))}, t=${fmt(ROOF_RAFTER_DEPTH)})`,
-    );
-    rafters.push(
-      `_frame_rafter_mn_${i} = sheet(${gridLiteral(mainRafterGrid(x, -1, d))}, t=${fmt(ROOF_RAFTER_DEPTH)})`,
-    );
-    rafters.push(
-      `_frame_rafter_sp_${i} = sheet(${gridLiteral(skirtRafterGrid(x, 1, d))}, t=${fmt(ROOF_RAFTER_DEPTH)})`,
-    );
-    rafters.push(
-      `_frame_rafter_sn_${i} = sheet(${gridLiteral(skirtRafterGrid(x, -1, d))}, t=${fmt(ROOF_RAFTER_DEPTH)})`,
-    );
+    for (const [name, grid] of [
+      [`_frame_rafter_mp_${i}`, mainRafterGrid(x, 1, d)],
+      [`_frame_rafter_mn_${i}`, mainRafterGrid(x, -1, d)],
+      [`_frame_rafter_sp_${i}`, skirtRafterGrid(x, 1, d)],
+      [`_frame_rafter_sn_${i}`, skirtRafterGrid(x, -1, d)],
+    ] as [string, Vec3[][]][]) {
+      rafters.push(`${name} = sheet(${gridLiteral(grid)}, t=${fmt(ROOF_RAFTER_DEPTH)})`);
+      wood.push(name);
+    }
   });
   const posts: string[] = [];
   ROOF_RAFTER_FRACTIONS.forEach((fraction) => {
@@ -213,19 +241,16 @@ export function roofFrameScript(data: BuildingData): string {
   const ridgeBeamZ = ridgeBeamTop - ROOF_RIDGE_BEAM_HEIGHT / 2;
   const gableLinesAll: string[] = [];
   const gableNames: string[] = [];
+  const plaster: string[] = [];
   for (const g of gableSpecs(d)) {
     const xPlane = g.sign * (d.roofRidgeHalf + ROOF_GABLE_OFFSET);
-    gableLinesAll.push(...gableLines(g, xPlane));
-    const tag = g.sign > 0 ? "p" : "n";
-    gableNames.push(
-      `_frame_gable_tie_${tag}`,
-      `_frame_rake_${tag}_p`,
-      `_frame_rake_${tag}_n`,
-      `_frame_king_${tag}`,
-      `_frame_medallion_${tag}`,
-    );
+    const lines = gableLines(g, xPlane);
+    gableLinesAll.push(...lines.all);
+    gableNames.push(...lines.names);
+    wood.push(...lines.wood.map((line) => line.split(" = ")[0] ?? ""));
+    plaster.push(...lines.plaster.map((line) => line.split(" = ")[0] ?? ""));
   }
-  return [
+  const header = [
     'units("m")',
     `roof_plate_z = ${fmt(plateZ)}`,
     `roof_plate_h = ${fmt(ROOF_PLATE_HEIGHT)}`,
@@ -250,19 +275,54 @@ export function roofFrameScript(data: BuildingData): string {
     "",
     "# Two open gable frames with bargeboards, king post and carved medallion.",
     ...gableLinesAll,
+  ];
+  wood.unshift("_frame_plates", "_frame_posts", "_frame_ridge");
+  return { header, wood, plaster, gableNames };
+}
+
+/** Sculta-Pipe source for the roof plates, rafters, ridge beam and gables. */
+export function roofFrameScript(data: BuildingData): string {
+  const parts = roofFrameParts(data);
+  const rafterNames = parts.wood.filter((name) => name.startsWith("_frame_rafter_"));
+  return [
+    ...parts.header,
     "",
     "roofFrame = _frame_plates",
     "  | add(_frame_posts)",
-    `  | add([${ROOF_RAFTER_FRACTIONS.flatMap((_, i) => [
-      `_frame_rafter_mp_${i}`,
-      `_frame_rafter_mn_${i}`,
-      `_frame_rafter_sp_${i}`,
-      `_frame_rafter_sn_${i}`,
-    ]).join(", ")}])`,
+    `  | add([${rafterNames.join(", ")}])`,
     "  | add(_frame_ridge)",
-    `  | add([${gableNames.join(", ")}])`,
+    `  | add([${parts.gableNames.join(", ")}])`,
     "  | unwrap()",
     materialOp(WOOD_MID),
+    "",
+  ].join("\n");
+}
+
+/**
+ * Semantic export source: the rafters, plates, posts, ridge beam and carved
+ * gable boards are lim wood, while the triangular bargeboard trim is lime
+ * plaster. The union of the sub-meshes is the same solid as
+ * {@link roofFrameScript}.
+ */
+export function roofFrameSemanticScript(data: BuildingData): string {
+  const parts = roofFrameParts(data);
+  const rafterNames = parts.wood.filter((name) => name.startsWith("_frame_rafter_"));
+  const woodBoards = parts.wood.filter((name) => name.startsWith("_frame_gable_") || name.startsWith("_frame_king_") || name.startsWith("_frame_medallion_"));
+  return [
+    ...parts.header,
+    "",
+    "roofFrame__lim_wood = _frame_plates",
+    "  | add(_frame_posts)",
+    `  | add([${rafterNames.join(", ")}])`,
+    "  | add(_frame_ridge)",
+    `  | add([${woodBoards.join(", ")}])`,
+    "  | unwrap()",
+    semanticMaterialOp("lim_wood"),
+    "",
+    `roofFrame__lime_plaster = ${parts.plaster[0] ?? "_frame_rake_p_p"}`,
+    `  | add([${parts.plaster.slice(1).join(", ")}])`,
+    "  | unwrap()",
+    semanticMaterialOp("lime_plaster"),
     "",
   ].join("\n");
 }

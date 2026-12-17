@@ -31,10 +31,11 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * One Sculta-built part: loads its GLB, clones the cached scene, assigns the
- * single shared raw-wood material for its tone and turns on shadows. Every
- * mesh keeps exactly one THREE.Material so provenance shading and the
- * selection highlight can swap materials safely.
+ * One Sculta-built part: loads its GLB, clones the cached scene, records the
+ * semantic material slot of every sub-mesh in userData, assigns the single
+ * shared raw-wood material for its tone and turns on shadows. Every mesh keeps
+ * exactly one THREE.Material so provenance shading and the selection highlight
+ * can swap materials safely.
  */
 export function ScultaPart({ id }: { id: PartId }): JSX.Element {
   const gltf = useGLTF(scultaModelUrl(id));
@@ -45,6 +46,10 @@ export function ScultaPart({ id }: { id: PartId }): JSX.Element {
       const mesh = object as THREE.Mesh;
       if (!mesh.isMesh) {
         return;
+      }
+      const source = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      if (source !== undefined && source.name.length > 0) {
+        mesh.userData.semanticMaterial = source.name;
       }
       mesh.material = material;
       mesh.castShadow = true;

@@ -797,55 +797,55 @@
   "files": [
     {
       "path": "out/chua-mot-cot/parts/pond.glb",
-      "bytes": 128512
+      "bytes": 84892
     },
     {
       "path": "out/chua-mot-cot/parts/pillar.glb",
-      "bytes": 69616
+      "bytes": 69800
     },
     {
       "path": "out/chua-mot-cot/parts/steps.glb",
-      "bytes": 85012
+      "bytes": 102460
     },
     {
       "path": "out/chua-mot-cot/parts/gate.glb",
-      "bytes": 47204
+      "bytes": 47404
     },
     {
       "path": "out/chua-mot-cot/parts/struts.glb",
-      "bytes": 83456
+      "bytes": 83624
     },
     {
       "path": "out/chua-mot-cot/parts/floorFrame.glb",
-      "bytes": 41152
+      "bytes": 41320
     },
     {
       "path": "out/chua-mot-cot/parts/columns.glb",
-      "bytes": 107432
+      "bytes": 107644
     },
     {
       "path": "out/chua-mot-cot/parts/beams.glb",
-      "bytes": 18512
+      "bytes": 18740
     },
     {
       "path": "out/chua-mot-cot/parts/walls.glb",
-      "bytes": 333456
+      "bytes": 333700
     },
     {
       "path": "out/chua-mot-cot/parts/roofFrame.glb",
-      "bytes": 186540
+      "bytes": 184956
     },
     {
       "path": "out/chua-mot-cot/parts/roofTiles.glb",
-      "bytes": 314404
+      "bytes": 287824
     },
     {
       "path": "out/chua-mot-cot/parts/dauDao.glb",
-      "bytes": 79560
+      "bytes": 79788
     },
     {
       "path": "out/chua-mot-cot/parts/ridgeOrnament.glb",
-      "bytes": 42584
+      "bytes": 42796
     },
     {
       "path": "out/chua-mot-cot/previews/assembly-quad.png",
@@ -860,7 +860,7 @@
       "bytes": 2314682
     }
   ],
-  "totalGlbBytes": 1537440,
+  "totalGlbBytes": 1484948,
   "maxGlbBytes": 2621440,
   "ok": true
 }

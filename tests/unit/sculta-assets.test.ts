@@ -58,19 +58,39 @@ describe("synced Sculta assets in public/models/chua-mot-cot", () => {
     expect(readFileSync(blueprint, "utf8")).toContain("<svg");
   });
 
-  it("keeps each GLB single-material with normals and UVs, Y-up", () => {
+  it("carries the semantic material slots with normals and UVs, Y-up", () => {
+    const expected: Record<string, string[]> = {
+      pond: ["glazed_green", "lime_plaster", "pond_water"],
+      pillar: ["limestone"],
+      steps: ["brick_tread", "lime_plaster"],
+      gate: ["lim_wood"],
+      struts: ["lim_wood"],
+      floorFrame: ["lim_wood"],
+      columns: ["lim_wood"],
+      beams: ["lim_wood"],
+      walls: ["lim_wood"],
+      roofFrame: ["lim_wood", "lime_plaster"],
+      roofTiles: ["lime_plaster", "terracotta_tile"],
+      dauDao: ["lime_plaster"],
+      ridgeOrnament: ["lime_plaster"],
+    };
     let total = 0;
     for (const id of SCULTA_PART_IDS) {
       const file = path.join(modelsDir, `${id}.glb`);
       total += statSync(file).size;
       const { json } = parseGlb(file);
-      expect(json.materials, id).toHaveLength(1);
-      expect(json.nodes, id).toHaveLength(1);
-      const primitive = json.meshes?.[0]?.primitives[0];
-      expect(primitive?.attributes.POSITION, id).toBeTypeOf("number");
-      expect(primitive?.attributes.NORMAL, id).toBeTypeOf("number");
-      expect(primitive?.attributes.TEXCOORD_0, id).toBeTypeOf("number");
-      expect(primitive?.material, id).toBe(0);
+      const names = (json.materials ?? []).map((material) => (material as { name?: string }).name);
+      expect([...names].sort(), id).toEqual([...(expected[id] ?? [])].sort());
+      expect(json.nodes, id).toHaveLength(expected[id]?.length ?? 0);
+      expect(json.meshes, id).toHaveLength(expected[id]?.length ?? 0);
+      for (const mesh of json.meshes ?? []) {
+        const primitive = mesh.primitives[0];
+        expect(primitive?.attributes.POSITION, id).toBeTypeOf("number");
+        expect(primitive?.attributes.NORMAL, id).toBeTypeOf("number");
+        expect(primitive?.attributes.TEXCOORD_0, id).toBeTypeOf("number");
+        expect(primitive?.attributes.TANGENT, id).toBeTypeOf("number");
+        expect(primitive?.material, id).toBeTypeOf("number");
+      }
     }
     expect(total).toBeLessThanOrEqual(2.5 * 1024 * 1024);
   });

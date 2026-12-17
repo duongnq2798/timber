@@ -7,6 +7,7 @@ import {
   modelDimensions,
   type BuildingData,
 } from "../load-data";
+import { semanticMaterialOp } from "../semantic";
 
 /** Square newel posts at the stair foot and head (metres). */
 export const STEP_POST_SIZE = 0.16;
@@ -33,56 +34,81 @@ function budLine(name: string, x: number, y: number, z: number): string {
   return `_steps_${name} = revolve([${profile}], segs=${STEP_BUD_SEGMENTS}) | move(${fmt(x)}, ${fmt(y)}, ${fmt(z)})`;
 }
 
-/** Sculta-Pipe source for the solid stepped stair mass and its side walls. */
-export function stepsScript(data: BuildingData): string {
+/** Thickness of the brick tread slab split off the top of each step (metres). */
+export const BRICK_TREAD_THICKNESS = 0.03;
+
+type StepsLayout = {
+  count: number;
+  width: number;
+  wall: number;
+  wallH: number;
+  bank: number;
+  floorTop: number;
+  startY: number;
+  endY: number;
+  riser: number;
+  tread: number;
+  postS: number;
+  sideX: number;
+  footPostY: number;
+  headPostY: number;
+  footTop: number;
+  headTop: number;
+  footBud: number;
+  headBud: number;
+};
+
+function stepsLayout(data: BuildingData): StepsLayout {
   const d = modelDimensions(data);
-  const count = d.stepsCount;
-  const width = d.stepsWidth;
-  const wall = STEP_WALL_THICKNESS;
-  const wallH = STEP_WALL_HEIGHT;
-  const bank = d.bankHeight;
-  const floorTop = d.floorTopY;
-  const startY = d.stairStartY;
-  const endY = d.stairEndY;
-  const riser = d.stairRiser;
-  const tread = d.stairTread;
   const postS = STEP_POST_SIZE;
-  const sideX = width / 2 + wall / 2;
-  const footPostY = startY + postS / 2;
-  const headPostY = endY - postS / 2;
-  const footTop = bank + riser + wallH + STEP_FOOT_POST_RISE;
-  const headTop = floorTop + wallH + STEP_HEAD_POST_RISE;
+  const footTop = d.bankHeight + d.stairRiser + STEP_WALL_HEIGHT + STEP_FOOT_POST_RISE;
+  const headTop = d.floorTopY + STEP_WALL_HEIGHT + STEP_HEAD_POST_RISE;
+  return {
+    count: d.stepsCount,
+    width: d.stepsWidth,
+    wall: STEP_WALL_THICKNESS,
+    wallH: STEP_WALL_HEIGHT,
+    bank: d.bankHeight,
+    floorTop: d.floorTopY,
+    startY: d.stairStartY,
+    endY: d.stairEndY,
+    riser: d.stairRiser,
+    tread: d.stairTread,
+    postS,
+    sideX: d.stepsWidth / 2 + STEP_WALL_THICKNESS / 2,
+    footPostY: d.stairStartY + postS / 2,
+    headPostY: d.stairEndY - postS / 2,
+    footTop,
+    headTop,
+    footBud: footTop - 0.005,
+    headBud: headTop - 0.005,
+  };
+}
 
-  const footBud = footTop - 0.005;
-  const headBud = headTop - 0.005;
-  const budLines = [
-    budLine("bud_foot_l", -sideX, footPostY, footBud),
-    budLine("bud_foot_r", sideX, footPostY, footBud),
-    budLine("bud_head_l", -sideX, headPostY, headBud),
-    budLine("bud_head_r", sideX, headPostY, headBud),
-  ];
-
+function stepsScalarLines(l: StepsLayout): string[] {
   return [
     'units("m")',
-    `steps_count = ${count}`,
-    `steps_width = ${fmt(width)}`,
-    `steps_wall = ${fmt(wall)}`,
-    `steps_wall_h = ${fmt(wallH)}`,
-    `steps_bank = ${fmt(bank)}`,
-    `steps_floor_top = ${fmt(floorTop)}`,
-    `steps_start_y = ${fmt(startY)}`,
-    `steps_end_y = ${fmt(endY)}`,
-    `steps_riser = ${fmt(riser)}`,
-    `steps_tread = ${fmt(tread)}`,
-    `steps_side_x = ${fmt(sideX)}`,
-    `steps_post = ${fmt(postS)}`,
-    `steps_foot_post_y = ${fmt(footPostY)}`,
-    `steps_head_post_y = ${fmt(headPostY)}`,
-    `steps_foot_top = ${fmt(footTop)}`,
-    `steps_head_top = ${fmt(headTop)}`,
-    "",
-    "# Solid stepped mass standing from the pond floor (z = 0) up to the floor.",
-    "_steps_mass = [box(steps_width, steps_tread, steps_bank + (i + 1) * steps_riser, z0=0, at=(0, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]",
+    `steps_count = ${l.count}`,
+    `steps_width = ${fmt(l.width)}`,
+    `steps_wall = ${fmt(l.wall)}`,
+    `steps_wall_h = ${fmt(l.wallH)}`,
+    `steps_bank = ${fmt(l.bank)}`,
+    `steps_floor_top = ${fmt(l.floorTop)}`,
+    `steps_start_y = ${fmt(l.startY)}`,
+    `steps_end_y = ${fmt(l.endY)}`,
+    `steps_riser = ${fmt(l.riser)}`,
+    `steps_tread = ${fmt(l.tread)}`,
+    `steps_side_x = ${fmt(l.sideX)}`,
+    `steps_post = ${fmt(l.postS)}`,
+    `steps_foot_post_y = ${fmt(l.footPostY)}`,
+    `steps_head_post_y = ${fmt(l.headPostY)}`,
+    `steps_foot_top = ${fmt(l.footTop)}`,
+    `steps_head_top = ${fmt(l.headTop)}`,
+  ];
+}
+
+function stepsSideLines(l: StepsLayout): string[] {
+  return [
     "# Stepped side walls on both sides, one riser-plus-wall tall per tread.",
     "_steps_wall_l = [box(steps_wall, steps_tread, steps_bank + (i + 1) * steps_riser + steps_wall_h, z0=0, at=(-steps_side_x, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]",
     "_steps_wall_r = [box(steps_wall, steps_tread, steps_bank + (i + 1) * steps_riser + steps_wall_h, z0=0, at=(steps_side_x, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]",
@@ -94,7 +120,22 @@ export function stepsScript(data: BuildingData): string {
     `  box(steps_post, steps_post, steps_head_top, z0=0, at=(-steps_side_x, steps_head_post_y, 0)) | bevel(vertical, ${fmt(STEP_POST_BEVEL)}),`,
     `  box(steps_post, steps_post, steps_head_top, z0=0, at=(steps_side_x, steps_head_post_y, 0)) | bevel(vertical, ${fmt(STEP_POST_BEVEL)})`,
     "]",
-    ...budLines,
+    budLine("bud_foot_l", -l.sideX, l.footPostY, l.footBud),
+    budLine("bud_foot_r", l.sideX, l.footPostY, l.footBud),
+    budLine("bud_head_l", -l.sideX, l.headPostY, l.headBud),
+    budLine("bud_head_r", l.sideX, l.headPostY, l.headBud),
+  ];
+}
+
+/** Sculta-Pipe source for the solid stepped stair mass and its side walls. */
+export function stepsScript(data: BuildingData): string {
+  const l = stepsLayout(data);
+  return [
+    ...stepsScalarLines(l),
+    "",
+    "# Solid stepped mass standing from the pond floor (z = 0) up to the floor.",
+    "_steps_mass = [box(steps_width, steps_tread, steps_bank + (i + 1) * steps_riser, z0=0, at=(0, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]",
+    ...stepsSideLines(l),
     "",
     "steps = _steps_mass",
     "  | add(_steps_wall_l)",
@@ -103,6 +144,38 @@ export function stepsScript(data: BuildingData): string {
     "  | add([_steps_bud_foot_l, _steps_bud_foot_r, _steps_bud_head_l, _steps_bud_head_r])",
     "  | unwrap()",
     materialOp(WOOD_LIGHT),
+    "",
+  ].join("\n");
+}
+
+/**
+ * Semantic export source: the masonry stair body, side walls, posts and buds
+ * carry lime plaster, while the 13 brick tread slabs split off the top of
+ * each step. The union of the sub-meshes is the same solid as
+ * {@link stepsScript}.
+ */
+export function stepsSemanticScript(data: BuildingData): string {
+  const l = stepsLayout(data);
+  return [
+    ...stepsScalarLines(l),
+    `steps_tread_t = ${fmt(BRICK_TREAD_THICKNESS)}`,
+    "",
+    "# Masonry step bodies with the brick tread slabs split off their tops.",
+    "_steps_body = [box(steps_width, steps_tread, steps_bank + (i + 1) * steps_riser - steps_tread_t, z0=0, at=(0, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]",
+    "_steps_tread_slabs = [box(steps_width, steps_tread, steps_tread_t, z0=steps_bank + (i + 1) * steps_riser - steps_tread_t, at=(0, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]",
+    ...stepsSideLines(l),
+    "",
+    "steps__lime_plaster = _steps_body",
+    "  | add(_steps_wall_l)",
+    "  | add(_steps_wall_r)",
+    "  | add(_steps_posts)",
+    "  | add([_steps_bud_foot_l, _steps_bud_foot_r, _steps_bud_head_l, _steps_bud_head_r])",
+    "  | unwrap()",
+    semanticMaterialOp("lime_plaster"),
+    "",
+    "steps__brick_tread = _steps_tread_slabs",
+    "  | unwrap()",
+    semanticMaterialOp("brick_tread"),
     "",
   ].join("\n");
 }

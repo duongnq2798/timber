@@ -4,6 +4,7 @@ import {
   fmt,
   materialOp,
   type BuildingData,
+  type WoodTone,
 } from "../load-data";
 
 /** Section of the pavilion beams, matching the viewer (metres). */
@@ -12,7 +13,10 @@ export const BEAM_DEPTH = 0.12;
 export const BEAM_BEVEL = 0.012;
 
 /** Sculta-Pipe source for the four perimeter beams and two cross beams. */
-export function beamsScript(data: BuildingData): string {
+export function beamsScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_MID,
+): string {
   const d = assemblyDimensions(data);
   const span = 2 * d.columnHalf;
   const z = d.eaveZ + BEAM_HEIGHT / 2;
@@ -43,7 +47,7 @@ export function beamsScript(data: BuildingData): string {
     "beams = _beams_ring",
     "  | add(_beams_cross)",
     "  | unwrap()",
-    materialOp(WOOD_MID),
+    materialOp(tone),
     "",
   ].join("\n");
 }

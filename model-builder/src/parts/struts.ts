@@ -5,6 +5,7 @@ import {
   materialOp,
   type AssemblyDimensions,
   type BuildingData,
+  type WoodTone,
 } from "../load-data";
 
 /** Wooden collar ring clamping the struts around the pillar shaft (metres). */
@@ -143,7 +144,10 @@ function tieLine(
 }
 
 /** Sculta-Pipe source for the eight struts, eight ties and the pillar collar. */
-export function strutsScript(data: BuildingData): string {
+export function strutsScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_MID,
+): string {
   const d = assemblyDimensions(data);
   const dirs = strutDirections(d);
   const beams = beamCutters(d);
@@ -172,7 +176,7 @@ export function strutsScript(data: BuildingData): string {
     `  | add([${dirs.map((_, i) => `_strut_${i}`).join(", ")}])`,
     `  | add([${dirs.map((_, i) => `_tie_${i}`).join(", ")}])`,
     "  | unwrap()",
-    materialOp(WOOD_MID),
+    materialOp(tone),
     "",
   ].join("\n");
 }

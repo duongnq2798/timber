@@ -1,4 +1,11 @@
-import { WOOD_LIGHT, fmt, materialOp, param, type BuildingData } from "../load-data";
+import {
+  WOOD_LIGHT,
+  fmt,
+  materialOp,
+  param,
+  type BuildingData,
+  type WoodTone,
+} from "../load-data";
 
 /** Joining groove between the stacked stone blocks (metres). */
 export const PILLAR_GROOVE_HEIGHT = 0.03;
@@ -7,7 +14,10 @@ export const PILLAR_GROOVE_DEPTH = 0.025;
 export const PILLAR_SEGMENTS = 48;
 
 /** Sculta-Pipe source for the central stone pillar: plinth, shaft, capital. */
-export function pillarScript(data: BuildingData): string {
+export function pillarScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_LIGHT,
+): string {
   const diameter = param(data, "pillar.diameter");
   const radius = diameter / 2;
   const height = param(data, "pillar.height");
@@ -51,7 +61,7 @@ export function pillarScript(data: BuildingData): string {
     "  | add(_pillar_capital)",
     "  | bevel(top_rim, 0.02)",
     "  | unwrap()",
-    materialOp(WOOD_LIGHT),
+    materialOp(tone),
     "",
   ].join("\n");
 }

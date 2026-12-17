@@ -5,6 +5,7 @@ import {
   materialOp,
   type AssemblyDimensions,
   type BuildingData,
+  type WoodTone,
 } from "../load-data";
 import { columnPlacements } from "./columns";
 
@@ -178,7 +179,10 @@ function ledgeLines(layout: WallLayout, d: AssemblyDimensions): string[] {
 }
 
 /** Sculta-Pipe source for the railing, corner posts and lattice wall panels. */
-export function wallsScript(data: BuildingData): string {
+export function wallsScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_MID,
+): string {
   const d = assemblyDimensions(data);
   const layout = wallLayout(data);
   const railZ = [
@@ -243,7 +247,7 @@ export function wallsScript(data: BuildingData): string {
     "  | add(_walls_ledges)",
     "  | cut(_walls_columns)",
     "  | unwrap()",
-    materialOp(WOOD_MID),
+    materialOp(tone),
     "",
   ].join("\n");
 }

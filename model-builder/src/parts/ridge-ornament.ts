@@ -4,6 +4,7 @@ import {
   fmt,
   materialOp,
   type BuildingData,
+  type WoodTone,
 } from "../load-data";
 import { ridgeOrnamentSpec } from "../roof-curve";
 
@@ -61,7 +62,10 @@ function polygonLiteral(points: [number, number][]): string {
 }
 
 /** Sculta-Pipe source for the ridge base, flame-moon relief and two dragons. */
-export function ridgeOrnamentScript(data: BuildingData): string {
+export function ridgeOrnamentScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_DARK,
+): string {
   const d = assemblyDimensions(data);
   const spec = ridgeOrnamentSpec(d);
   const ridgeZ = d.roofRidgeZ;
@@ -102,7 +106,7 @@ export function ridgeOrnamentScript(data: BuildingData): string {
     "  | add(_orn_dragon_p)",
     "  | add(_orn_dragon_n)",
     "  | unwrap()",
-    materialOp(WOOD_DARK),
+    materialOp(tone),
     "",
   ].join("\n");
 }

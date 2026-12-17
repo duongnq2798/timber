@@ -1,7 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadSculta, type ScultaObservation, type ScultaSession } from "sculta-3d";
-import { PART_NAMES, writeScripts, type PartName } from "./generate";
+import {
+  PART_NAMES,
+  writeScripts,
+  writeSemanticScripts,
+  type PartName,
+} from "./generate";
 import { loadBuildingData } from "./load-data";
 import {
   blueprintsDir,
@@ -34,6 +39,7 @@ export type PartBuildResult = {
   verts: number;
   tris: number;
   watertight: boolean;
+  semanticParts: string[];
 };
 
 export type BuildResult = {
@@ -72,6 +78,7 @@ export async function buildMonument(
 ): Promise<BuildResult> {
   const data = loadBuildingData();
   const scripts = writeScripts(monument, data);
+  const semanticScripts = writeSemanticScripts(monument, data);
   mkdirSync(partsDir(monument), { recursive: true });
   mkdirSync(previewsDir(monument), { recursive: true });
   mkdirSync(blueprintsDir(monument), { recursive: true });
@@ -80,19 +87,21 @@ export async function buildMonument(
   const parts: PartBuildResult[] = [];
   for (const name of PART_NAMES) {
     const session = engine.createSession();
-    const observation = evalStrict(session, scripts[name], name);
-    const invariants = observation.parts[name];
-    if (invariants === undefined) {
-      throw new Error(`part "${name}" is missing from the ${name} evaluation`);
+    const observation = evalStrict(session, semanticScripts[name], name);
+    const subNames = Object.keys(observation.parts);
+    const invariants = subNames.map((sub) => observation.parts[sub]);
+    if (subNames.length === 0 || invariants.some((entry) => entry === undefined)) {
+      throw new Error(`part "${name}" exported no semantic sub-meshes`);
     }
-    const glb = Buffer.from(session.exportBytes("glb", { part: name }));
+    const glb = Buffer.from(session.exportSceneBytes("glb"));
     writeFileSync(path.join(partsDir(monument), `${name}.glb`), glb);
     parts.push({
       name,
       bytes: glb.length,
-      verts: invariants.verts,
-      tris: invariants.tris,
-      watertight: invariants.watertight,
+      verts: invariants.reduce((sum, entry) => sum + (entry?.verts ?? 0), 0),
+      tris: invariants.reduce((sum, entry) => sum + (entry?.tris ?? 0), 0),
+      watertight: invariants.every((entry) => entry?.watertight === true),
+      semanticParts: subNames,
     });
     session.free();
   }

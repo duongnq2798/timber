@@ -6,6 +6,7 @@ import {
   fmt,
   materialOp,
   type BuildingData,
+  type WoodTone,
 } from "../load-data";
 import { STEP_BUD_PROFILE, STEP_BUD_SEGMENTS } from "./steps";
 
@@ -76,7 +77,10 @@ function budLine(name: string, x: number, y: number, z: number): string {
 }
 
 /** Sculta-Pipe source for the gate threshold, posts, buds and open leaves. */
-export function gateScript(data: BuildingData): string {
+export function gateScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_MID,
+): string {
   const d = assemblyDimensions(data);
   const g = gateLayout(data);
   const l = g.slab;
@@ -131,7 +135,7 @@ export function gateScript(data: BuildingData): string {
     `  | add([${signs.map((_, i) => `_gate_bud_${i}`).join(", ")}])`,
     `  | add([${signs.map((_, i) => `_gate_leaf_${i}`).join(", ")}])`,
     "  | unwrap()",
-    materialOp(WOOD_MID),
+    materialOp(tone),
     "",
   ].join("\n");
 }

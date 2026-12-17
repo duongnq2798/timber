@@ -81,6 +81,27 @@ function valueNoise(size, cells, seed) {
   return out;
 }
 
+/** Periodic anisotropic noise: fine across X, broad along Y (long grain). */
+function anisoNoise(size, cellsX, cellsY, seed) {
+  const out = new Float32Array(size * size);
+  for (let y = 0; y < size; y += 1) {
+    const fy = (y / size) * cellsY;
+    const y0 = Math.floor(fy) % cellsY;
+    const y1 = (y0 + 1) % cellsY;
+    const ty = smoothstep(fy - Math.floor(fy));
+    for (let x = 0; x < size; x += 1) {
+      const fx = (x / size) * cellsX;
+      const x0 = Math.floor(fx) % cellsX;
+      const x1 = (x0 + 1) % cellsX;
+      const tx = smoothstep(fx - Math.floor(fx));
+      const top = mix(hash2(x0, y0, seed), hash2(x1, y0, seed), tx);
+      const bottom = mix(hash2(x0, y1, seed), hash2(x1, y1, seed), tx);
+      out[y * size + x] = mix(top, bottom, ty);
+    }
+  }
+  return out;
+}
+
 function fbm(size, seed) {
   const octaves = [
     { cells: 4, weight: 0.5, seed },
@@ -497,6 +518,62 @@ async function bakeProcedural() {
       return value * 255;
     });
     await writeRawWebp("moss_mask.webp", data, M, M);
+  }
+
+  // wooden maquette grain — tileable basswood/beech side grain shared by the
+  // three wood tones. The albedo stays near-white so the material colour sets
+  // the tone; the normal and roughness maps carry the soft long grain.
+  {
+    const grainField = (size, seed) => {
+      const broad = fbm(size, seed);
+      const streaks = anisoNoise(size, 160, 5, seed + 31);
+      const fine = anisoNoise(size, 260, 10, seed + 47);
+      const pores = valueNoise(size, 128, seed + 59);
+      const height = new Float32Array(size * size);
+      for (let i = 0; i < height.length; i += 1) {
+        height[i] = clamp01(
+          0.5 +
+            (broad[i] - 0.5) * 0.18 +
+            (streaks[i] - 0.5) * 0.58 +
+            (fine[i] - 0.5) * 0.26 +
+            (pores[i] - 0.5) * 0.06,
+        );
+      }
+      return { height, streaks, fine };
+    };
+
+    const A = 1024;
+    const albedoField = grainField(A, 601);
+    const albedo = new Uint8Array(A * A * 4);
+    for (let i = 0; i < A * A; i += 1) {
+      const h = albedoField.height[i];
+      const dark = smoothstep(clamp01((0.3 - albedoField.streaks[i]) / 0.12));
+      const base = 243 + (h - 0.5) * 24 - dark * 14;
+      const offset = i * 4;
+      albedo[offset] = byte(base);
+      albedo[offset + 1] = byte(base * 0.985);
+      albedo[offset + 2] = byte(base * 0.95);
+      albedo[offset + 3] = 255;
+    }
+    await writeRawWebp("wood_grain_albedo.webp", albedo, A, A);
+
+    const N = 512;
+    const normalField = grainField(N, 601);
+    await writeRawWebp(
+      "wood_grain_normal.webp",
+      heightToNormalRgba(normalField.height, N, N, 1.8),
+      N,
+      N,
+    );
+    const rough = grayRgba(N, (x, y, i) => {
+      const t = clamp01(
+        0.5 +
+          (normalField.height[i] - 0.5) * 0.85 +
+          (normalField.fine[i] - 0.5) * 0.35,
+      );
+      return mix(0.62, 0.82, t) * 255;
+    });
+    await writeRawWebp("wood_grain_rough.webp", rough, N, N);
   }
 }
 

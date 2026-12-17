@@ -57,3 +57,7 @@ source-scraper/.env.*
 source-scraper/node_modules/
 source-scraper/work/
 source-scraper/out/
+
+# model-builder local runtime
+model-builder/node_modules/
+model-builder/work/

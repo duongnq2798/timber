@@ -3,7 +3,7 @@
  * Deterministic MVP 0.2 capture contract.
  *
  * Usage:
- *   node scripts/capture.mjs [--allow-software]
+ *   node scripts/capture.mjs [--allow-software] [--out <dir>]
  *
  * Writes five 1280x800 PNGs into docs/shots/mvp-0.2/ using the `?shot=`
  * query contract (fixed camera pose + mode/shading, waits for
@@ -26,9 +26,13 @@ import { chromium } from "@playwright/test";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const allowSoftware = process.argv.includes("--allow-software");
+const outArgIndex = process.argv.indexOf("--out");
+const outArg = outArgIndex === -1 ? null : process.argv[outArgIndex + 1];
 const port = Number(process.env.SHOT_PORT ?? 3000);
 const baseUrl = process.env.SHOT_BASE_URL ?? `http://localhost:${port}`;
-const outDir = path.join(root, "docs", "shots", "mvp-0.2");
+const outDir = outArg
+  ? path.resolve(outArg)
+  : path.join(root, "docs", "shots", "mvp-0.2");
 
 const SHOTS = [
   { shot: "hero", file: "01-hero-light-studio.png" },

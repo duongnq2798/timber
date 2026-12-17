@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { getTimelineEvents } from "@/lib/data/timeline";
 import { INITIAL_TIMBER_STATE, useTimber } from "@/lib/store";
-import { InfoSheet } from "@/ui/InfoSheet";
+import { BLUEPRINT_SVG_PATH, InfoSheet } from "@/ui/InfoSheet";
 
 beforeEach(() => {
   useTimber.setState({ ...INITIAL_TIMBER_STATE });
@@ -31,6 +31,25 @@ describe("InfoSheet", () => {
     expect(events[events.length - 1].year).toBe(2026);
     expect(screen.getByText(/1049 · Khởi dựng/)).toBeTruthy();
     expect(screen.getByText(/2026 · Hiện nay/)).toBeTruthy();
+  });
+
+  it("shows the CAD blueprint with open and download links", () => {
+    render(<InfoSheet />);
+    fireEvent.click(screen.getByRole("button", { name: "Thông tin" }));
+    expect(
+      screen.getByRole("heading", { name: "Bản vẽ kỹ thuật (CAD Blueprint)" }),
+    ).toBeTruthy();
+    const preview = screen.getByAltText("Bản vẽ kỹ thuật (CAD Blueprint)");
+    expect(preview.getAttribute("src")).toBe(BLUEPRINT_SVG_PATH);
+    const links = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("href") === BLUEPRINT_SVG_PATH);
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    const download = screen.getByRole("link", { name: "Tải .svg" });
+    expect(download.getAttribute("download")).toBe("chua-mot-cot-blueprint.svg");
+    const openLinks = screen.getAllByRole("link", { name: "Mở .svg" });
+    expect(openLinks.length).toBeGreaterThanOrEqual(2);
+    expect(openLinks.every((link) => link.getAttribute("target") === "_blank")).toBe(true);
   });
 
   it("moves focus to the close button on open and restores it on close", async () => {

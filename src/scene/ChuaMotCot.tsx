@@ -11,25 +11,18 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  type ComponentType,
   type JSX,
 } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
 import { PARTS, type PartId } from "@/geometry/parts";
-import { Pond } from "@/geometry/pond";
-import { Steps } from "@/geometry/steps";
-import { Pillar, type Vec3 } from "@/geometry/pillar";
-import { Struts } from "@/geometry/struts";
-import { FloorFrame } from "@/geometry/floor";
-import { Beams, Columns, Walls } from "@/geometry/pavilion";
-import { DauDao, RoofFrame, RoofTiles } from "@/geometry/roof";
-import { RidgeOrnament } from "@/geometry/ridge";
-import { Gate } from "@/geometry/gate";
+
+type Vec3 = [number, number, number];
 import { useTimber } from "@/lib/store";
 import { partProvenance } from "@/lib/provenance";
-import { AssembledPart, AssemblyScope } from "./Assembly";
+import { AssembledPart, AssemblyScope } from "./AssemblyDriver";
 import { mergeStaticSubtree } from "./mergeStatic";
+import { ScultaPart } from "./ScultaPart";
 import {
   applyProvenance,
   clearProvenance,
@@ -55,27 +48,19 @@ export function easeInOutCubic(t: number): number {
     : 1 - (-2 * clamped + 2) ** 3 / 2;
 }
 
-const PART_COMPONENTS: Record<PartId, ComponentType> = {
-  pond: Pond,
-  steps: Steps,
-  gate: Gate,
-  pillar: Pillar,
-  struts: Struts,
-  floorFrame: FloorFrame,
-  columns: Columns,
-  beams: Beams,
-  walls: Walls,
-  roofFrame: RoofFrame,
-  roofTiles: RoofTiles,
-  dauDao: DauDao,
-  ridgeOrnament: RidgeOrnament,
-};
+const PART_IDS = Object.keys(PARTS) as PartId[];
+
+declare global {
+  interface Window {
+    __timberModelsReady?: boolean;
+  }
+}
 
 /**
- * Assembles the thirteen parts, separates them vertically from `explodeT`,
- * highlights the selected part and lets a click select one. `explodeT` lives
- * in TimberStore and is applied to the groups each frame so dragging the
- * slider never re-renders React.
+ * Assembles the thirteen Sculta parts, separates them vertically from
+ * `explodeT`, highlights the selected part and lets a click select one.
+ * `explodeT` lives in TimberStore and is applied to the groups each frame so
+ * dragging the slider never re-renders React.
  */
 export function ChuaMotCot(): JSX.Element {
   const selectedPartId = useTimber((state) => state.selectedPartId);
@@ -87,20 +72,22 @@ export function ChuaMotCot(): JSX.Element {
   const partGroups = useRef(new Map<PartId, Group>());
   const mergedStatic = useRef(false);
 
-  // Collapse each part's many small meshes into one draw call per material.
-  // Runs once after the parts mount; the part groups still move and click.
+  // Collapse each part's meshes into one draw call per material, refresh the
+  // frozen shadow map once the GLBs are in the scene, and mark the scene ready
+  // for the deterministic capture contract.
   useLayoutEffect(() => {
     if (mergedStatic.current) {
       return;
     }
     mergedStatic.current = true;
     partGroups.current.forEach((group) => mergeStaticSubtree(group));
-  }, []);
+    gl.shadowMap.needsUpdate = true;
+    window.__timberModelsReady = true;
+  }, [gl]);
 
-  // Apply provenance shading imperatively per part group (merged-static,
-  // InstancedMesh and noMerge meshes alike), then layer the selection
-  // highlight on top. Clearing the selection or leaving provenance restores
-  // the original materials without leaking either swap.
+  // Apply provenance shading imperatively per part group, then layer the
+  // selection highlight on top. Clearing the selection or leaving provenance
+  // restores the original materials without leaking either swap.
   useEffect(() => {
     partGroups.current.forEach((group, id) => {
       if (shading === "provenance") {
@@ -152,39 +139,36 @@ export function ChuaMotCot(): JSX.Element {
   return (
     <group name="chua-mot-cot">
       <AssemblyScope>
-        {(Object.keys(PART_COMPONENTS) as PartId[]).map((id) => {
-          const Part = PART_COMPONENTS[id];
-          return (
-            <group
-              key={id}
-              name={id}
-              ref={(group) => {
-                if (group === null) {
-                  groups.current.delete(id);
-                } else {
-                  groups.current.set(id, group);
-                }
-              }}
-              onClick={handleClick(id)}
-              onPointerOver={handleOver}
-              onPointerOut={handleOut}
-            >
-              <AssembledPart partId={id}>
-                <group
-                  ref={(group) => {
-                    if (group === null) {
-                      partGroups.current.delete(id);
-                    } else {
-                      partGroups.current.set(id, group);
-                    }
-                  }}
-                >
-                  <Part />
-                </group>
-              </AssembledPart>
-            </group>
-          );
-        })}
+        {PART_IDS.map((id) => (
+          <group
+            key={id}
+            name={id}
+            ref={(group) => {
+              if (group === null) {
+                groups.current.delete(id);
+              } else {
+                groups.current.set(id, group);
+              }
+            }}
+            onClick={handleClick(id)}
+            onPointerOver={handleOver}
+            onPointerOut={handleOut}
+          >
+            <AssembledPart partId={id}>
+              <group
+                ref={(group) => {
+                  if (group === null) {
+                    partGroups.current.delete(id);
+                  } else {
+                    partGroups.current.set(id, group);
+                  }
+                }}
+              >
+                <ScultaPart id={id} />
+              </group>
+            </AssembledPart>
+          </group>
+        ))}
       </AssemblyScope>
     </group>
   );

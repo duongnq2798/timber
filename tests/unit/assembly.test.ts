@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { PARTS, type PartId } from "@/geometry/parts";
-import { applyReveal, census } from "@/scene/Assembly";
+import { applyReveal, census } from "@/scene/AssemblyDriver";
 import {
   BUILD_DURATION_S,
   DROP_FRACTION,

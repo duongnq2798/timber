@@ -3,29 +3,53 @@ import * as THREE from "three";
 import { buildingBounds } from "@/geometry/extents";
 import {
   AMBIENT_INTENSITY,
+  ENVIRONMENT_INTENSITY,
   HEMISPHERE_INTENSITY,
   SHADOW_BIAS,
   SHADOW_MAP_SIZE,
   SHADOW_NORMAL_BIAS,
   SHADOW_RADIUS,
+  STUDIO_SOFTBOXES,
   SUN_INTENSITY,
   SUN_POSITION,
   TONE_MAPPING_EXPOSURE,
   shadowFrustumFor,
 } from "@/scene/Lighting";
+import { GROUND_Y } from "@/scene/Ground";
 import { boxCorners } from "@/scene/camera";
 
 describe("Light Studio shadow frustum", () => {
-  it("uses the Light Studio values with the fill lifted for shade visibility", () => {
-    expect(SUN_POSITION).toEqual([-23.5, 25.7, -19.7]);
-    expect(SUN_INTENSITY).toBe(3.0);
-    expect(HEMISPHERE_INTENSITY).toBe(2.4);
-    expect(AMBIENT_INTENSITY).toBe(0.3);
+  it("uses the v0.7 soft wooden-maquette studio values", () => {
+    expect(SUN_POSITION).toEqual([-14, 20, -16]);
+    expect(SUN_INTENSITY).toBe(2.2);
+    expect(HEMISPHERE_INTENSITY).toBe(1.0);
+    expect(AMBIENT_INTENSITY).toBe(0.1);
     expect(SHADOW_MAP_SIZE).toBe(2048);
-    expect(SHADOW_BIAS).toBe(-0.0004);
-    expect(SHADOW_NORMAL_BIAS).toBe(0.02);
-    expect(SHADOW_RADIUS).toBe(1.5);
-    expect(TONE_MAPPING_EXPOSURE).toBe(1.05);
+    expect(SHADOW_BIAS).toBe(-0.0005);
+    expect(SHADOW_NORMAL_BIAS).toBe(0.025);
+    expect(SHADOW_RADIUS).toBe(2.0);
+    expect(TONE_MAPPING_EXPOSURE).toBe(0.95);
+    expect(ENVIRONMENT_INTENSITY).toBe(0.4);
+  });
+
+  it("keys the model from the front 3/4 stair side, never as a backlight", () => {
+    // The hero camera sits on the (-x, -z) side of the pagoda, so the key
+    // light shares that hemisphere and stays above the horizon.
+    expect(SUN_POSITION[0]).toBeLessThan(0);
+    expect(SUN_POSITION[2]).toBeLessThan(0);
+    expect(SUN_POSITION[1]).toBeGreaterThan(0);
+    const [x, , z] = SUN_POSITION;
+    const length = Math.hypot(x, z);
+    const cameraDir = [-1 / Math.SQRT2, -1 / Math.SQRT2];
+    expect((x / length) * cameraDir[0] + (z / length) * cameraDir[1]).toBeGreaterThan(0.5);
+  });
+
+  it("builds a studio softbox environment (top and two sides) and sits the ground at the pond underside", () => {
+    expect(STUDIO_SOFTBOXES.length).toBeGreaterThanOrEqual(3);
+    expect(STUDIO_SOFTBOXES.some((box) => box.position[1] > 8)).toBe(true);
+    expect(STUDIO_SOFTBOXES.some((box) => box.position[0] < 0)).toBe(true);
+    expect(STUDIO_SOFTBOXES.some((box) => box.position[0] > 0)).toBe(true);
+    expect(GROUND_Y).toBeCloseTo(-0.24, 6);
   });
 
   it("covers the whole scene (including the exploded stack) with a tight frustum", () => {

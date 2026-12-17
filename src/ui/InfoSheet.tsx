@@ -9,6 +9,9 @@ import { useTimber } from "@/lib/store";
  * `Thông tin`: a small link, closed by default, opening a short text sheet
  * with an intro and the 1049 -> today event list as plain text.
  */
+/** Public path of the synced Sculta CAD blueprint. */
+export const BLUEPRINT_SVG_PATH = "/models/chua-mot-cot/blueprint.svg";
+
 export function InfoSheet(): JSX.Element {
   const lang = useTimber((state) => state.lang);
   const open = useTimber((state) => state.infoOpen);
@@ -68,6 +71,45 @@ export function InfoSheet(): JSX.Element {
           <p className="mt-3 font-text text-[15px] leading-relaxed text-muc">
             {t("info.intro", lang)}
           </p>
+
+          <section className="mt-4 border-t border-ke pt-3">
+            <h3 className="font-ui text-[12px] font-medium text-sen">
+              {t("info.blueprint", lang)}
+            </h3>
+            <a
+              href={BLUEPRINT_SVG_PATH}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 block overflow-hidden rounded-[2px] border border-ke bg-giay"
+              aria-label={t("info.blueprint.open", lang)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={BLUEPRINT_SVG_PATH}
+                alt={t("info.blueprint", lang)}
+                width={320}
+                height={226}
+                className="block h-auto w-full"
+              />
+            </a>
+            <div className="mt-2 flex items-center gap-3 font-ui text-[12px]">
+              <a
+                href={BLUEPRINT_SVG_PATH}
+                target="_blank"
+                rel="noreferrer"
+                className="text-muc-nhat underline decoration-[1px] underline-offset-4 hover:text-sen"
+              >
+                {t("info.blueprint.open", lang)}
+              </a>
+              <a
+                href={BLUEPRINT_SVG_PATH}
+                download="chua-mot-cot-blueprint.svg"
+                className="text-muc-nhat underline decoration-[1px] underline-offset-4 hover:text-sen"
+              >
+                {t("info.blueprint.download", lang)}
+              </a>
+            </div>
+          </section>
 
           <ol className="mt-4 space-y-3">
             {events.map((event) => (

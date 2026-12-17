@@ -17,6 +17,7 @@ jobs:
 
       - run: npm ci
       - run: cd source-scraper && npm ci && npm run lint && npm test
+      - run: cd model-builder && npm ci && npm run lint && npm test
       - run: npm run lint
       - run: npm run typecheck
 

@@ -7,6 +7,7 @@ import {
   BAND_MARGIN,
   FRAME_FOV,
   HERO_ELEVATION_DEG,
+  HERO_FRAMING_BACKOFF,
   HERO_PAGODA_HEIGHT_FRACTION,
   HERO_RIGHT_BIAS,
   SAFE_X_MARGIN,
@@ -130,7 +131,7 @@ describe("frameFor", () => {
     const base = new THREE.Vector3(0, d.pillarBaseY, 0).project(camera);
     const fraction = Math.abs(top.y - base.y) / 2;
     expect(fraction).toBeGreaterThanOrEqual(0.5);
-    expect(fraction).toBeCloseTo(HERO_PAGODA_HEIGHT_FRACTION, 1);
+    expect(fraction).toBeCloseTo(HERO_PAGODA_HEIGHT_FRACTION / HERO_FRAMING_BACKOFF, 1);
   });
 
   it("keeps the stairs foot and top, and the ornament top, in frame on the hero", () => {

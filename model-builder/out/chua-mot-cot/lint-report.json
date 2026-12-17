@@ -1,0 +1,866 @@
+{
+  "monument": "chua-mot-cot",
+  "hypergraph": {
+    "id": "chua-mot-cot",
+    "version": "0.5",
+    "root": "pond"
+  },
+  "datums": [
+    {
+      "name": "waterZ",
+      "declared": 0,
+      "expected": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "bankTopZ",
+      "declared": 1,
+      "expected": 1,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillarTopZ",
+      "declared": 4,
+      "expected": 4,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "floorTopZ",
+      "declared": 4.2,
+      "expected": 4.2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "eaveZ",
+      "declared": 6.4,
+      "expected": 6.4,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "ridgeZ",
+      "declared": 7.9,
+      "expected": 7.9,
+      "tolerance": 0.000001,
+      "ok": true
+    }
+  ],
+  "strict": {
+    "ok": true,
+    "booleanApproximate": false,
+    "parts": {
+      "beams": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 170,
+        "tris": 352,
+        "size": [
+          2.52,
+          2.52,
+          0.16000000000000014
+        ],
+        "bboxMin": [
+          -1.26,
+          -1.26,
+          6.4
+        ],
+        "bboxMax": [
+          1.26,
+          1.26,
+          6.5600000000000005
+        ]
+      },
+      "columns": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 869,
+        "tris": 1738,
+        "size": [
+          3.66,
+          3.66,
+          2.2
+        ],
+        "bboxMin": [
+          -1.83,
+          -1.83,
+          4.2
+        ],
+        "bboxMax": [
+          1.83,
+          1.83,
+          6.4
+        ]
+      },
+      "dauDao": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 4,
+        "verts": 628,
+        "tris": 1240,
+        "size": [
+          4.748289438924294,
+          4.748289438924294,
+          0.7204381899591654
+        ],
+        "bboxMin": [
+          -2.374144719462147,
+          -2.374144719462147,
+          6.94
+        ],
+        "bboxMax": [
+          2.374144719462147,
+          2.374144719462147,
+          7.660438189959166
+        ]
+      },
+      "floorFrame": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 328,
+        "tris": 652,
+        "size": [
+          3,
+          3,
+          0.4399999999999995
+        ],
+        "bboxMin": [
+          -1.5,
+          -1.5,
+          3.76
+        ],
+        "bboxMax": [
+          1.5,
+          1.5,
+          4.199999999999999
+        ]
+      },
+      "gate": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 336,
+        "tris": 692,
+        "size": [
+          2.388393858742556,
+          0.9141969293712773,
+          2.72
+        ],
+        "bboxMin": [
+          -1.194196929371278,
+          -8.414196929371277,
+          0
+        ],
+        "bboxMax": [
+          1.194196929371278,
+          -7.5,
+          2.72
+        ]
+      },
+      "pillar": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 644,
+        "tris": 1284,
+        "size": [
+          1.3,
+          1.3,
+          4
+        ],
+        "bboxMin": [
+          -0.65,
+          -0.65,
+          0
+        ],
+        "bboxMax": [
+          0.65,
+          0.65,
+          4
+        ]
+      },
+      "pond": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 872,
+        "tris": 1900,
+        "size": [
+          16.800000000000004,
+          16.800000000000004,
+          1.9200000000000002
+        ],
+        "bboxMin": [
+          -8.400000000000002,
+          -8.400000000000002,
+          -0.24
+        ],
+        "bboxMax": [
+          8.400000000000002,
+          8.400000000000002,
+          1.6800000000000002
+        ]
+      },
+      "ridgeOrnament": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 310,
+        "tris": 616,
+        "size": [
+          2.5,
+          0.10000000000000002,
+          0.5918121809956798
+        ],
+        "bboxMin": [
+          -1.25,
+          -0.05000000000000001,
+          7.9
+        ],
+        "bboxMax": [
+          1.25,
+          0.05000000000000001,
+          8.49181218099568
+        ]
+      },
+      "roofFrame": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 1436,
+        "tris": 2972,
+        "size": [
+          4.322091657467483,
+          4.338225119584655,
+          1.7983106585143966
+        ],
+        "bboxMin": [
+          -2.1610458287337413,
+          -2.1691125597923273,
+          6.166788486274829
+        ],
+        "bboxMax": [
+          2.1610458287337413,
+          2.1691125597923273,
+          7.965099144789225
+        ]
+      },
+      "roofTiles": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 2701,
+        "tris": 5438,
+        "size": [
+          4.36,
+          4.36,
+          1.545536830582349
+        ],
+        "bboxMin": [
+          -2.18,
+          -2.18,
+          6.3544631694176505
+        ],
+        "bboxMax": [
+          2.18,
+          2.18,
+          7.8999999999999995
+        ]
+      },
+      "steps": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 631,
+        "tris": 1258,
+        "size": [
+          1.74,
+          6.02,
+          4.7749999999999995
+        ],
+        "bboxMin": [
+          -0.87,
+          -7.51,
+          0
+        ],
+        "bboxMax": [
+          0.87,
+          -1.4900000000000002,
+          4.7749999999999995
+        ]
+      },
+      "struts": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 691,
+        "tris": 1382,
+        "size": [
+          3,
+          3,
+          0.8486780047142144
+        ],
+        "bboxMin": [
+          -1.5,
+          -1.5,
+          3.0713219952857855
+        ],
+        "bboxMax": [
+          1.5,
+          1.5,
+          3.92
+        ]
+      },
+      "walls": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 2409,
+        "tris": 5062,
+        "size": [
+          2.9499999999999997,
+          2.935262794416288,
+          1.6799999999999997
+        ],
+        "bboxMin": [
+          -1.4749999999999999,
+          -1.467631397208144,
+          4.2
+        ],
+        "bboxMax": [
+          1.4749999999999999,
+          1.467631397208144,
+          5.88
+        ]
+      }
+    }
+  },
+  "lint": {
+    "ok": true,
+    "clean": false,
+    "findings": [
+      {
+        "code": "FLOATING_SHELL",
+        "message": "4 disconnected shells in one part (overlap/union or split into named parts)",
+        "part": "dauDao",
+        "severity": "warn"
+      }
+    ],
+    "blockingFindings": [],
+    "contacts": [
+      {
+        "a": "beams",
+        "b": "columns",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "beams",
+        "b": "roofFrame",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "columns",
+        "b": "floorFrame",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "columns",
+        "b": "walls",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "dauDao",
+        "b": "roofTiles",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "floorFrame",
+        "b": "pillar",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "floorFrame",
+        "b": "steps",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "floorFrame",
+        "b": "struts",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "floorFrame",
+        "b": "walls",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "gate",
+        "b": "pond",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "gate",
+        "b": "steps",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "pillar",
+        "b": "pond",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "pillar",
+        "b": "struts",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "pond",
+        "b": "steps",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "ridgeOrnament",
+        "b": "roofTiles",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "roofFrame",
+        "b": "roofTiles",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "steps",
+        "b": "struts",
+        "kind": "FlushContact",
+        "min_distance": 0
+      }
+    ],
+    "text": "LINT: 1 finding(s)\n- [WARN|FLOATING_SHELL] dauDao: 4 disconnected shells in one part (overlap/union or split into named parts)\ncontacts: beams<->columns=CONTACT, beams<->roofFrame=CONTACT, columns<->floorFrame=CONTACT, columns<->walls=CONTACT, dauDao<->roofTiles=CONTACT, floorFrame<->pillar=CONTACT, floorFrame<->steps=CONTACT, floorFrame<->struts=CONTACT, floorFrame<->walls=CONTACT, gate<->pond=CONTACT, gate<->steps=CONTACT, pillar<->pond=CONTACT, pillar<->struts=CONTACT, pond<->steps=CONTACT, ridgeOrnament<->roofTiles=CONTACT, roofFrame<->roofTiles=CONTACT, steps<->struts=CONTACT"
+  },
+  "contactGraph": {
+    "required": [
+      {
+        "a": "pillar",
+        "b": "pond",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "steps",
+        "b": "pond",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "gate",
+        "b": "pond",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "struts",
+        "b": "pillar",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "struts",
+        "b": "floorFrame",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "floorFrame",
+        "b": "pillar",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "floorFrame",
+        "b": "steps",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "columns",
+        "b": "floorFrame",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "beams",
+        "b": "columns",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "walls",
+        "b": "floorFrame",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "roofFrame",
+        "b": "beams",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "roofTiles",
+        "b": "roofFrame",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "dauDao",
+        "b": "roofTiles",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "ridgeOrnament",
+        "b": "roofTiles",
+        "kind": "FlushContact",
+        "ok": true
+      }
+    ],
+    "forbidden": [
+      {
+        "a": "steps",
+        "b": "walls",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "gate",
+        "b": "steps",
+        "kind": "FlushContact",
+        "ok": true
+      }
+    ],
+    "intersecting": [],
+    "nearGaps": [],
+    "connectivity": {
+      "connected": true,
+      "reached": [
+        "pond",
+        "pillar",
+        "steps",
+        "gate",
+        "struts",
+        "floorFrame",
+        "columns",
+        "beams",
+        "walls",
+        "roofFrame",
+        "roofTiles",
+        "dauDao",
+        "ridgeOrnament"
+      ],
+      "missing": []
+    },
+    "ok": true
+  },
+  "dimensions": [
+    {
+      "name": "pond.width (pond.side + 2 × plinth margin)",
+      "expected": 16.8,
+      "actual": 16.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pond.top (bankHeight + coping + railing)",
+      "expected": 1.6800000000000002,
+      "actual": 1.68,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillar.height",
+      "expected": 4,
+      "actual": 4,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillar.outer diameter (diameter + 2 × plinth projection)",
+      "expected": 1.3,
+      "actual": 1.3,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillar.base on pond floor",
+      "expected": 0,
+      "actual": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "steps.base on pond floor",
+      "expected": 0,
+      "actual": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "steps.width with both side walls and newel posts",
+      "expected": 1.74,
+      "actual": 1.74,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "steps.top above floor (side wall + head post + bud)",
+      "expected": 4.775,
+      "actual": 4.775,
+      "tolerance": 0.00001,
+      "ok": true
+    },
+    {
+      "name": "gate.threshold on pond plinth",
+      "expected": 0,
+      "actual": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "gate.top (bankHeight + leaf clearance + gate.height)",
+      "expected": 2.72,
+      "actual": 2.72,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "struts inside floor footprint",
+      "expected": 1.5,
+      "actual": 1.5,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "floorFrame.width (pavilion.side)",
+      "expected": 3,
+      "actual": 3,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "floorFrame.depth (pavilion.side)",
+      "expected": 3,
+      "actual": 3,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "floorFrame.beam underside",
+      "expected": 3.76,
+      "actual": 3.76,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "floorFrame.top",
+      "expected": 4.2,
+      "actual": 4.2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "columns.height (pavilion.floorToEave)",
+      "expected": 2.2,
+      "actual": 2.2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "columns.base on floor",
+      "expected": 4.2,
+      "actual": 4.2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "beams.base on eave",
+      "expected": 6.4,
+      "actual": 6.4,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "beams.top (eave + beam height)",
+      "expected": 6.5600000000000005,
+      "actual": 6.56,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "walls.base on floor",
+      "expected": 4.2,
+      "actual": 4.2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "walls.top (floor + railing + lattice panel)",
+      "expected": 5.88,
+      "actual": 5.88,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "roofTiles.ridge top",
+      "expected": 7.9,
+      "actual": 7.9,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "roofTiles.eave span (eaveSide + corner caps)",
+      "expected": 4.36,
+      "actual": 4.36,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "roofTiles.eave underside near eave line",
+      "expected": 6.375,
+      "actual": 6.354463,
+      "tolerance": 0.03,
+      "ok": true
+    },
+    {
+      "name": "dauDao.seat on eave corner caps",
+      "expected": 6.94,
+      "actual": 6.94,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "ridgeOrnament.base on ridge cap",
+      "expected": 7.9,
+      "actual": 7.9,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "ridgeOrnament.height (ridge.ornamentHeight)",
+      "expected": 8.5,
+      "actual": 8.491812,
+      "tolerance": 0.02,
+      "ok": true
+    },
+    {
+      "name": "ridgeOrnament.length (ridge.ornamentLength)",
+      "expected": 2.5,
+      "actual": 2.5,
+      "tolerance": 0.01,
+      "ok": true
+    }
+  ],
+  "files": [
+    {
+      "path": "out/chua-mot-cot/parts/pond.glb",
+      "bytes": 128512
+    },
+    {
+      "path": "out/chua-mot-cot/parts/pillar.glb",
+      "bytes": 69616
+    },
+    {
+      "path": "out/chua-mot-cot/parts/steps.glb",
+      "bytes": 85012
+    },
+    {
+      "path": "out/chua-mot-cot/parts/gate.glb",
+      "bytes": 47204
+    },
+    {
+      "path": "out/chua-mot-cot/parts/struts.glb",
+      "bytes": 83456
+    },
+    {
+      "path": "out/chua-mot-cot/parts/floorFrame.glb",
+      "bytes": 41152
+    },
+    {
+      "path": "out/chua-mot-cot/parts/columns.glb",
+      "bytes": 107432
+    },
+    {
+      "path": "out/chua-mot-cot/parts/beams.glb",
+      "bytes": 18512
+    },
+    {
+      "path": "out/chua-mot-cot/parts/walls.glb",
+      "bytes": 333456
+    },
+    {
+      "path": "out/chua-mot-cot/parts/roofFrame.glb",
+      "bytes": 186540
+    },
+    {
+      "path": "out/chua-mot-cot/parts/roofTiles.glb",
+      "bytes": 314404
+    },
+    {
+      "path": "out/chua-mot-cot/parts/dauDao.glb",
+      "bytes": 79560
+    },
+    {
+      "path": "out/chua-mot-cot/parts/ridgeOrnament.glb",
+      "bytes": 42584
+    },
+    {
+      "path": "out/chua-mot-cot/previews/assembly-quad.png",
+      "bytes": 166143
+    },
+    {
+      "path": "out/chua-mot-cot/previews/closeup-pavilion.png",
+      "bytes": 376391
+    },
+    {
+      "path": "out/chua-mot-cot/blueprints/assembly.svg",
+      "bytes": 2314682
+    }
+  ],
+  "totalGlbBytes": 1537440,
+  "maxGlbBytes": 2621440,
+  "ok": true
+}

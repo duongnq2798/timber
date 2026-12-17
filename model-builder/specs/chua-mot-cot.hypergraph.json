@@ -1,0 +1,33 @@
+{
+  "id": "chua-mot-cot",
+  "version": "0.5",
+  "root": "pond",
+  "datums": {
+    "waterZ": 0,
+    "bankTopZ": 1,
+    "pillarTopZ": 4,
+    "floorTopZ": 4.2,
+    "eaveZ": 6.4,
+    "ridgeZ": 7.9
+  },
+  "requiredContacts": [
+    { "a": "pillar", "b": "pond" },
+    { "a": "steps", "b": "pond" },
+    { "a": "gate", "b": "pond" },
+    { "a": "struts", "b": "pillar" },
+    { "a": "struts", "b": "floorFrame" },
+    { "a": "floorFrame", "b": "pillar" },
+    { "a": "floorFrame", "b": "steps" },
+    { "a": "columns", "b": "floorFrame" },
+    { "a": "beams", "b": "columns" },
+    { "a": "walls", "b": "floorFrame" },
+    { "a": "roofFrame", "b": "beams" },
+    { "a": "roofTiles", "b": "roofFrame" },
+    { "a": "dauDao", "b": "roofTiles" },
+    { "a": "ridgeOrnament", "b": "roofTiles" }
+  ],
+  "forbiddenIntersections": [
+    { "a": "steps", "b": "walls" },
+    { "a": "gate", "b": "steps" }
+  ]
+}

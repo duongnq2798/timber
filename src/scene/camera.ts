@@ -26,6 +26,13 @@ export const HERO_ELEVATION_DEG = 18;
 /** Desktop hero target: pagoda height (pillar base to ornament) / viewport height. */
 export const HERO_PAGODA_HEIGHT_FRACTION = 0.55;
 
+/**
+ * v1.0 breathing room: pull the default hero camera back 7% from the fitted
+ * distance so all four plinth corners and the gate foot sit inside the frame
+ * with a calm margin.
+ */
+export const HERO_FRAMING_BACKOFF = 1.07;
+
 /** How far inside the pond edge the stair-foot framing sample sits (metres). */
 export const STAIR_FOOT_LEAD_IN = 0.5;
 
@@ -407,7 +414,8 @@ function heroFraming(aspect: number, options: FrameOptions): Framing {
     distance = hiFit;
     framing = framingAt(distance);
   }
-  return framing;
+  distance *= HERO_FRAMING_BACKOFF;
+  return framingAt(distance);
 }
 
 /**

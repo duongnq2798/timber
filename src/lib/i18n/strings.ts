@@ -226,7 +226,7 @@ export const STRINGS: Record<StringKey, Bilingual> = {
     en: "2 Roof",
   },
   "camera.preset.struts": {
-    vi: "3 Kẻ bẩy",
+    vi: "3 Cánh gỗ đỡ",
     en: "3 Struts",
   },
   "camera.preset.pillar": {

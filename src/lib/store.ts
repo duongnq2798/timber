@@ -165,6 +165,9 @@ export const useTimber = create<TimberState>((set, get) => ({
         next.buildProgress = 0;
         next.buildStep = 0;
         next.buildPlaying = true;
+        // Entering build glides the camera back to the hero overview.
+        next.cameraPreset = "hero";
+        next.cameraPresetTick = state.cameraPresetTick + 1;
       }
       // Leaving explode resets explodeT to 0 so overview and build always
       // show the assembled pagoda; entering starts from the assembled pose
@@ -232,12 +235,15 @@ export const useTimber = create<TimberState>((set, get) => ({
   },
 
   replayBuild: () =>
-    set({
+    set((state) => ({
       mode: "build",
       buildProgress: 0,
       buildStep: 0,
       buildPlaying: true,
-    }),
+      // Replaying also glides the camera back to the hero overview.
+      cameraPreset: "hero",
+      cameraPresetTick: state.cameraPresetTick + 1,
+    })),
 
   scrubBuild: (progress) =>
     set((state) => {

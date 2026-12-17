@@ -11,8 +11,8 @@ sculpts:
     simplifyTargetTris: 18000
     meshy:
       mode: image-to-3d
-      imagePath: SOURCES/chua-mot-cot/ref-crops/lime_plaster.jpg
-      prompt: Lotus-petal ridge ornament on the Chùa Một Cột roof ridge, aged lime plaster.
+      imagePath: SOURCES/chua-mot-cot/sculpt-refs/01-ridgeOrnament-ref.jpg
+      prompt: Lưỡng long chầu nguyệt (twin Vietnamese dragons facing a flaming sun pearl) ridge ornament on Chùa Một Cột roof ridge, aged lime plaster.
       aiModel: latest
       shouldRemesh: true
       shouldTexture: false
@@ -28,7 +28,7 @@ sculpts:
     simplifyTargetTris: null
     meshy:
       mode: image-to-3d
-      imagePath: SOURCES/chua-mot-cot/ref-crops/lime_plaster.jpg
+      imagePath: SOURCES/chua-mot-cot/sculpt-refs/02-dauDao-ref.jpg
       prompt: Curled corner finial (dau dao) of the Chùa Một Cột roof, aged lime plaster.
       aiModel: latest
       shouldRemesh: true

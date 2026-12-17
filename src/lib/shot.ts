@@ -6,6 +6,10 @@ export const SHOT_NAMES = [
   "roof",
   "exploded",
   "provenance",
+  "lookdev",
+  "heritage-hero",
+  "heritage-struts",
+  "heritage-roof",
 ] as const;
 
 export type ShotName = (typeof SHOT_NAMES)[number];
@@ -38,13 +42,50 @@ export function shotState(shot: ShotName): Partial<TimberStore> {
   };
   switch (shot) {
     case "exploded":
-      return { ...closed, mode: "explode", explodeT: 1, shading: "material" };
+      return {
+        ...closed,
+        mode: "explode",
+        explodeT: 1,
+        shading: "material",
+        finish: "wooden",
+      };
     case "provenance":
-      return { ...closed, mode: "overview", explodeT: 0, shading: "provenance" };
+      return {
+        ...closed,
+        mode: "overview",
+        explodeT: 0,
+        shading: "provenance",
+        finish: "wooden",
+      };
+    case "lookdev":
+      return {
+        ...closed,
+        mode: "overview",
+        explodeT: 0,
+        shading: "material",
+        finish: "heritage",
+        uiHidden: true,
+      };
+    case "heritage-hero":
+    case "heritage-struts":
+    case "heritage-roof":
+      return {
+        ...closed,
+        mode: "overview",
+        explodeT: 0,
+        shading: "material",
+        finish: "heritage",
+      };
     case "hero":
     case "struts":
     case "roof":
     default:
-      return { ...closed, mode: "overview", explodeT: 0, shading: "material" };
+      return {
+        ...closed,
+        mode: "overview",
+        explodeT: 0,
+        shading: "material",
+        finish: "wooden",
+      };
   }
 }

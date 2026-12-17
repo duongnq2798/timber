@@ -5,6 +5,7 @@ import {
   materialOp,
   type AssemblyDimensions,
   type BuildingData,
+  type WoodTone,
 } from "../load-data";
 
 /** Column radii and base-block sizes for corner and mid-side columns. */
@@ -89,7 +90,10 @@ function bracketLine(
 }
 
 /** Sculta-Pipe source for the eight columns, base blocks and eave brackets. */
-export function columnsScript(data: BuildingData): string {
+export function columnsScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_MID,
+): string {
   const d = assemblyDimensions(data);
   const cols = columnPlacements(d);
   const h = d.columnHalf;
@@ -144,7 +148,7 @@ export function columnsScript(data: BuildingData): string {
     "  | add(_columns_shafts)",
     "  | add(_columns_brackets)",
     "  | unwrap()",
-    materialOp(WOOD_MID),
+    materialOp(tone),
     "",
   ].join("\n");
 }

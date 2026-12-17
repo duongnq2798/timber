@@ -5,6 +5,7 @@ import {
   materialOp,
   type AssemblyDimensions,
   type BuildingData,
+  type WoodTone,
 } from "../load-data";
 import {
   DAU_DAO_BASE_RADIUS,
@@ -99,7 +100,10 @@ function profileLiteral(points: [number, number][]): string {
 }
 
 /** Sculta-Pipe source for the four curved đầu đao finials on the eave corners. */
-export function dauDaoScript(data: BuildingData): string {
+export function dauDaoScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_DARK,
+): string {
   const d = assemblyDimensions(data);
   const layouts = dauDaoLayouts(d);
   const blocks: string[] = [];
@@ -128,7 +132,7 @@ export function dauDaoScript(data: BuildingData): string {
     `  | add([${layouts.map((_, i) => `_daudao_block_${i}`).join(", ")}])`,
     `  | add([${layouts.map((_, i) => `_daudao_horn_${i}`).join(", ")}])`,
     "  | unwrap()",
-    materialOp(WOOD_DARK),
+    materialOp(tone),
     "",
   ].join("\n");
 }

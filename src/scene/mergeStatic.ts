@@ -51,6 +51,8 @@ function normalise(
 }
 
 type Bucket = {
+  material: THREE.Material;
+  semanticMaterial: string;
   geometries: THREE.BufferGeometry[];
   castShadow: boolean;
   receiveShadow: boolean;
@@ -63,12 +65,16 @@ export type MergeStats = {
 
 /**
  * Merge every visible, single-material mesh under `root` into one mesh per
- * material. Instanced meshes and multi-material meshes are left untouched.
+ * (material, semantic material slot) pair. Instanced meshes and multi-material
+ * meshes are left untouched. Each merged mesh carries its bucket's
+ * `userData.semanticMaterial` so the heritage finish can swap materials per
+ * slot without losing the boundary between e.g. `glazed_green` and
+ * `pond_water` inside the pond part.
  */
 export function mergeStaticSubtree(root: THREE.Object3D): MergeStats {
   root.updateWorldMatrix(true, true);
   const inverse = new THREE.Matrix4().copy(root.matrixWorld).invert();
-  const buckets = new Map<THREE.Material, Bucket>();
+  const buckets = new Map<string, Bucket>();
   const originals: THREE.Mesh[] = [];
 
   root.traverse((object) => {
@@ -91,10 +97,21 @@ export function mergeStaticSubtree(root: THREE.Object3D): MergeStats {
       return;
     }
 
-    let bucket = buckets.get(material);
+    const semanticMaterial =
+      typeof mesh.userData.semanticMaterial === "string"
+        ? mesh.userData.semanticMaterial
+        : "";
+    const key = `${material.uuid}|${semanticMaterial}`;
+    let bucket = buckets.get(key);
     if (bucket === undefined) {
-      bucket = { geometries: [], castShadow: false, receiveShadow: false };
-      buckets.set(material, bucket);
+      bucket = {
+        material,
+        semanticMaterial,
+        geometries: [],
+        castShadow: false,
+        receiveShadow: false,
+      };
+      buckets.set(key, bucket);
     }
     bucket.geometries.push(geometry);
     bucket.castShadow = bucket.castShadow || mesh.castShadow;
@@ -103,7 +120,7 @@ export function mergeStaticSubtree(root: THREE.Object3D): MergeStats {
   });
 
   let meshesAfter = 0;
-  buckets.forEach((bucket, material) => {
+  buckets.forEach((bucket) => {
     const merged =
       bucket.geometries.length === 1
         ? bucket.geometries[0]
@@ -113,11 +130,14 @@ export function mergeStaticSubtree(root: THREE.Object3D): MergeStats {
     }
     merged.computeBoundingBox();
     merged.computeBoundingSphere();
-    const mesh = new THREE.Mesh(merged, material);
+    const mesh = new THREE.Mesh(merged, bucket.material);
     mesh.castShadow = bucket.castShadow;
     mesh.receiveShadow = bucket.receiveShadow;
     mesh.name = "merged-static";
     mesh.userData.__mergedStatic = true;
+    if (bucket.semanticMaterial !== "") {
+      mesh.userData.semanticMaterial = bucket.semanticMaterial;
+    }
     root.add(mesh);
     meshesAfter += 1;
   });

@@ -1,0 +1,125 @@
+{
+  "monument": "chua-mot-cot",
+  "generatedAt": "2026-12-17T14:40:17.680Z",
+  "materials": [
+    {
+      "id": "lim_wood",
+      "tileSizeM": 1,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.68,
+        0.88
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "lim_wood_albedo.webp",
+        "normal": "lim_wood_normal.webp",
+        "orm": "lim_wood_orm.webp"
+      }
+    },
+    {
+      "id": "lime_plaster",
+      "tileSizeM": 1.5,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": true,
+      "roughnessRange": [
+        0.86,
+        0.96
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "lime_plaster_albedo.webp",
+        "normal": "lime_plaster_normal.webp",
+        "orm": "lime_plaster_orm.webp"
+      }
+    },
+    {
+      "id": "terracotta_tile",
+      "tileSizeM": 1,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.78,
+        0.94
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "terracotta_tile_albedo.webp",
+        "normal": "terracotta_tile_normal.webp",
+        "orm": "terracotta_tile_orm.webp"
+      }
+    },
+    {
+      "id": "limestone",
+      "tileSizeM": 1.2,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": true,
+      "roughnessRange": [
+        0.78,
+        0.92
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "limestone_albedo.webp",
+        "normal": "limestone_normal.webp",
+        "orm": "limestone_orm.webp"
+      }
+    },
+    {
+      "id": "glazed_green",
+      "tileSizeM": 0.5,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.34,
+        0.48
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "glazed_green_albedo.webp",
+        "normal": "glazed_green_normal.webp",
+        "orm": "glazed_green_orm.webp"
+      }
+    },
+    {
+      "id": "brick_tread",
+      "tileSizeM": 0.8,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.8,
+        0.92
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "brick_tread_albedo.webp",
+        "normal": "brick_tread_normal.webp",
+        "orm": "brick_tread_orm.webp"
+      }
+    },
+    {
+      "id": "pond_water",
+      "tileSizeM": 2,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.12,
+        0.22
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "pond_water_albedo.webp",
+        "normal": "pond_water_normal.webp",
+        "orm": "pond_water_orm.webp"
+      }
+    }
+  ]
+}

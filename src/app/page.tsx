@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { t } from "@/lib/i18n/strings";
 import { useTimber } from "@/lib/store";
+import { FinishToggle } from "@/ui/FinishToggle";
 import { InfoSheet } from "@/ui/InfoSheet";
 import { Inspector } from "@/ui/Inspector";
 import { LangToggle } from "@/ui/LangToggle";
@@ -127,6 +128,7 @@ export default function Home() {
               <InfoSheet />
             </div>
             <div className="flex flex-col items-end gap-1.5 lg:flex-row lg:items-center lg:gap-4">
+              <FinishToggle />
               <LangToggle />
             </div>
           </div>

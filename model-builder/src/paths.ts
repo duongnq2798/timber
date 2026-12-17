@@ -62,6 +62,16 @@ export function scriptPath(monument: string, name: string): string {
   return path.join(workMonumentDir(monument), `${name}.sculta`);
 }
 
+/** Directory holding the semantic material export scripts of one monument. */
+export function semanticScriptsDir(monument: string): string {
+  return path.join(workMonumentDir(monument), "semantic");
+}
+
+/** Path of a generated semantic export script for one part. */
+export function semanticScriptPath(monument: string, name: string): string {
+  return path.join(semanticScriptsDir(monument), `${name}.sculta`);
+}
+
 /** Read `--monument <id>` (or `--monument=<id>`) from argv; default chua-mot-cot. */
 export function parseMonumentArg(argv: string[] = process.argv.slice(2)): string {
   let monument = "chua-mot-cot";

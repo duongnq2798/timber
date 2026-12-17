@@ -5,7 +5,16 @@ import {
   expectedComponents,
   reachableParts,
 } from "../src/check";
-import { generateScripts, PART_NAMES, type PartName } from "../src/generate";
+import {
+  generateScripts,
+  generateSemanticScripts,
+  PART_NAMES,
+  type PartName,
+} from "../src/generate";
+import {
+  PART_SEMANTIC_MATERIALS,
+  SEMANTIC_MATERIAL_IDS,
+} from "../src/semantic";
 import { loadHypergraph } from "../src/hypergraph";
 import {
   assemblyDimensions,
@@ -17,6 +26,7 @@ import {
 const data = loadBuildingData();
 const hypergraph = loadHypergraph("chua-mot-cot");
 const scripts = generateScripts(data);
+const semanticScripts = generateSemanticScripts(data);
 const dims = modelDimensions(data);
 const full = assemblyDimensions(data);
 
@@ -110,22 +120,43 @@ describe("sculta strict evaluation", () => {
     expect(ridgeOrnament.size[0]).toBeCloseTo(full.ridgeOrnamentLength, 1);
   });
 
-  it("exports valid GLBs with one wood material and LSCM UVs", () => {
+  it("exports valid GLBs with semantic material slots and LSCM UVs", () => {
     let totalBytes = 0;
+    const seen = new Set<string>();
     for (const name of PART_NAMES) {
-      session.eval(scripts[name], { strict: true });
-      const bytes = session.exportBytes("glb", { part: name });
+      const partSession = engine.createSession();
+      const observation = partSession.eval(semanticScripts[name], { strict: true });
+      expect(observation.ok, name).toBe(true);
+      expect(observation.warnings, name).toEqual([]);
+      for (const [sub, invariants] of Object.entries(observation.parts)) {
+        expect(invariants.watertight, `${name}:${sub}`).toBe(true);
+        expect(invariants.non_manifold_edges, `${name}:${sub}`).toBe(0);
+      }
+      const bytes = partSession.exportSceneBytes("glb");
+      partSession.free();
       totalBytes += bytes.length;
       const json = parseGlbJson(bytes);
-      expect(json.materials, name).toHaveLength(1);
-      const primitive = json.meshes?.[0]?.primitives[0];
-      if (primitive === undefined) {
-        throw new Error(`${name}.glb has no mesh primitive`);
+      const materialNames = (json.materials ?? []).map(
+        (material) => (material as { name?: string }).name,
+      );
+      const expected = [...PART_SEMANTIC_MATERIALS[name]].sort();
+      expect([...materialNames].sort(), name).toEqual(expected);
+      expect(json.meshes, name).toHaveLength(expected.length);
+      for (const materialName of materialNames) {
+        expect(SEMANTIC_MATERIAL_IDS, name).toContain(materialName);
+        seen.add(materialName as string);
       }
-      expect(primitive.attributes.TEXCOORD_0, name).toBeTypeOf("number");
-      expect(primitive.attributes.TANGENT, name).toBeTypeOf("number");
-      expect(primitive.material, name).toBe(0);
+      for (const mesh of json.meshes ?? []) {
+        const primitive = mesh.primitives[0];
+        if (primitive === undefined) {
+          throw new Error(`${name}.glb has no mesh primitive`);
+        }
+        expect(primitive.attributes.TEXCOORD_0, name).toBeTypeOf("number");
+        expect(primitive.attributes.TANGENT, name).toBeTypeOf("number");
+        expect(primitive.material, name).toBeTypeOf("number");
+      }
     }
+    expect([...seen].sort()).toEqual([...SEMANTIC_MATERIAL_IDS].sort());
     expect(totalBytes).toBeLessThanOrEqual(MAX_TOTAL_GLB_BYTES);
   });
 

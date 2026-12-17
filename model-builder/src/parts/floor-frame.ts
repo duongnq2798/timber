@@ -4,6 +4,7 @@ import {
   fmt,
   materialOp,
   type BuildingData,
+  type WoodTone,
 } from "../load-data";
 
 /** Deck board grooves cut into the floor top (metres). */
@@ -15,7 +16,10 @@ export const FLOOR_DECK_BEVEL = 0.02;
 export const FLOOR_BEAM_BEVEL = 0.01;
 
 /** Sculta-Pipe source for the # floor frame, pillar notch and plank deck. */
-export function floorFrameScript(data: BuildingData): string {
+export function floorFrameScript(
+  data: BuildingData,
+  tone: WoodTone = WOOD_MID,
+): string {
   const d = assemblyDimensions(data);
   const side = d.pavilionSide;
   const half = d.floorHalf;
@@ -73,7 +77,7 @@ export function floorFrameScript(data: BuildingData): string {
     "  | add(_floor_ring)",
     "  | add(_floor_grid)",
     "  | unwrap()",
-    materialOp(WOOD_MID),
+    materialOp(tone),
     "",
   ].join("\n");
 }

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules/
+work/
+out/
+coverage/
+*.log
+.DS_Store
+
+# Raw Meshy/Tripo sculpts (local source only; normalized heritage GLBs live in public/models/)
+texture-pipeline/SOURCES/*/raw-sculpts/*.glb
+texture-pipeline/SOURCES/*/raw-sculpts/*.obj
+texture-pipeline/SOURCES/*/raw-sculpts/*.fbx
+SOURCES/*/raw-sculpts/*.glb
+SOURCES/*/raw-sculpts/*.obj
+SOURCES/*/raw-sculpts/*.fbx

@@ -61,3 +61,16 @@ source-scraper/out/
 # model-builder local runtime
 model-builder/node_modules/
 model-builder/work/
+
+# texture-pipeline local runtime & secrets
+texture-pipeline/.env
+texture-pipeline/.env.*
+!texture-pipeline/.env.example
+texture-pipeline/node_modules/
+texture-pipeline/work/
+texture-pipeline/out/
+
+# Raw Meshy/Tripo sculpts (local source only; normalized heritage GLBs live in public/models/)
+texture-pipeline/SOURCES/*/raw-sculpts/*.glb
+texture-pipeline/SOURCES/*/raw-sculpts/*.obj
+texture-pipeline/SOURCES/*/raw-sculpts/*.fbx

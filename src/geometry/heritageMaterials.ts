@@ -57,7 +57,7 @@ export const HERITAGE_MATERIAL_SPECS: Record<SemanticMaterialId, HeritageMateria
   lime_plaster: {
     tileSizeM: 2.0,
     repeat: [1, 1],
-    normalScale: 0.35,
+    normalScale: 0.45,
     antiTiling: true,
     envMapIntensity: 1,
   },

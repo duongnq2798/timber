@@ -26,6 +26,10 @@ export const EDGE_BLEND_MIN_MARGIN = 4;
 export const PHOTO_NORMAL_STRENGTH = 2.0;
 /** Slope multiplier for the procedural pond water wave normals. */
 export const WATER_WAVE_STRENGTH = 3.0;
+/** Slope multiplier for the procedural ceramic glaze crackle normals. */
+export const GLAZE_NORMAL_STRENGTH = 5.0;
+/** Roughness micro-variation amplitude around the range midpoint for glaze. */
+export const GLAZE_ROUGHNESS_VARIATION = 0.08;
 
 /** Integer-frequency waves (u, v in [0, 1)) keep the water surface seamless. */
 export const WATER_WAVES = [
@@ -657,6 +661,126 @@ export function buildProceduralWaterMaps(
   };
 }
 
+export type ProceduralGlazeOptions = {
+  resolution: 512 | 1024;
+  targetLab: Lab;
+  roughnessRange: [number, number];
+};
+
+/** Thin periodic ridge near integer turns, for a crackle network. */
+function glazeCrackleLine(turns: number): number {
+  const ridge = Math.abs(Math.sin(Math.PI * turns));
+  return (1 - ridge) ** 10;
+}
+
+/** Warped periodic crackle network in [0, 1] (0 between veins, 1 on a vein). */
+export function glazeCrackle(u: number, v: number): number {
+  const tau = Math.PI * 2;
+  // Periodic domain warp keeps the network organic instead of a grid.
+  const wu =
+    u +
+    0.07 * Math.sin(tau * (2 * u + v) + 0.4) +
+    0.04 * Math.sin(tau * (3 * u - 2 * v) + 1.1);
+  const wv =
+    v +
+    0.07 * Math.sin(tau * (u - 2 * v) + 0.6) +
+    0.04 * Math.sin(tau * (2 * u + 3 * v) + 2.0);
+  return Math.max(
+    glazeCrackleLine(3 * wu + 2 * wv + 0.13),
+    glazeCrackleLine(2 * wu - 3 * wv + 0.37),
+    0.6 * glazeCrackleLine(5 * wu + wv + 0.71),
+  );
+}
+
+/** Periodic glaze height in [0, 1]: soft pooling waves plus warped crackle. */
+export function glazeHeight(u: number, v: number): number {
+  const tau = Math.PI * 2;
+  const pooling =
+    0.45 * Math.sin(tau * (2 * u + v)) +
+    0.3 * Math.sin(tau * (u - 3 * v) + 0.8) +
+    0.25 * Math.sin(tau * (4 * u + 2 * v) + 1.9) +
+    0.2 * Math.sin(tau * (3 * u - 5 * v) + 2.6);
+  const crackle = glazeCrackle(u, v);
+  return Math.min(1, Math.max(0, 0.5 + 0.3 * pooling + 0.16 * crackle));
+}
+
+/**
+ * Build the maps of the `procedural` ceramic glaze material (glazed_green):
+ * periodic jade glaze albedo around `targetLab` (clamped to the safe albedo
+ * band), gentle seamless OpenGL +Y crackle normals, soft AO and seamless
+ * roughness inside `roughnessRange`.
+ */
+export function buildProceduralGlazeMaps(
+  options: ProceduralGlazeOptions,
+): MaterialMaps {
+  const size = options.resolution;
+  const pixels = size * size;
+  const [targetL, targetA, targetB] = options.targetLab;
+  const [low, high] = options.roughnessRange;
+  const roughMid = (low + high) / 2;
+  const tau = Math.PI * 2;
+  const heights = new Float32Array(pixels);
+  const albedoData = new Uint8Array(pixels * 3);
+  const normalData = new Uint8Array(pixels * 3);
+  const aoValues = new Uint8Array(pixels);
+  const roughnessValues = new Uint8Array(pixels);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = x / size;
+      const v = y / size;
+      const height = glazeHeight(u, v);
+      heights[y * size + x] = height;
+      // Antique craquelure reads slightly darker along its veins.
+      const dL = (height - 0.5) * 5.0 - 3.0 * glazeCrackle(u, v);
+      const dA = 0.6 * Math.sin(tau * (2 * u - v) + 0.5);
+      const dB = 0.6 * Math.sin(tau * (u + 2 * v) + 1.2);
+      const rgb = labToSrgb8([targetL + dL, targetA + dA, targetB + dB]);
+      for (let channel = 0; channel < 3; channel += 1) {
+        albedoData[(y * size + x) * 3 + channel] = clampChannel(
+          rgb[channel] ?? 0,
+          ALBEDO_MIN_SRGB,
+          ALBEDO_MAX_SRGB,
+        );
+      }
+      aoValues[y * size + x] = clampChannel(232 + height * 23, 200, 255);
+      const rough =
+        roughMid +
+        GLAZE_ROUGHNESS_VARIATION *
+          (0.6 * Math.sin(tau * (3 * u + v)) + 0.4 * (height - 0.5));
+      roughnessValues[y * size + x] = clampChannel(
+        rough * 255,
+        low * 255,
+        high * 255,
+      );
+    }
+  }
+  const at = (x: number, y: number): number =>
+    heights[((y + size) % size) * size + ((x + size) % size)] ?? 0.5;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const gx = (at(x + 1, y) - at(x - 1, y)) / 2;
+      const gy = (at(x, y + 1) - at(x, y - 1)) / 2;
+      const nx = -gx * GLAZE_NORMAL_STRENGTH;
+      const ny = gy * GLAZE_NORMAL_STRENGTH;
+      const nz = 1;
+      const length = Math.hypot(nx, ny, nz);
+      const index = (y * size + x) * 3;
+      normalData[index] = clampChannel(((nx / length) * 0.5 + 0.5) * 255);
+      normalData[index + 1] = clampChannel(((ny / length) * 0.5 + 0.5) * 255);
+      normalData[index + 2] = clampChannel(((nz / length) * 0.5 + 0.5) * 255);
+    }
+  }
+  return {
+    albedo: { width: size, height: size, data: albedoData },
+    normal: { width: size, height: size, data: normalData },
+    ao: grayscaleImage(size, size, aoValues),
+    roughness: remapRoughnessToRange(
+      grayscaleImage(size, size, roughnessValues),
+      options.roughnessRange,
+    ),
+  };
+}
+
 const RAW_CANDIDATES = ["png", "jpg", "jpeg", "webp"] as const;
 
 function findRawMap(dir: string, map: string): string | null {
@@ -746,6 +870,13 @@ async function loadPhotoCropMaps(
 }
 
 function loadProceduralMaps(spec: MaterialSpec): MaterialMaps {
+  if (spec.id === "glazed_green") {
+    return buildProceduralGlazeMaps({
+      resolution: spec.resolution,
+      targetLab: spec.targetLab ?? [42, -16, 6],
+      roughnessRange: spec.roughnessRange,
+    });
+  }
   return buildProceduralWaterMaps({
     resolution: spec.resolution,
     targetLab: spec.targetLab ?? [28, -8, 2],

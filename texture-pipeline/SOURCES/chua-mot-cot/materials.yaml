@@ -19,15 +19,15 @@ materials:
     roughnessRange: [0.68, 0.88]
     metalness: 0
     maxDeltaE: 18
-    targetLab: [27, -3, 9]
+    targetLab: [38, 6, 13]
 
   - id: lime_plaster
     label: Vữa vôi cổ rêu phong
     source:
       kind: polyhaven
-      assetId: plastered_wall_02
+      assetId: worn_mossy_plasterwall
       refCrop: lime_plaster.jpg
-      note: Weathered lime plaster with faint moss and rain streaks.
+      note: Weathered lime plaster with moss and rain stains; warm ivory target.
     tileSizeM: 1.5
     resolution: 512
     tileable: true
@@ -35,7 +35,7 @@ materials:
     roughnessRange: [0.86, 0.96]
     metalness: 0
     maxDeltaE: 18
-    targetLab: [65, -4, -1]
+    targetLab: [74, 1, 7]
 
   - id: terracotta_tile
     label: Ngói mũi hài đất nung
@@ -51,7 +51,7 @@ materials:
     roughnessRange: [0.78, 0.94]
     metalness: 0
     maxDeltaE: 18
-    targetLab: [62, 7, 8]
+    targetLab: [48, 16, 17]
 
   - id: limestone
     label: Đá vôi xám sáng
@@ -70,19 +70,18 @@ materials:
     targetLab: [69, 3, 5]
 
   - id: glazed_green
-    label: Gạch thông gió men xanh ngọc
+    label: Gốm men xanh ngọc cổ
     source:
-      kind: photo-crop
-      refCrop: glazed_green.jpg
-      note: Green glazed ventilation bricks around the pond balustrade.
+      kind: procedural
+      note: Antique jade ceramic glaze with subtle crackle and gentle specular.
     tileSizeM: 0.5
     resolution: 512
-    tileable: false
+    tileable: true
     antiTiling: false
-    roughnessRange: [0.38, 0.54]
+    roughnessRange: [0.34, 0.48]
     metalness: 0
     maxDeltaE: 18
-    targetLab: [48, 3, 17]
+    targetLab: [42, -16, 6]
 
   - id: brick_tread
     label: Gạch đỏ nâu mặt bậc

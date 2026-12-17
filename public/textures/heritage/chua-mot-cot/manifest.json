@@ -1,6 +1,6 @@
 {
   "monument": "chua-mot-cot",
-  "generatedAt": "2026-12-17T14:21:16.054Z",
+  "generatedAt": "2026-12-17T14:40:17.680Z",
   "materials": [
     {
       "id": "lim_wood",
@@ -74,11 +74,11 @@
       "id": "glazed_green",
       "tileSizeM": 0.5,
       "resolution": 512,
-      "tileable": false,
+      "tileable": true,
       "antiTiling": false,
       "roughnessRange": [
-        0.38,
-        0.54
+        0.34,
+        0.48
       ],
       "metalness": 0,
       "maps": {

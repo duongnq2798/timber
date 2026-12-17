@@ -41,7 +41,12 @@ export type StringKey =
   | "explode.scrub"
   | "finish.label"
   | "finish.wooden"
-  | "finish.heritage";
+  | "finish.heritage"
+  | "camera.presets"
+  | "camera.preset.hero"
+  | "camera.preset.roof"
+  | "camera.preset.struts"
+  | "camera.preset.pillar";
 
 export const STRINGS: Record<StringKey, Bilingual> = {
   "app.subtitle": {
@@ -207,6 +212,26 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "finish.heritage": {
     vi: "Hoàn thiện",
     en: "Heritage",
+  },
+  "camera.presets": {
+    vi: "Góc nhìn camera",
+    en: "Camera views",
+  },
+  "camera.preset.hero": {
+    vi: "1 Toàn cảnh",
+    en: "1 Overview",
+  },
+  "camera.preset.roof": {
+    vi: "2 Nóc rồng",
+    en: "2 Roof",
+  },
+  "camera.preset.struts": {
+    vi: "3 Kẻ bẩy",
+    en: "3 Struts",
+  },
+  "camera.preset.pillar": {
+    vi: "4 Cột đá",
+    en: "4 Pillar",
   },
 };
 

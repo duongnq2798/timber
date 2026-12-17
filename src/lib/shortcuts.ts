@@ -4,7 +4,11 @@ export type ShortcutAction =
   | "toggle-ui"
   | "escape"
   | "toggle-build"
-  | "reset-camera";
+  | "reset-camera"
+  | "preset-hero"
+  | "preset-roof"
+  | "preset-struts"
+  | "preset-pillar";
 
 /** Map a KeyboardEvent.key to its shortcut action, or null when unbound. */
 export function shortcutForKey(key: string): ShortcutAction | null {
@@ -20,6 +24,14 @@ export function shortcutForKey(key: string): ShortcutAction | null {
     case "r":
     case "R":
       return "reset-camera";
+    case "1":
+      return "preset-hero";
+    case "2":
+      return "preset-roof";
+    case "3":
+      return "preset-struts";
+    case "4":
+      return "preset-pillar";
     default:
       return null;
   }
@@ -80,6 +92,18 @@ export function runShortcut(action: ShortcutAction): boolean {
       return true;
     case "reset-camera":
       state.resetCamera();
+      return true;
+    case "preset-hero":
+      state.selectCameraPreset("hero");
+      return true;
+    case "preset-roof":
+      state.selectCameraPreset("roof");
+      return true;
+    case "preset-struts":
+      state.selectCameraPreset("struts");
+      return true;
+    case "preset-pillar":
+      state.selectCameraPreset("pillar");
       return true;
   }
 }

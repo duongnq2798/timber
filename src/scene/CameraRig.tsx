@@ -13,7 +13,14 @@ import { OrbitControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useTimber } from "@/lib/store";
 import type { ShotName } from "@/lib/shot";
-import { frameFor, onCameraReset, shotFraming, type Framing } from "./camera";
+import {
+  CAMERA_PRESET_ANIMATION_MS,
+  frameFor,
+  lerpFraming,
+  presetFraming,
+  shotFraming,
+  type Framing,
+} from "./camera";
 
 /** The exploded stack is tall; allow the camera to pull back far enough. */
 const MAX_DISTANCE = 90;
@@ -46,10 +53,15 @@ export function CameraRig({
 }: CameraRigProps): JSX.Element {
   const camera = useThree((state) => state.camera);
   const scene = useThree((state) => state.scene);
+  const gl = useThree((state) => state.gl);
   const size = useThree((state) => state.size);
   const mode = useTimber((state) => state.mode);
+  const cameraPreset = useTimber((state) => state.cameraPreset);
+  const cameraPresetTick = useTimber((state) => state.cameraPresetTick);
+  const cameraResetTick = useTimber((state) => state.cameraResetTick);
   const isExplode = mode === "explode";
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
+  const glideFrame = useRef<number | null>(null);
 
   const framing: Framing = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
@@ -61,8 +73,19 @@ export function CameraRig({
     if (shot !== null) {
       return shotFraming(shot, aspect, options);
     }
-    return frameFor(aspect, isExplode, options);
-  }, [size.width, size.height, isExplode, shot, topInsetPx, bottomInsetPx]);
+    if (isExplode) {
+      return frameFor(aspect, true, options);
+    }
+    return presetFraming(cameraPreset, aspect, options);
+  }, [
+    size.width,
+    size.height,
+    isExplode,
+    cameraPreset,
+    shot,
+    topInsetPx,
+    bottomInsetPx,
+  ]);
 
   const applyFraming = useCallback(
     (next: Framing) => {
@@ -81,6 +104,87 @@ export function CameraRig({
     },
     [camera],
   );
+
+  const cancelGlide = useCallback(() => {
+    if (glideFrame.current !== null) {
+      cancelAnimationFrame(glideFrame.current);
+      glideFrame.current = null;
+    }
+  }, []);
+
+  // Smoothly glide to a camera preset; a user drag, wheel or touch cancels the
+  // glide at once so the camera never fights the pointer.
+  const glideTo = useCallback(
+    (next: Framing) => {
+      cancelGlide();
+      const reduced =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (
+        reduced ||
+        typeof requestAnimationFrame !== "function" ||
+        typeof performance === "undefined"
+      ) {
+        applyFraming(next);
+        return;
+      }
+      const orbit = controls.current;
+      const start: Framing = {
+        position: [
+          camera.position.x,
+          camera.position.y,
+          camera.position.z,
+        ],
+        target:
+          orbit !== null
+            ? [orbit.target.x, orbit.target.y, orbit.target.z]
+            : [...next.target],
+        fov: camera instanceof THREE.PerspectiveCamera ? camera.fov : next.fov,
+      };
+      const startedAt = performance.now();
+      const tick = (now: number) => {
+        glideFrame.current = null;
+        const progress = Math.min(
+          1,
+          Math.max(0, now - startedAt) / CAMERA_PRESET_ANIMATION_MS,
+        );
+        const step = lerpFraming(start, next, progress);
+        camera.position.set(...step.position);
+        if (camera instanceof THREE.PerspectiveCamera) {
+          camera.fov = step.fov;
+          camera.updateProjectionMatrix();
+        }
+        if (orbit !== null) {
+          orbit.target.set(...step.target);
+          orbit.update();
+        } else {
+          camera.lookAt(...step.target);
+        }
+        if (progress < 1) {
+          glideFrame.current = requestAnimationFrame(tick);
+        }
+      };
+      glideFrame.current = requestAnimationFrame(tick);
+    },
+    [applyFraming, camera, cancelGlide],
+  );
+
+  // Cancel the glide on any pointer, wheel or touch input on the canvas.
+  useEffect(() => {
+    const element = gl.domElement;
+    const stop = () => cancelGlide();
+    element.addEventListener("pointerdown", stop);
+    element.addEventListener("wheel", stop, { passive: true });
+    element.addEventListener("touchstart", stop, { passive: true });
+    return () => {
+      element.removeEventListener("pointerdown", stop);
+      element.removeEventListener("wheel", stop);
+      element.removeEventListener("touchstart", stop);
+    };
+  }, [gl, cancelGlide]);
+
+  useEffect(() => cancelGlide, [cancelGlide]);
 
   // Reframe on mount, resize, entering/leaving explode, a new shot, a layout
   // change that moves the header/mode bar (insets change), or R — but never on
@@ -120,10 +224,30 @@ export function CameraRig({
     bottomInsetPx,
   ]);
 
-  // `R` resets the camera to the current framing (e.g. after the user orbits).
+  // A new camera preset glides smoothly to its pose; `?shot=` keeps its
+  // fixed capture framing and never moves.
+  const lastPresetTick = useRef(cameraPresetTick);
   useEffect(() => {
-    return onCameraReset(() => applyFraming(framing));
-  }, [applyFraming, framing]);
+    if (cameraPresetTick === lastPresetTick.current) {
+      return;
+    }
+    lastPresetTick.current = cameraPresetTick;
+    if (shot !== null) {
+      return;
+    }
+    glideTo(framing);
+  }, [cameraPresetTick, framing, glideTo, shot]);
+
+  // `R` resets the camera preset to hero and jumps straight back to its pose.
+  const lastResetTick = useRef(cameraResetTick);
+  useEffect(() => {
+    if (cameraResetTick === lastResetTick.current) {
+      return;
+    }
+    lastResetTick.current = cameraResetTick;
+    cancelGlide();
+    applyFraming(framing);
+  }, [applyFraming, cameraResetTick, cancelGlide, framing]);
 
   // Read-only world-space probe so e2e can verify the parts actually move
   // when explode mode animates.
@@ -156,6 +280,7 @@ export function CameraRig({
       maxPolarAngle={Math.PI / 2 - 0.06}
       minDistance={2.5}
       maxDistance={MAX_DISTANCE}
+      onStart={cancelGlide}
     />
   );
 }

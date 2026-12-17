@@ -9,6 +9,7 @@ export type ShadingMode = "material" | "provenance";
 export type FinishMode = "wooden" | "heritage";
 export type PartProvenance = "sourced" | "partial" | "estimated";
 export type BuildSpeed = 0.5 | 1 | 2 | 4;
+export type CameraPresetId = "hero" | "roof" | "struts" | "pillar";
 
 export interface TimberStore {
   mode: ViewMode;
@@ -25,6 +26,9 @@ export interface TimberStore {
   lang: "vi" | "en";
   uiHidden: boolean;
   finish: FinishMode;
+  cameraPreset: CameraPresetId;
+  cameraPresetTick: number;
+  cameraResetTick: number;
 }
 
 type TimberActions = {
@@ -48,6 +52,7 @@ type TimberActions = {
   setFinish(finish: FinishMode): void;
   toggleUiHidden(): void;
   resetCamera(): void;
+  selectCameraPreset(preset: CameraPresetId): void;
 };
 
 export type TimberState = TimberStore & TimberActions;
@@ -135,6 +140,9 @@ export const INITIAL_TIMBER_STATE: TimberStore = {
   lang: "vi",
   uiHidden: false,
   finish: "wooden",
+  cameraPreset: "hero",
+  cameraPresetTick: 0,
+  cameraResetTick: 0,
 };
 
 export const useTimber = create<TimberState>((set, get) => ({
@@ -258,6 +266,16 @@ export const useTimber = create<TimberState>((set, get) => ({
   toggleUiHidden: () => set((state) => ({ uiHidden: !state.uiHidden })),
 
   resetCamera: () => {
+    set((state) => ({
+      cameraPreset: "hero",
+      cameraResetTick: state.cameraResetTick + 1,
+    }));
     emitCameraReset();
   },
+
+  selectCameraPreset: (cameraPreset) =>
+    set((state) => ({
+      cameraPreset,
+      cameraPresetTick: state.cameraPresetTick + 1,
+    })),
 }));

@@ -120,7 +120,7 @@ test("opens the inspector from the parts drawer and closes it with Esc", async (
   await awaitCanvas(page);
 
   await page.getByRole("button", { name: "Bộ phận" }).click();
-  await page.getByRole("button", { name: "Cột đá" }).click();
+  await page.getByRole("button", { name: "Cột đá", exact: true }).click();
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -173,7 +173,9 @@ test("switches language between Vietnamese and English", async ({ page }) => {
   await awaitCanvas(page);
 
   await page.getByRole("button", { name: "Việt / English" }).click();
-  await expect(page.getByRole("button", { name: "View" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "View", exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Build" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Explode" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Parts" })).toBeVisible();
@@ -278,5 +280,45 @@ test("?shot=lookdev renders the nine-sphere lookdev lab and becomes shot-ready",
     })
     .toBe(true);
   await expect(page.getByRole("heading", { name: "CHÙA MỘT CỘT" })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("switches camera presets Nóc rồng → Toàn cảnh with no console errors and passes axe", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  await awaitCanvas(page);
+
+  const group = page.getByRole("group", { name: "Góc nhìn camera" });
+  await expect(group).toBeVisible();
+  const hero = group.getByRole("button", { name: "Toàn cảnh" });
+  const roof = group.getByRole("button", { name: "Nóc rồng" });
+  await expect(hero).toHaveAttribute("aria-pressed", "true");
+
+  await roof.click();
+  await expect(roof).toHaveAttribute("aria-pressed", "true");
+  await expect(hero).toHaveAttribute("aria-pressed", "false");
+
+  await hero.click();
+  await expect(hero).toHaveAttribute("aria-pressed", "true");
+  await expect(roof).toHaveAttribute("aria-pressed", "false");
+
+  await page.waitForTimeout(500);
+  const results = await new AxeBuilder({ page }).analyze();
+  const blocking = results.violations.filter(
+    (violation) =>
+      violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(
+    blocking.map((violation) => `${violation.id}: ${violation.help}`),
+  ).toEqual([]);
   expect(errors).toEqual([]);
 });

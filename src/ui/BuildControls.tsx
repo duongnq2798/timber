@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import {
   formatCounter,
   formatSpeed,
+  stageCaption,
   stageString,
 } from "@/lib/i18n/build";
 import { t } from "@/lib/i18n/strings";
@@ -99,6 +100,13 @@ export function BuildControls(): JSX.Element {
           );
         })}
       </div>
+
+      <p
+        aria-live="polite"
+        className="w-full basis-full text-center text-[12px] text-muc-nhat"
+      >
+        {stageCaption(stage.id, lang)}
+      </p>
     </section>
   );
 }

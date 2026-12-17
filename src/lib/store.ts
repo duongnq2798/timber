@@ -6,6 +6,7 @@ import type { Lang } from "./data/schema";
 
 export type ViewMode = "overview" | "build" | "explode";
 export type ShadingMode = "material" | "provenance";
+export type FinishMode = "wooden" | "heritage";
 export type PartProvenance = "sourced" | "partial" | "estimated";
 export type BuildSpeed = 0.5 | 1 | 2 | 4;
 
@@ -23,6 +24,7 @@ export interface TimberStore {
   explodeT: number; // 0..1
   lang: "vi" | "en";
   uiHidden: boolean;
+  finish: FinishMode;
 }
 
 type TimberActions = {
@@ -43,6 +45,7 @@ type TimberActions = {
   setExplodeT(t: number): void;
   setLang(lang: Lang): void;
   setUiHidden(hidden: boolean): void;
+  setFinish(finish: FinishMode): void;
   toggleUiHidden(): void;
   resetCamera(): void;
 };
@@ -131,6 +134,7 @@ export const INITIAL_TIMBER_STATE: TimberStore = {
   explodeT: 0,
   lang: "vi",
   uiHidden: false,
+  finish: "wooden",
 };
 
 export const useTimber = create<TimberState>((set, get) => ({
@@ -248,6 +252,8 @@ export const useTimber = create<TimberState>((set, get) => ({
   setLang: (lang) => set({ lang }),
 
   setUiHidden: (uiHidden) => set({ uiHidden }),
+
+  setFinish: (finish) => set({ finish }),
 
   toggleUiHidden: () => set((state) => ({ uiHidden: !state.uiHidden })),
 

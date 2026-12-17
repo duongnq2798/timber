@@ -38,7 +38,10 @@ export type StringKey =
   | "build.speed"
   | "build.scrub"
   | "explode.controls"
-  | "explode.scrub";
+  | "explode.scrub"
+  | "finish.label"
+  | "finish.wooden"
+  | "finish.heritage";
 
 export const STRINGS: Record<StringKey, Bilingual> = {
   "app.subtitle": {
@@ -192,6 +195,18 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "explode.scrub": {
     vi: "Mức tách kết cấu",
     en: "Explode amount",
+  },
+  "finish.label": {
+    vi: "Chất liệu",
+    en: "Finish",
+  },
+  "finish.wooden": {
+    vi: "Mộc bản",
+    en: "Wooden",
+  },
+  "finish.heritage": {
+    vi: "Hoàn thiện",
+    en: "Heritage",
   },
 };
 

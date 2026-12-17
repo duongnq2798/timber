@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
+  creditsPath,
   evalReportPath,
   heritageMonumentDir,
   isMainModule,
@@ -60,6 +61,11 @@ export function syncHeritageTextures(monument: string): SyncResult {
   }
   copyFileSync(manifestFile, path.join(destination, "manifest.json"));
   files.push("manifest.json");
+  const credits = creditsPath(monument);
+  if (existsSync(credits)) {
+    copyFileSync(credits, path.join(destination, "CREDITS.md"));
+    files.push("CREDITS.md");
+  }
   return { monument, destination, files };
 }
 

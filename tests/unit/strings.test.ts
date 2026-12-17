@@ -29,6 +29,12 @@ describe("bilingual strings", () => {
     expect(t("provenance.sourced", "vi")).toBe("Có nguồn");
     expect(t("provenance.partial", "vi")).toBe("Một phần");
     expect(t("provenance.estimated", "vi")).toBe("Ước lượng");
+    expect(t("finish.label", "vi")).toBe("Chất liệu");
+    expect(t("finish.label", "en")).toBe("Finish");
+    expect(t("finish.wooden", "vi")).toBe("Mộc bản");
+    expect(t("finish.wooden", "en")).toBe("Wooden");
+    expect(t("finish.heritage", "vi")).toBe("Hoàn thiện");
+    expect(t("finish.heritage", "en")).toBe("Heritage");
   });
 
   it("normalises Vietnamese text to NFC", () => {

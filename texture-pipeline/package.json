@@ -14,7 +14,8 @@
     "pack": "tsx src/pack.ts",
     "eval": "tsx src/eval.ts",
     "vlm-eval": "tsx src/vlm-eval.ts",
-    "sync": "tsx src/sync.ts"
+    "sync": "tsx src/sync.ts",
+    "ref-crops": "tsx scripts/crop-refs.ts"
   },
   "dependencies": {
     "openai": "^7.74.1",

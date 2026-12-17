@@ -91,6 +91,15 @@ export function pickPolyHavenUrls(
   };
 }
 
+/**
+ * True when the asset only ships a combined ARM map for the missing channel:
+ * R = AO, G = Roughness, B = Metalness (decoded later by calibrate.ts).
+ */
+export function shouldDownloadArm(urls: PolyHavenPickedUrls): boolean {
+  if (urls.arm === null) return false;
+  return urls.ao === null || urls.roughness === null;
+}
+
 export type FetchLike = typeof fetch;
 
 async function fetchJson<T>(
@@ -143,11 +152,17 @@ export type FetchResult = {
   credit: PolyHavenCredit;
 };
 
+export type FetchPolyHavenOptions = {
+  /** Override the raw cache directory (tests use a temp folder). */
+  rawDir?: string;
+};
+
 /** Fetch and cache the 1k CC0 maps of one Poly Haven material. */
 export async function fetchPolyHavenMaterial(
   monument: string,
   spec: MaterialSpec,
   fetchFn: FetchLike = fetch,
+  options: FetchPolyHavenOptions = {},
 ): Promise<FetchResult> {
   const assetId = spec.source.assetId;
   if (assetId === undefined) {
@@ -158,7 +173,7 @@ export async function fetchPolyHavenMaterial(
     fetchFn,
   );
   const urls = pickPolyHavenUrls(files);
-  const dir = rawMaterialDir(monument, spec.id);
+  const dir = options.rawDir ?? rawMaterialDir(monument, spec.id);
   const written: string[] = [];
   written.push(await downloadTo(urls.albedo, path.join(dir, "albedo"), fetchFn));
   written.push(await downloadTo(urls.normal, path.join(dir, "normal"), fetchFn));
@@ -167,6 +182,9 @@ export async function fetchPolyHavenMaterial(
   }
   if (urls.roughness !== null) {
     written.push(await downloadTo(urls.roughness, path.join(dir, "roughness"), fetchFn));
+  }
+  if (shouldDownloadArm(urls)) {
+    written.push(await downloadTo(urls.arm as string, path.join(dir, "arm"), fetchFn));
   }
   let info: { name?: string; authors?: Record<string, string> } = {};
   try {

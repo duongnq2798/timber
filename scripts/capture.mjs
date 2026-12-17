@@ -3,7 +3,7 @@
  * Deterministic MVP 0.2 capture contract.
  *
  * Usage:
- *   node scripts/capture.mjs [--allow-software] [--out <dir>]
+ *   node scripts/capture.mjs [--allow-software] [--out <dir>] [--suite v1.4]
  *
  * Writes five 1280x800 PNGs into docs/shots/mvp-0.2/ using the `?shot=`
  * query contract (fixed camera pose + mode/shading, waits for
@@ -30,17 +30,34 @@ const outArgIndex = process.argv.indexOf("--out");
 const outArg = outArgIndex === -1 ? null : process.argv[outArgIndex + 1];
 const port = Number(process.env.SHOT_PORT ?? 3000);
 const baseUrl = process.env.SHOT_BASE_URL ?? `http://localhost:${port}`;
+const suiteArgIndex = process.argv.indexOf("--suite");
+const suite = suiteArgIndex === -1 ? "mvp-0.2" : process.argv[suiteArgIndex + 1];
+
+const SHOT_SUITES = {
+  "mvp-0.2": [
+    { shot: "hero", file: "01-hero-light-studio.png" },
+    { shot: "struts", file: "02-closeup-struts-pillar.png" },
+    { shot: "roof", file: "03-closeup-roof-tiles.png" },
+    { shot: "exploded", file: "04-exploded-structure.png" },
+    { shot: "provenance", file: "05-provenance-mode.png" },
+  ],
+  "v1.4": [
+    { shot: "lookdev", file: "01-lookdev-balls.png" },
+    { shot: "heritage-hero", file: "02-heritage-hero.png" },
+    { shot: "heritage-struts", file: "03-heritage-struts.png" },
+    { shot: "heritage-roof", file: "04-heritage-roof.png" },
+    { shot: "hero", file: "05-wooden-hero-check.png" },
+  ],
+};
+
+const SHOTS = SHOT_SUITES[suite];
+if (SHOTS === undefined) {
+  throw new Error(`Unknown suite "${suite}" (expected ${Object.keys(SHOT_SUITES).join(" | ")})`);
+}
+
 const outDir = outArg
   ? path.resolve(outArg)
-  : path.join(root, "docs", "shots", "mvp-0.2");
-
-const SHOTS = [
-  { shot: "hero", file: "01-hero-light-studio.png" },
-  { shot: "struts", file: "02-closeup-struts-pillar.png" },
-  { shot: "roof", file: "03-closeup-roof-tiles.png" },
-  { shot: "exploded", file: "04-exploded-structure.png" },
-  { shot: "provenance", file: "05-provenance-mode.png" },
-];
+  : path.join(root, "docs", "shots", suite);
 
 const SOFTWARE = /swiftshader|llvmpipe|software/i;
 

@@ -11,6 +11,10 @@ import {
 import { POND_COPING_OVERHANG, STEP_WALL_THICKNESS } from "@/geometry/dimensions";
 import { derived } from "@/geometry/derived";
 import { gateSpec } from "@/geometry/gate";
+import {
+  LOOKDEV_CENTER,
+  LOOKDEV_SPHERE_RADIUS,
+} from "@/scene/LookdevScene";
 
 export type Vec3 = [number, number, number];
 
@@ -66,6 +70,32 @@ export type Framing = {
   target: Vec3;
   fov: number;
 };
+
+/** Lookdev lab bounds: 5 spheres top row, 4 bottom row, 2 rows apart. */
+const LOOKDEV_HALF_WIDTH = 4.05;
+const LOOKDEV_HALF_HEIGHT = 1.575;
+const LOOKDEV_MARGIN = 1.08;
+const LOOKDEV_EYE_RISE = 1.0;
+
+/**
+ * Frontal framing of the nine lookdev calibration spheres, fitted to the lab's
+ * width and height so the whole 2x(5/4) grid sits inside the frame.
+ */
+export function lookdevFraming(aspect: number): Framing {
+  const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
+  const safeAspect = Math.max(aspect, 1e-3);
+  const distance =
+    Math.max(
+      (LOOKDEV_HALF_HEIGHT * LOOKDEV_MARGIN) / tanV,
+      (LOOKDEV_HALF_WIDTH * LOOKDEV_MARGIN) / (tanV * safeAspect),
+    ) + LOOKDEV_SPHERE_RADIUS;
+  const [cx, cy, cz] = LOOKDEV_CENTER;
+  return {
+    position: [cx, cy + LOOKDEV_EYE_RISE, cz - distance],
+    target: [cx, cy, cz],
+    fov: FRAME_FOV,
+  };
+}
 
 /** The pagoda only (pavilion + sweeping corners + ridge ornament). */
 export function pavilionBounds(
@@ -536,15 +566,32 @@ export function emitCameraReset(): void {
  * building from the cited parameters, never from hard-coded dimensions.
  */
 export function shotFraming(
-  shot: "hero" | "struts" | "roof" | "exploded" | "provenance",
+  shot:
+    | "hero"
+    | "struts"
+    | "roof"
+    | "exploded"
+    | "provenance"
+    | "lookdev"
+    | "heritage-hero"
+    | "heritage-struts"
+    | "heritage-roof",
   aspect: number,
   options: FrameOptions = {},
 ): Framing {
   if (shot === "exploded") {
     return frameFor(aspect, true, options);
   }
-  if (shot === "hero" || shot === "provenance") {
+  if (shot === "hero" || shot === "provenance" || shot === "heritage-hero") {
     return frameFor(aspect, false, options);
+  }
+  if (shot === "lookdev") {
+    return lookdevFraming(aspect);
+  }
+  if (shot === "heritage-struts") {
+    shot = "struts";
+  } else if (shot === "heritage-roof") {
+    shot = "roof";
   }
 
   const building = getBuilding();

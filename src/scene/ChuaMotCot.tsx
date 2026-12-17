@@ -16,6 +16,7 @@ import {
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
 import { PARTS, type PartId } from "@/geometry/parts";
+import { disposeHeritageMaterials } from "@/geometry/heritageMaterials";
 
 type Vec3 = [number, number, number];
 import { useTimber } from "@/lib/store";
@@ -24,6 +25,7 @@ import { AssembledPart, AssemblyScope } from "./AssemblyDriver";
 import { mergeStaticSubtree } from "./mergeStatic";
 import { ScultaPart } from "./ScultaPart";
 import {
+  applyFinish,
   applyProvenance,
   clearProvenance,
   disposePartMaterials,
@@ -65,12 +67,14 @@ declare global {
 export function ChuaMotCot(): JSX.Element {
   const selectedPartId = useTimber((state) => state.selectedPartId);
   const shading = useTimber((state) => state.shading);
+  const finish = useTimber((state) => state.finish);
   const selectPart = useTimber((state) => state.selectPart);
   const gl = useThree((state) => state.gl);
 
   const groups = useRef(new Map<PartId, Group>());
   const partGroups = useRef(new Map<PartId, Group>());
   const mergedStatic = useRef(false);
+  const lastFinish = useRef(finish);
 
   // Collapse each part's meshes into one draw call per material, refresh the
   // frozen shadow map once the GLBs are in the scene, and mark the scene ready
@@ -85,11 +89,18 @@ export function ChuaMotCot(): JSX.Element {
     window.__timberModelsReady = true;
   }, [gl]);
 
-  // Apply provenance shading imperatively per part group, then layer the
-  // selection highlight on top. Clearing the selection or leaving provenance
-  // restores the original materials without leaking either swap.
+  // Swap each part group to the active finish first, then apply provenance
+  // shading and layer the selection highlight on top. Clearing the selection,
+  // leaving provenance or switching finish restores the right base material
+  // without leaking any swap.
   useEffect(() => {
+    if (lastFinish.current !== finish) {
+      lastFinish.current = finish;
+      // Release highlight clones built against the previous finish's base.
+      disposePartMaterials();
+    }
     partGroups.current.forEach((group, id) => {
+      applyFinish(group, id, finish);
       if (shading === "provenance") {
         applyProvenance(group, partProvenance(id));
       } else {
@@ -101,14 +112,16 @@ export function ChuaMotCot(): JSX.Element {
         restorePart(group);
       }
     });
-  }, [selectedPartId, shading]);
+  }, [selectedPartId, shading, finish]);
 
-  // Restore the cursor and dispose cached highlight materials on unmount.
+  // Restore the cursor and dispose cached highlight and heritage materials on
+  // unmount.
   useEffect(() => {
     const element = gl.domElement;
     return () => {
       element.style.cursor = "auto";
       disposePartMaterials();
+      disposeHeritageMaterials();
     };
   }, [gl]);
 

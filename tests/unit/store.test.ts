@@ -35,6 +35,7 @@ describe("TimberStore defaults", () => {
       explodeT: state.explodeT,
       lang: state.lang,
       uiHidden: state.uiHidden,
+      finish: state.finish,
     }).toEqual({
       mode: "overview",
       shading: "material",
@@ -49,6 +50,7 @@ describe("TimberStore defaults", () => {
       explodeT: 0,
       lang: "vi",
       uiHidden: false,
+      finish: "wooden",
     });
   });
 });
@@ -223,6 +225,14 @@ describe("UI state actions", () => {
     expect(useTimber.getState().uiHidden).toBe(true);
     useTimber.getState().toggleUiHidden();
     expect(useTimber.getState().uiHidden).toBe(false);
+  });
+
+  it("defaults finish to wooden and switches between wooden and heritage", () => {
+    expect(useTimber.getState().finish).toBe("wooden");
+    useTimber.getState().setFinish("heritage");
+    expect(useTimber.getState().finish).toBe("heritage");
+    useTimber.getState().setFinish("wooden");
+    expect(useTimber.getState().finish).toBe("wooden");
   });
 
   it("selects and clears a part", () => {

@@ -1,6 +1,6 @@
 MONUMENT ?= chua-mot-cot
 
-.PHONY: install lint test clean fetch calibrate pack eval vlm-eval sync pipeline
+.PHONY: install lint test clean ref-crops fetch calibrate pack eval vlm-eval sync pipeline
 
 install:
 	npm install
@@ -13,6 +13,9 @@ test:
 
 clean:
 	node -e "const fs = require('node:fs'); fs.rmSync('work/$(MONUMENT)', { recursive: true, force: true }); fs.rmSync('out/$(MONUMENT)', { recursive: true, force: true })"
+
+ref-crops:
+	npx tsx scripts/crop-refs.ts --monument $(MONUMENT)
 
 fetch:
 	npx tsx src/fetch-cc0.ts --monument $(MONUMENT)
@@ -32,4 +35,4 @@ vlm-eval:
 sync:
 	npx tsx src/sync.ts --monument $(MONUMENT)
 
-pipeline: fetch calibrate pack eval
+pipeline: ref-crops fetch calibrate pack eval

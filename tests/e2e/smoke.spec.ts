@@ -216,3 +216,67 @@ test("has no serious or critical accessibility violations", async ({
     blocking.map((violation) => `${violation.id}: ${violation.help}`),
   ).toEqual([]);
 });
+
+test("opens in Mộc bản and switches to Hoàn thiện without console errors", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  await awaitCanvas(page);
+
+  const wooden = page.getByRole("radio", { name: "Mộc bản" });
+  const heritage = page.getByRole("radio", { name: "Hoàn thiện" });
+  await expect(page.getByRole("radiogroup", { name: "Chất liệu" })).toBeVisible();
+  await expect(wooden).toHaveAttribute("aria-checked", "true");
+  await expect(heritage).toHaveAttribute("aria-checked", "false");
+
+  await heritage.click();
+  await expect(heritage).toHaveAttribute("aria-checked", "true");
+  await expect(wooden).toHaveAttribute("aria-checked", "false");
+
+  // Xem / Dựng stays smooth in heritage mode.
+  await page.getByRole("button", { name: "Dựng" }).click();
+  await expect(page.getByRole("button", { name: "Dựng" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Tạm dừng" }).click();
+  await page.getByRole("button", { name: "Xem" }).click();
+  await expect(page.getByRole("button", { name: "Xem" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await wooden.click();
+  await expect(wooden).toHaveAttribute("aria-checked", "true");
+  expect(errors).toEqual([]);
+});
+
+test("?shot=lookdev renders the nine-sphere lookdev lab and becomes shot-ready", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/?shot=lookdev");
+  await awaitCanvas(page);
+  await expect
+    .poll(() => page.evaluate(() => window.__timberShotReady === true), {
+      timeout: 60_000,
+    })
+    .toBe(true);
+  await expect(page.getByRole("heading", { name: "CHÙA MỘT CỘT" })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

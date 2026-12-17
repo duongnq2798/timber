@@ -14,10 +14,12 @@ import { PerformanceMonitor, Stats } from "@react-three/drei";
 import { useTimber } from "@/lib/store";
 import { parseShot, shotState, type ShotName } from "@/lib/shot";
 import { ChuaMotCot } from "./ChuaMotCot";
+import { LookdevScene } from "./LookdevScene";
 import { Lighting, STUDIO_BACKGROUND, TONE_MAPPING_EXPOSURE } from "./Lighting";
 import { maxDpr, pickTier, type Tier } from "./quality";
 import { Ground } from "./Ground";
 import { CameraRig } from "./CameraRig";
+import { heritageTexturesPending } from "@/geometry/heritageMaterials";
 
 export { hasWebGL } from "@/ui/WebGLNotice";
 
@@ -39,10 +41,11 @@ function ShadowUpdater(): null {
   const buildProgress = useTimber((state) => state.buildProgress);
   const explodeT = useTimber((state) => state.explodeT);
   const shading = useTimber((state) => state.shading);
+  const finish = useTimber((state) => state.finish);
 
   useLayoutEffect(() => {
     gl.shadowMap.needsUpdate = true;
-  }, [gl, buildPlaying, buildProgress, explodeT, shading]);
+  }, [gl, buildPlaying, buildProgress, explodeT, shading, finish]);
 
   useFrame(() => {
     if (useTimber.getState().buildPlaying) {
@@ -84,7 +87,8 @@ function ShotController({ shot }: { shot: ShotName | null }): null {
     if (
       shot === null ||
       window.__timberShotReady === true ||
-      window.__timberModelsReady !== true
+      window.__timberModelsReady !== true ||
+      heritageTexturesPending() > 0
     ) {
       return;
     }
@@ -156,9 +160,9 @@ export function Scene({
       />
       <DevStats />
       <Lighting />
-      <Ground />
+      {shot === "lookdev" ? null : <Ground />}
       <Suspense fallback={null}>
-        <ChuaMotCot />
+        {shot === "lookdev" ? <LookdevScene /> : <ChuaMotCot />}
       </Suspense>
       <ShadowUpdater />
       <ShotController shot={shot} />

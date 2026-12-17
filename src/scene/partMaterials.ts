@@ -1,5 +1,8 @@
 import * as THREE from "three";
-import type { PartProvenance } from "@/lib/store";
+import type { FinishMode, PartProvenance } from "@/lib/store";
+import type { PartId } from "@/geometry/parts";
+import { woodenMaterialForPart } from "@/geometry/woodenMaterials";
+import { heritageMaterialForMesh } from "@/geometry/heritageMaterials";
 
 /**
  * Imperative material swaps for the scene parts.
@@ -13,6 +16,9 @@ import type { PartProvenance } from "@/lib/store";
  *   - Selection highlight layers a warm emissive clone on top of whichever
  *     base material is active, so it works in both shading modes and switching
  *     modes with a part selected never leaks a material.
+ *   - The finish swap (wooden maquette ↔ heritage PBR) replaces the stored
+ *     base material per mesh while keeping provenance shading and highlight
+ *     layered on top of it.
  */
 
 const ORIGINAL_KEY = "__origMaterial";
@@ -69,6 +75,14 @@ function highlightMaterial(original: THREE.Material): THREE.Material {
   if (clone.emissive instanceof THREE.Color) {
     clone.emissive = HIGHLIGHT_COLOR.clone();
     clone.emissiveIntensity = HIGHLIGHT_INTENSITY;
+  }
+  // Material.clone() drops the per-instance shader hooks; carry the
+  // heritage anti-tiling shader over to the highlight clone.
+  if (Object.prototype.hasOwnProperty.call(original, "onBeforeCompile")) {
+    clone.onBeforeCompile = original.onBeforeCompile;
+  }
+  if (Object.prototype.hasOwnProperty.call(original, "customProgramCacheKey")) {
+    clone.customProgramCacheKey = original.customProgramCacheKey;
   }
   clone.needsUpdate = true;
   highlightedCache.set(original, clone);
@@ -214,12 +228,56 @@ export function restorePart(group: THREE.Object3D): void {
   });
 }
 
+/**
+ * Swap every mesh of a part to the active finish: the raw-wood maquette
+ * material (`wooden`) or the heritage PBR material for the mesh's semantic
+ * slot (`heritage`). Provenance shading and the selection highlight stay
+ * layered on top of the new base material, so calling this with a part
+ * selected or in provenance mode never leaks a material.
+ */
+export function applyFinish(
+  group: THREE.Object3D,
+  partId: PartId,
+  finish: FinishMode,
+): void {
+  eachMesh(group, (mesh) => {
+    const nextBase =
+      finish === "wooden"
+        ? woodenMaterialForPart(partId)
+        : heritageMaterialForMesh(mesh, partId);
+    mesh.userData[ORIGINAL_KEY] = nextBase;
+    if (mesh.userData[SHADING_KEY] === "provenance") {
+      const tier = mesh.userData[TIER_KEY] as PartProvenance | undefined;
+      if (tier !== undefined) {
+        const base = provenanceMaterial(tier);
+        const next =
+          mesh.userData[HIGHLIGHT_KEY] === true ? highlightMaterial(base) : base;
+        if (mesh.material !== next) {
+          mesh.material = next;
+        }
+      }
+      return;
+    }
+    const next =
+      mesh.userData[HIGHLIGHT_KEY] === true
+        ? highlightMaterial(nextBase)
+        : nextBase;
+    if (mesh.material !== next) {
+      mesh.material = next;
+    }
+  });
+}
+
 /** True when the mesh currently carries the highlight swap. */
 export function isHighlighted(mesh: THREE.Mesh): boolean {
   return mesh.userData[HIGHLIGHT_KEY] === true;
 }
 
-/** Dispose every cached highlight and provenance material. */
+/**
+ * Dispose every cached highlight and provenance material. Call after a finish
+ * change (or on unmount) so highlight clones of the previous finish's base
+ * materials are released and the next highlight builds against the new base.
+ */
 export function disposePartMaterials(): void {
   for (const material of highlightedCache.values()) {
     material.dispose();

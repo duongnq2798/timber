@@ -25,7 +25,6 @@ export const ROOF_PLATE_WIDTH = 0.12;
 export const ROOF_PLATE_HEIGHT = 0.1;
 export const ROOF_RIDGE_BEAM_WIDTH = 0.12;
 export const ROOF_RIDGE_BEAM_HEIGHT = 0.14;
-export const ROOF_RIDGE_BEAM_EXTENSION = 0.05;
 export const ROOF_RAFTER_WIDTH = 0.08;
 export const ROOF_RAFTER_DEPTH = 0.1;
 export const ROOF_RAFTER_CLEARANCE = 0.09;
@@ -34,15 +33,33 @@ export const ROOF_RAFTER_ROWS = 9;
 export const ROOF_POST_SIZE = 0.08;
 export const ROOF_POST_SEAT = 0.02;
 export const ROOF_GABLE_OFFSET = 0.2;
+/** Front thickness of the gable frame members along the ridge axis. */
 export const ROOF_GABLE_BOARD = 0.06;
 export const ROOF_GABLE_TIE_HEIGHT = 0.1;
 export const ROOF_GABLE_TIE_LIFT = 0.02;
 export const ROOF_GABLE_RAKE_WIDTH = 0.08;
-export const ROOF_KING_WIDTH = 0.06;
-export const ROOF_MEDALLION_HOLE_RADIUS = 0.09;
-export const ROOF_MEDALLION_SLOT_WIDTH = 0.03;
-export const ROOF_MEDALLION_SLOT_HEIGHT = 0.12;
-export const ROOF_MEDALLION_SLOT_FRACTION = 0.32;
+/** Depth of the plaster rakes and tie from their front face inward. */
+export const ROOF_GABLE_FRAME_DEPTH = 0.15;
+/** Recess of the wooden infill board behind the gable frame plane. */
+export const ROOF_GABLE_RECESS = 0.1;
+/** Thickness of the solid wooden board closing the gable triangle. */
+export const ROOF_GABLE_INFILL_THICKNESS = 0.045;
+/** How far the plaster rakes lap inward over the wooden infill board. */
+export const ROOF_GABLE_RAKE_OVERLAP = 0.015;
+/** Gap kept between the tie ends and the plaster rake inner faces. */
+export const ROOF_GABLE_TIE_INSET = 0.035;
+/** Plan clearance kept between the infill corners and the hip bands. */
+export const ROOF_GABLE_CORNER_CLEAR = 0.115;
+/** Height above the gable base where the deep rake lap starts. */
+export const ROOF_GABLE_RAKE_LAP_RISE = 0.11;
+/** Relief of the carved lá đề panel in front of the infill board. */
+export const ROOF_MEDALLION_PROUD = 0.035;
+/** How far the carved panel laps back into the infill board. */
+export const ROOF_MEDALLION_LAP = 0.02;
+export const ROOF_MEDALLION_DROP = 0.32;
+export const ROOF_MEDALLION_SAG = 0.09;
+export const ROOF_MEDALLION_EDGE_GAP = 0.015;
+export const ROOF_MEDALLION_ARC_SEGMENTS = 8;
 
 function gridLiteral(rows: Vec3[][]): string {
   const points = rows.map(
@@ -141,15 +158,52 @@ type GableLines = {
   names: string[];
 };
 
-/** Gable frame boards, king post and openwork medallion at one ridge end. */
+/** (z, y) polygon of the carved lá đề panel under the gable apex. */
+function medallionPolygon(g: GableSpec, edgeInset: number): [number, number][] {
+  const slope = g.baseHalf / (g.apexZ - g.baseZ);
+  const topZ = g.apexZ - edgeInset / slope;
+  const sideZ = g.apexZ - ROOF_MEDALLION_DROP;
+  const sideY = slope * ROOF_MEDALLION_DROP - edgeInset;
+  const points: [number, number][] = [
+    [topZ, 0],
+    [sideZ, sideY],
+  ];
+  for (let i = 1; i <= ROOF_MEDALLION_ARC_SEGMENTS; i += 1) {
+    const t = i / ROOF_MEDALLION_ARC_SEGMENTS;
+    const y = sideY * Math.cos(Math.PI * t);
+    const z = sideZ - ROOF_MEDALLION_SAG * Math.sin(Math.PI * t);
+    points.push([z, y]);
+  }
+  return points;
+}
+
+function polygonLiteral(points: [number, number][]): string {
+  return `[${points.map(([z, y]) => `(${fmt(z)}, ${fmt(y)})`).join(", ")}]`;
+}
+
+/**
+ * Gable end: plaster rake bars and a wood tie tucked inside them, a solid wood
+ * infill board recessed behind the rakes, and the carved lá đề panel hugging
+ * the apex.
+ */
 function gableLines(g: GableSpec, xPlane: number): GableLines {
   const tag = g.sign > 0 ? "p" : "n";
+  const inward = -g.sign;
   const wood: string[] = [];
   const plaster: string[] = [];
-  const tieZ = g.baseZ + ROOF_GABLE_TIE_LIFT + ROOF_GABLE_TIE_HEIGHT / 2;
-  const tieLen = 2 * g.baseHalf + 2 * ROOF_GABLE_RAKE_WIDTH;
+  const frameFront = xPlane + g.sign * (ROOF_GABLE_BOARD / 2);
+  const frameCenter = frameFront + inward * (ROOF_GABLE_FRAME_DEPTH / 2);
+  const slopeRise = g.apexZ - g.baseZ;
+  const slopeLen = Math.hypot(g.baseHalf, slopeRise);
+  const slope = g.baseHalf / slopeRise;
+  const normalY = slopeRise / slopeLen;
+  const normalZ = g.baseHalf / slopeLen;
+  const lapShift = ROOF_GABLE_RAKE_OVERLAP * (normalY + slope * normalZ);
+  const tieBottom = g.baseZ + ROOF_GABLE_TIE_LIFT;
+  const tieTop = tieBottom + ROOF_GABLE_TIE_HEIGHT;
+  const tieHalf = slope * (g.apexZ - tieTop) - lapShift - ROOF_GABLE_TIE_INSET;
   wood.push(
-    `_frame_gable_tie_${tag} = box(${fmt(ROOF_GABLE_BOARD)}, ${fmt(tieLen)}, ${fmt(ROOF_GABLE_TIE_HEIGHT)}, at=(${fmt(xPlane)}, 0, ${fmt(tieZ)}))`,
+    `_frame_gable_tie_${tag} = box(${fmt(ROOF_GABLE_FRAME_DEPTH)}, ${fmt(2 * tieHalf)}, ${fmt(ROOF_GABLE_TIE_HEIGHT)}, at=(${fmt(frameCenter)}, 0, ${fmt((tieBottom + tieTop) / 2)}))`,
   );
   for (const sy of [1, -1] as const) {
     const dy = sy * g.baseHalf;
@@ -158,25 +212,34 @@ function gableLines(g: GableSpec, xPlane: number): GableLines {
     const alpha = (Math.atan2(-dy, dz) * 180) / Math.PI;
     const ny = (-dz * sy) / len;
     const nz = (dy * sy) / len;
-    const cy = dy / 2 + ny * (ROOF_GABLE_RAKE_WIDTH / 2);
-    const cz = (g.apexZ + g.baseZ) / 2 + nz * (ROOF_GABLE_RAKE_WIDTH / 2);
+    const offset = ROOF_GABLE_RAKE_WIDTH / 2 - ROOF_GABLE_RAKE_OVERLAP;
+    const cy = dy / 2 + ny * offset;
+    const cz = (g.apexZ + g.baseZ) / 2 + nz * offset;
+    const cutOuter = Math.abs(xPlane) - ROOF_GABLE_BOARD / 2;
+    const cutCenterX = g.sign * (cutOuter - 0.3);
+    const cutTop = g.baseZ + ROOF_GABLE_RAKE_LAP_RISE;
+    const cutHeight = cutTop - g.baseZ + 0.5;
     plaster.push(
-      `_frame_rake_${tag}_${sy > 0 ? "p" : "n"} = box(${fmt(ROOF_GABLE_BOARD)}, ${fmt(ROOF_GABLE_RAKE_WIDTH)}, ${fmt(len)}) | rot(${fmt(alpha)}, 0, 0) | move(${fmt(xPlane)}, ${fmt(cy)}, ${fmt(cz)})`,
+      `_frame_rake_${tag}_${sy > 0 ? "p" : "n"} = box(${fmt(ROOF_GABLE_FRAME_DEPTH)}, ${fmt(ROOF_GABLE_RAKE_WIDTH)}, ${fmt(len)}) | rot(${fmt(alpha)}, 0, 0) | move(${fmt(frameCenter)}, ${fmt(cy)}, ${fmt(cz)}) | cut(box(0.6, 4, ${fmt(cutHeight)}, at=(${fmt(cutCenterX)}, 0, ${fmt(cutTop - cutHeight / 2)})))`,
     );
   }
-  const kingBottom = g.baseZ + ROOF_GABLE_TIE_LIFT + ROOF_GABLE_TIE_HEIGHT / 2;
-  const kingTop = g.apexZ + 0.04;
-  const kingH = kingTop - kingBottom;
+  const boardFront = xPlane + inward * ROOF_GABLE_RECESS;
+  const boardCenter = boardFront + inward * (ROOF_GABLE_INFILL_THICKNESS / 2);
+  const boardHalf = ROOF_GABLE_INFILL_THICKNESS / 2;
+  const boardBack =
+    Math.abs(xPlane) - ROOF_GABLE_RECESS - ROOF_GABLE_INFILL_THICKNESS;
+  const cornerHalf = Math.min(g.baseHalf, boardBack - ROOF_GABLE_CORNER_CLEAR);
+  const slopeMeetZ = g.apexZ - cornerHalf / slope;
   wood.push(
-    `_frame_king_${tag} = box(${fmt(ROOF_GABLE_BOARD)}, ${fmt(ROOF_KING_WIDTH)}, ${fmt(kingH)}, at=(${fmt(xPlane)}, 0, ${fmt(kingBottom + kingH / 2)}))`,
+    `_frame_gable_board_${tag} = extrude2d([(${fmt(g.baseZ)}, ${fmt(-cornerHalf)}), (${fmt(g.baseZ)}, ${fmt(cornerHalf)}), (${fmt(slopeMeetZ)}, ${fmt(cornerHalf)}), (${fmt(g.apexZ)}, 0), (${fmt(slopeMeetZ)}, ${fmt(-cornerHalf)})], ${fmt(-boardHalf)}, ${fmt(boardHalf)}) | rot(0, -90, 0) | move(${fmt(boardCenter)}, 0, 0)`,
   );
-  const hole = `cyl(${fmt(ROOF_MEDALLION_HOLE_RADIUS)}, 0.3, segs=24, axis=x) | move(${fmt(xPlane)}, 0, ${fmt(g.medallionCenterZ)})`;
-  const slotY = g.medallionWidth * ROOF_MEDALLION_SLOT_FRACTION;
+  const medFront = boardFront - inward * ROOF_MEDALLION_PROUD;
+  const medBack = boardFront + inward * ROOF_MEDALLION_LAP;
+  const medCenter = (medFront + medBack) / 2;
+  const medHalf = (ROOF_MEDALLION_PROUD + ROOF_MEDALLION_LAP) / 2;
+  const medInset = lapShift + ROOF_MEDALLION_EDGE_GAP;
   wood.push(
-    `_frame_medallion_${tag} = box(${fmt(ROOF_GABLE_BOARD)}, ${fmt(g.medallionWidth)}, ${fmt(g.medallionHeight)}, at=(${fmt(xPlane)}, 0, ${fmt(g.medallionCenterZ)}))` +
-      ` | cut(${hole})` +
-      ` | cut(box(0.3, ${fmt(ROOF_MEDALLION_SLOT_WIDTH)}, ${fmt(ROOF_MEDALLION_SLOT_HEIGHT)}, at=(${fmt(xPlane)}, ${fmt(slotY)}, ${fmt(g.medallionCenterZ)})))` +
-      ` | cut(box(0.3, ${fmt(ROOF_MEDALLION_SLOT_WIDTH)}, ${fmt(ROOF_MEDALLION_SLOT_HEIGHT)}, at=(${fmt(xPlane)}, ${fmt(-slotY)}, ${fmt(g.medallionCenterZ)})))`,
+    `_frame_medallion_${tag} = extrude2d(${polygonLiteral(medallionPolygon(g, medInset))}, ${fmt(-medHalf)}, ${fmt(medHalf)}) | rot(0, -90, 0) | move(${fmt(medCenter)}, 0, 0)`,
   );
   return {
     all: [
@@ -191,7 +254,7 @@ function gableLines(g: GableSpec, xPlane: number): GableLines {
       `_frame_gable_tie_${tag}`,
       `_frame_rake_${tag}_p`,
       `_frame_rake_${tag}_n`,
-      `_frame_king_${tag}`,
+      `_frame_gable_board_${tag}`,
       `_frame_medallion_${tag}`,
     ],
   };
@@ -236,7 +299,8 @@ function roofFrameParts(data: BuildingData): RoofFrameParts {
       postLine(-off, at, plateTop - ROOF_POST_SEAT, skirtPostTop(at, -1, d)),
     );
   });
-  const ridgeHalfLen = d.roofRidgeHalf + ROOF_GABLE_OFFSET + ROOF_RIDGE_BEAM_EXTENSION;
+  const ridgeHalfLen =
+    d.roofRidgeHalf + ROOF_GABLE_OFFSET - ROOF_GABLE_RECESS;
   const ridgeBeamTop = d.roofRidgeZ - ROOF_RIDGE_CAP_HEIGHT;
   const ridgeBeamZ = ridgeBeamTop - ROOF_RIDGE_BEAM_HEIGHT / 2;
   const gableLinesAll: string[] = [];
@@ -273,7 +337,7 @@ function roofFrameParts(data: BuildingData): RoofFrameParts {
     "# Ridge beam under the ridge cap.",
     `_frame_ridge = box(${fmt(2 * ridgeHalfLen)}, ${fmt(ROOF_RIDGE_BEAM_WIDTH)}, ${fmt(ROOF_RIDGE_BEAM_HEIGHT)}, at=(0, 0, ${fmt(ridgeBeamZ)}))`,
     "",
-    "# Two open gable frames with bargeboards, king post and carved medallion.",
+    "# Two gable ends with plaster rakes, recessed wood infill and carved medallion.",
     ...gableLinesAll,
   ];
   wood.unshift("_frame_plates", "_frame_posts", "_frame_ridge");
@@ -307,7 +371,10 @@ export function roofFrameScript(data: BuildingData): string {
 export function roofFrameSemanticScript(data: BuildingData): string {
   const parts = roofFrameParts(data);
   const rafterNames = parts.wood.filter((name) => name.startsWith("_frame_rafter_"));
-  const woodBoards = parts.wood.filter((name) => name.startsWith("_frame_gable_") || name.startsWith("_frame_king_") || name.startsWith("_frame_medallion_"));
+  const woodBoards = parts.wood.filter(
+    (name) =>
+      name.startsWith("_frame_gable_") || name.startsWith("_frame_medallion_"),
+  );
   return [
     ...parts.header,
     "",

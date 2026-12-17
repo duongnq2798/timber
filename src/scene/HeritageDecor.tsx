@@ -11,6 +11,7 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   type JSX,
@@ -29,11 +30,11 @@ import {
   ALTAR_WOOD_ROUGHNESS,
   LOTUS_CLUSTER_MODEL_URL,
   LOTUS_CLUSTERS,
-  LOTUS_FLOAT_Y_M,
   LOTUS_GLAZE_COLOR,
   LOTUS_GLAZE_METALNESS,
   LOTUS_GLAZE_ROUGHNESS,
   heritageDecorRendered,
+  lotusClusterMatrices,
   lotusDecorVisible,
   shrineDecorVisible,
   shrineLayout,
@@ -65,11 +66,30 @@ function lotusGlazeMaterial(): THREE.MeshStandardMaterial {
   });
 }
 
+/** First mesh geometry of the sculpt with its node transform baked in. */
+function firstMeshGeometry(scene: THREE.Object3D): THREE.BufferGeometry | null {
+  scene.updateMatrixWorld(true);
+  const meshes: THREE.Mesh[] = [];
+  scene.traverse((object) => {
+    if ((object as THREE.Mesh).isMesh) {
+      meshes.push(object as THREE.Mesh);
+    }
+  });
+  const mesh = meshes[0];
+  if (mesh === undefined) {
+    return null;
+  }
+  const geometry = mesh.geometry.clone();
+  geometry.applyMatrix4(mesh.matrixWorld);
+  return geometry;
+}
+
 /**
- * Five asymmetric lotus clusters cloned from the normalized `lotusCluster`
- * sculpt, floating just above the pond waterline. The meshes carry no pointer
- * handlers, so clicks pass straight through to the pond, steps and pillar
- * behind them.
+ * Five asymmetric lotus clusters drawn from the normalized `lotusCluster`
+ * sculpt with a single instanced draw call, floating just above the pond
+ * waterline. They stay out of the shadow pass because they sit on the water,
+ * and carry no pointer handlers, so clicks pass straight through to the pond,
+ * steps and pillar behind them.
  */
 function LotusClusters({
   groupRef,
@@ -79,24 +99,27 @@ function LotusClusters({
   const gltf = useGLTF(LOTUS_CLUSTER_MODEL_URL);
   const waterY = derived(getBuilding()).waterY;
   const material = useMemo(() => lotusGlazeMaterial(), []);
-  const scenes = useMemo(
-    () =>
-      LOTUS_CLUSTERS.map((spot) => {
-        const cloned = gltf.scene.clone(true);
-        cloned.traverse((object) => {
-          const mesh = object as THREE.Mesh;
-          if (!mesh.isMesh) {
-            return;
-          }
-          mesh.material = material;
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          mesh.userData.noMerge = true;
-        });
-        return { spot, scene: cloned };
-      }),
-    [gltf, material],
-  );
+  const geometry = useMemo(() => firstMeshGeometry(gltf.scene), [gltf]);
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+
+  useLayoutEffect(() => {
+    const mesh = meshRef.current;
+    if (mesh === null) {
+      return;
+    }
+    lotusClusterMatrices(waterY).forEach((matrix, index) => {
+      mesh.setMatrixAt(index, matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingBox();
+    mesh.computeBoundingSphere();
+  }, [geometry, waterY]);
+
+  useEffect(() => {
+    return () => {
+      geometry?.dispose();
+    };
+  }, [geometry]);
 
   useEffect(() => {
     return () => {
@@ -106,15 +129,15 @@ function LotusClusters({
 
   return (
     <group ref={groupRef} name="heritage-lotus">
-      {scenes.map(({ spot, scene }) => (
-        <primitive
-          key={`${spot.x},${spot.z}`}
-          object={scene}
-          position={[spot.x, waterY + LOTUS_FLOAT_Y_M, spot.z]}
-          rotation={[0, THREE.MathUtils.degToRad(spot.rotationYDeg), 0]}
-          scale={spot.scale}
+      {geometry === null ? null : (
+        <instancedMesh
+          ref={meshRef}
+          args={[geometry, material, LOTUS_CLUSTERS.length]}
+          castShadow={false}
+          receiveShadow
+          userData={{ noMerge: true }}
         />
-      ))}
+      )}
     </group>
   );
 }
@@ -166,7 +189,7 @@ function Shrine({
           key={`box-${index}`}
           position={box.position}
           material={box.kind === "wood" ? wood : bronze}
-          castShadow
+          castShadow={false}
           receiveShadow
           userData={{ noMerge: true }}
         >
@@ -178,7 +201,7 @@ function Shrine({
           key={`cylinder-${index}`}
           position={cylinder.position}
           material={bronze}
-          castShadow
+          castShadow={false}
           receiveShadow
           userData={{ noMerge: true }}
         >

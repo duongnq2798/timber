@@ -8,6 +8,7 @@
  * `PartId`s: it never joins the assembly census, the provenance tiers or the
  * `Mộc bản` (wooden) finish.
  */
+import * as THREE from "three";
 import { derived } from "@/geometry/derived";
 import { STEP_WALL_THICKNESS } from "@/geometry/dimensions";
 import { stepsSpec } from "@/geometry/steps";
@@ -70,6 +71,21 @@ export const LOTUS_CLUSTERS: readonly LotusClusterSpot[] = [
   { x: 3.1, z: -4.5, rotationYDeg: -70, scale: 0.85 },
   { x: 5.7, z: 0.8, rotationYDeg: 10, scale: 1.05 },
 ];
+
+/**
+ * World matrices for the five lotus instances: each spot's position, yaw and
+ * uniform scale, lifted to `waterY + LOTUS_FLOAT_Y_M`.
+ */
+export function lotusClusterMatrices(waterY: number): THREE.Matrix4[] {
+  const dummy = new THREE.Object3D();
+  return LOTUS_CLUSTERS.map((spot) => {
+    dummy.position.set(spot.x, waterY + LOTUS_FLOAT_Y_M, spot.z);
+    dummy.rotation.set(0, THREE.MathUtils.degToRad(spot.rotationYDeg), 0);
+    dummy.scale.setScalar(spot.scale);
+    dummy.updateMatrix();
+    return dummy.matrix.clone();
+  });
+}
 
 /** Plan radius a cluster covers at its own scale. */
 export function lotusFootprintRadius(spot: LotusClusterSpot): number {

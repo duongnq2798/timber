@@ -45,3 +45,23 @@ sculpts:
         - { sx: 1, sz: -1 }
         - { sx: -1, sz: 1 }
         - { sx: -1, sz: -1 }
+  - id: lotusCluster
+    sourceFile: lotusCluster.glb
+    material: glazed_green
+    simplifyTargetTris: 6000
+    meshy:
+      mode: text-to-3d
+      prompt: >-
+        Vietnamese lotus blossom surrounded by three flat floating lotus
+        lily pads on water, minimalist museum architectural sculpture, clean smooth
+        botanical geometry, no pedestal, low profile
+      aiModel: latest
+      shouldRemesh: true
+      shouldTexture: false
+      targetPolycount: 3500
+      topology: triangle
+    placement:
+      kind: anchor
+      targetHeightM: 0.32
+      position: [0, 0, 0]
+      rotationYDeg: 0

@@ -32,7 +32,7 @@ export const HERITAGE_TEXTURE_DIR =
 export const HERITAGE_ANISOTROPY = 8;
 export const HERITAGE_AO_INTENSITY = 0.75;
 /** Soft pond reflection: the roughness map already sits in [0.12, 0.22]. */
-export const POND_WATER_ENV_INTENSITY = 1.15;
+export const POND_WATER_ENV_INTENSITY = 1.45;
 
 /** Per-slot texture and shading tuning. */
 export type HeritageMaterialSpec = {
@@ -93,8 +93,8 @@ export const HERITAGE_MATERIAL_SPECS: Record<SemanticMaterialId, HeritageMateria
   },
   pond_water: {
     tileSizeM: 3.0,
-    repeat: [1, 1],
-    normalScale: 0.45,
+    repeat: [2, 2],
+    normalScale: 0.55,
     antiTiling: false,
     envMapIntensity: POND_WATER_ENV_INTENSITY,
   },
@@ -136,6 +136,28 @@ function loadHeritageTexture(
   texture.channel = 0;
   textureCache.set(key, texture);
   return texture;
+}
+
+let heritagePreloadStarted = false;
+
+/**
+ * Warm the 21 heritage WebP maps (7 slots x albedo/normal/orm) in the
+ * background so the first switch from `Mộc bản` to `Hoàn thiện` never stalls
+ * the frame. Idempotent: repeated calls are no-ops until the materials are
+ * disposed.
+ */
+export function preloadHeritageMaterials(): void {
+  if (heritagePreloadStarted) {
+    return;
+  }
+  heritagePreloadStarted = true;
+  for (const id of SEMANTIC_MATERIAL_IDS) {
+    const spec = HERITAGE_MATERIAL_SPECS[id];
+    const base = `${HERITAGE_TEXTURE_DIR}/${id}`;
+    loadHeritageTexture(`${base}_albedo.webp`, THREE.SRGBColorSpace, spec.repeat);
+    loadHeritageTexture(`${base}_normal.webp`, THREE.NoColorSpace, spec.repeat);
+    loadHeritageTexture(`${base}_orm.webp`, THREE.NoColorSpace, spec.repeat);
+  }
 }
 
 const ANTI_TILING_COMMON = /* glsl */ `
@@ -295,4 +317,5 @@ export function disposeHeritageMaterials(): void {
     texture.dispose();
   }
   textureCache.clear();
+  heritagePreloadStarted = false;
 }

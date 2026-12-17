@@ -10,6 +10,8 @@ export const SHOT_NAMES = [
   "heritage-hero",
   "heritage-struts",
   "heritage-roof",
+  "heritage-lotus",
+  "heritage-shrine",
 ] as const;
 
 export type ShotName = (typeof SHOT_NAMES)[number];
@@ -69,6 +71,8 @@ export function shotState(shot: ShotName): Partial<TimberStore> {
     case "heritage-hero":
     case "heritage-struts":
     case "heritage-roof":
+    case "heritage-lotus":
+    case "heritage-shrine":
       return {
         ...closed,
         mode: "overview",

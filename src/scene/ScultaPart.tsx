@@ -13,6 +13,7 @@ import {
   scultaModelUrl,
 } from "@/geometry/scultaAssets";
 import { heritageMaterialForMesh } from "@/geometry/heritageMaterials";
+import { LOTUS_CLUSTER_MODEL_URL } from "@/geometry/heritageDecor";
 import { woodenMaterialForPart } from "@/geometry/woodenMaterials";
 import { useTimber } from "@/lib/store";
 
@@ -23,17 +24,31 @@ export {
   scultaModelUrl,
 };
 
-/** Start fetching all thirteen CAD GLBs and the two heritage sculpts. */
-export function preloadScultaParts(): void {
-  for (const id of SCULTA_PART_IDS) {
-    useGLTF.preload(scultaModelUrl(id));
-  }
+function preloadHeritagePartSculpts(): void {
   for (const id of HERITAGE_SCULPT_PART_IDS) {
     const url = heritageModelUrl(id);
     if (url !== null) {
       useGLTF.preload(url);
     }
   }
+}
+
+/** Start fetching all thirteen CAD GLBs and the two heritage sculpts. */
+export function preloadScultaParts(): void {
+  for (const id of SCULTA_PART_IDS) {
+    useGLTF.preload(scultaModelUrl(id));
+  }
+  preloadHeritagePartSculpts();
+}
+
+/**
+ * Background preload of every heritage GLB — the two sculpted parts plus the
+ * v2.1 lotus cluster — run from the idle callback after the scene is ready so
+ * the `Mộc bản` <-> `Hoàn thiện` swap never stalls a frame.
+ */
+export function preloadHeritageSculpts(): void {
+  preloadHeritagePartSculpts();
+  useGLTF.preload(LOTUS_CLUSTER_MODEL_URL);
 }
 
 if (typeof window !== "undefined") {

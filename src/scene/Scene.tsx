@@ -80,6 +80,7 @@ function ShotController({ shot }: { shot: ShotName | null }): null {
       return;
     }
     window.__timberShotReady = false;
+    window.__timberDecorReady = false;
     useTimber.setState(shotState(shot));
   }, [shot]);
 
@@ -90,6 +91,12 @@ function ShotController({ shot }: { shot: ShotName | null }): null {
       window.__timberModelsReady !== true ||
       heritageTexturesPending() > 0
     ) {
+      return;
+    }
+    const { finish, shading } = useTimber.getState();
+    const needsDecor =
+      shot !== "lookdev" && finish === "heritage" && shading !== "provenance";
+    if (needsDecor && window.__timberDecorReady !== true) {
       return;
     }
     frames.current += 1;

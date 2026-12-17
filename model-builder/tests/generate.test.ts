@@ -145,6 +145,23 @@ describe("generateScripts", () => {
     }
   });
 
+  it("closes both gable ends with a recessed infill board and solid lá đề panel", () => {
+    for (const tag of ["p", "n"]) {
+      expect(scripts.roofFrame).toContain(`_frame_gable_board_${tag} = extrude2d(`);
+      expect(scripts.roofFrame).toContain(`_frame_medallion_${tag} = extrude2d(`);
+      expect(scripts.roofFrame).not.toContain(`_frame_king_${tag}`);
+    }
+    // The tie beams stop short of the gable base width inside the plaster rakes.
+    const tieLengths = [...scripts.roofFrame.matchAll(
+      /_frame_gable_tie_[pn] = box\([^,]+, ([0-9.]+),/g,
+    )].map((match) => Number(match[1]));
+    expect(tieLengths).toHaveLength(2);
+    const gableBaseWidth = assemblyDimensions(data).roofGableBaseWidth;
+    for (const length of tieLengths) {
+      expect(length).toBeLessThan(gableBaseWidth - 0.06);
+    }
+  });
+
   it("derives the pavilion structure from the sourced parameters", () => {
     expect(scripts.gate).toContain("gate_leaf_w = 0.6804");
     expect(scripts.gate).toContain("revolve(");

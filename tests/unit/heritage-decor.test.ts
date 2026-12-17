@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import * as THREE from "three";
 import { DROP_FRACTION, getStage } from "@/scene/assembly";
 import { derived } from "@/geometry/derived";
 import { STEP_WALL_THICKNESS } from "@/geometry/dimensions";
@@ -21,6 +22,7 @@ import {
   heritageDecorRendered,
   lotusClusterCentroid,
   lotusClusterLayoutValid,
+  lotusClusterMatrices,
   lotusDecorVisible,
   lotusFootprintRadius,
   shrineDecorVisible,
@@ -225,5 +227,59 @@ describe("heritage decor gating", () => {
     const wallsLanded = walls.start + walls.duration * DROP_FRACTION + 1e-6;
     expect(shrineDecorVisible("build", wallsLanded)).toBe(true);
     expect(shrineDecorVisible("build", walls.start)).toBe(false);
+  });
+});
+
+describe("heritage performance guards", () => {
+  const read = (rel: string): string =>
+    readFileSync(path.join(root, rel), "utf8");
+
+  it("never auto-preloads heritage maps or sculpts on the wooden mount", () => {
+    const scene = read("src/scene/ChuaMotCot.tsx");
+    expect(scene).not.toMatch(
+      /preloadHeritageMaterials|preloadHeritageSculpts|scheduleIdleHeritagePreload/,
+    );
+    const parts = read("src/scene/ScultaPart.tsx");
+    expect(parts).not.toMatch(/preloadHeritage/);
+    const preload = parts.slice(
+      parts.indexOf("export function preloadScultaParts"),
+      parts.indexOf("if (typeof window"),
+    );
+    expect(preload).toContain("SCULTA_PART_IDS");
+    expect(preload).not.toMatch(/heritage|LOTUS/);
+  });
+
+  it("places the five lotus instances at the committed spots", () => {
+    const waterY = derived(getBuilding()).waterY;
+    const matrices = lotusClusterMatrices(waterY);
+    expect(matrices).toHaveLength(LOTUS_CLUSTERS.length);
+    const position = new THREE.Vector3();
+    const rotation = new THREE.Quaternion();
+    const scale = new THREE.Vector3();
+    matrices.forEach((matrix, index) => {
+      matrix.decompose(position, rotation, scale);
+      const spot = LOTUS_CLUSTERS[index]!;
+      expect(position.x).toBeCloseTo(spot.x, 6);
+      expect(position.y).toBeCloseTo(waterY + LOTUS_FLOAT_Y_M, 6);
+      expect(position.z).toBeCloseTo(spot.z, 6);
+      expect(scale.x).toBeCloseTo(spot.scale, 6);
+      expect(scale.y).toBeCloseTo(spot.scale, 6);
+      expect(scale.z).toBeCloseTo(spot.scale, 6);
+      const expected = new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        THREE.MathUtils.degToRad(spot.rotationYDeg),
+      );
+      expect(Math.abs(rotation.dot(expected))).toBeCloseTo(1, 6);
+    });
+  });
+
+  it("draws the lotus clusters with one instanced mesh outside the shadow pass", () => {
+    const decor = read("src/scene/HeritageDecor.tsx");
+    expect(decor.match(/<instancedMesh/g)).toHaveLength(1);
+    expect(decor).toContain("LOTUS_CLUSTERS.length");
+    expect(decor).not.toMatch(/gltf\.scene\.clone/);
+    // Lotus clusters and every altar mesh skip casting into the shadow map.
+    expect(decor.match(/castShadow=\{false\}/g)).toHaveLength(3);
+    expect(decor).not.toMatch(/castShadow\s*$/m);
   });
 });

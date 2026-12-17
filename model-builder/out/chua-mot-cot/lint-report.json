@@ -242,12 +242,12 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 1436,
-        "tris": 2972,
+        "verts": 1244,
+        "tris": 2524,
         "size": [
           4.322091657467483,
           4.338225119584655,
-          1.7983106585143966
+          1.7861046585143967
         ],
         "bboxMin": [
           -2.1610458287337413,
@@ -257,7 +257,7 @@
         "bboxMax": [
           2.1610458287337413,
           2.1691125597923273,
-          7.965099144789225
+          7.9528931447892255
         ]
       },
       "roofTiles": {
@@ -833,7 +833,7 @@
     },
     {
       "path": "out/chua-mot-cot/parts/roofFrame.glb",
-      "bytes": 184956
+      "bytes": 166972
     },
     {
       "path": "out/chua-mot-cot/parts/roofTiles.glb",
@@ -849,18 +849,18 @@
     },
     {
       "path": "out/chua-mot-cot/previews/assembly-quad.png",
-      "bytes": 166143
+      "bytes": 164550
     },
     {
       "path": "out/chua-mot-cot/previews/closeup-pavilion.png",
-      "bytes": 376391
+      "bytes": 367900
     },
     {
       "path": "out/chua-mot-cot/blueprints/assembly.svg",
-      "bytes": 2314682
+      "bytes": 2296037
     }
   ],
-  "totalGlbBytes": 1484948,
+  "totalGlbBytes": 1466964,
   "maxGlbBytes": 2621440,
   "ok": true
 }

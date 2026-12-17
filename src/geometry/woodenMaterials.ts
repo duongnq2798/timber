@@ -56,7 +56,7 @@ export const PART_WOOD_TONE: Record<PartId, WoodToneId> = {
 export const WOOD_ROUGHNESS_RANGE: readonly [number, number] = [0.62, 0.82];
 export const WOOD_NORMAL_SCALE = 0.22;
 export const WOOD_METALNESS = 0;
-export const WOOD_UV_REPEAT: readonly [number, number] = [2, 2];
+export const WOOD_UV_REPEAT: readonly [number, number] = [3, 3];
 export const WOOD_ENV_INTENSITY = 0.85;
 
 let materials: Record<WoodToneId, THREE.MeshStandardMaterial> | null = null;

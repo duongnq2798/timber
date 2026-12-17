@@ -526,8 +526,8 @@ async function bakeProcedural() {
   {
     const grainField = (size, seed) => {
       const broad = fbm(size, seed);
-      const streaks = anisoNoise(size, 120, 4, seed + 31);
-      const fine = anisoNoise(size, 220, 8, seed + 47);
+      const streaks = anisoNoise(size, 160, 5, seed + 31);
+      const fine = anisoNoise(size, 260, 10, seed + 47);
       const pores = valueNoise(size, 128, seed + 59);
       const height = new Float32Array(size * size);
       for (let i = 0; i < height.length; i += 1) {
@@ -547,8 +547,8 @@ async function bakeProcedural() {
     const albedo = new Uint8Array(A * A * 4);
     for (let i = 0; i < A * A; i += 1) {
       const h = albedoField.height[i];
-      const dark = smoothstep(clamp01((0.34 - albedoField.streaks[i]) / 0.1));
-      const base = 242 + (h - 0.5) * 34 - dark * 26;
+      const dark = smoothstep(clamp01((0.3 - albedoField.streaks[i]) / 0.12));
+      const base = 243 + (h - 0.5) * 24 - dark * 14;
       const offset = i * 4;
       albedo[offset] = byte(base);
       albedo[offset + 1] = byte(base * 0.985);
@@ -561,7 +561,7 @@ async function bakeProcedural() {
     const normalField = grainField(N, 601);
     await writeRawWebp(
       "wood_grain_normal.webp",
-      heightToNormalRgba(normalField.height, N, N, 2.2),
+      heightToNormalRgba(normalField.height, N, N, 1.8),
       N,
       N,
     );

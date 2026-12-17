@@ -1,5 +1,54 @@
 {
   "monument": "chua-mot-cot",
+  "hypergraph": {
+    "id": "chua-mot-cot",
+    "version": "0.5",
+    "root": "pond"
+  },
+  "datums": [
+    {
+      "name": "waterZ",
+      "declared": 0,
+      "expected": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "bankTopZ",
+      "declared": 1,
+      "expected": 1,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillarTopZ",
+      "declared": 4,
+      "expected": 4,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "floorTopZ",
+      "declared": 4.2,
+      "expected": 4.2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "eaveZ",
+      "declared": 6.4,
+      "expected": 6.4,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "ridgeZ",
+      "declared": 7.9,
+      "expected": 7.9,
+      "tolerance": 0.000001,
+      "ok": true
+    }
+  ],
   "strict": {
     "ok": true,
     "booleanApproximate": false,
@@ -432,8 +481,8 @@
         "ok": true
       },
       {
-        "a": "pond",
-        "b": "steps",
+        "a": "steps",
+        "b": "pond",
         "kind": "FlushContact",
         "ok": true
       },
@@ -486,12 +535,6 @@
         "ok": true
       },
       {
-        "a": "walls",
-        "b": "columns",
-        "kind": "FlushContact",
-        "ok": true
-      },
-      {
         "a": "roofFrame",
         "b": "beams",
         "kind": "FlushContact",
@@ -512,6 +555,20 @@
       {
         "a": "ridgeOrnament",
         "b": "roofTiles",
+        "kind": "FlushContact",
+        "ok": true
+      }
+    ],
+    "forbidden": [
+      {
+        "a": "steps",
+        "b": "walls",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "gate",
+        "b": "steps",
         "kind": "FlushContact",
         "ok": true
       }

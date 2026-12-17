@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { loadSculta, type ScultaObservation, type ScultaSession } from "sculta-3d";
 import {
   MAX_TOTAL_GLB_BYTES,
-  REQUIRED_CONTACTS,
   expectedComponents,
   reachableParts,
 } from "../src/check";
 import { generateScripts, PART_NAMES, type PartName } from "../src/generate";
+import { loadHypergraph } from "../src/hypergraph";
 import {
   assemblyDimensions,
   loadBuildingData,
@@ -15,6 +15,7 @@ import {
 } from "../src/load-data";
 
 const data = loadBuildingData();
+const hypergraph = loadHypergraph("chua-mot-cot");
 const scripts = generateScripts(data);
 const dims = modelDimensions(data);
 const full = assemblyDimensions(data);
@@ -138,21 +139,22 @@ describe("sculta strict evaluation", () => {
       (finding) => !(finding.code === "FLOATING_SHELL" && finding.part === "dauDao"),
     );
     expect(blocking).toEqual([]);
-    for (const [a, b] of REQUIRED_CONTACTS) {
+    expect(hypergraph.requiredContacts).toHaveLength(14);
+    for (const { a, b } of hypergraph.requiredContacts) {
       const contact = report.contacts.find(
         (entry) => (entry.a === a && entry.b === b) || (entry.a === b && entry.b === a),
       );
       expect(contact?.kind, `${a}<->${b}`).toBe("FlushContact");
     }
+    for (const { a, b } of hypergraph.forbiddenIntersections) {
+      const contact = report.contacts.find(
+        (entry) => (entry.a === a && entry.b === b) || (entry.a === b && entry.b === a),
+      );
+      expect(contact?.kind ?? null, `${a}<->${b}`).not.toBe("Intersecting");
+    }
     expect(report.contacts.filter((c) => c.kind === "Intersecting")).toEqual([]);
     expect(report.contacts.filter((c) => c.kind === "NearGap")).toEqual([]);
-    const stepsWalls = report.contacts.find(
-      (entry) =>
-        (entry.a === "steps" && entry.b === "walls") ||
-        (entry.a === "walls" && entry.b === "steps"),
-    );
-    expect(stepsWalls?.kind ?? null).not.toBe("Intersecting");
-    const reach = reachableParts(report.contacts);
+    const reach = reachableParts(report.contacts, hypergraph.root);
     expect(reach.missing).toEqual([]);
     expect(reach.reached).toHaveLength(PART_NAMES.length);
     scene.free();

@@ -11,6 +11,15 @@ export const PROJECT_ROOT = path.resolve(
 export const DATA_DIR = path.resolve(PROJECT_ROOT, "../data");
 export const BUILDING_DATA_PATH = path.join(DATA_DIR, "chua-mot-cot.json");
 
+/** Declarative scene specs (hypergraph) live in model-builder/specs. */
+export const SPECS_DIR = path.join(PROJECT_ROOT, "specs");
+
+/** Ground-truth photo of Chùa Một Cột, used by the on-demand VLM diff. */
+export const REFERENCE_IMAGE_PATH = path.resolve(
+  PROJECT_ROOT,
+  "../docs/real-chua-mot-cot-reference.jpg",
+);
+
 export const WORK_DIR = path.join(PROJECT_ROOT, "work");
 export const OUT_DIR = path.join(PROJECT_ROOT, "out");
 
@@ -36,6 +45,16 @@ export function blueprintsDir(monument: string): string {
 
 export function lintReportPath(monument: string): string {
   return path.join(outMonumentDir(monument), "lint-report.json");
+}
+
+/** Path of a monument's scene hypergraph spec. */
+export function hypergraphPath(monument: string): string {
+  return path.join(SPECS_DIR, `${monument}.hypergraph.json`);
+}
+
+/** Path of the on-demand VLM diff report. */
+export function vlmDiffReportPath(monument: string): string {
+  return path.join(outMonumentDir(monument), "vlm-diff-report.json");
 }
 
 /** Path of a generated .sculta script (part name or "assembly"). */

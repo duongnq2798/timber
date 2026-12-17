@@ -1,6 +1,6 @@
 MONUMENT ?= chua-mot-cot
 
-.PHONY: install lint test clean generate build check pipeline
+.PHONY: install lint test clean generate build check vlm-diff pipeline
 
 install:
 	npm install
@@ -22,5 +22,8 @@ build:
 
 check:
 	npx tsx src/check.ts --monument $(MONUMENT)
+
+vlm-diff:
+	npx tsx src/vlm-diff.ts --monument $(MONUMENT)
 
 pipeline: generate build check

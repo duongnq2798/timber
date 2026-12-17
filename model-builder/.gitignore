@@ -3,3 +3,5 @@ work/
 coverage/
 *.log
 .DS_Store
+# On-demand VLM diff output (make vlm-diff); never committed
+out/**/vlm-diff-report.json

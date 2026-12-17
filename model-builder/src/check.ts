@@ -4,6 +4,13 @@ import { loadSculta } from "sculta-3d";
 import { evalStrict } from "./build";
 import { PART_NAMES, type PartName } from "./generate";
 import {
+  loadHypergraph,
+  type ContactRule,
+  type DatumName,
+  type Datums,
+  type Hypergraph,
+} from "./hypergraph";
+import {
   BASE_PLINTH_MARGIN,
   POND_COPING_HEIGHT,
   POND_RAILING_HEIGHT,
@@ -42,29 +49,20 @@ import { WALL_PANEL_HEIGHT } from "./parts/walls";
 /** Total size budget for the thirteen part GLBs (bytes). */
 export const MAX_TOTAL_GLB_BYTES = 2.5 * 1024 * 1024;
 
-/** Pairs that must meet in a flush contact (v0.3 base + v0.5 structure). */
-export const REQUIRED_CONTACTS: [PartName, PartName][] = [
-  ["pillar", "pond"],
-  ["pond", "steps"],
-  ["gate", "pond"],
-  ["struts", "pillar"],
-  ["struts", "floorFrame"],
-  ["floorFrame", "pillar"],
-  ["floorFrame", "steps"],
-  ["columns", "floorFrame"],
-  ["beams", "columns"],
-  ["walls", "floorFrame"],
-  ["walls", "columns"],
-  ["roofFrame", "beams"],
-  ["roofTiles", "roofFrame"],
-  ["dauDao", "roofTiles"],
-  ["ridgeOrnament", "roofTiles"],
-];
-
 /** Lint findings allowed for parts that are several separate wooden members. */
 const MULTI_SHELL_PARTS: PartName[] = ["dauDao"];
 
 export type ContactPair = { a: string; b: string; kind: string | null; ok: boolean };
+
+export type ForbiddenPair = { a: string; b: string; kind: string | null; ok: boolean };
+
+export type DatumCheck = {
+  name: DatumName;
+  declared: number;
+  expected: number;
+  tolerance: number;
+  ok: boolean;
+};
 
 export type DimensionCheck = {
   name: string;
@@ -76,6 +74,8 @@ export type DimensionCheck = {
 
 export type LintReport = {
   monument: string;
+  hypergraph: { id: string; version: string; root: string };
+  datums: DatumCheck[];
   strict: {
     ok: boolean;
     booleanApproximate: boolean;
@@ -104,6 +104,7 @@ export type LintReport = {
   };
   contactGraph: {
     required: ContactPair[];
+    forbidden: ForbiddenPair[];
     intersecting: unknown[];
     nearGaps: unknown[];
     connectivity: { connected: boolean; reached: string[]; missing: string[] };
@@ -130,10 +131,10 @@ function readAssemblySource(monument: string): string {
   return readFileSync(file, "utf8");
 }
 
-/** Connected components of a contact graph rooted at the pond. */
+/** Connected components of a contact graph rooted at the hypergraph root part. */
 export function reachableParts(
   contacts: { a: string; b: string; kind: string }[],
-  root: PartName = "pond",
+  root: string = "pond",
 ): { reached: string[]; missing: string[] } {
   const adjacency = new Map<string, Set<string>>();
   for (const name of PART_NAMES) {
@@ -164,6 +165,52 @@ export function reachableParts(
     reached: PART_NAMES.filter((name) => reached.has(name)),
     missing: PART_NAMES.filter((name) => !reached.has(name)),
   };
+}
+
+function findContactKind(
+  contacts: { a: string; b: string; kind: string }[],
+  a: string,
+  b: string,
+): string | null {
+  const contact = contacts.find(
+    (entry) => (entry.a === a && entry.b === b) || (entry.a === b && entry.b === a),
+  );
+  return contact?.kind ?? null;
+}
+
+/** Compare the hypergraph datums against the values derived from building data. */
+export function datumChecks(
+  declared: Datums,
+  data: ReturnType<typeof loadBuildingData>,
+): DatumCheck[] {
+  const a = assemblyDimensions(data);
+  const expected: Record<DatumName, number> = {
+    waterZ: 0,
+    bankTopZ: a.bankHeight,
+    pillarTopZ: a.pillarHeight,
+    floorTopZ: a.floorTopY,
+    eaveZ: a.eaveZ,
+    ridgeZ: a.roofRidgeZ,
+  };
+  const tolerance = 1e-6;
+  return (Object.keys(expected) as DatumName[]).map((name) => ({
+    name,
+    declared: declared[name],
+    expected: Math.round(expected[name] * 1e6) / 1e6,
+    tolerance,
+    ok: Math.abs(declared[name] - expected[name]) <= tolerance,
+  }));
+}
+
+function pairChecks(
+  rules: ContactRule[],
+  contacts: { a: string; b: string; kind: string }[],
+  accept: (kind: string | null) => boolean,
+): ContactPair[] {
+  return rules.map(({ a, b }) => {
+    const kind = findContactKind(contacts, a, b);
+    return { a, b, kind, ok: accept(kind) };
+  });
 }
 
 /** Expected shell count per part: corner finials are four separate members. */
@@ -305,6 +352,7 @@ function dimensionChecks(
 /** Evaluate the assembly, lint it, verify contact graph and dimensions. */
 export async function checkMonument(monument: string): Promise<LintReport> {
   const source = readAssemblySource(monument);
+  const hypergraph: Hypergraph = loadHypergraph(monument);
   const data = loadBuildingData();
   const engine = await loadSculta();
   const session = engine.createSession();
@@ -327,16 +375,19 @@ export async function checkMonument(monument: string): Promise<LintReport> {
   }
   session.free();
 
-  const required: ContactPair[] = REQUIRED_CONTACTS.map(([a, b]) => {
-    const contact = lint.contacts.find(
-      (entry) =>
-        (entry.a === a && entry.b === b) || (entry.a === b && entry.b === a),
-    );
-    return { a, b, kind: contact?.kind ?? null, ok: contact?.kind === "FlushContact" };
-  });
+  const required = pairChecks(
+    hypergraph.requiredContacts,
+    lint.contacts,
+    (kind) => kind === "FlushContact",
+  );
+  const forbidden = pairChecks(
+    hypergraph.forbiddenIntersections,
+    lint.contacts,
+    (kind) => kind !== "Intersecting",
+  );
   const intersecting = lint.contacts.filter((entry) => entry.kind === "Intersecting");
   const nearGaps = lint.contacts.filter((entry) => entry.kind === "NearGap");
-  const reach = reachableParts(lint.contacts);
+  const reach = reachableParts(lint.contacts, hypergraph.root);
   const connectivity = {
     connected: reach.missing.length === 0,
     reached: reach.reached,
@@ -352,6 +403,7 @@ export async function checkMonument(monument: string): Promise<LintReport> {
   });
 
   const dimensions = dimensionChecks(parts);
+  const datums = datumChecks(hypergraph.datums, data);
   const files: { path: string; bytes: number }[] = [];
   const expectedFiles = [
     ...PART_NAMES.map((name: PartName) => path.join(partsDir(monument), `${name}.glb`)),
@@ -385,15 +437,23 @@ export async function checkMonument(monument: string): Promise<LintReport> {
     });
   const contactOk =
     required.every((pair) => pair.ok) &&
+    forbidden.every((pair) => pair.ok) &&
     intersecting.length === 0 &&
     nearGaps.length === 0 &&
     connectivity.connected;
+  const datumsOk = datums.every((check) => check.ok);
   const dimensionsOk = dimensions.length > 0 && dimensions.every((check) => check.ok);
   const sizeOk = totalGlbBytes <= MAX_TOTAL_GLB_BYTES;
   const lintOk = blockingFindings.length === 0;
 
   const report: LintReport = {
     monument,
+    hypergraph: {
+      id: hypergraph.id,
+      version: hypergraph.version,
+      root: hypergraph.root,
+    },
+    datums,
     strict: {
       ok: strictOk,
       booleanApproximate: observation.boolean_approximate,
@@ -407,12 +467,12 @@ export async function checkMonument(monument: string): Promise<LintReport> {
       contacts: lint.contacts,
       text: lint.text,
     },
-    contactGraph: { required, intersecting, nearGaps, connectivity, ok: contactOk },
+    contactGraph: { required, forbidden, intersecting, nearGaps, connectivity, ok: contactOk },
     dimensions,
     files,
     totalGlbBytes,
     maxGlbBytes: MAX_TOTAL_GLB_BYTES,
-    ok: strictOk && lintOk && contactOk && dimensionsOk && sizeOk,
+    ok: strictOk && lintOk && contactOk && datumsOk && dimensionsOk && sizeOk,
   };
   return report;
 }
@@ -425,6 +485,7 @@ async function main(): Promise<void> {
     !report.strict.ok && "strict eval / watertight",
     !report.lint.ok && "sculta lint",
     !report.contactGraph.ok && "contact graph",
+    !report.datums.every((check) => check.ok) && "datums",
     !report.dimensions.every((check) => check.ok) && "dimensions",
     report.totalGlbBytes > report.maxGlbBytes && "GLB size budget",
   ].filter((entry): entry is string => typeof entry === "string");
@@ -432,14 +493,20 @@ async function main(): Promise<void> {
     const badDimensions = report.dimensions
       .filter((check) => !check.ok)
       .map((check) => `${check.name}: expected ${check.expected}, got ${check.actual}`);
+    const badDatums = report.datums
+      .filter((check) => !check.ok)
+      .map((check) => `${check.name}: declared ${check.declared}, expected ${check.expected}`);
+    const details = [...badDatums, ...badDimensions];
     throw new Error(
-      `v0.5 check failed: ${failed.join(", ")}${badDimensions.length > 0 ? ` (${badDimensions.join("; ")})` : ""}`,
+      `v0.5 check failed: ${failed.join(", ")}${details.length > 0 ? ` (${details.join("; ")})` : ""}`,
     );
   }
   console.log(
     `check ok: ${report.lint.text.split("\n")[0]}; ` +
       `parts ${report.strict.ok ? PART_NAMES.length : 0}/${PART_NAMES.length}; ` +
-      `contacts ${report.contactGraph.required.length} pairs, ` +
+      `contacts ${report.contactGraph.required.length} required + ` +
+      `${report.contactGraph.forbidden.length} forbidden, ` +
+      `datums ${report.datums.length}, ` +
       `connected ${report.contactGraph.connectivity.reached.length}/${PART_NAMES.length}; ` +
       `total GLB ${report.totalGlbBytes} B`,
   );

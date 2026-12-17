@@ -50,6 +50,26 @@ export function mapsDir(monument: string): string {
   return path.join(outMonumentDir(monument), "maps");
 }
 
+/** Raw Meshy sculpt downloads (gitignored; local source only). */
+export function rawSculptDir(monument: string): string {
+  return path.join(SOURCES_DIR, monument, "raw-sculpts");
+}
+
+/** Normalized heritage sculpt GLBs produced by normalize-sculpt.ts. */
+export function sculptsOutDir(monument: string): string {
+  return path.join(outMonumentDir(monument), "sculpts");
+}
+
+/** Size, bounds and topology report for the normalized heritage sculpts. */
+export function sculptReportPath(monument: string): string {
+  return path.join(outMonumentDir(monument), "sculpt-report.json");
+}
+
+/** Heritage model directory consumed by the viewer. */
+export function heritageModelsMonumentDir(monument: string): string {
+  return path.resolve(PROJECT_ROOT, "../public/models", monument, "heritage");
+}
+
 export function manifestPath(monument: string): string {
   return path.join(outMonumentDir(monument), "manifest.json");
 }

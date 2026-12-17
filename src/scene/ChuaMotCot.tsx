@@ -92,12 +92,18 @@ export function ChuaMotCot(): JSX.Element {
   // Swap each part group to the active finish first, then apply provenance
   // shading and layer the selection highlight on top. Clearing the selection,
   // leaving provenance or switching finish restores the right base material
-  // without leaking any swap.
+  // without leaking any swap. This runs after React commits the subtree, so
+  // the sculpt parts' new heritage (or CAD) meshes are already in the group.
   useEffect(() => {
     if (lastFinish.current !== finish) {
       lastFinish.current = finish;
       // Release highlight clones built against the previous finish's base.
       disposePartMaterials();
+      // The sculpt parts mount a new subtree on a finish swap; refresh the
+      // frozen shadow map after the swap commits (a suspended heritage GLB
+      // resolves in a later commit, where ShadowUpdater's finish effect does
+      // not re-run).
+      gl.shadowMap.needsUpdate = true;
     }
     partGroups.current.forEach((group, id) => {
       applyFinish(group, id, finish);
@@ -112,7 +118,7 @@ export function ChuaMotCot(): JSX.Element {
         restorePart(group);
       }
     });
-  }, [selectedPartId, shading, finish]);
+  }, [gl, selectedPartId, shading, finish]);
 
   // Restore the cursor and dispose cached highlight and heritage materials on
   // unmount.

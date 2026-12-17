@@ -18,6 +18,10 @@
     "ref-crops": "tsx scripts/crop-refs.ts"
   },
   "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
     "openai": "^7.74.1",
     "sharp": "^0.35.6",
     "yaml": "^2.8.1",

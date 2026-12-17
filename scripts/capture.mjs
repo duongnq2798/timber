@@ -3,7 +3,7 @@
  * Deterministic MVP 0.2 capture contract.
  *
  * Usage:
- *   node scripts/capture.mjs [--allow-software] [--out <dir>] [--suite v1.4]
+ *   node scripts/capture.mjs [--allow-software] [--out <dir>] [--suite v1.4|v1.6]
  *
  * Writes five 1280x800 PNGs into docs/shots/mvp-0.2/ using the `?shot=`
  * query contract (fixed camera pose + mode/shading, waits for
@@ -47,6 +47,11 @@ const SHOT_SUITES = {
     { shot: "heritage-struts", file: "03-heritage-struts.png" },
     { shot: "heritage-roof", file: "04-heritage-roof.png" },
     { shot: "hero", file: "05-wooden-hero-check.png" },
+  ],
+  "v1.6": [
+    { shot: "heritage-hero", file: "01-heritage-hero.png" },
+    { shot: "heritage-roof", file: "02-heritage-roof-closeup.png" },
+    { shot: "hero", file: "03-wooden-hero-check.png" },
   ],
 };
 

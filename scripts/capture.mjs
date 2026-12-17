@@ -53,6 +53,13 @@ const SHOT_SUITES = {
     { shot: "heritage-roof", file: "02-heritage-roof-closeup.png" },
     { shot: "hero", file: "03-wooden-hero-check.png" },
   ],
+  "v2.1": [
+    { shot: "heritage-hero", file: "01-heritage-hero.png" },
+    { shot: "heritage-lotus", file: "02-heritage-lotus-pond.png" },
+    { shot: "heritage-shrine", file: "03-heritage-shrine-interior.png" },
+    { shot: "heritage-roof", file: "04-heritage-roof-closeup.png" },
+    { shot: "hero", file: "05-wooden-hero-check.png" },
+  ],
 };
 
 const SHOTS = SHOT_SUITES[suite];

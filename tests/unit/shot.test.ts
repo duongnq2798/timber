@@ -8,6 +8,8 @@ describe("deterministic capture contract", () => {
     expect(parseShot("?shot=roof")).toBe("roof");
     expect(parseShot("?shot=exploded")).toBe("exploded");
     expect(parseShot("?shot=provenance")).toBe("provenance");
+    expect(parseShot("?shot=heritage-lotus")).toBe("heritage-lotus");
+    expect(parseShot("?shot=heritage-shrine")).toBe("heritage-shrine");
   });
 
   it("ignores missing or unknown shots", () => {
@@ -27,6 +29,16 @@ describe("deterministic capture contract", () => {
     expect(shotState("provenance")).toMatchObject({
       mode: "overview",
       shading: "provenance",
+    });
+    expect(shotState("heritage-lotus")).toMatchObject({
+      mode: "overview",
+      shading: "material",
+      finish: "heritage",
+    });
+    expect(shotState("heritage-shrine")).toMatchObject({
+      mode: "overview",
+      shading: "material",
+      finish: "heritage",
     });
   });
 

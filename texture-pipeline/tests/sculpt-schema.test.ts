@@ -31,6 +31,7 @@ describe("sculpts.yaml schema", () => {
     expect(manifest.sculpts.map((entry) => entry.id)).toEqual([
       "ridgeOrnament",
       "dauDao",
+      "lotusCluster",
     ]);
 
     const ridge = manifest.sculpts[0]!;
@@ -61,6 +62,19 @@ describe("sculpts.yaml schema", () => {
         { sx: -1, sz: 1 },
         { sx: -1, sz: -1 },
       ],
+    });
+
+    const lotus = manifest.sculpts[2]!;
+    expect(lotus.material).toBe("glazed_green");
+    expect(lotus.simplifyTargetTris).toBe(6000);
+    expect(lotus.meshy.mode).toBe("text-to-3d");
+    expect(lotus.meshy.prompt).toContain("lotus blossom");
+    expect(lotus.meshy.targetPolycount).toBe(3500);
+    expect(lotus.placement).toEqual({
+      kind: "anchor",
+      targetHeightM: 0.32,
+      position: [0, 0, 0],
+      rotationYDeg: 0,
     });
   });
 

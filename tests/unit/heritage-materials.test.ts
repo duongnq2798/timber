@@ -9,6 +9,7 @@ import {
   disposeHeritageMaterials,
   heritageMaterial,
   heritageMaterialForMesh,
+  preloadHeritageMaterials,
   type SemanticMaterialId,
 } from "@/geometry/heritageMaterials";
 import { PARTS, type PartId } from "@/geometry/parts";
@@ -106,11 +107,27 @@ describe("heritage materials", () => {
     }
   });
 
+  it("preloads the 21 heritage maps exactly once (idempotent)", () => {
+    preloadHeritageMaterials();
+    preloadHeritageMaterials();
+    expect(loadedUrls).toHaveLength(21);
+    for (const url of loadedUrls) {
+      expect(url.startsWith(`${HERITAGE_TEXTURE_DIR}/`)).toBe(true);
+    }
+    // The preloaded textures are the exact instances the materials reuse.
+    const material = heritageMaterial("limestone");
+    expect(loadedUrls).toContain(material.map?.name);
+  });
+
   it("gives pond water a softer reflection and low-roughness maps", () => {
     const water = heritageMaterial("pond_water");
     expect(water.envMapIntensity).toBe(POND_WATER_ENV_INTENSITY);
-    expect(water.envMapIntensity).toBe(1.15);
+    expect(water.envMapIntensity).toBe(1.45);
     expect(heritageMaterial("lim_wood").envMapIntensity).toBe(1);
+    // v2.1 pond polish: finer ripples and a brighter studio reflection.
+    expect(HERITAGE_MATERIAL_SPECS.pond_water.repeat).toEqual([2, 2]);
+    expect(HERITAGE_MATERIAL_SPECS.pond_water.normalScale).toBe(0.55);
+    expect(water.normalScale.x).toBe(0.55);
   });
 
   it("patches the lime plaster and limestone shaders against obvious tiling", () => {

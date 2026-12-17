@@ -8,6 +8,7 @@
 /* eslint-disable react-hooks/immutability */
 
 import {
+  Suspense,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -16,7 +17,10 @@ import {
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
 import { PARTS, type PartId } from "@/geometry/parts";
-import { disposeHeritageMaterials } from "@/geometry/heritageMaterials";
+import {
+  disposeHeritageMaterials,
+  preloadHeritageMaterials,
+} from "@/geometry/heritageMaterials";
 
 type Vec3 = [number, number, number];
 import { useTimber } from "@/lib/store";
@@ -24,7 +28,8 @@ import { partProvenance } from "@/lib/provenance";
 import { ACTIVE_MONUMENT } from "@/lib/monument";
 import { AssembledPart, AssemblyScope } from "./AssemblyDriver";
 import { mergeStaticSubtree } from "./mergeStatic";
-import { ScultaPart } from "./ScultaPart";
+import { ScultaPart, preloadHeritageSculpts } from "./ScultaPart";
+import { HeritageDecor } from "./HeritageDecor";
 import {
   applyFinish,
   applyProvenance,
@@ -60,6 +65,23 @@ declare global {
 }
 
 /**
+ * Warm the heritage WebP maps and sculpt GLBs in the background once the CAD
+ * scene is ready, so the first `Mộc bản` <-> `Hoàn thiện` swap never stalls a
+ * frame. Falls back to a 300 ms timer where `requestIdleCallback` is missing.
+ */
+function scheduleIdleHeritagePreload(): void {
+  const run = (): void => {
+    preloadHeritageMaterials();
+    preloadHeritageSculpts();
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(run, { timeout: 2000 });
+    return;
+  }
+  window.setTimeout(run, 300);
+}
+
+/**
  * Assembles the thirteen Sculta parts, separates them vertically from
  * `explodeT`, highlights the selected part and lets a click select one.
  * `explodeT` lives in TimberStore and is applied to the groups each frame so
@@ -88,6 +110,7 @@ export function ChuaMotCot(): JSX.Element {
     partGroups.current.forEach((group) => mergeStaticSubtree(group));
     gl.shadowMap.needsUpdate = true;
     window.__timberModelsReady = true;
+    scheduleIdleHeritagePreload();
   }, [gl]);
 
   // Swap each part group to the active finish first, then apply provenance
@@ -190,6 +213,10 @@ export function ChuaMotCot(): JSX.Element {
           </group>
         ))}
       </AssemblyScope>
+      {/* Own boundary: the decor GLB never suspends the pagoda itself. */}
+      <Suspense fallback={null}>
+        <HeritageDecor />
+      </Suspense>
     </group>
   );
 }

@@ -15,6 +15,10 @@ import {
   LOOKDEV_CENTER,
   LOOKDEV_SPHERE_RADIUS,
 } from "@/scene/LookdevScene";
+import {
+  SHRINE_CENTRE_Z_M,
+  lotusClusterCentroid,
+} from "@/geometry/heritageDecor";
 
 export type Vec3 = [number, number, number];
 
@@ -575,7 +579,9 @@ export function shotFraming(
     | "lookdev"
     | "heritage-hero"
     | "heritage-struts"
-    | "heritage-roof",
+    | "heritage-roof"
+    | "heritage-lotus"
+    | "heritage-shrine",
   aspect: number,
   options: FrameOptions = {},
 ): Framing {
@@ -595,6 +601,35 @@ export function shotFraming(
   }
 
   const building = getBuilding();
+  if (shot === "heritage-lotus") {
+    // Low pond framing: the lotus clusters fill the foreground with the
+    // pagoda rising behind them.
+    const d = derived(building);
+    const centroid = lotusClusterCentroid();
+    // Look across the pond from the open +x side, clear of the stair walls.
+    const target = new THREE.Vector3(centroid.x - 0.5, d.waterY + 0.35, centroid.z);
+    const position = new THREE.Vector3(
+      target.x + 8.4,
+      d.waterY + 2.9,
+      target.z + 2.6,
+    );
+    return {
+      position: [position.x, position.y, position.z],
+      target: [target.x, target.y, target.z],
+      fov: FRAME_FOV,
+    };
+  }
+  if (shot === "heritage-shrine") {
+    // Interior depth from the stair top, through the -z railing opening.
+    const d = derived(building);
+    const target = new THREE.Vector3(0, d.floorTopY + 0.55, SHRINE_CENTRE_Z_M);
+    const position = new THREE.Vector3(0.85, d.floorTopY + 1.35, -2.7);
+    return {
+      position: [position.x, position.y, position.z],
+      target: [target.x, target.y, target.z],
+      fov: FRAME_FOV,
+    };
+  }
   const band = bandFor(options);
   const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
   const safeAspect = Math.max(aspect, 1e-3);

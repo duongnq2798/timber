@@ -2,7 +2,7 @@ SHELL := /bin/bash
 MONUMENT ?= chua-mot-cot
 PORT ?= 3000
 
-.PHONY: install data/collect model/build model/sync texture/eval verify/all viewer/dev viewer/build
+.PHONY: install data/collect model/build model/sync texture/eval texture/build texture/sync sculpts/build sculpts/sync verify/all viewer/dev viewer/build
 
 install:
 	npm ci
@@ -24,6 +24,20 @@ model/sync:
 # Block 4: texture-pipeline 6-gate quantitative PBR eval (needs packed maps).
 texture/eval:
 	cd texture-pipeline && $(MAKE) eval MONUMENT=$(MONUMENT)
+
+# Block 4: ref-crops -> fetch -> calibrate -> pack -> eval, then sync to public/textures.
+texture/build:
+	cd texture-pipeline && $(MAKE) pipeline sync MONUMENT=$(MONUMENT)
+
+texture/sync:
+	cd texture-pipeline && $(MAKE) sync MONUMENT=$(MONUMENT)
+
+# Block 4: normalize Meshy sculpts and sync the heritage GLBs to public/models.
+sculpts/build:
+	cd texture-pipeline && $(MAKE) sculpts sculpts-sync MONUMENT=$(MONUMENT)
+
+sculpts/sync:
+	cd texture-pipeline && $(MAKE) sculpts-sync MONUMENT=$(MONUMENT)
 
 # Blocks 2-5: every check in one target (lint, types, unit, build, e2e, scraper, builder).
 verify/all:

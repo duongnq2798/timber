@@ -1,28 +1,102 @@
 monument:
   id: khue-van-cac
   name:
-    vi: Khuê Văn Các
-    en: Constellation of Literature Pavilion
+    vi: "Khuê Văn Các"
+    en: "Constellation of Literature Pavilion"
 
 sources:
-  - id: hn-kvc
-    title: Constellation of Literature Pavilion shines
-    publisher: Hanoi government portal
-    date: "2013-11-01"
-    url: https://thanglong.chinhphu.vn/english/constellation-of-literature-pavilion-shines-110572.htm
-  - id: vi-wiki-van-mieu
-    title: Văn Miếu – Quốc Tử Giám
-    publisher: Wikipedia (tiếng Việt)
-    url: https://vi.wikipedia.org/wiki/Văn_Miếu_–_Quốc_Tử_Giám
-  - id: vnplus-kvc
-    title: Khuê Văn Các – Hồn cốt văn hiến của Thủ đô nghìn năm tuổi
-    publisher: VietnamPlus
-    url: https://www.vietnamplus.vn/khue-van-cac-hon-cot-van-hien-cua-thu-do-nghin-nam-tuoi-post1145743.vnp
-  - id: en-wiki-van-mieu
-    title: Temple of Literature, Hanoi
-    publisher: Wikipedia (English)
-    url: https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi
   - id: vinwonders-kvc
     title: Khuê Văn Các Hà Nội
     publisher: VinWonders
     url: https://vinwonders.com/vi/wonderpedia/news/khue-van-cac-ha-noi/
+  - id: hn-kvc
+    title: "Constellation of Literature Pavilion shines"
+    publisher: "Hanoi government portal"
+    lang: und
+    url: "https://thanglong.chinhphu.vn/english/constellation-of-literature-pavilion-shines-110572.htm"
+    canonical_url: "https://thanglong.chinhphu.vn/english/constellation-of-literature-pavilion-shines-110572.htm"
+    authority_tier: A
+    http_status: 200
+    fetched_at: "2026-12-18T07:17:21.570Z"
+    sha256: 12e70ed89213bf9e440c4b52d0cac3040684efbcfd2310c76428c8c93dae80a3
+    byte_length: 2169
+    token_estimate: 541
+    snapshot_path: source-scraper/SOURCES/khue-van-cac/snapshots/hn-kvc.txt
+    discovery_tier: 0
+    discovery_provider: curated_sources_yaml
+    date: "2013-11-01"
+  - id: vi-wiki-van-mieu
+    title: "Văn Miếu – Quốc Tử Giám"
+    publisher: "Wikipedia (tiếng Việt)"
+    lang: vi
+    url: "https://vi.wikipedia.org/wiki/Văn_Miếu_–_Quốc_Tử_Giám"
+    canonical_url: "https://vi.wikipedia.org/wiki/Văn_Miếu_–_Quốc_Tử_Giám"
+    authority_tier: B
+    http_status: 200
+    fetched_at: "2026-12-18T07:17:21.853Z"
+    sha256: b419dc031b1eac6beea5cedce0ec94a42e760702f68b05a5e575b2664aaa24a0
+    byte_length: 65545
+    token_estimate: 12515
+    snapshot_path: source-scraper/SOURCES/khue-van-cac/snapshots/vi-wiki-van-mieu.txt
+    discovery_tier: 0
+    discovery_provider: curated_sources_yaml
+  - id: vnplus-kvc
+    title: "Khuê Văn Các – Hồn cốt văn hiến của Thủ đô nghìn năm tuổi"
+    publisher: VietnamPlus
+    lang: und
+    url: "https://www.vietnamplus.vn/khue-van-cac-hon-cot-van-hien-cua-thu-do-nghin-nam-tuoi-post1145743.vnp"
+    canonical_url: "https://www.vietnamplus.vn/khue-van-cac-hon-cot-van-hien-cua-thu-do-nghin-nam-tuoi-post1145743.vnp"
+    authority_tier: B
+    http_status: 200
+    fetched_at: "2026-12-18T07:17:22.030Z"
+    sha256: eead37db7b743e87bd09a5e0471054a8ebd4cef662cb41c80286c2e97644823e
+    byte_length: 27778
+    token_estimate: 5319
+    snapshot_path: source-scraper/SOURCES/khue-van-cac/snapshots/vnplus-kvc.txt
+    discovery_tier: 0
+    discovery_provider: curated_sources_yaml
+  - id: en-wiki-van-mieu
+    title: "Temple of Literature, Hanoi"
+    publisher: "Wikipedia (English)"
+    lang: en
+    url: "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi"
+    canonical_url: "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi"
+    authority_tier: B
+    http_status: 200
+    fetched_at: "2026-12-18T07:17:22.279Z"
+    sha256: 442247327b06873099782276cf24f2e40d5494f346222f908b58eaf5ca43be13
+    byte_length: 19533
+    token_estimate: 4705
+    snapshot_path: source-scraper/SOURCES/khue-van-cac/snapshots/en-wiki-van-mieu.txt
+    discovery_tier: 0
+    discovery_provider: curated_sources_yaml
+  - id: wiki-vi-nguyen-van-thanh-nha-nguyen
+    title: "Nguyễn Văn Thành (nhà Nguyễn)"
+    publisher: Wikipedia
+    lang: vi
+    url: "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_Th%C3%A0nh_(nh%C3%A0_Nguy%E1%BB%85n)"
+    canonical_url: "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_Th%C3%A0nh_(nh%C3%A0_Nguy%E1%BB%85n)"
+    authority_tier: B
+    http_status: 200
+    fetched_at: "2026-12-18T07:17:37.077Z"
+    sha256: b4b3b58f6770b2cf8bb7eb33d4d8e929c905c125562303fa2a2c4b27425c1d25
+    byte_length: 68859
+    token_estimate: 13175
+    snapshot_path: source-scraper/SOURCES/khue-van-cac/snapshots/wiki-vi-nguyen-van-thanh-nha-nguyen.txt
+    discovery_tier: 1
+    discovery_provider: wikipedia_vi
+  - id: wiki-en-2003-asean-para-games
+    title: "2003 ASEAN Para Games"
+    publisher: Wikipedia
+    lang: en
+    url: "https://en.wikipedia.org/wiki/2003_ASEAN_Para_Games"
+    canonical_url: "https://en.wikipedia.org/wiki/2003_ASEAN_Para_Games"
+    authority_tier: B
+    http_status: 200
+    fetched_at: "2026-12-18T07:17:49.458Z"
+    sha256: 8e38450fc81f2573004596442a9493d4572fd925d3b83a9237a8dc69dec3ac6e
+    byte_length: 9275
+    token_estimate: 2280
+    snapshot_path: source-scraper/SOURCES/khue-van-cac/snapshots/wiki-en-2003-asean-para-games.txt
+    discovery_tier: 1
+    discovery_provider: wikipedia_en

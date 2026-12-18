@@ -1,52 +1,146 @@
 [
   {
-    "key": "base.side",
+    "key": "plan.width",
     "unit": "m",
-    "description": "Side length of the square brick platform (cạnh nền đế vuông)."
+    "description": "Side length of the square plan at ground level",
+    "critical": true
   },
   {
-    "key": "base.height",
+    "key": "plan.depth",
     "unit": "m",
-    "description": "Height of the platform above ground (chiều cao nền đế)."
-  },
-  {
-    "key": "lowerStorey.pillars",
-    "unit": "count",
-    "description": "Number of square brick pillars on the lower storey (số cột gạch tầng dưới)."
-  },
-  {
-    "key": "lowerStorey.pillarSection",
-    "unit": "m",
-    "description": "Side length of a square lower-storey pillar cross-section (cạnh tiết diện cột)."
-  },
-  {
-    "key": "storeys.count",
-    "unit": "count",
-    "description": "Number of storeys (số tầng)."
-  },
-  {
-    "key": "roofs.total",
-    "unit": "count",
-    "description": "Total number of roofs (tổng số mái)."
-  },
-  {
-    "key": "roofs.upper",
-    "unit": "count",
-    "description": "Number of upper-storey roofs (số mái tầng trên)."
-  },
-  {
-    "key": "roofs.lower",
-    "unit": "count",
-    "description": "Number of lower-storey roofs (số mái tầng dưới)."
-  },
-  {
-    "key": "windows.count",
-    "unit": "count",
-    "description": "Number of round windows, one per face (số cửa sổ tròn)."
+    "description": "Depth of the square plan at ground level",
+    "critical": true
   },
   {
     "key": "overall.height",
     "unit": "m",
-    "description": "Overall height in metres; sources only give a traditional thước figure (chiều cao tổng thể)."
+    "description": "Height from ground level to the top of the roof finial",
+    "critical": true
+  },
+  {
+    "key": "base.height",
+    "unit": "m",
+    "description": "Height of the brick plinth or base",
+    "critical": false
+  },
+  {
+    "key": "pillar.count",
+    "unit": "count",
+    "description": "Number of brick pillars supporting the pavilion",
+    "critical": true
+  },
+  {
+    "key": "pillar.width",
+    "unit": "m",
+    "description": "Cross-section width of a brick pillar",
+    "critical": true
+  },
+  {
+    "key": "pillar.height",
+    "unit": "m",
+    "description": "Height of the brick pillars up to the upper floor",
+    "critical": true
+  },
+  {
+    "key": "pillar.spacing",
+    "unit": "m",
+    "description": "Clear spacing between adjacent brick pillars",
+    "critical": false
+  },
+  {
+    "key": "storey.count",
+    "unit": "count",
+    "description": "Number of storeys or tiers in the pavilion",
+    "critical": true
+  },
+  {
+    "key": "upper_storey.floor_height",
+    "unit": "m",
+    "description": "Height of the upper wooden storey from floor to eave",
+    "critical": false
+  },
+  {
+    "key": "round_window.diameter",
+    "unit": "m",
+    "description": "Diameter of the circular window on the upper storey",
+    "critical": true
+  },
+  {
+    "key": "round_window.count",
+    "unit": "count",
+    "description": "Number of circular windows on the pavilion",
+    "critical": false
+  },
+  {
+    "key": "roof.tier_count",
+    "unit": "count",
+    "description": "Number of roof tiers",
+    "critical": true
+  },
+  {
+    "key": "roof.count",
+    "unit": "count",
+    "description": "Total number of roof segments (mái)",
+    "critical": true
+  },
+  {
+    "key": "roof.eave_overhang",
+    "unit": "m",
+    "description": "Horizontal projection of eaves beyond the wall or pillar line",
+    "critical": false
+  },
+  {
+    "key": "roof.ridge_height",
+    "unit": "m",
+    "description": "Height of the roof ridge above the eave level",
+    "critical": false
+  },
+  {
+    "key": "arch.count",
+    "unit": "count",
+    "description": "Number of arched openings at the lower level",
+    "critical": false
+  },
+  {
+    "key": "arch.width",
+    "unit": "m",
+    "description": "Width of a lower-level arched opening",
+    "critical": false
+  },
+  {
+    "key": "arch.height",
+    "unit": "m",
+    "description": "Height of a lower-level arched opening",
+    "critical": false
+  },
+  {
+    "key": "balustrade.height",
+    "unit": "m",
+    "description": "Height of the upper-storey balustrade",
+    "critical": false
+  },
+  {
+    "key": "wooden_column.count",
+    "unit": "count",
+    "description": "Number of wooden columns in the upper storey",
+    "critical": false
+  },
+  {
+    "key": "wooden_column.diameter",
+    "unit": "m",
+    "description": "Diameter of the wooden columns",
+    "critical": false
+  },
+  {
+    "key": "construction.year",
+    "unit": "year",
+    "description": "Year of construction of Khuê Văn Các",
+    "critical": true
+  },
+  {
+    "key": "orientation",
+    "unit": "string",
+    "description": "Cardinal orientation of the main facade",
+    "critical": false
   }
 ]

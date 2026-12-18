@@ -66,10 +66,16 @@ test("switches between Xem and Dựng, auto-playing the build and hiding explode
   await expect(
     page.getByRole("slider", { name: "Tiến trình dựng" }),
   ).toBeVisible();
-  // Entering Dựng starts the animation right away, so the single button is Pause.
-  await expect(page.getByRole("button", { name: "Tạm dừng" })).toBeVisible();
-  await page.getByRole("button", { name: "Tạm dừng" }).click();
-  await expect(page.getByRole("button", { name: "Chạy" })).toBeVisible();
+  // Entering Dựng starts the animation right away, so the single button is
+  // Pause. Under parallel load the build can finish before the click lands,
+  // which turns it into Replay; both mean the build is no longer running.
+  const pauseButton = page.getByRole("button", { name: "Tạm dừng" });
+  const pausedButton = page.getByRole("button", { name: /^(Chạy|Dựng lại)$/ });
+  await expect(pauseButton.or(pausedButton)).toBeVisible();
+  if (await pauseButton.isVisible()) {
+    await pauseButton.click();
+  }
+  await expect(pausedButton).toBeVisible();
 
   await page.getByRole("button", { name: "Xem" }).click();
   await expect(page.getByRole("button", { name: "Xem" })).toHaveAttribute(

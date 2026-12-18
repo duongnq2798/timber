@@ -3,6 +3,17 @@ import { REDACTED, scrubSecrets, scrubString } from "../src/scrub";
 
 describe("scrubString", () => {
   it.each([
+    [
+      "Google Gemini key",
+      "call failed with GEMINI_API_KEY=AIzaSyD-4Lq8y2m9KxC0zCk1n2t3v4w5x6y7z8q9",
+      "call failed with GEMINI_API_KEY=[REDACTED]",
+    ],
+    [
+      "Google Gemini key embedded in a URL",
+      "https://generativelanguage.googleapis.com/v1beta/models/x:generateContent?key=AIzaSyA1234567890abcdefghijklmnopqrstuv",
+      "https://generativelanguage.googleapis.com/v1beta/models/x:generateContent?key=[REDACTED]",
+    ],
+    ["Google Gemini key standalone", "AIzaSyB_c-dEfGhIjKlMnOpQrStUvWxYz0123456", REDACTED],
     ["Meshy key", "token msy_abcdefgh12345678 end", "token [REDACTED] end"],
     ["Fireworks key", "fw_ABCDEFGH_1234-xyz", REDACTED],
     ["TinyFish key", "tf_abcdefgh_1234-xyz", REDACTED],
@@ -36,6 +47,7 @@ describe("scrubString", () => {
 
   it("does not match short tokens below the minimum length", () => {
     expect(scrubString("msy_short")).toBe("msy_short");
+    expect(scrubString("AIzaShortToken1")).toBe("AIzaShortToken1");
   });
 });
 

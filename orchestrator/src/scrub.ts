@@ -13,6 +13,8 @@ interface SecretPattern {
 }
 
 const SECRET_PATTERNS: ReadonlyArray<SecretPattern> = [
+  // Google Gemini API key (GEMINI_API_KEY / GOOGLE_API_KEY), always starts with "AIza".
+  { pattern: /AIza[0-9A-Za-z_-]{20,}/g, replacement: REDACTED },
   { pattern: /msy_[A-Za-z0-9_-]{8,}/g, replacement: REDACTED },
   { pattern: /fw_[A-Za-z0-9_-]{8,}/g, replacement: REDACTED },
   { pattern: /tf_[A-Za-z0-9_-]{8,}/g, replacement: REDACTED },

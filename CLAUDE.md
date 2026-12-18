@@ -17,3 +17,7 @@ rules from the v1.4 → v4.0.2 post-mortem.
 
 1. **3-Tab Finish Contract** — finish tabs are exactly `Mộc bản | Vật liệu | Hoàn thiện` (`wooden | materials | heritage`). Tab 1 and Tab 2 never mount Stage 6 sculpts or Stage 6.5 details; only `heritage` renders them.
 2. **Stage 6.5 Component Detailing** — missing craft details are found by comparing one Stage 5 component against Stage 0 reference photos and classified into three tiers: `plaque_decal` (flat plaques/calligraphy; never use Meshy 3D to generate Hán-Nôm characters), `modular_relief` (repeating carved panels; must be `instanced: true, castShadow: false`), and `hero_sculpt` (freestanding silhouettes). Every detail manifest stays within the 25,000 added-triangle budget and cites its reference photos; `evaluateDetailManifest` gates it.
+
+## v4.3 Stage 6.5 Nano Banana 3 Automation
+
+`make monument/detail/dry-run MONUMENT=<slug>` plans Stage 6.5 modular reliefs with Nano Banana 3 (`GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`, auth via `x-goog-api-key` only) at $0; `make monument/detail MONUMENT=<slug>` generates and bakes PBR maps within the 6-call / $0.60 budget (plaques stay deterministic SVG calligraphy, hero sculpts stay Stage 6 Meshy).

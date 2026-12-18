@@ -80,3 +80,4 @@ orchestrator/.env
 orchestrator/.env.*
 !orchestrator/.env.example
 orchestrator/runs/
+orchestrator/cache/

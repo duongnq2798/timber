@@ -58,8 +58,8 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 170,
-        "tris": 352,
+        "verts": 325,
+        "tris": 678,
         "size": [
           2.52,
           2.52,
@@ -81,21 +81,21 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 869,
-        "tris": 1738,
+        "verts": 936,
+        "tris": 1884,
         "size": [
-          3.66,
-          3.66,
+          3.3616652224137047,
+          3.3616652224137047,
           2.2
         ],
         "bboxMin": [
-          -1.83,
-          -1.83,
+          -1.6808326112068523,
+          -1.6808326112068523,
           4.2
         ],
         "bboxMax": [
-          1.83,
-          1.83,
+          1.6808326112068523,
+          1.6808326112068523,
           6.4
         ]
       },
@@ -334,8 +334,8 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 2409,
-        "tris": 5062,
+        "verts": 2305,
+        "tris": 4878,
         "size": [
           2.9499999999999997,
           2.935262794416288,
@@ -596,6 +596,43 @@
     },
     "ok": true
   },
+  "entryClearance": {
+    "zones": [
+      {
+        "id": "stair-entry",
+        "declared": {
+          "id": "stair-entry",
+          "min": [
+            -0.7,
+            -1.5,
+            4.21
+          ],
+          "max": [
+            0.7,
+            0,
+            6
+          ]
+        },
+        "expected": {
+          "id": "stair-entry",
+          "min": [
+            -0.7,
+            -1.5,
+            4.21
+          ],
+          "max": [
+            0.7,
+            0,
+            6
+          ]
+        },
+        "matchesData": true,
+        "blockers": [],
+        "ok": true
+      }
+    ],
+    "ok": true
+  },
   "dimensions": [
     {
       "name": "pond.width (pond.side + 2 × plinth margin)",
@@ -821,15 +858,15 @@
     },
     {
       "path": "out/chua-mot-cot/parts/columns.glb",
-      "bytes": 107644
+      "bytes": 121036
     },
     {
       "path": "out/chua-mot-cot/parts/beams.glb",
-      "bytes": 18740
+      "bytes": 33896
     },
     {
       "path": "out/chua-mot-cot/parts/walls.glb",
-      "bytes": 333700
+      "bytes": 320976
     },
     {
       "path": "out/chua-mot-cot/parts/roofFrame.glb",
@@ -849,18 +886,18 @@
     },
     {
       "path": "out/chua-mot-cot/previews/assembly-quad.png",
-      "bytes": 164550
+      "bytes": 164982
     },
     {
       "path": "out/chua-mot-cot/previews/closeup-pavilion.png",
-      "bytes": 367900
+      "bytes": 366498
     },
     {
       "path": "out/chua-mot-cot/blueprints/assembly.svg",
-      "bytes": 2296037
+      "bytes": 2292517
     }
   ],
-  "totalGlbBytes": 1466964,
+  "totalGlbBytes": 1482788,
   "maxGlbBytes": 2621440,
   "ok": true
 }

@@ -11,6 +11,11 @@ export const PROJECT_ROOT = path.resolve(
 export const DATA_DIR = path.resolve(PROJECT_ROOT, "../data");
 export const BUILDING_DATA_PATH = path.join(DATA_DIR, "chua-mot-cot.json");
 
+/** Shared building data file of one monument (data/<monument>.json). */
+export function buildingDataPath(monument: string): string {
+  return path.join(DATA_DIR, `${monument}.json`);
+}
+
 /** Declarative scene specs (hypergraph) live in model-builder/specs. */
 export const SPECS_DIR = path.join(PROJECT_ROOT, "specs");
 

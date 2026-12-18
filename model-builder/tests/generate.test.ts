@@ -11,7 +11,7 @@ import {
   param,
   type BuildingData,
 } from "../src/load-data";
-import { columnPlacements } from "../src/parts/columns";
+import { columnPlacements, innerColumnHalf } from "../src/parts/columns";
 import { strutDirections } from "../src/parts/struts";
 import { wallLayout } from "../src/parts/walls";
 
@@ -217,8 +217,26 @@ describe("generateScripts", () => {
     expect(dirs.filter((dir) => dir.diagonal)).toHaveLength(4);
     const cols = columnPlacements(dims);
     expect(cols).toHaveLength(8);
-    expect(cols.filter((col) => col.radius === 0.11)).toHaveLength(4);
-    expect(cols.every((col) => Math.abs(col.x) === 1.2 || Math.abs(col.y) === 1.2)).toBe(true);
+    const main = cols.filter((col) => col.large);
+    const corner = cols.filter((col) => !col.large);
+    expect(main).toHaveLength(4);
+    expect(main.every((col) => col.radius === 0.11)).toBe(true);
+    expect(main.every((col) => Math.abs(col.x) === Math.abs(col.y))).toBe(true);
+    expect(main.every((col) => Math.abs(col.x) < 1.2)).toBe(true);
+    expect(corner).toHaveLength(4);
+    expect(corner.every((col) => Math.abs(col.x) === 1.2 && Math.abs(col.y) === 1.2)).toBe(true);
+  });
+
+  it("keeps every column off the stair-wide entry axis", () => {
+    const dims = assemblyDimensions(data);
+    for (const col of columnPlacements(dims)) {
+      expect(Math.abs(col.x) - col.radius, `${col.x},${col.y}`).toBeGreaterThan(dims.stepsWidth / 2);
+    }
+  });
+
+  it("fails fast when the stair is too wide for the inner columns", () => {
+    const dims = assemblyDimensions(data);
+    expect(() => innerColumnHalf({ ...dims, stepsWidth: 2.4 })).toThrow(/no room for the inner columns/);
   });
 
   it("keeps the stair opening of the railing clear of the stair width", () => {

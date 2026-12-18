@@ -1,0 +1,804 @@
+{
+  "monument": "khue-van-cac",
+  "hypergraph": {
+    "id": "khue-van-cac",
+    "version": "4.0",
+    "root": "plinth"
+  },
+  "datums": [
+    {
+      "name": "groundZ",
+      "declared": 0,
+      "expected": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "plinthTopZ",
+      "declared": 0.6,
+      "expected": 0.6,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillarTopZ",
+      "declared": 3.5,
+      "expected": 3.5,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "galleryFloorZ",
+      "declared": 4.05,
+      "expected": 4.05,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "lowerEaveZ",
+      "declared": 6.05,
+      "expected": 6.05,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "upperEaveZ",
+      "declared": 7.2,
+      "expected": 7.2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "ridgeZ",
+      "declared": 8.15,
+      "expected": 8.15,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "topZ",
+      "declared": 8.9,
+      "expected": 8.9,
+      "tolerance": 0.000001,
+      "ok": true
+    }
+  ],
+  "strict": {
+    "ok": true,
+    "booleanApproximate": false,
+    "parts": {
+      "balustrade": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 3629,
+        "tris": 7658,
+        "size": [
+          5.000000000000002,
+          5.000000000000002,
+          0.6799999999999997
+        ],
+        "bboxMin": [
+          -2.500000000000001,
+          -2.500000000000001,
+          4.05
+        ],
+        "bboxMax": [
+          2.5000000000000004,
+          2.5000000000000004,
+          4.7299999999999995
+        ]
+      },
+      "galleryFloor": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 36,
+        "tris": 68,
+        "size": [
+          5.04,
+          5.04,
+          0.25
+        ],
+        "bboxMin": [
+          -2.52,
+          -2.52,
+          3.8
+        ],
+        "bboxMax": [
+          2.52,
+          2.52,
+          4.05
+        ]
+      },
+      "lowerBeams": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 212,
+        "tris": 436,
+        "size": [
+          4.6000000000000005,
+          4.6000000000000005,
+          0.30000000000000027
+        ],
+        "bboxMin": [
+          -2.3000000000000003,
+          -2.3000000000000003,
+          3.5
+        ],
+        "bboxMax": [
+          2.3000000000000003,
+          2.3000000000000003,
+          3.8000000000000003
+        ]
+      },
+      "lowerRoof": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 980,
+        "tris": 1956,
+        "size": [
+          6.669116000000001,
+          6.669116000000001,
+          0.9000000000000004
+        ],
+        "bboxMin": [
+          -3.3345580000000004,
+          -3.3345580000000004,
+          6.05
+        ],
+        "bboxMax": [
+          3.3345580000000004,
+          3.3345580000000004,
+          6.95
+        ]
+      },
+      "pillars": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 4,
+        "verts": 416,
+        "tris": 816,
+        "size": [
+          4.62,
+          4.62,
+          2.9
+        ],
+        "bboxMin": [
+          -2.31,
+          -2.31,
+          0.6
+        ],
+        "bboxMax": [
+          2.31,
+          2.31,
+          3.5
+        ]
+      },
+      "plinth": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 73,
+        "tris": 142,
+        "size": [
+          6.8,
+          8.600000000000001,
+          0.5999999999999999
+        ],
+        "bboxMin": [
+          -3.4,
+          -4.300000000000001,
+          0
+        ],
+        "bboxMax": [
+          3.4,
+          4.300000000000001,
+          0.5999999999999999
+        ]
+      },
+      "roofOrnaments": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 611,
+        "tris": 1222,
+        "size": [
+          1.7537856047143616,
+          0.136364,
+          0.75
+        ],
+        "bboxMin": [
+          -0.8768928023571808,
+          -0.068182,
+          8.149999999999999
+        ],
+        "bboxMax": [
+          0.8768928023571808,
+          0.068182,
+          8.899999999999999
+        ]
+      },
+      "sunWindows": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 4,
+        "verts": 1184,
+        "tris": 2496,
+        "size": [
+          3.5,
+          3.5,
+          1.6999999999999993
+        ],
+        "bboxMin": [
+          -1.7500000000000002,
+          -1.75,
+          4.300000000000001
+        ],
+        "bboxMax": [
+          1.75,
+          1.75,
+          6
+        ]
+      },
+      "upperRoof": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 965,
+        "tris": 1926,
+        "size": [
+          4.76875,
+          4.76875,
+          1.2000000000000002
+        ],
+        "bboxMin": [
+          -2.384375,
+          -2.384375,
+          6.95
+        ],
+        "bboxMax": [
+          2.384375,
+          2.384375,
+          8.15
+        ]
+      },
+      "upperWalls": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 80,
+        "tris": 176,
+        "size": [
+          3.5,
+          3.5,
+          2
+        ],
+        "bboxMin": [
+          -1.75,
+          -1.75,
+          4.05
+        ],
+        "bboxMax": [
+          1.75,
+          1.75,
+          6.05
+        ]
+      }
+    }
+  },
+  "lint": {
+    "ok": true,
+    "clean": false,
+    "findings": [
+      {
+        "code": "FLOATING_SHELL",
+        "message": "4 disconnected shells in one part (overlap/union or split into named parts)",
+        "part": "pillars",
+        "severity": "warn"
+      },
+      {
+        "code": "FLOATING_SHELL",
+        "message": "4 disconnected shells in one part (overlap/union or split into named parts)",
+        "part": "sunWindows",
+        "severity": "warn"
+      }
+    ],
+    "blockingFindings": [],
+    "contacts": [
+      {
+        "a": "balustrade",
+        "b": "galleryFloor",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "galleryFloor",
+        "b": "lowerBeams",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "galleryFloor",
+        "b": "upperWalls",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "lowerBeams",
+        "b": "pillars",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "lowerRoof",
+        "b": "upperRoof",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "lowerRoof",
+        "b": "upperWalls",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "pillars",
+        "b": "plinth",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "roofOrnaments",
+        "b": "upperRoof",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "sunWindows",
+        "b": "upperWalls",
+        "kind": "FlushContact",
+        "min_distance": 0
+      }
+    ],
+    "text": "LINT: 2 finding(s)\n- [WARN|FLOATING_SHELL] pillars: 4 disconnected shells in one part (overlap/union or split into named parts)\n- [WARN|FLOATING_SHELL] sunWindows: 4 disconnected shells in one part (overlap/union or split into named parts)\ncontacts: balustrade<->galleryFloor=CONTACT, galleryFloor<->lowerBeams=CONTACT, galleryFloor<->upperWalls=CONTACT, lowerBeams<->pillars=CONTACT, lowerRoof<->upperRoof=CONTACT, lowerRoof<->upperWalls=CONTACT, pillars<->plinth=CONTACT, roofOrnaments<->upperRoof=CONTACT, sunWindows<->upperWalls=CONTACT"
+  },
+  "contactGraph": {
+    "required": [
+      {
+        "a": "pillars",
+        "b": "plinth",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "lowerBeams",
+        "b": "pillars",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "galleryFloor",
+        "b": "lowerBeams",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "balustrade",
+        "b": "galleryFloor",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "upperWalls",
+        "b": "galleryFloor",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "sunWindows",
+        "b": "upperWalls",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "lowerRoof",
+        "b": "upperWalls",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "upperRoof",
+        "b": "lowerRoof",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "roofOrnaments",
+        "b": "upperRoof",
+        "kind": "FlushContact",
+        "ok": true
+      }
+    ],
+    "forbidden": [
+      {
+        "a": "balustrade",
+        "b": "upperWalls",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "balustrade",
+        "b": "lowerRoof",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "sunWindows",
+        "b": "lowerRoof",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "sunWindows",
+        "b": "galleryFloor",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "plinth",
+        "b": "lowerBeams",
+        "kind": null,
+        "ok": true
+      }
+    ],
+    "intersecting": [],
+    "nearGaps": [],
+    "connectivity": {
+      "connected": true,
+      "reached": [
+        "plinth",
+        "pillars",
+        "lowerBeams",
+        "galleryFloor",
+        "balustrade",
+        "upperWalls",
+        "sunWindows",
+        "lowerRoof",
+        "upperRoof",
+        "roofOrnaments"
+      ],
+      "missing": []
+    },
+    "ok": true
+  },
+  "entryClearance": {
+    "zones": [
+      {
+        "id": "axis-north-south",
+        "declared": {
+          "id": "axis-north-south",
+          "min": [
+            -1.3,
+            -3.4,
+            0.61
+          ],
+          "max": [
+            1.3,
+            3.4,
+            3
+          ]
+        },
+        "expected": {
+          "id": "axis-north-south",
+          "min": [
+            -1.2999999999999998,
+            -3.4,
+            0.61
+          ],
+          "max": [
+            1.2999999999999998,
+            3.4,
+            3
+          ]
+        },
+        "matchesData": true,
+        "blockers": [],
+        "ok": true
+      },
+      {
+        "id": "axis-east-west",
+        "declared": {
+          "id": "axis-east-west",
+          "min": [
+            -3.4,
+            -1.3,
+            0.61
+          ],
+          "max": [
+            3.4,
+            1.3,
+            3
+          ]
+        },
+        "expected": {
+          "id": "axis-east-west",
+          "min": [
+            -3.4,
+            -1.2999999999999998,
+            0.61
+          ],
+          "max": [
+            3.4,
+            1.2999999999999998,
+            3
+          ]
+        },
+        "matchesData": true,
+        "blockers": [],
+        "ok": true
+      }
+    ],
+    "ok": true
+  },
+  "dimensions": [
+    {
+      "name": "plinth.width (plan.side)",
+      "expected": 6.8,
+      "actual": 6.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "plinth.depth (plan.side + both step flights)",
+      "expected": 8.6,
+      "actual": 8.6,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "plinth.top (plinth.height)",
+      "expected": 0.6,
+      "actual": 0.6,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "plinth.base on the ground",
+      "expected": 0,
+      "actual": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillars.span (+ base blocks)",
+      "expected": 4.62,
+      "actual": 4.62,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillars.base on plinth",
+      "expected": 0.6,
+      "actual": 0.6,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "pillars.top (plinth + pillar.height)",
+      "expected": 3.5,
+      "actual": 3.5,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "lowerBeams.base on pillar heads",
+      "expected": 3.5,
+      "actual": 3.5,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "lowerBeams.top (+ lowerBeams.height)",
+      "expected": 3.8,
+      "actual": 3.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "galleryFloor.width (+ fascia)",
+      "expected": 5.04,
+      "actual": 5.04,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "galleryFloor.top",
+      "expected": 4.05,
+      "actual": 4.05,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "balustrade.base on gallery",
+      "expected": 4.05,
+      "actual": 4.05,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "balustrade.post top (railingHeight + finial)",
+      "expected": 4.7299999999999995,
+      "actual": 4.73,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "upperWalls.width (pavilion.side)",
+      "expected": 3.5,
+      "actual": 3.5,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "upperWalls.depth (pavilion.side)",
+      "expected": 3.5,
+      "actual": 3.5,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "upperWalls.base on gallery",
+      "expected": 4.05,
+      "actual": 4.05,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "upperWalls.top at lower eave",
+      "expected": 6.05,
+      "actual": 6.05,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "sunWindows.opening bottom",
+      "expected": 4.300000000000001,
+      "actual": 4.3,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "sunWindows.opening top",
+      "expected": 6,
+      "actual": 6,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "sunWindows.across (pavilion.side)",
+      "expected": 3.5,
+      "actual": 3.5,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "lowerRoof.eave on walls",
+      "expected": 6.05,
+      "actual": 6.05,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "lowerRoof.span (+ đầu đao)",
+      "expected": 6.669116882454314,
+      "actual": 6.669116,
+      "tolerance": 0.001,
+      "ok": true
+    },
+    {
+      "name": "upperRoof.neck on lower roof",
+      "expected": 6.95,
+      "actual": 6.95,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "upperRoof.ridge cap top",
+      "expected": 8.15,
+      "actual": 8.15,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "upperRoof.span (+ đầu đao)",
+      "expected": 4.768749350086168,
+      "actual": 4.76875,
+      "tolerance": 0.001,
+      "ok": true
+    },
+    {
+      "name": "roofOrnaments.base on ridge cap",
+      "expected": 8.15,
+      "actual": 8.15,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "roofOrnaments.top (overall.height)",
+      "expected": 8.9,
+      "actual": 8.9,
+      "tolerance": 0.01,
+      "ok": true
+    }
+  ],
+  "files": [
+    {
+      "path": "out/khue-van-cac/parts/plinth.glb",
+      "bytes": 12300
+    },
+    {
+      "path": "out/khue-van-cac/parts/pillars.glb",
+      "bytes": 71588
+    },
+    {
+      "path": "out/khue-van-cac/parts/lowerBeams.glb",
+      "bytes": 28696
+    },
+    {
+      "path": "out/khue-van-cac/parts/galleryFloor.glb",
+      "bytes": 6004
+    },
+    {
+      "path": "out/khue-van-cac/parts/balustrade.glb",
+      "bytes": 455484
+    },
+    {
+      "path": "out/khue-van-cac/parts/upperWalls.glb",
+      "bytes": 12560
+    },
+    {
+      "path": "out/khue-van-cac/parts/sunWindows.glb",
+      "bytes": 150720
+    },
+    {
+      "path": "out/khue-van-cac/parts/lowerRoof.glb",
+      "bytes": 125020
+    },
+    {
+      "path": "out/khue-van-cac/parts/upperRoof.glb",
+      "bytes": 119252
+    },
+    {
+      "path": "out/khue-van-cac/parts/roofOrnaments.glb",
+      "bytes": 71736
+    },
+    {
+      "path": "out/khue-van-cac/previews/assembly-quad.png",
+      "bytes": 198717
+    },
+    {
+      "path": "out/khue-van-cac/previews/closeup-pavilion.png",
+      "bytes": 295586
+    },
+    {
+      "path": "out/khue-van-cac/blueprints/assembly.svg",
+      "bytes": 2083839
+    }
+  ],
+  "totalGlbBytes": 1053360,
+  "maxGlbBytes": 2621440,
+  "ok": true
+}

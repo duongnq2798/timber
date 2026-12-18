@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { datumChecks } from "../src/check";
+import { expectedDatums } from "../src/chua-mot-cot";
 import {
   HypergraphSchema,
   loadHypergraph,
@@ -67,10 +68,10 @@ describe("scene hypergraph spec", () => {
 
   it("matches its declared datums against the building data", () => {
     const graph = loadHypergraph("chua-mot-cot");
-    const checks = datumChecks(graph.datums, data);
+    const checks = datumChecks(graph.datums, expectedDatums(data));
     expect(checks).toHaveLength(6);
     expect(checks.every((check) => check.ok)).toBe(true);
-    const drifted = datumChecks({ ...graph.datums, ridgeZ: 7.5 }, data);
+    const drifted = datumChecks({ ...graph.datums, ridgeZ: 7.5 }, expectedDatums(data));
     const ridge = drifted.find((check) => check.name === "ridgeZ");
     expect(ridge?.ok).toBe(false);
   });

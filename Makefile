@@ -5,7 +5,8 @@ RESEARCH_MODE ?= auto
 
 .PHONY: install data/collect model/build model/sync texture/eval texture/build texture/sync \
 	sculpts/build sculpts/sync sculpts/balance sculpts/dry-run sculpts/generate \
-	monument/build monument/init monument/research monument/auto monument/auto-dry-run orchestrator/verify-sentry \
+	monument/build monument/init monument/research monument/auto monument/auto-dry-run \
+	monument/detail monument/detail/dry-run orchestrator/verify-sentry \
 	verify/all viewer/dev viewer/build
 
 install:
@@ -76,6 +77,14 @@ monument/auto:
 # v3.0 orchestrator dry run: plans every stage, calls no paid API.
 monument/auto-dry-run:
 	cd orchestrator && npx tsx src/cli.ts --monument $(MONUMENT) --dry-run
+
+# v4.3 Stage 6.5: Nano Banana 3 modular reliefs + PBR bake (needs GEMINI_API_KEY; budget-gated).
+monument/detail:
+	cd orchestrator && npx tsx src/cli.ts detail $(MONUMENT)
+
+# v4.3 Stage 6.5 dry run: plans Nano Banana 3 calls and cost without calling any API.
+monument/detail/dry-run:
+	cd orchestrator && npx tsx src/cli.ts detail $(MONUMENT) --dry-run
 
 # v3.0 orchestrator: send one sample agent trace and one verification error to Sentry.
 orchestrator/verify-sentry:

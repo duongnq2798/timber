@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDefaultExecutors } from "./executors.js";
 import { initSentry, loadOrchestratorEnv } from "./instrument.js";
+import { runDetailStage, type DetailStageReport } from "./detail/runner.js";
 import { runPipeline } from "./runner.js";
 import { readMonumentNames, researchDirs, runResearchOnly } from "./research/stage0-runner.js";
 import { ResearchModeSchema, type ResearchMode } from "./research/types.js";
@@ -39,6 +40,7 @@ export interface CliOptions {
 
 const USAGE = [
   "Usage: tsx src/cli.ts --monument <slug> [options]",
+  "       tsx src/cli.ts detail <monument> [--dry-run] [--model <id>] [--force] [--json]",
   "",
   "Options:",
   "  --monument <slug>          Monument to build (required unless --verify-sentry)",
@@ -155,6 +157,60 @@ export function parseCliArgs(argv: string[]): CliOptions {
   return options;
 }
 
+/** Parsed `detail` subcommand options. */
+export interface DetailCliOptions {
+  monument: string;
+  dryRun: boolean;
+  force: boolean;
+  json: boolean;
+  model?: string;
+}
+
+const DETAIL_USAGE =
+  "Usage: tsx src/cli.ts detail <monument> [--dry-run] [--model <id>] [--force] [--json]";
+
+/**
+ * Parse the argv that follows the `detail` subcommand token.
+ *
+ * @param argv - Arguments after `detail` (the monument slug may come in any position).
+ * @returns Parsed detail options.
+ * @throws On unknown flags, a missing monument slug or a duplicated slug.
+ */
+export function parseDetailCliArgs(argv: string[]): DetailCliOptions {
+  const options: DetailCliOptions = { monument: "", dryRun: false, force: false, json: false };
+  let index = 0;
+  while (index < argv.length) {
+    const token = argv[index] as string;
+    if (token === "--dry-run") {
+      options.dryRun = true;
+    } else if (token === "--force") {
+      options.force = true;
+    } else if (token === "--json") {
+      options.json = true;
+    } else if (token === "--model" || token.startsWith("--model=")) {
+      const inline = token.startsWith("--model=") ? token.slice("--model=".length) : undefined;
+      const value = inline ?? argv[index + 1];
+      if (value === undefined || value === "" || value.startsWith("--")) {
+        throw new Error("Option --model requires a value");
+      }
+      options.model = value;
+      if (inline === undefined) index += 1;
+    } else if (token.startsWith("-")) {
+      throw new Error(`Unknown detail option: ${token}`);
+    } else {
+      if (options.monument !== "") {
+        throw new Error(`Unexpected argument: ${token}`);
+      }
+      options.monument = token;
+    }
+    index += 1;
+  }
+  if (options.monument === "") {
+    throw new Error(DETAIL_USAGE);
+  }
+  return options;
+}
+
 /**
  * CLI entry point.
  *
@@ -162,6 +218,9 @@ export function parseCliArgs(argv: string[]): CliOptions {
  * @returns Process exit code: 0 passed, 2 awaiting approval, 1 failed/rolled back.
  */
 export async function main(argv: string[] = process.argv.slice(2)): Promise<number> {
+  if (argv[0] === "detail") {
+    return await runDetailCommand(argv.slice(1));
+  }
   let options: CliOptions;
   try {
     options = parseCliArgs(argv);
@@ -224,6 +283,60 @@ async function runResearchCommand(
   } finally {
     await tracer.flush(5000);
   }
+}
+
+async function runDetailCommand(argvAfterDetail: string[]): Promise<number> {
+  let options: DetailCliOptions;
+  try {
+    options = parseDetailCliArgs(argvAfterDetail);
+  } catch (error) {
+    process.stderr.write(`${errorMessage(error)}\n`);
+    return 1;
+  }
+  const orchestratorDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  loadOrchestratorEnv(path.join(orchestratorDir, ".env"));
+  initSentry();
+  const tracer = createSentryTracer();
+  try {
+    const report = await runDetailStage({
+      monument: options.monument,
+      repoRoot: path.resolve(orchestratorDir, ".."),
+      dryRun: options.dryRun,
+      force: options.force,
+      ...(options.model === undefined ? {} : { model: options.model }),
+      tracer,
+    });
+    if (options.json) {
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    } else {
+      printDetailReport(report);
+    }
+    return report.ok ? 0 : 1;
+  } catch (error) {
+    tracer.captureError(error, { monument: options.monument, stage: "component_detail" });
+    process.stderr.write(`Detail stage failed: ${errorMessage(error)}\n`);
+    return 1;
+  } finally {
+    await tracer.flush(5000);
+  }
+}
+
+function printDetailReport(report: DetailStageReport): void {
+  const mode = report.dryRun ? "dry-run" : "live";
+  const lines = [
+    `Detail stage ${report.monument} (${mode}) -> ${report.ok ? "PASS" : "FAIL"}`,
+    `  model=${report.model} plannedCalls=${report.plannedCalls} ` +
+      `nanoBananaCalls=${report.nanoBananaCalls} estimatedCostUsd=$${report.estimatedCostUsd.toFixed(2)} ` +
+      `cacheHits=${report.cacheHits} budget=${report.budget.maxNanoBananaCalls} calls/$${report.budget.maxDetailCostUsd.toFixed(2)}`,
+  ];
+  for (const item of report.items) {
+    const cost = item.estimatedCostUsd > 0 ? ` ($${item.estimatedCostUsd.toFixed(2)})` : "";
+    lines.push(`  ${item.id} [${item.tier}] ${item.status}${cost} - ${item.note}`);
+  }
+  for (const gate of report.gates) {
+    lines.push(`  ${gate.passed ? "PASS" : "FAIL"} ${gate.id}: ${gate.detail}`);
+  }
+  process.stdout.write(`${lines.join("\n")}\n`);
 }
 
 async function resolveMonumentNames(

@@ -90,6 +90,36 @@ describe("Inspector card", () => {
     });
   });
 
+  it("renders the Reconstruction basis section with the tier and localized detail titles", () => {
+    useTimber.setState({
+      ...INITIAL_TIMBER_STATE,
+      monumentId: "khue-van-cac",
+      selectedPartId: "pillars" as never,
+    });
+    render(<Inspector />);
+
+    expect(
+      screen.getByRole("heading", { name: "Reconstruction basis" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Carved stucco pillar relief panels/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Phù điêu chạm nổi trên bốn trụ/)).toBeNull();
+    expect(screen.queryByText(/Extended Matrix/)).toBeNull();
+    expect(screen.queryByText(/Confidence/)).toBeNull();
+    expect(screen.queryByText(/Evidence photos/)).toBeNull();
+
+    cleanup();
+    useTimber.setState({ lang: "vi" });
+    render(<Inspector />);
+    expect(
+      screen.getByRole("heading", { name: "Cơ sở phục dựng" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Phù điêu chạm nổi trên bốn trụ/),
+    ).toBeTruthy();
+  });
+
   it("renders nothing without a selected part", () => {
     useTimber.setState({ selectedPartId: null });
     render(<Inspector />);
@@ -144,7 +174,8 @@ describe("Inspector reconstruction basis", () => {
     render(<Inspector />);
     expect(screen.queryByText(/kvc-photo-pillar-relief-front/)).toBeNull();
     expect(screen.queryByText(/Evidence photos/)).toBeNull();
-    // The compact Extended Matrix / confidence badge stays visible.
-    expect(screen.getByText(/US · D11/)).toBeTruthy();
+    expect(screen.queryByText(/Extended Matrix/)).toBeNull();
+    expect(screen.queryByText(/US · D11/)).toBeNull();
+    expect(screen.queryByText(/%/)).toBeNull();
   });
 });

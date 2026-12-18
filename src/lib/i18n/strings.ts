@@ -33,9 +33,6 @@ export type StringKey =
   | "epistemic.architectural_inference"
   | "epistemic.ai_detail"
   | "inspector.epistemic"
-  | "inspector.epistemic.confidence"
-  | "inspector.epistemic.evidence"
-  | "inspector.epistemic.matrix"
   | "inspector.visualProof"
   | "param.sourced"
   | "param.estimated"
@@ -187,18 +184,6 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "inspector.epistemic": {
     vi: "Cơ sở phục dựng",
     en: "Reconstruction basis",
-  },
-  "inspector.epistemic.confidence": {
-    vi: "Độ tin cậy",
-    en: "Confidence",
-  },
-  "inspector.epistemic.evidence": {
-    vi: "Ảnh bằng chứng",
-    en: "Evidence photos",
-  },
-  "inspector.epistemic.matrix": {
-    vi: "Extended Matrix / CRMdig",
-    en: "Extended Matrix / CRMdig",
   },
   "inspector.visualProof": {
     vi: "Tư liệu ảnh gốc đối chiếu",

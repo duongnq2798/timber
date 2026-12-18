@@ -57,7 +57,7 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element | null {
   const tier = partProvenance(partId, building, parts);
 
   // Move focus into the card on open and restore it to whatever opened it
-  // (e.g. the Bộ phận trigger when a part was chosen from the drawer).
+  // (e.g. a part clicked in the 3D scene).
   useEffect(() => {
     const active = document.activeElement;
     triggerRef.current =
@@ -260,8 +260,7 @@ const EPISTEMIC_TIER_KEY: Record<EpistemicSourceTier, StringKey> = {
 };
 
 /**
- * Extended Matrix paradata of the selected part: its epistemic tier, the
- * US/USVs/USVn + CRMdig codes, confidence, bound evidence photos, and the
+ * Reconstruction basis of the selected part: its epistemic tier and the
  * epistemic tiers of the Stage 6.5 details hosted on this part.
  */
 function EpistemicParadata({ partId }: { partId: PartId }): JSX.Element | null {
@@ -279,22 +278,14 @@ function EpistemicParadata({ partId }: { partId: PartId }): JSX.Element | null {
         {t("inspector.epistemic", lang)}
       </h3>
       {provenance !== undefined ? (
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="flex items-center gap-1.5 font-ui text-[12px] font-medium text-muc">
-            <span
-              aria-hidden="true"
-              className="inline-block h-2.5 w-2.5 rounded-[2px]"
-              style={{ backgroundColor: EPISTEMIC_COLORS[provenance.tier] }}
-            />
-            {t(EPISTEMIC_TIER_KEY[provenance.tier], lang)}
-          </span>
-          <span className="whitespace-nowrap rounded-[2px] border border-ke px-1.5 py-0.5 font-ui text-[10px] tabular-nums text-muc-nhat">
-            {provenance.extendedMatrix} · {provenance.crmDig}
-          </span>
-          <span className="whitespace-nowrap font-ui text-[10px] tabular-nums text-muc-nhat">
-            {Math.round(provenance.confidence * 100)}%
-          </span>
-        </div>
+        <p className="mt-1 flex items-center gap-2 font-ui text-[12px] font-medium text-muc">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-2.5 rounded-[2px]"
+            style={{ backgroundColor: EPISTEMIC_COLORS[provenance.tier] }}
+          />
+          {t(EPISTEMIC_TIER_KEY[provenance.tier], lang)}
+        </p>
       ) : null}
       {details.length > 0 ? (
         <ul className="mt-1.5 space-y-1 font-text text-[12px] text-muc">

@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type JSX } from "react";
-import { PARTS, type PartId } from "@/geometry/parts";
+import { PARTS, PART_ORDER } from "@/geometry/parts";
 import { nfc, t } from "@/lib/i18n/strings";
 import { useTimber } from "@/lib/store";
-
-const PART_ORDER = Object.keys(PARTS) as PartId[];
 
 /** Top-left `Bộ phận` link that opens the parts drawer. */
 export function PartsDrawer(): JSX.Element {

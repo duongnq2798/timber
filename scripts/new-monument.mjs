@@ -55,8 +55,63 @@ function monumentEntryJson(id) {
     modelRotationY: Math.PI,
     partIds: ["pillar"],
     heritageSculptPartIds: [],
+    manifest: `monuments/${id}.manifest.json`,
   };
   return `${JSON.stringify(entry, null, 2)}\n`;
+}
+
+function monumentManifestJson(id) {
+  const manifest = {
+    id,
+    parts: [
+      {
+        id: "pillar",
+        label: { vi: "Cột", en: "Pillar" },
+        description: {
+          vi: `Cấu kiện mẫu của ${id}; điền mô tả thật khi có dữ liệu.`,
+          en: `Sample part for ${id}; fill in the real description once sourced.`,
+        },
+        paramKeys: ["pillar.diameter", "pillar.height", "pillar.blocks"],
+        explodeOffset: [0, 0.8, 0],
+        stageId: "pillar",
+      },
+    ],
+    assembly: {
+      durationS: 10,
+      dropHeightM: 1.5,
+      dropFraction: 0.4,
+      stages: [
+        {
+          id: "pillar",
+          seconds: 10,
+          parts: ["pillar"],
+          label: { vi: "Dựng cột", en: "Raising the pillar" },
+          caption: {
+            vi: `Dựng cột mẫu của ${id}.`,
+            en: `Raising the sample pillar of ${id}.`,
+          },
+        },
+      ],
+    },
+    cameraPresets: [
+      {
+        id: "hero",
+        shortcut: "1",
+        label: { vi: "Toàn cảnh", en: "Overview" },
+        framingMode: "fixed",
+        fixedPose: {
+          position: [6, 3, 6],
+          target: [0, 1, 0],
+          fov: 42,
+        },
+      },
+    ],
+    decor: {
+      enabled: false,
+      kind: "none",
+    },
+  };
+  return `${JSON.stringify(manifest, null, 2)}\n`;
 }
 
 function rawSculptsReadme(id) {
@@ -80,6 +135,10 @@ function templateFiles(id) {
   const sources = `texture-pipeline/SOURCES/${id}`;
   return [
     { path: `data/monuments/${id}.json`, content: monumentEntryJson(id) },
+    {
+      path: `data/monuments/${id}.manifest.json`,
+      content: monumentManifestJson(id),
+    },
     { path: `${sources}/sculpts.yaml`, content: scaffoldYaml(id) },
     { path: `${sources}/raw-sculpts/README.md`, content: rawSculptsReadme(id) },
     { path: `${sources}/ref-crops/README.md`, content: refCropsReadme(id) },

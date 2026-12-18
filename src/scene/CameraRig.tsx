@@ -56,6 +56,7 @@ export function CameraRig({
   const gl = useThree((state) => state.gl);
   const size = useThree((state) => state.size);
   const mode = useTimber((state) => state.mode);
+  const monumentId = useTimber((state) => state.monumentId);
   const cameraPreset = useTimber((state) => state.cameraPreset);
   const cameraPresetTick = useTimber((state) => state.cameraPresetTick);
   const cameraResetTick = useTimber((state) => state.cameraResetTick);
@@ -71,6 +72,7 @@ export function CameraRig({
       topInsetPx,
       bottomInsetPx,
       viewportHeightPx: size.height,
+      monumentId,
     };
     if (shot !== null) {
       return shotFraming(shot, aspect, options);
@@ -84,6 +86,7 @@ export function CameraRig({
     size.height,
     isExplode,
     cameraPreset,
+    monumentId,
     shot,
     topInsetPx,
     bottomInsetPx,

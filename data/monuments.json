@@ -35,7 +35,8 @@
         "dauDao",
         "ridgeOrnament"
       ],
-      "heritageSculptPartIds": ["ridgeOrnament", "dauDao"]
+      "heritageSculptPartIds": ["ridgeOrnament", "dauDao"],
+      "manifest": "monuments/chua-mot-cot.manifest.json"
     }
   ]
 }

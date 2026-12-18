@@ -1,14 +1,21 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { t } from "@/lib/i18n/strings";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { getMonument, listMonuments } from "@/lib/monument";
 import { useTimber } from "@/lib/store";
 import { FinishToggle } from "@/ui/FinishToggle";
 import { InfoSheet } from "@/ui/InfoSheet";
 import { Inspector } from "@/ui/Inspector";
 import { LangToggle } from "@/ui/LangToggle";
 import { ModeBar } from "@/ui/ModeBar";
+import { MonumentSwitcher } from "@/ui/MonumentSwitcher";
 import { PartsDrawer } from "@/ui/PartsDrawer";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { useShortcuts } from "@/ui/useShortcuts";
@@ -40,12 +47,28 @@ const subscribeToWebgl = () => () => {};
 export default function Home() {
   const lang = useTimber((state) => state.lang);
   const uiHidden = useTimber((state) => state.uiHidden);
+  const monumentId = useTimber((state) => state.monumentId);
   const webgl = useSyncExternalStore(
     subscribeToWebgl,
     getWebglSnapshot,
     getServerWebglSnapshot,
   );
   useShortcuts();
+  const monument = getMonument(monumentId);
+
+  // `?monument=<id>` picks a registered monument on load; unknown ids are
+  // ignored so the active monument stays.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get(
+      "monument",
+    );
+    if (
+      requested !== null &&
+      listMonuments().some((entry) => entry.id === requested)
+    ) {
+      useTimber.getState().setMonumentId(requested);
+    }
+  }, []);
 
   // Measure the chrome around the canvas so the camera frames the building in
   // the clear band between the header and the mode bar, derived from the
@@ -143,11 +166,12 @@ export default function Home() {
               Bản
             </span>
             <h1 className="mt-3 font-display text-[22px] font-normal leading-none tracking-[0.14em] text-muc sm:text-[30px]">
-              CHÙA MỘT CỘT
+              {monument.name.vi.toUpperCase()}
             </h1>
             <p className="mt-2 font-text text-[14px] italic leading-none text-muc-nhat sm:text-[15px]">
-              {t("app.subtitle", lang)}
+              {monument.name.en}, {monument.location[lang]}
             </p>
+            <MonumentSwitcher />
           </header>
 
           <Inspector />

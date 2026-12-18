@@ -1,10 +1,12 @@
 import { chuaMotCotModel } from "./chua-mot-cot";
 import { khueVanCacModel } from "./khue-van-cac/model";
+import { thapRuaModel } from "./thap-rua/model";
 import type { MonumentModel } from "./monument";
 
 const MODELS: Record<string, () => MonumentModel> = {
   "chua-mot-cot": () => chuaMotCotModel(),
   "khue-van-cac": () => khueVanCacModel(),
+  "thap-rua": () => thapRuaModel(),
 };
 
 /** Monument ids the model builder can generate. */

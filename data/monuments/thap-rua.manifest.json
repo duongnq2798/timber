@@ -1,0 +1,576 @@
+{
+  "id": "thap-rua",
+  "parts": [
+    {
+      "id": "lakeWater",
+      "label": {
+        "vi": "Mặt hồ Hoàn Kiếm",
+        "en": "Hoàn Kiếm Lake"
+      },
+      "description": {
+        "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc tĩnh lặng, khung 24 m × 24 m quanh Gò Rùa.",
+        "en": "The calm jade-green water sheet of Hoàn Kiếm Lake, framed 24 m × 24 m around Turtle Islet."
+      },
+      "paramKeys": [
+        "lake.side"
+      ],
+      "explodeOffset": [
+        0,
+        -0.25,
+        0
+      ],
+      "stageId": "lakeWater",
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.62,
+        "evidencePhotoIds": []
+      }
+    },
+    {
+      "id": "turtleIslet",
+      "label": {
+        "vi": "Gò Rùa",
+        "en": "Turtle Islet"
+      },
+      "description": {
+        "vi": "Gò Rùa hình bầu dục 19 × 14,5 m, kè đá phủ cỏ, nhô 0,55 m trên mặt hồ.",
+        "en": "Turtle Islet is an oval 19 × 14.5 m stone-revetted grassy islet rising 0.55 m above the lake."
+      },
+      "paramKeys": [
+        "islet.length",
+        "islet.width"
+      ],
+      "extraParamKeys": [
+        "islet.height"
+      ],
+      "explodeOffset": [
+        0,
+        0.1,
+        0
+      ],
+      "stageId": "turtleIslet",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.86,
+        "evidencePhotoIds": [
+          "tr-4",
+          "tr-3",
+          "tr-1"
+        ]
+      }
+    },
+    {
+      "id": "basePlinth",
+      "label": {
+        "vi": "Nền móng",
+        "en": "Foundation plinth"
+      },
+      "description": {
+        "vi": "Nền móng gạch đá nhiều bậc cao 0,80 m, vươn rộng hơn tầng một tạo bậc đi quanh tháp.",
+        "en": "A 0.80 m stepped brick-and-stone foundation plinth projecting past the first storey as a surrounding ledge."
+      },
+      "paramKeys": [
+        "plinth.height"
+      ],
+      "explodeOffset": [
+        0,
+        0.55,
+        0
+      ],
+      "stageId": "basePlinth",
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.64,
+        "evidencePhotoIds": []
+      }
+    },
+    {
+      "id": "tier1Arcade",
+      "label": {
+        "vi": "Tầng một vòm nhọn",
+        "en": "First-storey pointed arcade"
+      },
+      "description": {
+        "vi": "Tầng một 6,28 × 4,54 × 3,00 m với 10 cửa vòm nhọn Gothic (3 cạnh dài, 2 cạnh ngắn), lòng rỗng ba gian vòm, trụ ốp và diềm mái đắp nổi.",
+        "en": "The 6.28 × 4.54 × 3.00 m first storey with 10 Gothic pointed-arch portals (3 on each long face, 2 on each short face), a hollow three-bay vaulted interior, pilasters and a moulded cornice."
+      },
+      "paramKeys": [
+        "tier1.length",
+        "tier1.width",
+        "tier1.height"
+      ],
+      "extraParamKeys": [
+        "tier1.archCountLong",
+        "tier1.archCountShort"
+      ],
+      "explodeOffset": [
+        0,
+        1.0,
+        0
+      ],
+      "stageId": "tier1Arcade",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.93,
+        "evidencePhotoIds": [
+          "tr-4",
+          "tr-1"
+        ]
+      }
+    },
+    {
+      "id": "tier1Balustrade",
+      "label": {
+        "vi": "Lan can tầng một",
+        "en": "First-storey balustrade"
+      },
+      "description": {
+        "vi": "Lan can gạch vữa có lỗ thủng cao 0,48 m quanh sân thượng tầng một, bốn góc có trụ vuông vượt cao.",
+        "en": "A 0.48 m pierced brick-and-plaster parapet around the first-storey terrace, with four taller square corner pedestals."
+      },
+      "paramKeys": [
+        "tier1.parapetHeight"
+      ],
+      "explodeOffset": [
+        0,
+        1.45,
+        0
+      ],
+      "stageId": "tier1Balustrade",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.82,
+        "evidencePhotoIds": [
+          "tr-4",
+          "tr-1"
+        ]
+      }
+    },
+    {
+      "id": "tier2Arcade",
+      "label": {
+        "vi": "Tầng hai vòm nhọn",
+        "en": "Second-storey pointed arcade"
+      },
+      "description": {
+        "vi": "Tầng hai 4,80 × 3,64 × 2,35 m lùi vào trong sân thượng tầng một, cũng 10 cửa vòm nhọn Gothic, lòng rỗng, trụ ốp và diềm mái.",
+        "en": "The 4.80 × 3.64 × 2.35 m second storey set back inside the first terrace, with 10 Gothic pointed-arch portals, a hollow arcade, pilasters and a moulded cornice."
+      },
+      "paramKeys": [
+        "tier2.length",
+        "tier2.width",
+        "tier2.height"
+      ],
+      "extraParamKeys": [
+        "tier2.archCountLong",
+        "tier2.archCountShort"
+      ],
+      "explodeOffset": [
+        0,
+        1.95,
+        0
+      ],
+      "stageId": "tier2Arcade",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.92,
+        "evidencePhotoIds": [
+          "tr-4",
+          "tr-1"
+        ]
+      }
+    },
+    {
+      "id": "tier2Balustrade",
+      "label": {
+        "vi": "Lan can tầng hai",
+        "en": "Second-storey balustrade"
+      },
+      "description": {
+        "vi": "Lan can con tiện dựng đứng có lỗ thoáng cao 0,44 m quanh sân thượng tầng hai, bốn góc có trụ vuông.",
+        "en": "A 0.44 m pierced vertical-slat balustrade around the second-storey terrace, with four square corner pedestals."
+      },
+      "paramKeys": [
+        "tier2.parapetHeight"
+      ],
+      "explodeOffset": [
+        0,
+        2.35,
+        0
+      ],
+      "stageId": "tier2Balustrade",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.8,
+        "evidencePhotoIds": [
+          "tr-4"
+        ]
+      }
+    },
+    {
+      "id": "tier3Chamber",
+      "label": {
+        "vi": "Tầng ba và vọng lâu",
+        "en": "Third storey and belvedere"
+      },
+      "description": {
+        "vi": "Chính điện tầng ba 2,97 × 1,90 m có cửa vòm lệch bên và cửa sổ tròn Ø 0,68 m phía đông, trên là vọng lâu vuông 2,00 × 2,00 m khắc huy hiệu tròn.",
+        "en": "The 2.97 × 1.90 m third-storey sanctuary with its offset arched doorway and Ø 0.68 m east oculus, crowned by the 2.00 × 2.00 m square belvedere drum with circular medallions."
+      },
+      "paramKeys": [
+        "tier3.length",
+        "tier3.width",
+        "tier3.height"
+      ],
+      "extraParamKeys": [
+        "tier3.oculusDiameter"
+      ],
+      "explodeOffset": [
+        0,
+        2.85,
+        0
+      ],
+      "stageId": "tier3Chamber",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.88,
+        "evidencePhotoIds": [
+          "tr-4",
+          "tr-1"
+        ]
+      }
+    },
+    {
+      "id": "curvedRoof",
+      "label": {
+        "vi": "Mái cong bốn góc",
+        "en": "Double-curved roof"
+      },
+      "description": {
+        "vi": "Mái bốn góc cong lõm kiểu jǔzhé, bốn góc vút qǐqiào cao 0,22 m, diềm mái 2,85 × 2,45 m, bờ chảy đắp nổi và nóc ngắn.",
+        "en": "A four-hipped double-curved roof with jǔzhé concave sag, qǐqiào corner lift of 0.22 m, 2.85 × 2.45 m eave, peaked plaster hip bands and a short ridge."
+      },
+      "paramKeys": [
+        "roof.eaveLength",
+        "roof.eaveWidth",
+        "roof.height",
+        "roof.cornerLift"
+      ],
+      "explodeOffset": [
+        0,
+        3.5,
+        0
+      ],
+      "stageId": "curvedRoof",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.9,
+        "evidencePhotoIds": [
+          "tr-4",
+          "tr-3"
+        ]
+      }
+    },
+    {
+      "id": "roofFinials",
+      "label": {
+        "vi": "Đầu đao và đỉnh nóc",
+        "en": "Corner finials and apex"
+      },
+      "description": {
+        "vi": "Bốn đầu đao cuộn rồng mây vươn khỏi bốn góc mái và đỉnh nóc trung tâm chạm mây đạt chiều cao toàn tháp 8,80 m.",
+        "en": "Four sweeping dragon-cloud scroll đầu đao finials spring from the roof corners, with a central cloud-scroll apex ornament bringing the tower to 8.80 m."
+      },
+      "paramKeys": [
+        "overall.height"
+      ],
+      "explodeOffset": [
+        0,
+        4.15,
+        0
+      ],
+      "stageId": "roofFinials",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.82,
+        "evidencePhotoIds": [
+          "tr-4"
+        ]
+      }
+    }
+  ],
+  "assembly": {
+    "durationS": 17.6,
+    "dropHeightM": 1.4,
+    "dropFraction": 0.38,
+    "stages": [
+      {
+        "id": "lakeWater",
+        "seconds": 1.6,
+        "parts": [
+          "lakeWater"
+        ],
+        "label": {
+          "vi": "Mặt hồ",
+          "en": "Lake water"
+        },
+        "caption": {
+          "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc trải rộng quanh Gò Rùa.",
+          "en": "The jade-green sheet of Hoàn Kiếm Lake spreads around Turtle Islet."
+        }
+      },
+      {
+        "id": "turtleIslet",
+        "seconds": 1.4,
+        "parts": [
+          "turtleIslet"
+        ],
+        "label": {
+          "vi": "Gò Rùa",
+          "en": "Turtle Islet"
+        },
+        "caption": {
+          "vi": "Gò Rùa hình bầu dục 19 × 14,5 m kè đá phủ cỏ nhô 0,55 m trên mặt hồ.",
+          "en": "The oval 19 × 14.5 m stone-revetted grassy islet rises 0.55 m above the lake."
+        }
+      },
+      {
+        "id": "basePlinth",
+        "seconds": 1.2,
+        "parts": [
+          "basePlinth"
+        ],
+        "label": {
+          "vi": "Đắp nền móng",
+          "en": "Laying the plinth"
+        },
+        "caption": {
+          "vi": "Nền móng gạch đá nhiều bậc cao 0,80 m làm bệ cho tầng một.",
+          "en": "A stepped 0.80 m brick-and-stone foundation plinth carries the first storey."
+        }
+      },
+      {
+        "id": "tier1Arcade",
+        "seconds": 2.4,
+        "parts": [
+          "tier1Arcade"
+        ],
+        "label": {
+          "vi": "Dựng tầng một",
+          "en": "Raising the first storey"
+        },
+        "caption": {
+          "vi": "Tầng một 6,28 × 4,54 m với 10 vòm nhọn Gothic và lòng vòm thông thoáng.",
+          "en": "The 6.28 × 4.54 m first storey opens through 10 Gothic pointed arches into a vaulted hall."
+        }
+      },
+      {
+        "id": "tier1Balustrade",
+        "seconds": 1.2,
+        "parts": [
+          "tier1Balustrade"
+        ],
+        "label": {
+          "vi": "Lan can tầng một",
+          "en": "First-storey balustrade"
+        },
+        "caption": {
+          "vi": "Lan can gạch vữa có lỗ thủng và bốn trụ góc vuông quanh sân thượng.",
+          "en": "A pierced brick-and-plaster parapet with four square corner pedestals rings the terrace."
+        }
+      },
+      {
+        "id": "tier2Arcade",
+        "seconds": 2.2,
+        "parts": [
+          "tier2Arcade"
+        ],
+        "label": {
+          "vi": "Dựng tầng hai",
+          "en": "Raising the second storey"
+        },
+        "caption": {
+          "vi": "Tầng hai 4,80 × 3,64 m lùi vào trong, tiếp tục 10 vòm nhọn Gothic.",
+          "en": "Set back inside the terrace, the 4.80 × 3.64 m second storey repeats 10 Gothic pointed arches."
+        }
+      },
+      {
+        "id": "tier2Balustrade",
+        "seconds": 1.2,
+        "parts": [
+          "tier2Balustrade"
+        ],
+        "label": {
+          "vi": "Lan can tầng hai",
+          "en": "Second-storey balustrade"
+        },
+        "caption": {
+          "vi": "Lan can con tiện dựng đứng có lỗ thoáng quanh sân thượng tầng hai.",
+          "en": "A pierced vertical-slat balustrade with square corner pedestals rings the second terrace."
+        }
+      },
+      {
+        "id": "tier3Chamber",
+        "seconds": 1.8,
+        "parts": [
+          "tier3Chamber"
+        ],
+        "label": {
+          "vi": "Dựng tầng ba",
+          "en": "Raising the sanctuary"
+        },
+        "caption": {
+          "vi": "Chính điện 2,97 × 1,90 m với cửa vòm lệch bên, cửa sổ tròn Ø 0,68 m và vọng lâu vuông 2,00 m.",
+          "en": "The 2.97 × 1.90 m sanctuary with its offset arched doorway, Ø 0.68 m oculus and 2.00 m square belvedere."
+        }
+      },
+      {
+        "id": "curvedRoof",
+        "seconds": 2.2,
+        "parts": [
+          "curvedRoof"
+        ],
+        "label": {
+          "vi": "Lợp mái cong",
+          "en": "Laying the curved roof"
+        },
+        "caption": {
+          "vi": "Mái bốn góc cong lõm jǔzhé với bốn góc vút qǐqiào cao 0,22 m và bờ chảy đắp nổi.",
+          "en": "A four-hipped double-curved roof with jǔzhé sag, 0.22 m qǐqiào corner lift and peaked hip bands."
+        }
+      },
+      {
+        "id": "roofFinials",
+        "seconds": 1.4,
+        "parts": [
+          "roofFinials"
+        ],
+        "label": {
+          "vi": "Đặt đầu đao",
+          "en": "Crowning the finials"
+        },
+        "caption": {
+          "vi": "Bốn đầu đao cuộn rồng mây và đỉnh nóc trung tâm nâng tháp lên 8,80 m.",
+          "en": "Four dragon-cloud scroll đầu đao finials and the central apex crown the tower at 8.80 m."
+        }
+      }
+    ]
+  },
+  "cameraPresets": [
+    {
+      "id": "hero",
+      "shortcut": "1",
+      "label": {
+        "vi": "Toàn cảnh",
+        "en": "Overview"
+      },
+      "framingMode": "fixed",
+      "fixedPose": {
+        "position": [
+          -16.3,
+          13.3,
+          -30.6
+        ],
+        "target": [
+          0,
+          3.4,
+          0
+        ],
+        "fov": 40
+      }
+    },
+    {
+      "id": "roof",
+      "shortcut": "2",
+      "partId": "curvedRoof",
+      "label": {
+        "vi": "Mái cong bốn góc",
+        "en": "Double-curved roof"
+      },
+      "framingMode": "fixed",
+      "fixedPose": {
+        "position": [
+          4.2,
+          11.6,
+          -8.4
+        ],
+        "target": [
+          0,
+          8.2,
+          0
+        ],
+        "fov": 36
+      }
+    },
+    {
+      "id": "tier1Arcade",
+      "shortcut": "3",
+      "partId": "tier1Arcade",
+      "label": {
+        "vi": "Tầng một vòm nhọn",
+        "en": "First-storey pointed arcade"
+      },
+      "framingMode": "fixed",
+      "fixedPose": {
+        "position": [
+          4.6,
+          3.1,
+          -11.4
+        ],
+        "target": [
+          0,
+          2.35,
+          0
+        ],
+        "fov": 38
+      }
+    },
+    {
+      "id": "tier3Chamber",
+      "shortcut": "4",
+      "partId": "tier3Chamber",
+      "label": {
+        "vi": "Tầng ba và vọng lâu",
+        "en": "Third storey and belvedere"
+      },
+      "framingMode": "fixed",
+      "fixedPose": {
+        "position": [
+          3.4,
+          7.8,
+          -6.6
+        ],
+        "target": [
+          0,
+          7.0,
+          0
+        ],
+        "fov": 34
+      }
+    }
+  ],
+  "decor": {
+    "enabled": false,
+    "kind": "none"
+  }
+}

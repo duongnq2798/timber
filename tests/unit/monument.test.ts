@@ -33,6 +33,7 @@ describe("monument manifest", () => {
     expect(parsed.monuments.map((monument) => monument.id)).toEqual([
       "chua-mot-cot",
       "khue-van-cac",
+      "thap-rua",
     ]);
     expect(MONUMENT_REGISTRY).toEqual(parsed);
   });
@@ -52,7 +53,7 @@ describe("monument manifest", () => {
     ]);
     expect(ACTIVE_MONUMENT.modelRotationY).toBeCloseTo(Math.PI, 12);
     expect(listMonuments()[0]).toEqual(ACTIVE_MONUMENT);
-    expect(listMonuments()).toHaveLength(2);
+    expect(listMonuments()).toHaveLength(3);
   });
 
   it("registers Khue Van Cac with its ten parts and roof sculpt", () => {
@@ -85,13 +86,29 @@ describe("monument manifest", () => {
     );
   });
 
+  it("registers Thap Rua with its ten parts and roof finial sculpt", () => {
+    const thapRua = getMonument("thap-rua");
+    expect(thapRua.slug).toBe("thap-rua");
+    expect(thapRua.name).toEqual({ vi: "Tháp Rùa", en: "Turtle Tower" });
+    expect(thapRua.partIds).toHaveLength(10);
+    expect(thapRua.heritageSculptPartIds).toEqual(["roofFinials"]);
+    expect(thapRua.modelRotationY).toBeCloseTo(Math.PI, 12);
+    expect(thapRua.manifest).toBe("monuments/thap-rua.manifest.json");
+    expect(getModelUrl(thapRua, "curvedRoof")).toBe("/models/thap-rua/curvedRoof.glb");
+    expect(getHeritageModelUrl(thapRua, "roofFinials")).toBe(
+      "/models/thap-rua/heritage/roofFinials.glb",
+    );
+    expect(getHeritageTextureDir(thapRua)).toBe("/textures/heritage/thap-rua");
+  });
+
   it("getMonument returns a known entry and throws for an unknown id", () => {
     expect(getMonument("chua-mot-cot")).toBe(ACTIVE_MONUMENT);
     expect(getMonument("khue-van-cac").id).toBe("khue-van-cac");
-    expect(() => getMonument("thap-rua")).toThrow(
-      /Unknown monument "thap-rua"/,
+    expect(getMonument("thap-rua").id).toBe("thap-rua");
+    expect(() => getMonument("not-a-monument")).toThrow(
+      /Unknown monument "not-a-monument"/,
     );
-    expect(() => getMonument("thap-rua")).toThrow(/chua-mot-cot/);
+    expect(() => getMonument("not-a-monument")).toThrow(/chua-mot-cot/);
   });
 
   it("accepts valid kebab-case slugs and rejects invalid ones", () => {
@@ -119,7 +136,7 @@ describe("monument manifest", () => {
       monuments: Record<string, unknown>[];
     };
     expect(() =>
-      MonumentRegistrySchema.parse({ ...base, activeMonument: "thap-rua" }),
+      MonumentRegistrySchema.parse({ ...base, activeMonument: "not-a-monument" }),
     ).toThrow(/activeMonument/);
     expect(() =>
       MonumentRegistrySchema.parse({

@@ -3,6 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 import { PART_NAMES } from "./generate";
 import { KVC_PART_NAMES } from "./khue-van-cac/part-names";
+import { THAP_RUA_PART_NAMES } from "./thap-rua/part-names";
 import { PROJECT_ROOT, hypergraphPath } from "./paths";
 
 /** One structural pair declared in the hypergraph. */
@@ -17,6 +18,7 @@ export type ContactRule = z.infer<typeof PairSchema>;
 export const MONUMENT_PART_NAMES: Readonly<Record<string, readonly string[]>> = {
   "chua-mot-cot": PART_NAMES,
   "khue-van-cac": KVC_PART_NAMES,
+  "thap-rua": THAP_RUA_PART_NAMES,
 };
 
 /** Datum names each monument's hypergraph must declare, no more and no less. */
@@ -30,6 +32,17 @@ export const MONUMENT_DATUM_NAMES: Readonly<Record<string, readonly string[]>> =
     "lowerEaveZ",
     "upperEaveZ",
     "ridgeZ",
+    "topZ",
+  ],
+  "thap-rua": [
+    "waterZ",
+    "isletTopZ",
+    "plinthTopZ",
+    "tier1TopZ",
+    "tier2TopZ",
+    "tier3TopZ",
+    "eaveZ",
+    "ridgeCapTopZ",
     "topZ",
   ],
 };

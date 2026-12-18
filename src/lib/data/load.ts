@@ -1,6 +1,7 @@
 import sourcesJson from "../../../data/sources.json";
 import buildingJson from "../../../data/chua-mot-cot.json";
 import khueVanCacBuildingJson from "../../../data/khue-van-cac.json";
+import thapRuaBuildingJson from "../../../data/thap-rua.json";
 import { ACTIVE_MONUMENT } from "@/lib/monument";
 import {
   BuildingSchema,
@@ -17,6 +18,7 @@ import {
 const RAW_BUILDINGS: Readonly<Record<string, unknown>> = {
   "chua-mot-cot": buildingJson,
   "khue-van-cac": khueVanCacBuildingJson,
+  "thap-rua": thapRuaBuildingJson,
 };
 
 let sourcesCache: Source[] | undefined;

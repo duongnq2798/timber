@@ -1,6 +1,7 @@
 import { z } from "zod";
 import chuaMotCotManifestJson from "../../data/monuments/chua-mot-cot.manifest.json";
 import khueVanCacManifestJson from "../../data/monuments/khue-van-cac.manifest.json";
+import thapRuaManifestJson from "../../data/monuments/thap-rua.manifest.json";
 import { ALL_PARAM_KEYS, BilingualSchema, MonumentIdSchema } from "@/lib/data/schema";
 
 const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
@@ -340,6 +341,7 @@ export type MonumentManifest = z.infer<typeof MonumentManifestSchema>;
 const RAW_MANIFESTS: Readonly<Record<string, unknown>> = {
   "chua-mot-cot": chuaMotCotManifestJson,
   "khue-van-cac": khueVanCacManifestJson,
+  "thap-rua": thapRuaManifestJson,
 };
 
 const manifestCache = new Map<string, MonumentManifest>();

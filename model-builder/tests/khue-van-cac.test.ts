@@ -82,7 +82,8 @@ describe("Khuê Văn Các data", () => {
   it("is registered next to the default monument", () => {
     expect(loadMonumentModel("khue-van-cac").partNames).toEqual(KVC_PART_NAMES);
     expect(loadMonumentModel("chua-mot-cot").partNames).toHaveLength(13);
-    expect(() => loadMonumentModel("thap-rua")).toThrow(/Unknown monument "thap-rua"/);
+    expect(loadMonumentModel("thap-rua").partNames).toHaveLength(10);
+    expect(() => loadMonumentModel("not-a-monument")).toThrow(/Unknown monument "not-a-monument"/);
   });
 });
 

@@ -134,6 +134,8 @@ export interface SilhouetteExpectations {
   eaveLiftMinRatio: number;
   roofConcavityMinRatio: number;
   symmetryRmseMaxM: number;
+  /** Parts that are intentionally asymmetric (e.g. an offset doorway or single oculus). */
+  asymmetricPartIds: readonly string[];
   iouFail: number;
   roofZoneIouFail: number;
   iouAmber: number;
@@ -152,6 +154,15 @@ const MONUMENT_EXPECTATIONS: Readonly<Record<string, Partial<SilhouetteExpectati
     curvedRoof: true,
     roofPartIds: ["roofFrame", "roofTiles"],
     pillarPartIds: ["pillar", "columns"],
+  },
+  "thap-rua": {
+    symmetric: true,
+    curvedRoof: true,
+    roofPartIds: ["curvedRoof"],
+    pillarPartIds: [],
+    // The east oculus and the offset arched doorway on the third storey are
+    // deliberately asymmetric, as seen in photo tr-4.
+    asymmetricPartIds: ["tier3Chamber"],
   },
 };
 
@@ -219,6 +230,7 @@ function resolveExpectations(
     eaveLiftMinRatio: DEFAULT_EAVE_LIFT_MIN_RATIO,
     roofConcavityMinRatio: DEFAULT_ROOF_CONCAVITY_MIN_RATIO,
     symmetryRmseMaxM: DEFAULT_SYMMETRY_RMSE_MAX_M,
+    asymmetricPartIds: [],
     ...SILHOUETTE_THRESHOLDS,
     ...preset,
     ...overrides,
@@ -376,7 +388,7 @@ function auditPartGeometry(
       });
     }
   }
-  if (expectations.symmetric) {
+  if (expectations.symmetric && !expectations.asymmetricPartIds.includes(partId)) {
     for (const axis of ["x", "z"] as const) {
       const symmetry = auditBilateralSymmetry(
         glb.positions,

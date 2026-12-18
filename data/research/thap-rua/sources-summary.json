@@ -1,0 +1,152 @@
+{
+  "monument": "thap-rua",
+  "generatedAt": "2026-12-19T00:00:00.000Z",
+  "subject": {
+    "name": {
+      "vi": "Tháp Rùa",
+      "en": "Turtle Tower"
+    },
+    "location": {
+      "vi": "Hồ Hoàn Kiếm, Hà Nội",
+      "en": "Hoàn Kiếm Lake, Hà Nội"
+    },
+    "built": 1886,
+    "builder": "Bá hộ Kim (Nguyễn Sinh Kim)"
+  },
+  "sources": [
+    {
+      "id": "vi-wiki-thap-rua",
+      "title": "Tháp Rùa",
+      "publisher": "Wikipedia (tiếng Việt)",
+      "url": "https://vi.wikipedia.org/wiki/Th%C3%A1p_R%C3%B9a"
+    },
+    {
+      "id": "en-wiki-turtle-tower",
+      "title": "Turtle Tower",
+      "publisher": "Wikipedia (English)",
+      "url": "https://en.wikipedia.org/wiki/Turtle_Tower"
+    },
+    {
+      "id": "commons-tr-jarvis-2009",
+      "title": "File:DGJ 1873B - Turtle Tower, Sword Lake, Hanoi (3530561565).jpg",
+      "publisher": "Wikimedia Commons (Dennis G. Jarvis, CC BY-SA 2.0)",
+      "date": "2009-01-31",
+      "url": "https://commons.wikimedia.org/wiki/File:DGJ_1873B_-_Turtle_Tower,_Sword_Lake,_Hanoi_(3530561565).jpg"
+    },
+    {
+      "id": "commons-tr-hoankiem-2012",
+      "title": "File:HA NOI HOAN KIEN LAKE VIETNAM FEB 2012 (7024690117).jpg",
+      "publisher": "Wikimedia Commons (calflier001, CC BY-SA 2.0)",
+      "date": "2012-02-13",
+      "url": "https://commons.wikimedia.org/wiki/File:HA_NOI_HOAN_KIEN_LAKE_VIETNAM_FEB_2012_(7024690117).jpg"
+    },
+    {
+      "id": "commons-tr-balloons-2005",
+      "title": "File:Balloons over Hoan Kiem lake.jpg",
+      "publisher": "Wikimedia Commons (Alexis Lê-Quôc, CC BY 2.0)",
+      "date": "2005-12-20",
+      "url": "https://commons.wikimedia.org/wiki/File:Balloons_over_Hoan_Kiem_lake.jpg"
+    }
+  ],
+  "photoProofs": [
+    {
+      "id": "tr-4",
+      "sourceId": "commons-tr-jarvis-2009",
+      "role": "hero_3_4 close-up of the three tiers, Gothic arches, oculus and curved roof",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "id": "tr-3",
+      "sourceId": "commons-tr-hoankiem-2012",
+      "role": "context view across Hoàn Kiếm Lake at sunset",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "id": "tr-1",
+      "sourceId": "commons-tr-balloons-2005",
+      "role": "front elevation with islet and lake surface",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "qualityScreen": {
+    "report": "data/research/thap-rua/quality-report.json",
+    "photosScreened": 3,
+    "photosKept": 3,
+    "sharpPass": 3,
+    "missingOctants": [
+      "side_or_back",
+      "closeup_detail"
+    ],
+    "note": "Three CC-licensed Wikimedia Commons photographs are available. tr-4 is a sharp 3/4 close-up covering all three tiers and the roof; tr-3 and tr-1 provide context and front elevation. No separate rear or macro detail photograph exists in the input set, so rear faces are inferred by bilateral symmetry and recorded as architectural_inference."
+  },
+  "verifiedFacts": [
+    {
+      "key": "built",
+      "value": 1886,
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "en-wiki-turtle-tower"
+      ]
+    },
+    {
+      "key": "islet",
+      "value": "Gò Rùa, ~350 m² oval islet in Hoàn Kiếm Lake",
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "en-wiki-turtle-tower"
+      ]
+    },
+    {
+      "key": "plan.tier1",
+      "value": "6.28 × 4.54 m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ]
+    },
+    {
+      "key": "plan.tier2",
+      "value": "4.80 × 3.64 m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ]
+    },
+    {
+      "key": "plan.tier3",
+      "value": "2.97 × 1.90 m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ]
+    },
+    {
+      "key": "overall.height",
+      "value": "8.8 m",
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "en-wiki-turtle-tower"
+      ]
+    },
+    {
+      "key": "gothic_arches",
+      "value": "10 pointed-arch portals per arcaded storey (3 long + 2 short per face)",
+      "sourceIds": [
+        "commons-tr-jarvis-2009",
+        "en-wiki-turtle-tower"
+      ]
+    },
+    {
+      "key": "oculus",
+      "value": "Ø 0.68 m circular oculus on the east face of tier 3",
+      "sourceIds": [
+        "commons-tr-jarvis-2009"
+      ]
+    },
+    {
+      "key": "plaque",
+      "value": "\"龜山塔\" (Quy Sơn Tháp) plaque above the east oculus",
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "commons-tr-jarvis-2009"
+      ]
+    }
+  ]
+}

@@ -184,7 +184,12 @@ describe("AtlasHome", () => {
       .getAllByRole("article")
       .find((node) => node.getAttribute("data-monument") === "thap-rua");
     expect(card?.getAttribute("data-active")).toBe("false");
-    const dot = screen.getByRole("button", { name: /Turtle Tower/ });
+    const thapRuaLive = listMonuments().some(
+      (monument) => monument.id === "thap-rua",
+    );
+    const dot = thapRuaLive
+      ? screen.getByRole("link", { name: /Turtle Tower.*Live 3D/ })
+      : screen.getByRole("button", { name: /Turtle Tower/ });
     expect(dot.getAttribute("data-active")).toBe("false");
 
     if (card !== undefined) {
@@ -196,9 +201,13 @@ describe("AtlasHome", () => {
     }
     expect(dot.getAttribute("data-active")).toBe("false");
 
-    fireEvent.click(dot);
-    expect(card?.getAttribute("data-active")).toBe("true");
-    expect(screen.getAllByText(/Tháp Rùa/).length).toBeGreaterThan(0);
+    if (thapRuaLive) {
+      expect(dot.getAttribute("href")).toBe("/monument/thap-rua");
+    } else {
+      fireEvent.click(dot);
+      expect(card?.getAttribute("data-active")).toBe("true");
+      expect(screen.getAllByText(/Tháp Rùa/).length).toBeGreaterThan(0);
+    }
   });
 
   it("filters cards and map dots by region", () => {

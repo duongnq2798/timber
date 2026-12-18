@@ -1,0 +1,889 @@
+{
+  "monument": "thap-rua",
+  "hypergraph": {
+    "id": "thap-rua",
+    "version": "5.0",
+    "root": "lakeWater"
+  },
+  "datums": [
+    {
+      "name": "waterZ",
+      "declared": -0.55,
+      "expected": -0.55,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "isletTopZ",
+      "declared": 0,
+      "expected": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "plinthTopZ",
+      "declared": 0.8,
+      "expected": 0.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1TopZ",
+      "declared": 3.8,
+      "expected": 3.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2TopZ",
+      "declared": 6.15,
+      "expected": 6.15,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier3TopZ",
+      "declared": 7.7,
+      "expected": 7.7,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "eaveZ",
+      "declared": 7.7,
+      "expected": 7.7,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "ridgeCapTopZ",
+      "declared": 8.75,
+      "expected": 8.75,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "topZ",
+      "declared": 8.8,
+      "expected": 8.8,
+      "tolerance": 0.000001,
+      "ok": true
+    }
+  ],
+  "strict": {
+    "ok": true,
+    "booleanApproximate": false,
+    "parts": {
+      "basePlinth": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 24,
+        "tris": 44,
+        "size": [
+          7.2,
+          5.46,
+          0.8
+        ],
+        "bboxMin": [
+          -3.6,
+          -2.73,
+          0
+        ],
+        "bboxMax": [
+          3.6,
+          2.73,
+          0.8
+        ]
+      },
+      "curvedRoof": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 2689,
+        "tris": 5374,
+        "size": [
+          3.32411330942821,
+          2.9254907600722806,
+          1.0500000000000007
+        ],
+        "bboxMin": [
+          -1.662056654714105,
+          -1.4627453800361403,
+          7.699999999999999
+        ],
+        "bboxMax": [
+          1.662056654714105,
+          1.4627453800361403,
+          8.75
+        ]
+      },
+      "lakeWater": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 8,
+        "tris": 12,
+        "size": [
+          24,
+          24,
+          0.19999999999999996
+        ],
+        "bboxMin": [
+          -12,
+          -12,
+          -0.75
+        ],
+        "bboxMax": [
+          12,
+          12,
+          -0.55
+        ]
+      },
+      "roofFinials": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 5,
+        "verts": 620,
+        "tris": 1220,
+        "size": [
+          3.4088403515349657,
+          3.00772406654717,
+          0.7200000000000006
+        ],
+        "bboxMin": [
+          -1.7044201757674828,
+          -1.503862033273585,
+          8.08
+        ],
+        "bboxMax": [
+          1.7044201757674828,
+          1.503862033273585,
+          8.8
+        ]
+      },
+      "tier1Arcade": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 694,
+        "tris": 1420,
+        "size": [
+          6.28,
+          4.54,
+          3
+        ],
+        "bboxMin": [
+          -3.14,
+          -2.27,
+          0.7999999999999998
+        ],
+        "bboxMax": [
+          3.14,
+          2.27,
+          3.8
+        ]
+      },
+      "tier1Balustrade": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 352,
+        "tris": 832,
+        "size": [
+          6.28,
+          4.54,
+          0.5600000000000005
+        ],
+        "bboxMin": [
+          -3.14,
+          -2.27,
+          3.8
+        ],
+        "bboxMax": [
+          3.14,
+          2.27,
+          4.36
+        ]
+      },
+      "tier2Arcade": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 697,
+        "tris": 1426,
+        "size": [
+          4.800000000000001,
+          3.64,
+          2.3500000000000005
+        ],
+        "bboxMin": [
+          -2.4000000000000004,
+          -1.82,
+          3.8
+        ],
+        "bboxMax": [
+          2.4000000000000004,
+          1.82,
+          6.15
+        ]
+      },
+      "tier2Balustrade": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 645,
+        "tris": 1538,
+        "size": [
+          4.800000000000001,
+          3.64,
+          0.5000000000000009
+        ],
+        "bboxMin": [
+          -2.4000000000000004,
+          -1.82,
+          6.1499999999999995
+        ],
+        "bboxMax": [
+          2.4000000000000004,
+          1.82,
+          6.65
+        ]
+      },
+      "tier3Chamber": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 402,
+        "tris": 804,
+        "size": [
+          2.97,
+          2,
+          1.5500000000000007
+        ],
+        "bboxMin": [
+          -1.485,
+          -1,
+          6.1499999999999995
+        ],
+        "bboxMax": [
+          1.485,
+          1,
+          7.7
+        ]
+      },
+      "turtleIslet": {
+        "watertight": true,
+        "nonManifoldEdges": 0,
+        "boundaryEdges": 0,
+        "components": 1,
+        "verts": 192,
+        "tris": 380,
+        "size": [
+          19,
+          14.5,
+          0.55
+        ],
+        "bboxMin": [
+          -9.5,
+          -7.25,
+          -0.55
+        ],
+        "bboxMax": [
+          9.5,
+          7.25,
+          0
+        ]
+      }
+    }
+  },
+  "lint": {
+    "ok": true,
+    "clean": false,
+    "findings": [
+      {
+        "code": "FLOATING_SHELL",
+        "message": "5 disconnected shells in one part (overlap/union or split into named parts)",
+        "part": "roofFinials",
+        "severity": "warn"
+      }
+    ],
+    "blockingFindings": [],
+    "contacts": [
+      {
+        "a": "basePlinth",
+        "b": "tier1Arcade",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "basePlinth",
+        "b": "turtleIslet",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "curvedRoof",
+        "b": "roofFinials",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "curvedRoof",
+        "b": "tier3Chamber",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "lakeWater",
+        "b": "turtleIslet",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "tier1Arcade",
+        "b": "tier1Balustrade",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "tier1Arcade",
+        "b": "tier2Arcade",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "tier2Arcade",
+        "b": "tier2Balustrade",
+        "kind": "FlushContact",
+        "min_distance": 0
+      },
+      {
+        "a": "tier2Arcade",
+        "b": "tier3Chamber",
+        "kind": "FlushContact",
+        "min_distance": 0
+      }
+    ],
+    "text": "LINT: 1 finding(s)\n- [WARN|FLOATING_SHELL] roofFinials: 5 disconnected shells in one part (overlap/union or split into named parts)\ncontacts: basePlinth<->tier1Arcade=CONTACT, basePlinth<->turtleIslet=CONTACT, curvedRoof<->roofFinials=CONTACT, curvedRoof<->tier3Chamber=CONTACT, lakeWater<->turtleIslet=CONTACT, tier1Arcade<->tier1Balustrade=CONTACT, tier1Arcade<->tier2Arcade=CONTACT, tier2Arcade<->tier2Balustrade=CONTACT, tier2Arcade<->tier3Chamber=CONTACT"
+  },
+  "contactGraph": {
+    "required": [
+      {
+        "a": "turtleIslet",
+        "b": "lakeWater",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "basePlinth",
+        "b": "turtleIslet",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "tier1Arcade",
+        "b": "basePlinth",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "tier1Balustrade",
+        "b": "tier1Arcade",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "tier2Arcade",
+        "b": "tier1Arcade",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "tier2Balustrade",
+        "b": "tier2Arcade",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "tier3Chamber",
+        "b": "tier2Arcade",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "curvedRoof",
+        "b": "tier3Chamber",
+        "kind": "FlushContact",
+        "ok": true
+      },
+      {
+        "a": "roofFinials",
+        "b": "curvedRoof",
+        "kind": "FlushContact",
+        "ok": true
+      }
+    ],
+    "forbidden": [
+      {
+        "a": "tier2Arcade",
+        "b": "tier1Balustrade",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "tier3Chamber",
+        "b": "tier2Balustrade",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "basePlinth",
+        "b": "lakeWater",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "tier1Arcade",
+        "b": "curvedRoof",
+        "kind": null,
+        "ok": true
+      },
+      {
+        "a": "roofFinials",
+        "b": "tier3Chamber",
+        "kind": null,
+        "ok": true
+      }
+    ],
+    "intersecting": [],
+    "nearGaps": [],
+    "connectivity": {
+      "connected": true,
+      "reached": [
+        "lakeWater",
+        "turtleIslet",
+        "basePlinth",
+        "tier1Arcade",
+        "tier1Balustrade",
+        "tier2Arcade",
+        "tier2Balustrade",
+        "tier3Chamber",
+        "curvedRoof",
+        "roofFinials"
+      ],
+      "missing": []
+    },
+    "ok": true
+  },
+  "entryClearance": {
+    "zones": [
+      {
+        "id": "tier1-arcade-hall",
+        "declared": {
+          "id": "tier1-arcade-hall",
+          "min": [
+            -2.6,
+            -1.72,
+            1.02
+          ],
+          "max": [
+            2.6,
+            1.72,
+            3.38
+          ]
+        },
+        "expected": {
+          "id": "tier1-arcade-hall",
+          "min": [
+            -2.6,
+            -1.72,
+            1.02
+          ],
+          "max": [
+            2.6,
+            1.72,
+            3.38
+          ]
+        },
+        "matchesData": true,
+        "blockers": [],
+        "ok": true
+      },
+      {
+        "id": "tier2-arcade-hall",
+        "declared": {
+          "id": "tier2-arcade-hall",
+          "min": [
+            -1.92,
+            -1.33,
+            3.98
+          ],
+          "max": [
+            1.92,
+            1.33,
+            5.7
+          ]
+        },
+        "expected": {
+          "id": "tier2-arcade-hall",
+          "min": [
+            -1.92,
+            -1.33,
+            3.98
+          ],
+          "max": [
+            1.92,
+            1.33,
+            5.7
+          ]
+        },
+        "matchesData": true,
+        "blockers": [],
+        "ok": true
+      }
+    ],
+    "ok": true
+  },
+  "dimensions": [
+    {
+      "name": "lakeWater.width (lake.side)",
+      "expected": 24,
+      "actual": 24,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "lakeWater.depth (lake.side)",
+      "expected": 24,
+      "actual": 24,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "lakeWater.top at waterZ",
+      "expected": -0.55,
+      "actual": -0.55,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "lakeWater.bottom",
+      "expected": -0.75,
+      "actual": -0.75,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "turtleIslet.length (islet.length)",
+      "expected": 19,
+      "actual": 19,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "turtleIslet.width (islet.width)",
+      "expected": 14.5,
+      "actual": 14.5,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "turtleIslet.base on lake water",
+      "expected": -0.55,
+      "actual": -0.55,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "turtleIslet.top at islet ground datum",
+      "expected": 0,
+      "actual": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "basePlinth.length (tier1 + margins)",
+      "expected": 7.2,
+      "actual": 7.2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "basePlinth.width (tier1 + margins)",
+      "expected": 5.46,
+      "actual": 5.46,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "basePlinth.base on islet",
+      "expected": 0,
+      "actual": 0,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "basePlinth.top (plinth.height)",
+      "expected": 0.8,
+      "actual": 0.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1Arcade.length (tier1.length)",
+      "expected": 6.28,
+      "actual": 6.28,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1Arcade.width (tier1.width)",
+      "expected": 4.54,
+      "actual": 4.54,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1Arcade.base on plinth",
+      "expected": 0.8,
+      "actual": 0.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1Arcade.top (+ tier1.height)",
+      "expected": 3.8,
+      "actual": 3.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1Balustrade.length (tier1.length)",
+      "expected": 6.28,
+      "actual": 6.28,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1Balustrade.width (tier1.width)",
+      "expected": 4.54,
+      "actual": 4.54,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1Balustrade.base on terrace",
+      "expected": 3.8,
+      "actual": 3.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier1Balustrade.top (parapet + pedestal)",
+      "expected": 4.359999999999999,
+      "actual": 4.36,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2Arcade.length (tier2.length)",
+      "expected": 4.8,
+      "actual": 4.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2Arcade.width (tier2.width)",
+      "expected": 3.64,
+      "actual": 3.64,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2Arcade.base on tier1 terrace",
+      "expected": 3.8,
+      "actual": 3.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2Arcade.top (+ tier2.height)",
+      "expected": 6.15,
+      "actual": 6.15,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2Balustrade.length (tier2.length)",
+      "expected": 4.8,
+      "actual": 4.8,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2Balustrade.width (tier2.width)",
+      "expected": 3.64,
+      "actual": 3.64,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2Balustrade.base on terrace",
+      "expected": 6.15,
+      "actual": 6.15,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier2Balustrade.top (parapet + pedestal)",
+      "expected": 6.65,
+      "actual": 6.65,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier3Chamber.length (tier3.length)",
+      "expected": 2.97,
+      "actual": 2.97,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier3Chamber.width (belvedere drum side)",
+      "expected": 2,
+      "actual": 2,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier3Chamber.base on tier2 terrace",
+      "expected": 6.15,
+      "actual": 6.15,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "tier3Chamber.top (+ tier3.height)",
+      "expected": 7.7,
+      "actual": 7.7,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "curvedRoof.length (eave + flare + band)",
+      "expected": 3.331525432638166,
+      "actual": 3.324113,
+      "tolerance": 0.08,
+      "ok": true
+    },
+    {
+      "name": "curvedRoof.width (eave + flare + band)",
+      "expected": 2.931525432638166,
+      "actual": 2.925491,
+      "tolerance": 0.08,
+      "ok": true
+    },
+    {
+      "name": "curvedRoof.eave on belvedere drum",
+      "expected": 7.7,
+      "actual": 7.7,
+      "tolerance": 0.01,
+      "ok": true
+    },
+    {
+      "name": "curvedRoof.ridge top (roof.height)",
+      "expected": 8.75,
+      "actual": 8.75,
+      "tolerance": 0.000001,
+      "ok": true
+    },
+    {
+      "name": "roofFinials.corner base on roof pedestal",
+      "expected": 8.08,
+      "actual": 8.08,
+      "tolerance": 0.02,
+      "ok": true
+    },
+    {
+      "name": "roofFinials.apex (overall.height)",
+      "expected": 8.8,
+      "actual": 8.8,
+      "tolerance": 0.00001,
+      "ok": true
+    },
+    {
+      "name": "roofFinials.span (corner scrolls)",
+      "expected": 3.3984062043356595,
+      "actual": 3.40884,
+      "tolerance": 0.02,
+      "ok": true
+    }
+  ],
+  "files": [
+    {
+      "path": "out/thap-rua/parts/lakeWater.glb",
+      "bytes": 2728
+    },
+    {
+      "path": "out/thap-rua/parts/turtleIslet.glb",
+      "bytes": 24132
+    },
+    {
+      "path": "out/thap-rua/parts/basePlinth.glb",
+      "bytes": 4876
+    },
+    {
+      "path": "out/thap-rua/parts/tier1Arcade.glb",
+      "bytes": 87872
+    },
+    {
+      "path": "out/thap-rua/parts/tier1Balustrade.glb",
+      "bytes": 53064
+    },
+    {
+      "path": "out/thap-rua/parts/tier2Arcade.glb",
+      "bytes": 88036
+    },
+    {
+      "path": "out/thap-rua/parts/tier2Balustrade.glb",
+      "bytes": 95244
+    },
+    {
+      "path": "out/thap-rua/parts/tier3Chamber.glb",
+      "bytes": 49936
+    },
+    {
+      "path": "out/thap-rua/parts/curvedRoof.glb",
+      "bytes": 269492
+    },
+    {
+      "path": "out/thap-rua/parts/roofFinials.glb",
+      "bytes": 89100
+    },
+    {
+      "path": "out/thap-rua/previews/assembly-quad.png",
+      "bytes": 120632
+    },
+    {
+      "path": "out/thap-rua/previews/closeup-pavilion.png",
+      "bytes": 230463
+    },
+    {
+      "path": "out/thap-rua/blueprints/assembly.svg",
+      "bytes": 1147459
+    }
+  ],
+  "totalGlbBytes": 764480,
+  "maxGlbBytes": 2621440,
+  "ok": true
+}

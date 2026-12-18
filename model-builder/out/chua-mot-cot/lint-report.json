@@ -104,17 +104,17 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 4,
-        "verts": 628,
-        "tris": 1240,
+        "verts": 644,
+        "tris": 1272,
         "size": [
           4.748289438924294,
           4.748289438924294,
-          0.7204381899591654
+          0.7204381899591663
         ],
         "bboxMin": [
           -2.374144719462147,
           -2.374144719462147,
-          6.94
+          6.9399999999999995
         ],
         "bboxMax": [
           2.374144719462147,
@@ -196,8 +196,8 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 872,
-        "tris": 1900,
+        "verts": 1984,
+        "tris": 3964,
         "size": [
           16.800000000000004,
           16.800000000000004,
@@ -242,22 +242,22 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 1244,
-        "tris": 2524,
+        "verts": 2843,
+        "tris": 5786,
         "size": [
-          4.322091657467483,
-          4.338225119584655,
-          1.7861046585143967
+          4.32047086833329,
+          4.386850633577925,
+          1.819652234574332
         ],
         "bboxMin": [
-          -2.1610458287337413,
-          -2.1691125597923273,
-          6.166788486274829
+          -2.160235434166645,
+          -2.1934253167889626,
+          6.161720908178447
         ],
         "bboxMax": [
-          2.1610458287337413,
-          2.1691125597923273,
-          7.9528931447892255
+          2.160235434166645,
+          2.1934253167889626,
+          7.981373142752779
         ]
       },
       "roofTiles": {
@@ -265,17 +265,17 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 2701,
-        "tris": 5438,
+        "verts": 5824,
+        "tris": 11868,
         "size": [
           4.36,
           4.36,
-          1.545536830582349
+          1.5468532205180043
         ],
         "bboxMin": [
           -2.18,
           -2.18,
-          6.3544631694176505
+          6.353146779481995
         ],
         "bboxMax": [
           2.18,
@@ -288,8 +288,8 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 631,
-        "tris": 1258,
+        "verts": 988,
+        "tris": 1972,
         "size": [
           1.74,
           6.02,
@@ -311,15 +311,15 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 691,
-        "tris": 1382,
+        "verts": 876,
+        "tris": 1752,
         "size": [
-          3,
+          3.000000000000001,
           3,
           0.8486780047142144
         ],
         "bboxMin": [
-          -1.5,
+          -1.5000000000000009,
           -1.5,
           3.0713219952857855
         ],
@@ -334,8 +334,8 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 2305,
-        "tris": 4878,
+        "verts": 2776,
+        "tris": 5828,
         "size": [
           2.9499999999999997,
           2.935262794416288,
@@ -798,7 +798,7 @@
     {
       "name": "roofTiles.eave underside near eave line",
       "expected": 6.375,
-      "actual": 6.354463,
+      "actual": 6.353147,
       "tolerance": 0.03,
       "ok": true
     },
@@ -834,7 +834,7 @@
   "files": [
     {
       "path": "out/chua-mot-cot/parts/pond.glb",
-      "bytes": 84892
+      "bytes": 332216
     },
     {
       "path": "out/chua-mot-cot/parts/pillar.glb",
@@ -842,7 +842,7 @@
     },
     {
       "path": "out/chua-mot-cot/parts/steps.glb",
-      "bytes": 102460
+      "bytes": 134452
     },
     {
       "path": "out/chua-mot-cot/parts/gate.glb",
@@ -850,7 +850,7 @@
     },
     {
       "path": "out/chua-mot-cot/parts/struts.glb",
-      "bytes": 83624
+      "bytes": 108708
     },
     {
       "path": "out/chua-mot-cot/parts/floorFrame.glb",
@@ -866,19 +866,19 @@
     },
     {
       "path": "out/chua-mot-cot/parts/walls.glb",
-      "bytes": 320976
+      "bytes": 371992
     },
     {
       "path": "out/chua-mot-cot/parts/roofFrame.glb",
-      "bytes": 166972
+      "bytes": 375876
     },
     {
       "path": "out/chua-mot-cot/parts/roofTiles.glb",
-      "bytes": 287824
+      "bytes": 587444
     },
     {
       "path": "out/chua-mot-cot/parts/dauDao.glb",
-      "bytes": 79788
+      "bytes": 85644
     },
     {
       "path": "out/chua-mot-cot/parts/ridgeOrnament.glb",
@@ -886,18 +886,18 @@
     },
     {
       "path": "out/chua-mot-cot/previews/assembly-quad.png",
-      "bytes": 164982
+      "bytes": 180566
     },
     {
       "path": "out/chua-mot-cot/previews/closeup-pavilion.png",
-      "bytes": 366498
+      "bytes": 478091
     },
     {
       "path": "out/chua-mot-cot/blueprints/assembly.svg",
-      "bytes": 2292517
+      "bytes": 3522594
     }
   ],
-  "totalGlbBytes": 1482788,
+  "totalGlbBytes": 2352584,
   "maxGlbBytes": 2621440,
   "ok": true
 }

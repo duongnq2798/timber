@@ -9,6 +9,7 @@ import {
 import {
   gableSpecs,
   mainSlopeAtX,
+  mainSlopePoint,
   skirtPoint,
   type GableSpec,
   type Vec3,
@@ -16,6 +17,8 @@ import {
 import { semanticMaterialOp } from "../semantic";
 import { BEAM_HEIGHT } from "./beams";
 import {
+  ROOF_RIDGE_CAP_CENTER_HALF,
+  ROOF_RIDGE_CAP_END_DROP,
   ROOF_RIDGE_CAP_HEIGHT,
   ROOF_TILE_SURFACE_DROP,
 } from "./roof-tiles";
@@ -28,8 +31,11 @@ export const ROOF_RIDGE_BEAM_HEIGHT = 0.14;
 export const ROOF_RAFTER_WIDTH = 0.08;
 export const ROOF_RAFTER_DEPTH = 0.1;
 export const ROOF_RAFTER_CLEARANCE = 0.09;
+/** Main-slope rafter positions as fractions of the ridge half-length. */
 export const ROOF_RAFTER_FRACTIONS = [-0.75, -0.375, 0, 0.375, 0.75];
-export const ROOF_RAFTER_ROWS = 9;
+/** Skirt rafter positions along the skirt eave, including both hip corners. */
+export const ROOF_SKIRT_RAFTER_FRACTIONS = [-1, -0.5, 0, 0.5, 1];
+export const ROOF_RAFTER_ROWS = 11;
 export const ROOF_POST_SIZE = 0.08;
 export const ROOF_POST_SEAT = 0.02;
 export const ROOF_GABLE_OFFSET = 0.2;
@@ -49,7 +55,7 @@ export const ROOF_GABLE_RAKE_OVERLAP = 0.015;
 /** Gap kept between the tie ends and the plaster rake inner faces. */
 export const ROOF_GABLE_TIE_INSET = 0.035;
 /** Plan clearance kept between the infill corners and the hip bands. */
-export const ROOF_GABLE_CORNER_CLEAR = 0.115;
+export const ROOF_GABLE_CORNER_CLEAR = 0.15;
 /** Height above the gable base where the deep rake lap starts. */
 export const ROOF_GABLE_RAKE_LAP_RISE = 0.11;
 /** Relief of the carved lá đề panel in front of the infill board. */
@@ -60,6 +66,18 @@ export const ROOF_MEDALLION_DROP = 0.32;
 export const ROOF_MEDALLION_SAG = 0.09;
 export const ROOF_MEDALLION_EDGE_GAP = 0.015;
 export const ROOF_MEDALLION_ARC_SEGMENTS = 8;
+/** Stepped outer bargeboard trim (bờ guột) along each rake (metres). */
+export const ROOF_BARGEBOARD_WIDTH = 0.05;
+export const ROOF_BARGEBOARD_DEPTH = 0.08;
+export const ROOF_BARGEBOARD_PROUD = 0.02;
+export const ROOF_BARGEBOARD_STEP_RISE = 0.24;
+/** Exposed eave purlin swept under the rafter tails along the curved eaves. */
+export const ROOF_PURLIN_INSET = 0.02;
+export const ROOF_PURLIN_HALF = 0.04;
+export const ROOF_PURLIN_SEGMENTS = 64;
+export const ROOF_PURLIN_SAMPLES = 9;
+/** Clearance kept between the cambered ridge-beam ends and the ridge cap. */
+export const ROOF_RIDGE_BEAM_CLEARANCE = 0.002;
 
 function gridLiteral(rows: Vec3[][]): string {
   const points = rows.map(
@@ -107,9 +125,12 @@ export function mainRafterGrid(
   return [left, right];
 }
 
-/** Curved end-skirt rafter strip at plan y. */
+/**
+ * Curved end-skirt rafter strip at constant skirt coordinate u: u = ±1 are
+ * the two hip rafters that reach the upturned eave corners.
+ */
 export function skirtRafterGrid(
-  y: number,
+  u: number,
   signX: 1 | -1,
   d: AssemblyDimensions,
 ): Vec3[][] {
@@ -117,16 +138,17 @@ export function skirtRafterGrid(
   const right: Vec3[] = [];
   const h = d.roofEaveHalf;
   const r = d.roofRidgeHalf;
-  const tStart = 1.15;
+  const tStart = 1.05;
   const tEnd = -0.04;
   for (let j = 0; j < ROOF_RAFTER_ROWS; j += 1) {
     const t = tStart + ((tEnd - tStart) * j) / (ROOF_RAFTER_ROWS - 1);
     const width = h + (r - h) * t;
-    for (const [target, off] of [
-      [left, -ROOF_RAFTER_WIDTH / 2],
-      [right, ROOF_RAFTER_WIDTH / 2],
+    const halfU = ROOF_RAFTER_WIDTH / 2 / width;
+    for (const [target, uOff] of [
+      [left, -halfU],
+      [right, halfU],
     ] as [Vec3[], number][]) {
-      const p = skirtPoint((y + off) / width, t, signX, d);
+      const p = skirtPoint(u + uOff, t, signX, d);
       target.push([p[0], p[1], rafterCenterZ(p[2])]);
     }
   }
@@ -149,6 +171,29 @@ function skirtPostTop(y: number, signX: 1 | -1, d: AssemblyDimensions): number {
 function postLine(x: number, y: number, bottom: number, top: number): string {
   const height = top - bottom;
   return `  box(${fmt(ROOF_POST_SIZE)}, ${fmt(ROOF_POST_SIZE)}, ${fmt(height)}, at=(${fmt(x)}, ${fmt(y)}, ${fmt(bottom + height / 2)}))`;
+}
+
+/**
+ * Exposed eave purlin swept under the rafter tails along one curved eave
+ * (main slopes face signY * Y, end skirts face signX * X).
+ */
+function eavePurlinLine(
+  name: string,
+  eave: "main" | "skirt",
+  sign: 1 | -1,
+  d: AssemblyDimensions,
+): string {
+  const points: Vec3[] = [];
+  for (let i = 0; i < ROOF_PURLIN_SAMPLES; i += 1) {
+    const u = -1 + (2 * i) / (ROOF_PURLIN_SAMPLES - 1);
+    const p =
+      eave === "main"
+        ? mainSlopePoint(u, d.roofEaveHalf - ROOF_PURLIN_INSET, sign, d)
+        : skirtPoint(u, ROOF_PURLIN_INSET / (d.roofEaveHalf - d.roofRidgeHalf), sign, d);
+    points.push([p[0], p[1], rafterCenterZ(p[2])]);
+  }
+  const path = `[${points.map(([x, y, z]) => `(${fmt(x)}, ${fmt(y)}, ${fmt(z)})`).join(", ")}]`;
+  return `_frame_purlin_${name} = sweep(frame_purlin_profile, nurbs(${path}, degree=3, segs=${ROOF_PURLIN_SEGMENTS}))`;
 }
 
 type GableLines = {
@@ -183,8 +228,8 @@ function polygonLiteral(points: [number, number][]): string {
 
 /**
  * Gable end: plaster rake bars and a wood tie tucked inside them, a solid wood
- * infill board recessed behind the rakes, and the carved lá đề panel hugging
- * the apex.
+ * infill board recessed behind the rakes, stepped bờ guột bargeboard trim
+ * along each rake and the carved lá đề panel hugging the apex.
  */
 function gableLines(g: GableSpec, xPlane: number): GableLines {
   const tag = g.sign > 0 ? "p" : "n";
@@ -222,6 +267,16 @@ function gableLines(g: GableSpec, xPlane: number): GableLines {
     plaster.push(
       `_frame_rake_${tag}_${sy > 0 ? "p" : "n"} = box(${fmt(ROOF_GABLE_FRAME_DEPTH)}, ${fmt(ROOF_GABLE_RAKE_WIDTH)}, ${fmt(len)}) | rot(${fmt(alpha)}, 0, 0) | move(${fmt(frameCenter)}, ${fmt(cy)}, ${fmt(cz)}) | cut(box(0.6, 4, ${fmt(cutHeight)}, at=(${fmt(cutCenterX)}, 0, ${fmt(cutTop - cutHeight / 2)})))`,
     );
+    const trimOffset =
+      ROOF_GABLE_RAKE_WIDTH - ROOF_GABLE_RAKE_OVERLAP + ROOF_BARGEBOARD_WIDTH / 2 - 0.015;
+    const ty = dy / 2 + ny * trimOffset;
+    const tz = (g.apexZ + g.baseZ) / 2 + nz * trimOffset;
+    const trimX = frameFront - g.sign * ROOF_BARGEBOARD_PROUD;
+    const trimTop = g.baseZ + ROOF_BARGEBOARD_STEP_RISE;
+    const trimCutHeight = trimTop - g.baseZ + 0.5;
+    plaster.push(
+      `_frame_barge_${tag}_${sy > 0 ? "p" : "n"} = box(${fmt(ROOF_BARGEBOARD_DEPTH)}, ${fmt(ROOF_BARGEBOARD_WIDTH)}, ${fmt(len)}) | rot(${fmt(alpha)}, 0, 0) | move(${fmt(trimX)}, ${fmt(ty)}, ${fmt(tz)}) | cut(box(0.6, 4, ${fmt(trimCutHeight)}, at=(${fmt(cutCenterX)}, 0, ${fmt(trimTop - trimCutHeight / 2)})))`,
+    );
   }
   const boardFront = xPlane + inward * ROOF_GABLE_RECESS;
   const boardCenter = boardFront + inward * (ROOF_GABLE_INFILL_THICKNESS / 2);
@@ -254,6 +309,8 @@ function gableLines(g: GableSpec, xPlane: number): GableLines {
       `_frame_gable_tie_${tag}`,
       `_frame_rake_${tag}_p`,
       `_frame_rake_${tag}_n`,
+      `_frame_barge_${tag}_p`,
+      `_frame_barge_${tag}_n`,
       `_frame_gable_board_${tag}`,
       `_frame_medallion_${tag}`,
     ],
@@ -282,8 +339,15 @@ function roofFrameParts(data: BuildingData): RoofFrameParts {
     for (const [name, grid] of [
       [`_frame_rafter_mp_${i}`, mainRafterGrid(x, 1, d)],
       [`_frame_rafter_mn_${i}`, mainRafterGrid(x, -1, d)],
-      [`_frame_rafter_sp_${i}`, skirtRafterGrid(x, 1, d)],
-      [`_frame_rafter_sn_${i}`, skirtRafterGrid(x, -1, d)],
+    ] as [string, Vec3[][]][]) {
+      rafters.push(`${name} = sheet(${gridLiteral(grid)}, t=${fmt(ROOF_RAFTER_DEPTH)})`);
+      wood.push(name);
+    }
+  });
+  ROOF_SKIRT_RAFTER_FRACTIONS.forEach((u, i) => {
+    for (const [name, grid] of [
+      [`_frame_rafter_sp_${i}`, skirtRafterGrid(u, 1, d)],
+      [`_frame_rafter_sn_${i}`, skirtRafterGrid(u, -1, d)],
     ] as [string, Vec3[][]][]) {
       rafters.push(`${name} = sheet(${gridLiteral(grid)}, t=${fmt(ROOF_RAFTER_DEPTH)})`);
       wood.push(name);
@@ -295,14 +359,44 @@ function roofFrameParts(data: BuildingData): RoofFrameParts {
     posts.push(
       postLine(at, off, plateTop - ROOF_POST_SEAT, mainPostTop(at, 1, d)),
       postLine(at, -off, plateTop - ROOF_POST_SEAT, mainPostTop(at, -1, d)),
+    );
+  });
+  ROOF_SKIRT_RAFTER_FRACTIONS.forEach((u) => {
+    const at = u * d.columnHalf;
+    posts.push(
       postLine(off, at, plateTop - ROOF_POST_SEAT, skirtPostTop(at, 1, d)),
       postLine(-off, at, plateTop - ROOF_POST_SEAT, skirtPostTop(at, -1, d)),
     );
   });
+  const purlins = [
+    eavePurlinLine("mp", "main", 1, d),
+    eavePurlinLine("mn", "main", -1, d),
+    eavePurlinLine("sp", "skirt", 1, d),
+    eavePurlinLine("sn", "skirt", -1, d),
+  ];
   const ridgeHalfLen =
     d.roofRidgeHalf + ROOF_GABLE_OFFSET - ROOF_GABLE_RECESS;
   const ridgeBeamTop = d.roofRidgeZ - ROOF_RIDGE_CAP_HEIGHT;
   const ridgeBeamZ = ridgeBeamTop - ROOF_RIDGE_BEAM_HEIGHT / 2;
+  const capHalf = d.roofRidgeHalf - 0.02;
+  const sideStart = ROOF_RIDGE_CAP_CENTER_HALF - 0.02;
+  const capSideLen = capHalf - sideStart;
+  const sideAngle = (Math.atan2(ROOF_RIDGE_CAP_END_DROP, capSideLen) * 180) / Math.PI;
+  const beamSideStart = sideStart + 0.01;
+  const beamSideLen = (ridgeHalfLen - beamSideStart) / Math.cos((sideAngle * Math.PI) / 180);
+  const beamSideMidX = (beamSideStart + ridgeHalfLen) / 2;
+  const beamSideTopZ =
+    ridgeBeamTop -
+    ROOF_RIDGE_CAP_END_DROP * ((beamSideMidX - sideStart) / capSideLen) -
+    ROOF_RIDGE_BEAM_CLEARANCE;
+  const beamSideMidZ = beamSideTopZ - ROOF_RIDGE_BEAM_HEIGHT / 2;
+  const ridgeLines = [
+    "",
+    "# Ridge beam under the ridge cap, its top following the cap camber.",
+    `_frame_ridge = box(${fmt(2 * ROOF_RIDGE_CAP_CENTER_HALF)}, ${fmt(ROOF_RIDGE_BEAM_WIDTH)}, ${fmt(ROOF_RIDGE_BEAM_HEIGHT)}, at=(0, 0, ${fmt(ridgeBeamZ)}))`,
+    `  | add(box(${fmt(beamSideLen)}, ${fmt(ROOF_RIDGE_BEAM_WIDTH)}, ${fmt(ROOF_RIDGE_BEAM_HEIGHT)}) | rot(0, ${fmt(sideAngle)}, 0) | move(${fmt(beamSideMidX)}, 0, ${fmt(beamSideMidZ)}))`,
+    `  | add(box(${fmt(beamSideLen)}, ${fmt(ROOF_RIDGE_BEAM_WIDTH)}, ${fmt(ROOF_RIDGE_BEAM_HEIGHT)}) | rot(0, ${fmt(-sideAngle)}, 0) | move(${fmt(-beamSideMidX)}, 0, ${fmt(beamSideMidZ)}))`,
+  ];
   const gableLinesAll: string[] = [];
   const gableNames: string[] = [];
   const plaster: string[] = [];
@@ -319,6 +413,7 @@ function roofFrameParts(data: BuildingData): RoofFrameParts {
     `roof_plate_z = ${fmt(plateZ)}`,
     `roof_plate_h = ${fmt(ROOF_PLATE_HEIGHT)}`,
     `roof_plate_w = ${fmt(ROOF_PLATE_WIDTH)}`,
+    `frame_purlin_profile = [(${fmt(ROOF_PURLIN_HALF)}, ${fmt(ROOF_PURLIN_HALF)}), (${fmt(-ROOF_PURLIN_HALF)}, ${fmt(ROOF_PURLIN_HALF)}), (${fmt(-ROOF_PURLIN_HALF)}, ${fmt(-ROOF_PURLIN_HALF)}), (${fmt(ROOF_PURLIN_HALF)}, ${fmt(-ROOF_PURLIN_HALF)})]`,
     "",
     "# Wall plates on the beam heads carrying the rafters.",
     "_frame_plates = [",
@@ -328,19 +423,20 @@ function roofFrameParts(data: BuildingData): RoofFrameParts {
     `  box(${fmt(ROOF_PLATE_WIDTH)}, ${fmt(span)}, ${fmt(ROOF_PLATE_HEIGHT)}, at=(${fmt(-off)}, 0, ${fmt(plateZ)}))`,
     "]",
     "",
-    "# Curved rafters on the four slopes, resting on short posts on the plates.",
+    "# Curved rafters on the four slopes, resting on short posts on the plates,",
+    "# with exposed rui tails and swept eave purlins under the soffit.",
     ...rafters,
     "_frame_posts = [",
     ...posts.map((line) => `${line},`),
     "]",
+    ...purlins,
+    ...ridgeLines,
     "",
-    "# Ridge beam under the ridge cap.",
-    `_frame_ridge = box(${fmt(2 * ridgeHalfLen)}, ${fmt(ROOF_RIDGE_BEAM_WIDTH)}, ${fmt(ROOF_RIDGE_BEAM_HEIGHT)}, at=(0, 0, ${fmt(ridgeBeamZ)}))`,
-    "",
-    "# Two gable ends with plaster rakes, recessed wood infill and carved medallion.",
+    "# Two gable ends with plaster rakes, stepped bờ guột bargeboards, recessed",
+    "# wood infill and carved medallion.",
     ...gableLinesAll,
   ];
-  wood.unshift("_frame_plates", "_frame_posts", "_frame_ridge");
+  wood.unshift("_frame_plates", "_frame_posts", "_frame_purlin_mp", "_frame_purlin_mn", "_frame_purlin_sp", "_frame_purlin_sn", "_frame_ridge");
   return { header, wood, plaster, gableNames };
 }
 
@@ -355,6 +451,7 @@ export function roofFrameScript(data: BuildingData): string {
     "  | add(_frame_posts)",
     `  | add([${rafterNames.join(", ")}])`,
     "  | add(_frame_ridge)",
+    "  | add([_frame_purlin_mp, _frame_purlin_mn, _frame_purlin_sp, _frame_purlin_sn])",
     `  | add([${parts.gableNames.join(", ")}])`,
     "  | unwrap()",
     materialOp(WOOD_MID),
@@ -363,9 +460,9 @@ export function roofFrameScript(data: BuildingData): string {
 }
 
 /**
- * Semantic export source: the rafters, plates, posts, ridge beam and carved
- * gable boards are lim wood, while the triangular bargeboard trim is lime
- * plaster. The union of the sub-meshes is the same solid as
+ * Semantic export source: the rafters, plates, posts, purlins, ridge beam and
+ * carved gable boards are lim wood, while the triangular bargeboard trim is
+ * lime plaster. The union of the sub-meshes is the same solid as
  * {@link roofFrameScript}.
  */
 export function roofFrameSemanticScript(data: BuildingData): string {
@@ -382,6 +479,7 @@ export function roofFrameSemanticScript(data: BuildingData): string {
     "  | add(_frame_posts)",
     `  | add([${rafterNames.join(", ")}])`,
     "  | add(_frame_ridge)",
+    "  | add([_frame_purlin_mp, _frame_purlin_mn, _frame_purlin_sp, _frame_purlin_sn])",
     `  | add([${woodBoards.join(", ")}])`,
     "  | unwrap()",
     semanticMaterialOp("lim_wood"),

@@ -54,15 +54,17 @@ describe("performance budget guards", () => {
   });
 
   it("keeps the Khuê Văn Các details instanced and non-shadow-casting", () => {
-    const details = read("src/scene/KhueVanCacDetails.tsx");
+    const details = read("src/scene/ManifestDetailLayer.tsx");
     expect(details).not.toMatch(/castShadow=\{true\}/);
     expect(details).not.toMatch(/\scastShadow(?=[\s/>])/);
     expect(details).not.toMatch(/castShadow: true/);
     expect(details).not.toMatch(/<pointLight|<spotLight|PointLight\(/);
     const instanced = details.match(/<instancedMesh[\s\S]{0,300}?castShadow=\{false\}/g) ?? [];
     expect(instanced.length).toBeGreaterThanOrEqual(2);
-    expect(details).toContain("pillarReliefMatrices()");
-    expect(details).toContain("galleryFriezeMatrices()");
+    // The calibrated Khuê Văn Các transforms live in the declarative spec.
+    const specs = read("src/geometry/detailOverlaySpecs.ts");
+    expect(specs).toContain("pillarReliefMatrices()");
+    expect(specs).toContain("galleryFriezeMatrices()");
   });
 
   it("draws the 96 balustrade spindles as one InstancedMesh inside the balustrade part", () => {
@@ -76,13 +78,17 @@ describe("performance budget guards", () => {
   });
 
   it("mounts the Khuê Văn Các details only in the Hoàn thiện finish, also under provenance shading", () => {
-    const details = read("src/scene/KhueVanCacDetails.tsx");
-    const gate = details.slice(details.indexOf("export function KhueVanCacDetails"));
+    const details = read("src/scene/ManifestDetailLayer.tsx");
+    const gate = details.slice(details.indexOf("export function ManifestDetailLayer"));
     expect(gate).toMatch(/finish !== "heritage"/);
     expect(gate).toMatch(/return null/);
     // Provenance shading keeps the details mounted with epistemic tier materials.
-    expect(details).toContain('epistemicMaterial("observed_geometry")');
-    expect(details).toContain('epistemicMaterial("architectural_inference")');
-    expect(details).toContain('epistemicMaterial("ai_detail")');
+    expect(details).toContain("epistemicMaterial(groupEpistemicTier(group))");
+    expect(details).toContain("epistemicMaterial(entry.tier)");
+    // The three tiers of the Khuê Văn Các couplets/plaques stay declared.
+    const specs = read("src/geometry/detailOverlaySpecs.ts");
+    expect(specs).toContain('"observed_geometry"');
+    expect(specs).toContain('"architectural_inference"');
+    expect(specs).toContain('"ai_detail"');
   });
 });

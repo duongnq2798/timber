@@ -1,4 +1,5 @@
-import { copyFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -32,6 +33,56 @@ const KVC = {
   padBottom: 120,
   fadeLeft: 72,
 };
+
+/** Default panel frame for clean studio hero shots (full frame, centred). */
+const STUDIO_PANEL = {
+  target: { width: 560, height: 530, left: 595, top: 50 },
+  feather: 18,
+  fadeLeft: 0,
+};
+
+/**
+ * Per-monument social cards. Each entry lists candidate shots in priority
+ * order; the first file that exists is used, and `studio: true` shots use the
+ * whole frame while explicit shots carry their own UI-free crop.
+ */
+const MONUMENT_CARDS = [
+  {
+    slug: "khue-van-cac",
+    title: "Khuê Văn Các",
+    subtitle: "Constellation of Literature Pavilion · 1805 · Hà Nội",
+    shots: [
+      { file: "docs/shots/v6.0/khue-van-cac-heritage-hero.png", studio: true },
+      KVC,
+    ],
+  },
+  {
+    slug: "chua-mot-cot",
+    title: "One Pillar Pagoda",
+    subtitle: "Chùa Một Cột · 1049 · Hà Nội",
+    shots: [
+      { file: "docs/shots/v6.0/cmc-heritage-hero.png", studio: true },
+      { file: "docs/shots/v6.0/chua-mot-cot-hero.png", studio: true },
+      { file: "docs/shots/v4.6/01-cmc-heritage-hero.png", studio: true },
+      {
+        file: "docs/shots/v4.0/02-chua-mot-cot-front-clear.png",
+        crop: { left: 263, top: 170, width: 975, height: 630 },
+        target: { width: 560, height: 530, left: 595, top: 50 },
+        feather: 18,
+        fadeLeft: 0,
+      },
+    ],
+  },
+  {
+    slug: "thap-rua",
+    title: "Turtle Tower",
+    subtitle: "Tháp Rùa · Hoàn Kiếm Lake · 1886 · Hà Nội",
+    shots: [
+      { file: "docs/shots/v6.0/thap-rua-heritage-hero.png", studio: true },
+    ],
+    skipIfMissing: true,
+  },
+];
 
 const SHOT_BG = { r: 232, g: 223, b: 202 };
 const PAPER_RGB = { r: 239, g: 230, b: 211 };
@@ -206,6 +257,14 @@ function pillSvg(x, y, width, label, filled) {
   `;
 }
 
+function stagePillsSvg(y) {
+  return `
+    ${pillSvg(56, y, 122, "Woodblock", false)}
+    ${pillSvg(190, y, 112, "Materials", false)}
+    ${pillSvg(314, y, 106, "Finished", true)}
+  `;
+}
+
 function textColumnSvg() {
   const pillY = 372;
   return `
@@ -216,13 +275,71 @@ function textColumnSvg() {
       font-style="italic" fill="${INK_SOFT}">3D Atlas of Vietnamese Heritage Architecture</text>
     <text x="56" y="310" font-family=${JSON.stringify(SANS)} font-size="14.5"
       fill="${BODY}">Source-cited parametric CAD reconstructed across three craft stages:</text>
-    ${pillSvg(56, pillY, 122, "Woodblock", false)}
-    ${pillSvg(190, pillY, 112, "Materials", false)}
-    ${pillSvg(314, pillY, 106, "Finished", true)}
+    ${stagePillsSvg(pillY)}
     <line x1="56" y1="548" x2="506" y2="548" stroke="${FRAME}"
       stroke-opacity="0.14" stroke-width="1"/>
     <text x="56" y="574" font-family=${JSON.stringify(SANS)} font-size="14"
       letter-spacing="0.4" fill="${MUTED}">Khuê Văn Các · Văn Miếu – Quốc Tử Giám · Hà Nội</text>
+  `;
+}
+
+function fitFontSize(text, maxWidth, baseSize, factor = 0.58) {
+  const estimated = text.length * factor * baseSize;
+  if (estimated <= maxWidth) {
+    return baseSize;
+  }
+  return Math.max(26, Math.floor(maxWidth / (text.length * factor)));
+}
+
+/** Wrap a ` · `-separated subtitle into at most two balanced lines. */
+function wrapSubtitle(text, maxWidth, size, factor = 0.5) {
+  if (text.length * factor * size <= maxWidth) {
+    return [text];
+  }
+  const parts = text.split(" · ");
+  if (parts.length <= 1) {
+    return [text];
+  }
+  let best = null;
+  for (let split = 1; split < parts.length; split += 1) {
+    const first = parts.slice(0, split).join(" · ");
+    const second = parts.slice(split).join(" · ");
+    const score = Math.max(first.length, second.length);
+    const fits =
+      first.length * factor * size <= maxWidth &&
+      second.length * factor * size <= maxWidth;
+    if (best === null || (fits && !best.fits) || (fits === best.fits && score < best.score)) {
+      best = { lines: [first, second], fits, score };
+    }
+  }
+  return best.lines;
+}
+
+function monumentTextColumnSvg(card) {
+  const maxWidth = 510;
+  const titleSize = fitFontSize(card.title, maxWidth, 70);
+  const subtitleSize = 21;
+  const subtitleLines = wrapSubtitle(card.subtitle, maxWidth, subtitleSize);
+  const titleY = 212;
+  const subtitleY = 262;
+  const subtitleSvg = subtitleLines
+    .map(
+      (line, index) =>
+        `<text x="56" y="${subtitleY + index * 29}" font-family=${JSON.stringify(SERIF)} font-size="${subtitleSize}"
+      font-style="italic" fill="${INK_SOFT}">${line}</text>`,
+    )
+    .join("\n");
+  const pillY = Math.max(372, subtitleY + subtitleLines.length * 29 + 28);
+  return `
+    ${sealSvg()}
+    <text x="54" y="${titleY}" font-family=${JSON.stringify(SERIF)} font-size="${titleSize}"
+      font-weight="600" letter-spacing="-1.2" fill="${INK}">${card.title}</text>
+    ${subtitleSvg}
+    ${stagePillsSvg(pillY)}
+    <line x1="56" y1="548" x2="506" y2="548" stroke="${FRAME}"
+      stroke-opacity="0.14" stroke-width="1"/>
+    <text x="56" y="574" font-family=${JSON.stringify(SANS)} font-size="14"
+      letter-spacing="0.4" fill="${MUTED}">Mộc Bản — 3D Atlas of Vietnamese Heritage Architecture</text>
   `;
 }
 
@@ -255,26 +372,81 @@ function glowSvg() {
   `;
 }
 
-async function main() {
-  const kvcPanel = await preparePanel(KVC);
-  const kvcShadow = await shadowFor(KVC, kvcPanel);
+/** Resolve a candidate shot to a concrete config (studio shots use full frame). */
+async function resolveShot(candidate) {
+  const file = path.join(ROOT, candidate.file);
+  if (!existsSync(file)) {
+    return null;
+  }
+  if (!candidate.studio) {
+    return candidate;
+  }
+  const meta = await sharp(file).metadata();
+  return {
+    ...candidate,
+    ...STUDIO_PANEL,
+    crop: {
+      left: 0,
+      top: 0,
+      width: meta.width ?? 1440,
+      height: meta.height ?? 900,
+    },
+  };
+}
+
+async function renderCard(outFile, shot, textSvg) {
+  const panel = await preparePanel(shot);
+  const shadow = await shadowFor(shot, panel);
   const png = await sharp({
     create: { width: W, height: H, channels: 3, background: PAPER },
   })
     .composite([
       { input: svgLayer(glowSvg()), left: 0, top: 0 },
-      kvcShadow,
-      { input: kvcPanel, left: KVC.target.left, top: KVC.target.top },
-      { input: svgLayer(`${textColumnSvg()}${frameSvg()}`), left: 0, top: 0 },
+      shadow,
+      { input: panel, left: shot.target.left, top: shot.target.top },
+      { input: svgLayer(`${textSvg}${frameSvg()}`), left: 0, top: 0 },
     ])
     .png({ compressionLevel: 9, palette: true, colours: 256, dither: 0 })
     .toBuffer();
-  await writeFile(OUT, png);
-  await copyFile(OUT, PREVIEW);
+  await writeFile(outFile, png);
   const meta = await sharp(png).metadata();
   console.log(
-    `wrote ${path.relative(ROOT, OUT)}: ${meta.width}x${meta.height}, ${(png.length / 1024).toFixed(1)} KB`,
+    `wrote ${path.relative(ROOT, outFile)}: ${meta.width}x${meta.height}, ${(png.length / 1024).toFixed(1)} KB`,
   );
+  return png;
+}
+
+async function buildHomeCard() {
+  const png = await renderCard(OUT, KVC, textColumnSvg());
+  await writeFile(PREVIEW, png);
+}
+
+async function buildMonumentCards() {
+  for (const card of MONUMENT_CARDS) {
+    let shot = null;
+    for (const candidate of card.shots) {
+      shot = await resolveShot(candidate);
+      if (shot !== null) {
+        break;
+      }
+    }
+    if (shot === null) {
+      if (card.skipIfMissing !== true) {
+        console.warn(`skip og-${card.slug}.png: no source shot found`);
+      }
+      continue;
+    }
+    await renderCard(
+      path.join(ROOT, "public", `og-${card.slug}.png`),
+      shot,
+      monumentTextColumnSvg(card),
+    );
+  }
+}
+
+async function main() {
+  await buildHomeCard();
+  await buildMonumentCards();
 }
 
 await main();

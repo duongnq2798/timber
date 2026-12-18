@@ -15,29 +15,71 @@ vi.mock("next/font/google", () => {
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
 describe("site metadata and social assets", () => {
+  it("uses the short Mộc Bản tab title", async () => {
+    const { metadata } = await import("../../src/app/layout");
+    expect(metadata.title).toBe("Mộc Bản");
+    expect(metadata.description).toBe(
+      "Atlat 3D Kiến trúc Di sản Việt Nam — Chùa Một Cột, Khuê Văn Các.",
+    );
+  });
+
   it("declares Open Graph and Twitter card metadata", async () => {
     const { metadata } = await import("../../src/app/layout");
+    expect(metadata.openGraph).toMatchObject({ siteName: "Mộc Bản" });
     expect(metadata.openGraph?.images).toEqual([
       {
-        url: "/og-timber.png",
+        url: "/og-moc-ban-v4.png",
         width: 1200,
         height: 630,
-        alt: "Timber · Mộc Bản — Chùa Một Cột 3D (Mộc bản & Hoàn thiện)",
+        type: "image/png",
+        alt: "Mộc Bản — Atlat 3D Kiến trúc Di sản Việt Nam",
       },
     ]);
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",
-      images: ["/og-timber.png"],
+      images: ["/og-moc-ban-v4.png"],
     });
   });
 
-  it("ships a 1200x630 og-timber.png under 400 KB", async () => {
-    const file = path.join(ROOT, "public/og-timber.png");
+  it("ships a 1200x630 og-moc-ban-v4.png under 250 KB", async () => {
+    const file = path.join(ROOT, "public/og-moc-ban-v4.png");
     expect(existsSync(file)).toBe(true);
     const meta = await sharp(file).metadata();
     expect(meta.width).toBe(1200);
     expect(meta.height).toBe(630);
-    expect(statSync(file).size).toBeLessThanOrEqual(400 * 1024);
+    expect(statSync(file).size).toBeLessThanOrEqual(250 * 1024);
+  });
+
+  it("keeps the legacy og-timber.png for old links", () => {
+    expect(existsSync(path.join(ROOT, "public/og-timber.png"))).toBe(true);
+  });
+
+  it("keeps og:image and twitter card on monument pages", async () => {
+    const { generateMetadata } = await import(
+      "../../src/app/monument/[slug]/page"
+    );
+    const meta = await generateMetadata({
+      params: Promise.resolve({ slug: "chua-mot-cot" }),
+    });
+    expect(meta.title).toBe("Chùa Một Cột · Mộc Bản");
+    expect(meta.openGraph?.images).toEqual([
+      {
+        url: "/og-moc-ban-v4.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Mộc Bản — Atlat 3D Kiến trúc Di sản Việt Nam",
+      },
+    ]);
+    expect(meta.twitter).toMatchObject({
+      card: "summary_large_image",
+      images: ["/og-moc-ban-v4.png"],
+    });
+
+    const missing = await generateMetadata({
+      params: Promise.resolve({ slug: "does-not-exist" }),
+    });
+    expect(missing.title).toBe("Mộc Bản");
   });
 
   it("uses an SVG icon and drops the default favicon.ico", () => {

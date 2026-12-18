@@ -29,9 +29,10 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
-const TITLE = "Timber · Mộc Bản — Chùa Một Cột 3D";
+const TITLE = "Mộc Bản";
 const DESCRIPTION =
-  "Chùa Một Cột kể lại bằng không gian 3D có trích dẫn nguồn — một khung CAD, hai hoàn thiện: Mộc bản & Hoàn thiện di sản.";
+  "Atlat 3D Kiến trúc Di sản Việt Nam — Chùa Một Cột, Khuê Văn Các.";
+const OG_IMAGE = "/og-moc-ban-v4.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -46,15 +47,16 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: "/",
-    siteName: "Timber · Mộc Bản",
+    siteName: "Mộc Bản",
     locale: "vi_VN",
     type: "website",
     images: [
       {
-        url: "/og-timber.png",
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Timber · Mộc Bản — Chùa Một Cột 3D (Mộc bản & Hoàn thiện)",
+        type: "image/png",
+        alt: "Mộc Bản — Atlat 3D Kiến trúc Di sản Việt Nam",
       },
     ],
   },
@@ -62,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/og-timber.png"],
+    images: [OG_IMAGE],
   },
 };
 

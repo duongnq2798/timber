@@ -4,13 +4,15 @@ PORT ?= 3000
 
 .PHONY: install data/collect model/build model/sync texture/eval texture/build texture/sync \
 	sculpts/build sculpts/sync sculpts/balance sculpts/dry-run sculpts/generate \
-	monument/build monument/init verify/all viewer/dev viewer/build
+	monument/build monument/init monument/auto monument/auto-dry-run orchestrator/verify-sentry \
+	verify/all viewer/dev viewer/build
 
 install:
 	npm ci
 	cd source-scraper && npm ci
 	cd model-builder && npm ci
 	cd texture-pipeline && npm ci
+	cd orchestrator && npm ci
 
 # Block 1: source-scraper -> data/*.json (extract needs NEXUS_API_KEY).
 data/collect:
@@ -62,6 +64,18 @@ monument/build:
 monument/init:
 	node scripts/new-monument.mjs $(MONUMENT)
 
+# v3.0 orchestrator: run every stage for one monument in a sandbox (Meshy needs --approve-meshy).
+monument/auto:
+	cd orchestrator && npx tsx src/cli.ts --monument $(MONUMENT)
+
+# v3.0 orchestrator dry run: plans every stage, calls no paid API.
+monument/auto-dry-run:
+	cd orchestrator && npx tsx src/cli.ts --monument $(MONUMENT) --dry-run
+
+# v3.0 orchestrator: send one sample agent trace and one verification error to Sentry.
+orchestrator/verify-sentry:
+	cd orchestrator && npx tsx src/cli.ts --verify-sentry
+
 # Blocks 2-5: every check in one target (lint, types, unit, build, e2e, scraper, builder).
 verify/all:
 	npm run lint
@@ -72,6 +86,7 @@ verify/all:
 	cd source-scraper && npm run lint && npm test
 	cd model-builder && npm run lint && npm test
 	cd texture-pipeline && npm run lint && npm test
+	cd orchestrator && npm run lint && npm test
 
 # Block 5: Next.js viewer (viewer-ui) dev server.
 viewer/dev:

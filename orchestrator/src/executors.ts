@@ -1,0 +1,233 @@
+/**
+ * Default stage executors: each stage runs the matching root `make` target inside the run
+ * sandbox. A dry run calls no paid API and changes no tracked output: every stage reports the
+ * target it would run, except `sculpts`, whose plan comes from the free `make sculpts/dry-run`.
+ */
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { readFile, symlink } from "node:fs/promises";
+import path from "node:path";
+import { formatLintFeedback } from "./feedback.js";
+import {
+  ESTIMATED_MESHY_CREDITS_PER_SCULPT,
+  type MeshyPlanSummary,
+  type StageContext,
+  type StageExecutor,
+  type StageExecutors,
+  type StageResult,
+} from "./runner.js";
+import { scrubString } from "./scrub.js";
+import { LintReportSummarySchema, type StageName } from "./types.js";
+
+/** Outcome of one `make` invocation. */
+export interface MakeResult {
+  exitCode: number;
+  output: string;
+}
+
+/** Runs `make <target> MONUMENT=<monument>` in `cwd`. Injected in tests. */
+export type MakeRunner = (target: string, cwd: string, monument: string) => Promise<MakeResult>;
+
+type MakeStage = Exclude<StageName, "vlm_review">;
+
+/** Root `make` target each stage runs outside a dry run. */
+export const STAGE_MAKE_TARGETS: Readonly<Record<MakeStage, string>> = {
+  init: "monument/init",
+  extract: "data/collect",
+  cad: "model/build",
+  texture: "texture/build",
+  sculpts: "sculpts/generate",
+  verify: "verify/all",
+};
+
+/** Free target that prints the Meshy sculpt plan without calling the API. */
+export const SCULPTS_DRY_RUN_TARGET = "sculpts/dry-run";
+
+const OUTPUT_TAIL_CHARS = 2000;
+const PACKAGE_DIRS = [".", "source-scraper", "model-builder", "texture-pipeline", "orchestrator"];
+const SCULPT_SUMMARY_PATTERN = /Summary:\s*(\d+) sculpt\(s\),\s*(\d+) to generate/;
+
+/**
+ * Build the default executor for every stage.
+ *
+ * @param runMake - `make` runner; defaults to spawning the real `make`.
+ * @returns One executor per stage.
+ */
+export function createDefaultExecutors(runMake: MakeRunner = spawnMake): StageExecutors {
+  return {
+    init: makeStage("init", runMake),
+    extract: makeStage("extract", runMake),
+    cad: cadStage(runMake),
+    texture: makeStage("texture", runMake),
+    sculpts: sculptsStage(runMake),
+    vlm_review: vlmReviewStage,
+    verify: makeStage("verify", runMake),
+  };
+}
+
+/**
+ * Parse the plan printed by `make sculpts/dry-run`.
+ *
+ * @param output - Combined stdout/stderr of the dry run.
+ * @returns The Meshy plan, or null when the summary line is missing.
+ */
+export function parseSculptPlan(output: string): MeshyPlanSummary | null {
+  const match = SCULPT_SUMMARY_PATTERN.exec(output);
+  if (match === null) return null;
+  const total = Number.parseInt(match[1] as string, 10);
+  const toGenerate = Number.parseInt(match[2] as string, 10);
+  return {
+    needsMeshy: toGenerate > 0,
+    toGenerate,
+    estimatedCredits: toGenerate * ESTIMATED_MESHY_CREDITS_PER_SCULPT,
+    detail: `${total} sculpt(s), ${toGenerate} to generate`,
+  };
+}
+
+function makeStage(stage: MakeStage, runMake: MakeRunner): StageExecutor {
+  const target = STAGE_MAKE_TARGETS[stage];
+  return async (ctx) => {
+    if (ctx.dryRun) return dryRunResult(target, ctx.monument);
+    const result = await runTarget(ctx, target, runMake);
+    if (result.exitCode !== 0) return makeFailure(target, result, tail(result.output));
+    return { status: "passed", summary: `make ${target} passed` };
+  };
+}
+
+function cadStage(runMake: MakeRunner): StageExecutor {
+  const target = STAGE_MAKE_TARGETS.cad;
+  return async (ctx) => {
+    if (ctx.dryRun) return dryRunResult(target, ctx.monument);
+    const result = await runTarget(ctx, target, runMake);
+    const reportPath = lintReportPath(ctx);
+    if (result.exitCode !== 0) {
+      const feedback = await readLintFeedback(reportPath, result.output);
+      return makeFailure(target, result, feedback ?? tail(result.output));
+    }
+    return { status: "passed", summary: `make ${target} passed`, artifacts: [reportPath] };
+  };
+}
+
+function sculptsStage(runMake: MakeRunner): StageExecutor {
+  return async (ctx) => {
+    const plan = await planSculpts(ctx, runMake);
+    if (ctx.dryRun || plan.needsMeshy !== true) {
+      return { status: "passed", summary: `Meshy plan: ${plan.detail}`, meshy: plan };
+    }
+    const target = STAGE_MAKE_TARGETS.sculpts;
+    const result = await runTarget(ctx, target, runMake);
+    if (result.exitCode !== 0) return makeFailure(target, result, tail(result.output));
+    return {
+      status: "passed",
+      summary: `make ${target} passed (${plan.detail})`,
+      meshy: plan,
+      metrics: { meshyCreditsSpent: plan.estimatedCredits ?? 0 },
+    };
+  };
+}
+
+const vlmReviewStage: StageExecutor = async () => ({
+  status: "skipped",
+  summary:
+    "VLM critic has no GPU render or VLM model adapter configured; " +
+    "the GPU screenshots of make verify/all stay the visual check.",
+});
+
+async function planSculpts(ctx: StageContext, runMake: MakeRunner): Promise<MeshyPlanSummary> {
+  const result = await runTarget(ctx, SCULPTS_DRY_RUN_TARGET, runMake);
+  if (result.exitCode !== 0) {
+    throw new Error(
+      `make ${SCULPTS_DRY_RUN_TARGET} failed (exit ${result.exitCode})\n${tail(result.output)}`,
+    );
+  }
+  const plan = parseSculptPlan(result.output);
+  if (plan === null) {
+    throw new Error(
+      `make ${SCULPTS_DRY_RUN_TARGET} printed no "Summary:" line, so the Meshy plan is unknown.\n` +
+        tail(result.output),
+    );
+  }
+  return plan;
+}
+
+async function runTarget(
+  ctx: StageContext,
+  target: string,
+  runMake: MakeRunner,
+): Promise<MakeResult> {
+  await linkDependencies(ctx.sandbox.path, ctx.sandbox.sourceRoot);
+  return ctx.tracer.withToolSpan("make", { target, monument: ctx.monument }, async () => {
+    const result = await runMake(target, ctx.sandbox.path, ctx.monument);
+    return {
+      result,
+      outputText: tail(result.output),
+      isError: result.exitCode !== 0,
+      passed: result.exitCode === 0,
+    };
+  });
+}
+
+/**
+ * Link each package's `node_modules` from the source tree into the sandbox: a copy-mode
+ * sandbox skips them, and `make` targets need them for `npx tsx` and npm scripts.
+ */
+async function linkDependencies(sandboxPath: string, sourceRoot: string): Promise<void> {
+  if (path.resolve(sandboxPath) === path.resolve(sourceRoot)) return;
+  for (const dir of PACKAGE_DIRS) {
+    const source = path.join(sourceRoot, dir, "node_modules");
+    const target = path.join(sandboxPath, dir, "node_modules");
+    if (!existsSync(source) || existsSync(target) || !existsSync(path.dirname(target))) continue;
+    await symlink(source, target, "dir");
+  }
+}
+
+function lintReportPath(ctx: StageContext): string {
+  return path.join(ctx.sandbox.path, "model-builder", "out", ctx.monument, "lint-report.json");
+}
+
+async function readLintFeedback(reportPath: string, rawOutput: string): Promise<string | null> {
+  if (!existsSync(reportPath)) return null;
+  let report: unknown;
+  try {
+    report = JSON.parse(await readFile(reportPath, "utf8"));
+  } catch {
+    return null;
+  }
+  const parsed = LintReportSummarySchema.safeParse(report);
+  if (!parsed.success) return null;
+  return formatLintFeedback(parsed.data, "v3_anchored", tail(rawOutput));
+}
+
+function dryRunResult(target: string, monument: string): StageResult {
+  return { status: "skipped", summary: `Dry run: would run make ${target} MONUMENT=${monument}` };
+}
+
+function makeFailure(target: string, result: MakeResult, detail: string): StageResult {
+  return { status: "failed", error: `make ${target} failed (exit ${result.exitCode})\n${detail}` };
+}
+
+function tail(output: string): string {
+  const scrubbed = scrubString(output);
+  return scrubbed.length <= OUTPUT_TAIL_CHARS ? scrubbed : scrubbed.slice(-OUTPUT_TAIL_CHARS);
+}
+
+function spawnMake(target: string, cwd: string, monument: string): Promise<MakeResult> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("make", [target, `MONUMENT=${monument}`], {
+      cwd,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const chunks: string[] = [];
+    const collect = (chunk: Buffer): void => {
+      chunks.push(chunk.toString("utf8"));
+    };
+    child.stdout.on("data", collect);
+    child.stderr.on("data", collect);
+    child.on("error", (error) => {
+      reject(new Error(`Could not start "make ${target}" in ${cwd}: ${error.message}`));
+    });
+    child.on("close", (code) => {
+      resolve({ exitCode: code ?? 1, output: chunks.join("") });
+    });
+  });
+}

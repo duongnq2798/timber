@@ -74,3 +74,9 @@ texture-pipeline/out/
 texture-pipeline/SOURCES/*/raw-sculpts/*.glb
 texture-pipeline/SOURCES/*/raw-sculpts/*.obj
 texture-pipeline/SOURCES/*/raw-sculpts/*.fbx
+
+# orchestrator local runtime & secrets
+orchestrator/.env
+orchestrator/.env.*
+!orchestrator/.env.example
+orchestrator/runs/

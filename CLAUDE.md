@@ -12,3 +12,8 @@ rules from the v1.4 → v4.0.2 post-mortem.
 5. **Performance Budget** — no eager or idle heritage preloading on mount; decorative props (`lotus`, `shrine`) stay `InstancedMesh` and `castShadow={false}`.
 6. **SEO/OG Contract** — `/` title is `"Mộc Bản"`; every page ships `openGraph.images` pointing at an existing file in `public/` plus a `summary_large_image` Twitter card.
 7. **Anti-Clutter UI** — no `MonumentSwitcher` tabs, no `Mộc bản`/`Hoàn thiện` toggle on `/`, no dev badges or marketing/AI explainer cards; switching monuments goes through the atlas.
+
+## v4.2 Three-Tab Finish & Stage 6.5 Component Detailing
+
+1. **3-Tab Finish Contract** — finish tabs are exactly `Mộc bản | Vật liệu | Hoàn thiện` (`wooden | materials | heritage`). Tab 1 and Tab 2 never mount Stage 6 sculpts or Stage 6.5 details; only `heritage` renders them.
+2. **Stage 6.5 Component Detailing** — missing craft details are found by comparing one Stage 5 component against Stage 0 reference photos and classified into three tiers: `plaque_decal` (flat plaques/calligraphy; never use Meshy 3D to generate Hán-Nôm characters), `modular_relief` (repeating carved panels; must be `instanced: true, castShadow: false`), and `hero_sculpt` (freestanding silhouettes). Every detail manifest stays within the 25,000 added-triangle budget and cites its reference photos; `evaluateDetailManifest` gates it.

@@ -293,13 +293,44 @@ function sourceYamlLines(source: FetchedSourceProof): string[] {
   return lines;
 }
 
+/** Discovery provider of sources.yaml entries curated by hand (re-fetched as Tier 0). */
+export const CURATED_PROVIDER = "curated_sources_yaml";
+
+const EMITTED_SOURCE_KEYS = new Set([
+  "id",
+  "title",
+  "publisher",
+  "lang",
+  "url",
+  "canonical_url",
+  "authority_tier",
+  "http_status",
+  "fetched_at",
+  "sha256",
+  "byte_length",
+  "token_estimate",
+  "snapshot_path",
+  "discovery_tier",
+  "discovery_provider",
+  "duplicate_of",
+]);
+
+/** Existing sources.yaml content to merge into a new run. */
+interface ExistingSources {
+  /** Blocks of entries the new run does not touch, kept verbatim. */
+  blocks: string[];
+  /** Per re-fetched id, the curated lines this writer does not emit (e.g. `date:`). */
+  extrasById: Map<string, string[]>;
+}
+
 function renderSourcesYaml(
   slug: string,
   nameVi: string,
   nameEn: string,
   sources: ReadonlyArray<FetchedSourceProof>,
-  existingBlocks: ReadonlyArray<string>,
+  existing: ExistingSources,
 ): string {
+  const existingBlocks = existing.blocks;
   const lines = [
     "monument:",
     `  id: ${yamlScalar(slug)}`,
@@ -314,7 +345,9 @@ function renderSourcesYaml(
   }
   lines.push("sources:");
   for (const block of existingBlocks) lines.push(...block.split("\n"));
-  for (const source of sources) lines.push(...sourceYamlLines(source));
+  for (const source of sources) {
+    lines.push(...sourceYamlLines(source), ...(existing.extrasById.get(source.id) ?? []));
+  }
   lines.push("");
   return lines.join("\n");
 }
@@ -349,7 +382,7 @@ function parseExistingSourceBlocks(yaml: string): ParsedYamlSource[] {
   const flush = (): void => {
     if (current === undefined) return;
     const block = current.join("\n");
-    const idMatch = /^\s+id:\s*(.+)$/mu.exec(block);
+    const idMatch = /^\s+(?:-\s+)?id:\s*(.+)$/mu.exec(block);
     const urlMatch = /^\s+url:\s*(.+)$/mu.exec(block);
     blocks.push({
       id: idMatch?.[1] !== undefined ? unquoteYaml(idMatch[1]) : undefined,
@@ -380,25 +413,45 @@ function parseExistingSourceBlocks(yaml: string): ParsedYamlSource[] {
   return blocks;
 }
 
+function extraLines(block: string): string[] {
+  return block
+    .split("\n")
+    .slice(1)
+    .filter((line) => {
+      const key = /^\s{4}([a-z_]+):/u.exec(line)?.[1];
+      return key !== undefined && !EMITTED_SOURCE_KEYS.has(key);
+    });
+}
+
 async function readExistingSourceBlocks(
   sourcesYamlPath: string,
   incoming: ReadonlyArray<FetchedSourceProof>,
-): Promise<string[]> {
+): Promise<ExistingSources> {
   let raw: string;
   try {
     raw = await readFile(sourcesYamlPath, "utf8");
   } catch {
-    return [];
+    return { blocks: [], extrasById: new Map() };
   }
   const incomingIds = new Set(incoming.map((source) => source.id));
   const incomingUrls = new Set(incoming.map((source) => source.url));
-  return parseExistingSourceBlocks(raw)
-    .filter((block) => {
-      const idTaken = block.id !== undefined && incomingIds.has(block.id);
-      const urlTaken = block.url !== undefined && incomingUrls.has(block.url);
-      return !idTaken && !urlTaken;
-    })
-    .map((block) => block.block);
+  const blocks: string[] = [];
+  const extrasById = new Map<string, string[]>();
+  for (const block of parseExistingSourceBlocks(raw)) {
+    const idTaken = block.id !== undefined && incomingIds.has(block.id);
+    const urlTaken = block.url !== undefined && incomingUrls.has(block.url);
+    const provider = /^\s+discovery_provider:\s*(\S+)/mu.exec(block.block)?.[1];
+    const discoveredByEarlierRun = provider !== undefined && provider !== CURATED_PROVIDER;
+    if (!idTaken && !urlTaken) {
+      // An entry an earlier run discovered and this run did not find again is obsolete:
+      // its snapshot was replaced. Hand-curated entries always stay.
+      if (!discoveredByEarlierRun) blocks.push(block.block);
+    } else if (idTaken && block.id !== undefined) {
+      const extras = extraLines(block.block);
+      if (extras.length > 0) extrasById.set(block.id, extras);
+    }
+  }
+  return { blocks, extrasById };
 }
 
 async function writeJson(target: string, value: unknown): Promise<void> {
@@ -513,8 +566,10 @@ async function runResearchStages(
  *
  * Writes `sources.yaml`, `target-params.json`, `PROVENANCE.json`, the ref-photos
  * `MANIFEST.json`, and `research-bundle.json` (plus `research-eval.json` when an eval
- * runner is provided). With `mergeExisting`, prior entries in `sources.yaml` whose id and
- * url are not part of the new run are preserved.
+ * runner is provided). With `mergeExisting`, hand-curated `sources.yaml` entries whose id
+ * and url are not part of the new run are preserved, and fields this writer does not
+ * emit (such as `date:`) are carried onto re-fetched entries; entries an earlier run
+ * discovered are dropped unless found again.
  *
  * @param options - Monument identity, mode/budget, injected runners, LLM client and tracer.
  * @returns The validated bundle, provenance and absolute artifact paths.
@@ -574,9 +629,9 @@ export async function runStage0Research(
       : baseBundle;
 
     const keptSources = state.filter.kept.map((entry) => entry.source);
-    const existingBlocks = options.mergeExisting
+    const existingSources: ExistingSources = options.mergeExisting
       ? await readExistingSourceBlocks(artifacts.sourcesYaml, keptSources)
-      : [];
+      : { blocks: [], extrasById: new Map() };
     await writeText(
       artifacts.sourcesYaml,
       renderSourcesYaml(
@@ -584,7 +639,7 @@ export async function runStage0Research(
         options.nameVi,
         options.nameEn,
         state.filter.kept.map((entry) => entry.source),
-        existingBlocks,
+        existingSources,
       ),
     );
     await writeJson(artifacts.targetParamsJson, state.plan.targetParams);

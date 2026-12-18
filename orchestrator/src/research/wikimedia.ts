@@ -5,6 +5,9 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { readImageSize } from "./image-size.js";
+import { getMediaWikiJson } from "./mediawiki.js";
+import { mentionsAnyTerm } from "./relevance.js";
 import { PhotoProofSchema, type PhotoAngle, type PhotoProof } from "./types";
 
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -18,34 +21,95 @@ export interface WikimediaPhotosOptions {
   fetchImpl?: FetchLike;
   downloadImpl?: PhotoDownloader;
   onWarning?: (message: string) => void;
+  /** Base backoff for throttled Commons calls (tests pass 0). */
+  retryBaseDelayMs?: number;
+  /**
+   * Commons categories that hold only photos of the monument (Wikidata P373). Their files
+   * are taken first and skip the relevance check; category listing does not use the
+   * CirrusSearch backend, which live runs found throttled ("Search is currently too busy").
+   */
+  categories?: readonly string[];
+  /** Names the photo title or description must mention; empty accepts every photo. */
+  relevanceTerms?: readonly string[];
 }
 
 export const WIKIMEDIA_USER_AGENT =
   "TimberHeritageResearch/3.1 (https://github.com/duongnq2798/timber)";
 
 const COMMONS_API_URL = "https://commons.wikimedia.org/w/api.php";
-const DEFAULT_THUMB_WIDTH_PX = 1600;
+/**
+ * Wikimedia serves a fixed set of thumbnail widths (…, 960, 1280, 1920, …); 1280 keeps
+ * every reference photo around 0.3–0.8 MB instead of multi-MB originals in the repo.
+ */
+export const DEFAULT_THUMB_WIDTH_PX = 1280;
 const MAX_PER_QUERY = 50;
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const LICENSE_ALLOWLIST_PATTERN = /^(cc0|public domain|pd\b|cc[ -]by(?:[ -]sa)?(?:[ -]\d(?:\.\d)?)?)/i;
 const LICENSE_FORBIDDEN_PATTERN = /\b(nc|nd|non-?commercial|no-?deriv)\b/i;
 
+const WORD_START = "(?<![\\p{L}\\p{N}])";
+const WORD_END = "(?![\\p{L}\\p{N}])";
+
+function keywordPattern(words: readonly string[]): RegExp {
+  return new RegExp(`${WORD_START}(?:${words.join("|")})${WORD_END}`, "iu");
+}
+
+/**
+ * Angle keywords in English and Vietnamese. Boundaries are Unicode-aware: a plain `\b`
+ * never matches after a Vietnamese letter such as "á" in "mái", so those keywords were dead.
+ */
 const ANGLE_KEYWORDS: ReadonlyArray<{ angle: PhotoAngle; pattern: RegExp }> = [
-  { angle: "roof_detail", pattern: /\b(roof|mái|tile|ngói|eave|ridge|cupola)\b/i },
+  {
+    angle: "roof_detail",
+    pattern: keywordPattern(["roofs?", "mái", "tiles?", "ngói", "eaves?", "ridge", "cupola"]),
+  },
   {
     angle: "material_closeup",
-    pattern: /\b(wood|gỗ|brick|gạch|gach|stone|đá|column|cột|close-?up|carving|chạm)\b/i,
+    pattern: keywordPattern([
+      "wood",
+      "gỗ",
+      "bricks?",
+      "gạch",
+      "gach",
+      "stone",
+      "đá",
+      "columns?",
+      "pillars?",
+      "cột",
+      "close-?up",
+      "closeup",
+      "details?",
+      "chi tiết",
+      "carvings?",
+      "chạm",
+      "windows?",
+      "cửa sổ",
+    ]),
   },
   {
     angle: "front_elevation",
-    pattern: /\b(front|facade|façade|elevation|mặt|entrance|chính diện)\b/i,
+    pattern: keywordPattern([
+      "front",
+      "facade",
+      "façade",
+      "elevation",
+      "mặt tiền",
+      "entrance",
+      "chính diện",
+      "gate",
+      "cổng",
+    ]),
   },
-  { angle: "hero_3_4", pattern: /\b(hero|three|3\/4|angle|perspective)\b/i },
-  { angle: "context", pattern: /\b(context|street|surrounding|aerial|panorama|lake|hồ)\b/i },
+  { angle: "hero_3_4", pattern: keywordPattern(["hero", "three", "3/4", "angle", "perspective"]) },
+  {
+    angle: "context",
+    pattern: keywordPattern(["context", "street", "surrounding", "aerial", "panorama", "lake", "hồ"]),
+  },
 ];
 
 interface Candidate {
   title: string;
+  query: string;
   pageId: number;
   url: string;
   width: number;
@@ -93,14 +157,20 @@ export function isAllowedLicense(raw: string): boolean {
  *
  * @param filename - Commons file title or filename.
  * @param description - Optional plain-text description.
+ * @param queryHint - Search query that found the photo; used only when the title and
+ *   description name no angle (an angle-targeted query such as "… roof").
  * @returns Best matching angle, defaulting to `context`.
  */
-export function classifyPhotoAngle(filename: string, description = ""): PhotoAngle {
-  const haystack = `${filename} ${description}`.toLowerCase().replace(/[_-]+/g, " ");
+export function classifyPhotoAngle(filename: string, description = "", queryHint = ""): PhotoAngle {
+  return matchAngle(`${filename} ${description}`) ?? matchAngle(queryHint) ?? "context";
+}
+
+function matchAngle(text: string): PhotoAngle | undefined {
+  const haystack = text.normalize("NFC").toLowerCase().replace(/[_-]+/g, " ");
   for (const { angle, pattern } of ANGLE_KEYWORDS) {
     if (pattern.test(haystack)) return angle;
   }
-  return "context";
+  return undefined;
 }
 
 function slugify(input: string, maxLength = 60): string {
@@ -133,6 +203,23 @@ function metaValue(extmetadata: Record<string, unknown>, key: string): string {
   return typeof raw === "string" ? stripHtml(raw) : "";
 }
 
+function buildCategoryUrl(category: string): string {
+  const title = category.startsWith("Category:") ? category : `Category:${category}`;
+  const params = new URLSearchParams({
+    action: "query",
+    generator: "categorymembers",
+    gcmtitle: title,
+    gcmtype: "file",
+    gcmlimit: String(MAX_PER_QUERY),
+    prop: "imageinfo",
+    iiprop: "url|size|mime|extmetadata",
+    iiurlwidth: String(DEFAULT_THUMB_WIDTH_PX),
+    format: "json",
+    origin: "*",
+  });
+  return `${COMMONS_API_URL}?${params.toString()}`;
+}
+
 function buildSearchUrl(query: string, limit: number): string {
   const params = new URLSearchParams({
     action: "query",
@@ -149,20 +236,32 @@ function buildSearchUrl(query: string, limit: number): string {
   return `${COMMONS_API_URL}?${params.toString()}`;
 }
 
-function parseCandidate(page: Record<string, unknown>): Candidate | undefined {
+function numberField(record: Record<string, unknown>, key: string): number {
+  const value = record[key];
+  return typeof value === "number" ? value : 0;
+}
+
+function parseCandidate(page: Record<string, unknown>, query: string): Candidate | undefined {
   const info = Array.isArray(page["imageinfo"]) ? asRecord(page["imageinfo"][0]) : undefined;
   if (!info) return undefined;
-  const width = typeof info["width"] === "number" ? info["width"] : 0;
-  const height = typeof info["height"] === "number" ? info["height"] : 0;
-  const mimeType = typeof info["mime"] === "string" ? info["mime"] : "";
   const thumbUrl = typeof info["thumburl"] === "string" ? info["thumburl"] : "";
   const originalUrl = typeof info["url"] === "string" ? info["url"] : "";
   const url = thumbUrl || originalUrl;
+  // Commons reports thumbwidth = the requested width even when the original is smaller
+  // (it then serves the original), so the original size is the upper bound.
+  const originalWidth = numberField(info, "width");
+  const originalHeight = numberField(info, "height");
+  const thumbWidth = numberField(info, "thumbwidth");
+  const useThumb = thumbUrl !== "" && thumbWidth > 0 && thumbWidth < originalWidth;
+  const width = useThumb ? thumbWidth : originalWidth;
+  const height = useThumb ? numberField(info, "thumbheight") : originalHeight;
+  const mimeType = typeof info["mime"] === "string" ? info["mime"] : "";
   const rawTitle = typeof page["title"] === "string" ? page["title"] : "";
   if (!url || !rawTitle || width <= 0 || height <= 0) return undefined;
   const extmetadata = asRecord(info["extmetadata"]);
   return {
     title: rawTitle.replace(/^File:/i, ""),
+    query,
     pageId: typeof page["pageid"] === "number" ? page["pageid"] : 0,
     url,
     width,
@@ -183,21 +282,24 @@ function isAcceptableCandidate(candidate: Candidate, minWidthPx: number): boolea
 }
 
 async function queryCommons(
-  query: string,
-  limit: number,
+  url: string,
+  hint: string,
+  options: WikimediaPhotosOptions,
   fetchImpl: FetchLike,
 ): Promise<Candidate[]> {
-  const response = await fetchImpl(buildSearchUrl(query, limit), {
-    headers: { "User-Agent": WIKIMEDIA_USER_AGENT, Accept: "application/json" },
-  });
-  if (!response.ok) {
-    throw new Error(`Wikimedia Commons API request failed: HTTP ${response.status}`);
-  }
-  const data = asRecord(await response.json());
-  const pages = asRecord(asRecord(data["query"])["pages"]);
+  const data = asRecord(
+    await getMediaWikiJson(url, {
+      userAgent: WIKIMEDIA_USER_AGENT,
+      fetchImpl,
+      label: "Wikimedia Commons API",
+      ...(options.retryBaseDelayMs === undefined ? {} : { baseDelayMs: options.retryBaseDelayMs }),
+    }),
+  );
+  const pages = Object.values(asRecord(asRecord(data["query"])["pages"])).map(asRecord);
+  pages.sort((left, right) => numberField(left, "index") - numberField(right, "index"));
   const candidates: Candidate[] = [];
-  for (const page of Object.values(pages)) {
-    const candidate = parseCandidate(asRecord(page));
+  for (const page of pages) {
+    const candidate = parseCandidate(page, hint);
     if (candidate) candidates.push(candidate);
   }
   return candidates;
@@ -230,6 +332,12 @@ async function downloadCandidate(
   if (bytes.byteLength === 0) {
     throw new Error(`empty image body for ${candidate.title}`);
   }
+  const measured = readImageSize(bytes);
+  const width = measured?.width ?? candidate.width;
+  const height = measured?.height ?? candidate.height;
+  if (width < options.minWidthPx) {
+    throw new Error(`stored image is ${width}px wide, below ${options.minWidthPx}px`);
+  }
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const id = `${slugify(candidate.title)}-${sha256.slice(0, 8)}`;
   const filename = `${id}.${extensionFor(candidate.mimeType)}`;
@@ -240,9 +348,9 @@ async function downloadCandidate(
     title: candidate.title,
     url: candidate.url,
     localPath,
-    angle: classifyPhotoAngle(candidate.title, candidate.description),
-    width: candidate.width,
-    height: candidate.height,
+    angle: classifyPhotoAngle(candidate.title, candidate.description, candidate.query),
+    width,
+    height,
     mimeType: candidate.mimeType,
     license: candidate.license,
     author: candidate.author,
@@ -250,26 +358,90 @@ async function downloadCandidate(
   });
 }
 
+async function categoryPools(
+  options: WikimediaPhotosOptions,
+  fetchImpl: FetchLike,
+): Promise<Candidate[][]> {
+  const pools: Candidate[][] = [];
+  for (const category of options.categories ?? []) {
+    try {
+      const found = await queryCommons(buildCategoryUrl(category), "", options, fetchImpl);
+      pools.push(found.filter((candidate) => isAcceptableCandidate(candidate, options.minWidthPx)));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      options.onWarning?.(`Commons category skipped (${category}): ${message}`);
+    }
+  }
+  return pools;
+}
+
+/**
+ * Commons search pools. With categories present a failed search is only a warning (the
+ * category already gave on-subject photos); without them the error is thrown.
+ */
+async function searchPools(
+  queries: readonly string[],
+  options: WikimediaPhotosOptions,
+  fetchImpl: FetchLike,
+  haveCategoryPhotos: boolean,
+): Promise<Candidate[][]> {
+  const pools: Candidate[][] = [];
+  for (const query of queries) {
+    try {
+      const found = await queryCommons(buildSearchUrl(query, options.limit), query, options, fetchImpl);
+      pools.push(
+        found.filter(
+          (candidate) =>
+            isAcceptableCandidate(candidate, options.minWidthPx) &&
+            mentionsAnyTerm(
+              `${candidate.title} ${candidate.description}`,
+              options.relevanceTerms ?? [],
+            ),
+        ),
+      );
+    } catch (error) {
+      if (!haveCategoryPhotos) throw error;
+      const message = error instanceof Error ? error.message : String(error);
+      options.onWarning?.(`Commons search skipped ("${query}"): ${message}`);
+    }
+  }
+  return pools;
+}
+
+/**
+ * Pick candidates in two passes: first up to a fair share per pool (category pools, then
+ * one pool per search query, so angle-targeted queries are not crowded out), then fill the
+ * remaining slots in pool order. Each query is sent once.
+ */
 async function collectCandidates(
   queries: string[],
   options: WikimediaPhotosOptions,
   fetchImpl: FetchLike,
   seen: Set<string>,
 ): Promise<Candidate[]> {
+  const active = queries.map((query) => query.trim()).filter((query) => query.length > 0);
+  const fromCategories = await categoryPools(options, fetchImpl);
+  const haveCategoryPhotos = fromCategories.some((pool) => pool.length > 0);
+  const pools = [
+    ...fromCategories,
+    ...(await searchPools(active, options, fetchImpl, haveCategoryPhotos)),
+  ];
+  if (pools.length === 0) return [];
+  const perPool = Math.max(1, Math.ceil(options.limit / pools.length));
   const accepted: Candidate[] = [];
-  for (const query of queries) {
-    const trimmed = query.trim();
-    if (!trimmed || accepted.length >= options.limit) continue;
-    const found = await queryCommons(trimmed, options.limit, fetchImpl);
-    for (const candidate of found) {
-      if (accepted.length >= options.limit) break;
+  const take = (pool: Candidate[], cap: number): void => {
+    let taken = 0;
+    for (const candidate of pool) {
+      if (accepted.length >= options.limit || taken >= cap) return;
       const key = candidate.pageId > 0 ? String(candidate.pageId) : candidate.title;
       if (seen.has(key)) continue;
-      if (!isAcceptableCandidate(candidate, options.minWidthPx)) continue;
       seen.add(key);
       accepted.push(candidate);
+      taken += 1;
     }
-  }
+  };
+  for (const pool of pools) take(pool, perPool);
+  for (const pool of pools) take(pool, options.limit);
   return accepted;
 }
 

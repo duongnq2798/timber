@@ -1,10 +1,11 @@
 SHELL := /bin/bash
 MONUMENT ?= chua-mot-cot
 PORT ?= 3000
+RESEARCH_MODE ?= auto
 
 .PHONY: install data/collect model/build model/sync texture/eval texture/build texture/sync \
 	sculpts/build sculpts/sync sculpts/balance sculpts/dry-run sculpts/generate \
-	monument/build monument/init monument/auto monument/auto-dry-run orchestrator/verify-sentry \
+	monument/build monument/init monument/research monument/auto monument/auto-dry-run orchestrator/verify-sentry \
 	verify/all viewer/dev viewer/build
 
 install:
@@ -63,6 +64,10 @@ monument/build:
 # Scaffold a new monument (data + SOURCES templates, never overwrites).
 monument/init:
 	node scripts/new-monument.mjs $(MONUMENT)
+
+# v3.1 Stage 0: research only (plan, Wikipedia/Wikimedia discovery, extract, judge, 7-gate eval).
+monument/research:
+	cd orchestrator && npx tsx src/cli.ts --monument $(MONUMENT) --research-only --research-mode $(RESEARCH_MODE)
 
 # v3.0 orchestrator: run every stage for one monument in a sandbox (Meshy needs --approve-meshy).
 monument/auto:

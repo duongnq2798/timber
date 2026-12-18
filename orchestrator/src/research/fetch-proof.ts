@@ -80,6 +80,8 @@ export function htmlToCleanText(html: string): string {
   return decodeEntities(stripped)
     .replace(/\r\n?/g, "\n")
     .replace(/[ \t\f\v]+/g, " ")
+    .replace(/ ([.,;:!?)\]])/g, "$1")
+    .replace(/([(\[]) /g, "$1")
     .replace(/ ?\n ?/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

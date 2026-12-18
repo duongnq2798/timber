@@ -6,6 +6,8 @@
  * references without paying for a search API.
  */
 
+import { getMediaWikiJson } from "./mediawiki.js";
+
 export type WikipediaLang = "vi" | "en";
 
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -61,16 +63,11 @@ function articleUrl(title: string, lang: WikipediaLang): string {
 }
 
 async function getJson(url: string, fetchImpl: FetchLike): Promise<unknown> {
-  const response = await fetchImpl(url, {
-    headers: {
-      "User-Agent": WIKIPEDIA_USER_AGENT,
-      Accept: "application/json",
-    },
+  return getMediaWikiJson(url, {
+    userAgent: WIKIPEDIA_USER_AGENT,
+    fetchImpl,
+    label: "Wikipedia API",
   });
-  if (!response.ok) {
-    throw new Error(`Wikipedia API request failed: HTTP ${response.status} for ${url}`);
-  }
-  return response.json();
 }
 
 function parseSearchHits(data: unknown, lang: WikipediaLang): WikipediaSearchResult[] {

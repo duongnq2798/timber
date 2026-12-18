@@ -597,6 +597,9 @@ describe("cli parsing", () => {
       maxVlmRounds: 2,
       maxMeshyCredits: 40,
       verifySentry: false,
+      researchOnly: false,
+      researchMode: "auto",
+      approveDeepResearch: false,
       help: false,
     });
   });

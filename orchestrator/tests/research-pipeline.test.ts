@@ -596,6 +596,14 @@ describe("runStage0Research", () => {
       "    title: Tòa sen Một Cột",
       "    publisher: Nhân Dân",
       "    url: https://nhandan.vn/toa-sen-mot-cot-post498677.html",
+      "  - id: wiki-en-old-run",
+      "    url: https://en.wikipedia.org/wiki/Old_off_topic",
+      "    discovery_provider: wikipedia_en",
+      "  - id: s1",
+      "    title: curated title replaced by the fetched proof",
+      '    date: "2013-11-01"',
+      "    note: hand-written note",
+      "    url: https://old.example/s1",
       "",
     ].join("\n");
     await writeFile(path.join(sourcesDir, "sources.yaml"), legacy);
@@ -606,6 +614,12 @@ describe("runStage0Research", () => {
     expect(mergedYaml).toContain("https://nhandan.vn/toa-sen-mot-cot-post498677.html");
     expect(mergedYaml).toContain("id: s1");
     expect(mergedYaml).toContain("id: s4");
+    const s1Block = mergedYaml.slice(mergedYaml.indexOf("- id: s1"), mergedYaml.indexOf("- id: s2"));
+    expect(s1Block).toContain('date: "2013-11-01"');
+    expect(s1Block).toContain("note: hand-written note");
+    expect(s1Block).not.toContain("curated title replaced");
+    expect(mergedYaml.match(/- id: s1\b/g)).toHaveLength(1);
+    expect(mergedYaml).not.toContain("wiki-en-old-run");
 
     const overwritten = await runStage0Research(baseOptions(tmpRoot, { mergeExisting: false }));
     const overwrittenYaml = await readFile(overwritten.artifacts.sourcesYaml, "utf8");

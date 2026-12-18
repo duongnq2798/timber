@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { NOOP_TRACER } from "../types";
 import type { SpanAttributes, TraceRecorder } from "../types";
+import { verifyQuoteInText } from "./extractor";
 import { runResearchJudge } from "./judge";
 import type { JudgeResult, SourceExcerpt } from "./judge";
 import {
@@ -123,16 +124,6 @@ const TOLERANCE_EPSILON = 1e-9;
 export function isOpenPhotoLicense(license: string): boolean {
   const normalized = license.normalize("NFC").trim().toLowerCase();
   return OPEN_LICENSE_PATTERNS.some((pattern) => pattern.test(normalized));
-}
-
-/**
- * Normalize text for quote grounding: NFC, lowercase and collapsed whitespace.
- *
- * @param text - Raw text or quote.
- * @returns Normalized text suitable for substring checks.
- */
-export function normalizeForGrounding(text: string): string {
-  return text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 /**
@@ -345,11 +336,7 @@ function isQuoteGrounded(
   if (!snapshot?.text) {
     return false;
   }
-  const quote = normalizeForGrounding(claim.exactQuote);
-  if (quote.length === 0) {
-    return false;
-  }
-  return normalizeForGrounding(snapshot.text).includes(quote);
+  return verifyQuoteInText(claim.exactQuote, snapshot.text);
 }
 
 function evaluateG4(

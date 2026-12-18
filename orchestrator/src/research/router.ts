@@ -18,6 +18,7 @@ import {
 } from "./types";
 import { fetchWikipediaArticle, searchWikipedia, type WikipediaLang } from "./wikipedia";
 import { fetchWikimediaPhotos, type PhotoDownloader } from "./wikimedia";
+import { mentionsAnyTerm } from "./relevance.js";
 import {
   TINYFISH_UNAVAILABLE_REASON,
   isTinyFishAvailable,
@@ -48,6 +49,17 @@ export interface TieredDiscoveryOptions {
   approveDeepResearch?: boolean;
   escalationReason?: string;
   minSources?: number;
+  /**
+   * Names that a Wikipedia article, or a Commons photo title/description, must mention
+   * (accent-insensitive) to be kept. Live search for a monument returns loosely related
+   * pages (sports events, other cities); without this filter they reach the extractor,
+   * the judge and the ref-photos folder.
+   */
+  relevanceTerms?: string[];
+  /** Commons categories of the monument (Wikidata P373), searched before free text. */
+  photoCategories?: string[];
+  /** Photos to download, before any later filtering (default max(minPhotos * 2, 6)). */
+  photoLimit?: number;
   fetchImpl?: FetchLike;
   downloadImpl?: PhotoDownloader;
   tracer?: TraceRecorder;
@@ -230,7 +242,7 @@ async function discoverWikipedia(
       }
       for (const hit of hits.slice(0, MAX_ARTICLES_PER_QUERY)) {
         if (state.tier1Sources >= MAX_TIER1_SOURCES) return;
-        await archiveWikipediaArticle(hit.title, lang, state, deps);
+        await archiveWikipediaArticle(hit.title, lang, state, deps, options.relevanceTerms ?? []);
       }
     }
   }
@@ -241,12 +253,20 @@ async function archiveWikipediaArticle(
   lang: WikipediaLang,
   state: DiscoveryState,
   deps: RouterDeps,
+  relevanceTerms: readonly string[],
 ): Promise<void> {
   let article;
   try {
     article = await fetchWikipediaArticle(title, lang, deps.fetchImpl);
   } catch (error) {
     state.warnings.push(`Wikipedia article failed (${lang}, "${title}"): ${errorMessage(error)}`);
+    return;
+  }
+  if (!mentionsAnyTerm(`${article.title}\n${article.extract}`, relevanceTerms)) {
+    state.warnings.push(
+      `Wikipedia article off-topic (${lang}, "${article.title}"): ` +
+        `mentions none of ${relevanceTerms.join(" | ")}`,
+    );
     return;
   }
   const slug = slugify(article.title);
@@ -277,7 +297,9 @@ async function discoverPhotos(
     const photos = await fetchWikimediaPhotos(queries, {
       outputDir: options.photoDir,
       minWidthPx: budget.minPhotoWidthPx,
-      limit: Math.max(budget.minPhotos * 2, 6),
+      limit: options.photoLimit ?? Math.max(budget.minPhotos * 2, 6),
+      relevanceTerms: options.relevanceTerms ?? [],
+      categories: options.photoCategories ?? [],
       fetchImpl: deps.fetchImpl,
       ...(options.downloadImpl ? { downloadImpl: options.downloadImpl } : {}),
       onWarning: (message) => state.warnings.push(message),

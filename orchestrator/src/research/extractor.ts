@@ -10,7 +10,7 @@ import { z } from "zod";
 import { scrubString } from "../scrub.js";
 import { NOOP_TRACER, type StageName, type TraceRecorder } from "../types.js";
 import type { SourceWithText } from "./authority.js";
-import { parseLlmJson } from "./planner.js";
+import { completeJsonWithRetry, parseLlmJson } from "./planner.js";
 import {
   ClaimStatusSchema,
   type ClaimStatus,
@@ -309,17 +309,20 @@ async function extractOneSource(
     sculpts: [],
   };
   try {
-    const response = await tracer.withStageSpan(
+    const raw = await tracer.withStageSpan(
       RESEARCH_STAGE,
       { step: "0.5", sourceId: entry.source.id },
       () =>
-        llmClient.complete({
-          system: EXTRACTOR_SYSTEM_PROMPT,
-          messages: [{ role: "user", content: buildExtractorPrompt(plan, entry) }],
-          temperature: 0,
-        }),
+        completeJsonWithRetry(
+          llmClient,
+          {
+            system: EXTRACTOR_SYSTEM_PROMPT,
+            messages: [{ role: "user", content: buildExtractorPrompt(plan, entry) }],
+            temperature: 0,
+          },
+          parseRawExtraction,
+        ),
     );
-    const raw = parseRawExtraction(response.text);
     return {
       sourceId: entry.source.id,
       failed: false,

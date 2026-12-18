@@ -230,7 +230,8 @@ describe("fetchWikimediaPhotos", () => {
     });
 
     expect(photos).toHaveLength(2);
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(new Set(photos.map((photo) => photo.title)).size).toBe(2);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   it("skips a failed download with a warning and keeps the rest", async () => {
@@ -277,8 +278,8 @@ describe("fetchWikimediaPhotos", () => {
     expect(warnings[0]).toContain("broken.jpg");
   });
 
-  it("throws when the Commons API fails", async () => {
-    const fetchImpl = vi.fn(async () => new Response("boom", { status: 503 }));
+  it("throws when the Commons API fails with a non-retryable status", async () => {
+    const fetchImpl = vi.fn(async () => new Response("boom", { status: 500 }));
     await expect(
       fetchWikimediaPhotos(["query"], {
         outputDir: tempDir,
@@ -287,7 +288,23 @@ describe("fetchWikimediaPhotos", () => {
         fetchImpl,
         downloadImpl: async () => imageBytes("x"),
       }),
-    ).rejects.toThrow(/Wikimedia Commons API request failed: HTTP 503/);
+    ).rejects.toThrow(/Wikimedia Commons API request failed: HTTP 500/);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries a throttled Commons API and gives up after the last attempt", async () => {
+    const fetchImpl = vi.fn(async () => new Response("busy", { status: 503 }));
+    await expect(
+      fetchWikimediaPhotos(["query"], {
+        outputDir: tempDir,
+        minWidthPx: 1024,
+        limit: 5,
+        fetchImpl,
+        downloadImpl: async () => imageBytes("x"),
+        retryBaseDelayMs: 0,
+      }),
+    ).rejects.toThrow(/Wikimedia Commons API still throttled after 4 attempts \(HTTP 503\)/);
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
   });
 
   it("returns an empty list for limit 0 without calling fetch", async () => {

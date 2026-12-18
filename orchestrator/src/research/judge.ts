@@ -9,6 +9,7 @@
 import { z } from "zod";
 import { NOOP_TRACER } from "../types";
 import type { TraceRecorder } from "../types";
+import { completeJsonWithRetry } from "./planner";
 import type { Contradiction, ExtractedClaim, ResearchLlmClient } from "./types";
 
 export const JUDGE_VERDICTS = [
@@ -64,7 +65,7 @@ export interface JudgeResult {
 }
 
 const MAX_EXCERPT_CHARS = 8000;
-const JUDGE_MAX_TOKENS = 4096;
+const JUDGE_MAX_TOKENS = 16384;
 const PRECISION_ROUNDING = 10_000;
 
 export const JUDGE_SYSTEM_PROMPT = [
@@ -244,13 +245,16 @@ export async function runResearchJudge(
       contradictions: input.contradictions.length,
     },
     async () => {
-      const response = await llmClient.complete({
-        system: JUDGE_SYSTEM_PROMPT,
-        messages: [{ role: "user", content: prompt }],
-        maxTokens: JUDGE_MAX_TOKENS,
-        temperature: 0,
-      });
-      const result = buildJudgeResult(response.text, sourcedClaims);
+      const result = await completeJsonWithRetry(
+        llmClient,
+        {
+          system: JUDGE_SYSTEM_PROMPT,
+          messages: [{ role: "user", content: prompt }],
+          maxTokens: JUDGE_MAX_TOKENS,
+          temperature: 0,
+        },
+        (text) => buildJudgeResult(text, sourcedClaims),
+      );
       return {
         result,
         outputText: `citationPrecision=${result.citationPrecision} raceScore=${result.raceScore}`,

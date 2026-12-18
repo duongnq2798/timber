@@ -323,6 +323,35 @@ describe("runTieredDiscovery — fast mode", () => {
   });
 });
 
+describe("runTieredDiscovery — relevance filter (live off-topic regression)", () => {
+  it("drops Wikipedia articles that never name the monument", async () => {
+    const harness = createHarness({
+      enHits: [{ title: "2003 ASEAN Para Games" }],
+      extract: "The emblem of the Games is a stylised athlete.",
+    });
+    const result = await runTieredDiscovery({
+      ...baseOptions(harness),
+      mode: "fast",
+      relevanceTerms: ["Chùa Một Cột", "One Pillar Pagoda"],
+    });
+    expect(result.sources.some((s) => s.discoveryProvider === "wikipedia_en")).toBe(false);
+    expect(result.warnings.some((w) => w.startsWith("Wikipedia article off-topic"))).toBe(true);
+  });
+
+  it("keeps an article that names the monument without accents", async () => {
+    const harness = createHarness({
+      enHits: [{ title: "Hanoi landmarks" }],
+      extract: "Chua Mot Cot is a wooden pagoda on a single pillar.",
+    });
+    const result = await runTieredDiscovery({
+      ...baseOptions(harness),
+      mode: "fast",
+      relevanceTerms: ["Chùa Một Cột"],
+    });
+    expect(result.sources.some((s) => s.discoveryProvider === "wikipedia_en")).toBe(true);
+  });
+});
+
 describe("runTieredDiscovery — Tier 2", () => {
   it("skips Tier 2 with a warning when TINYFISH_API_KEY is unset", async () => {
     const harness = createHarness({ viHits: [{ title: "Chùa Một Cột" }] });

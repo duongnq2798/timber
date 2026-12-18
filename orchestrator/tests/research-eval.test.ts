@@ -7,7 +7,6 @@ import {
   CHUA_MOT_COT_GOLDEN_PARAMS,
   evaluateResearchBundle,
   isOpenPhotoLicense,
-  normalizeForGrounding,
 } from "../src/research/eval";
 import type { GoldenParamSpec, ResearchEvalInput } from "../src/research/eval";
 import type { JudgeResult } from "../src/research/judge";
@@ -258,11 +257,6 @@ describe("golden params and helpers", () => {
     expect(isOpenPhotoLicense("All rights reserved")).toBe(false);
   });
 
-  it("normalizes quotes with NFC, lowercase and collapsed whitespace", () => {
-    expect(normalizeForGrounding("  ĐƯỜNG   KÍNH\n1,2 M ")).toBe(
-      normalizeForGrounding("đường kính 1,2 m"),
-    );
-  });
 });
 
 describe("evaluateResearchBundle — all gates pass", () => {

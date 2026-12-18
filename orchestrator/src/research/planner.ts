@@ -23,8 +23,12 @@ export const NEXUS_MESSAGES_URL = "https://api.fireworks.ai/inference/v1/message
 export const NEXUS_MODEL = "auto";
 export const NEXUS_API_KEY_HEADER = "X-Fireworks-Api-Key";
 
-const ANTHROPIC_VERSION = "2023-06-01";
-const DEFAULT_MAX_TOKENS = 4096;
+export const ANTHROPIC_VERSION = "2023-06-01";
+/**
+ * Nexus `auto` may route to a reasoning model whose thinking tokens count against
+ * max_tokens; 4096 left extractor replies with thinking only and no text in live runs.
+ */
+export const DEFAULT_MAX_TOKENS = 16384;
 const DEFAULT_TEMPERATURE = 0;
 const RESEARCH_STAGE: StageName = "research";
 
@@ -93,7 +97,15 @@ function keyFromSettingsFile(settingsPath: string): string | undefined {
   return undefined;
 }
 
-function resolveApiKey(options: FireworksLlmClientOptions): string {
+/**
+ * Resolve the Fireworks Nexus API key: explicit option, then `NEXUS_API_KEY`, then the
+ * `X-Fireworks-Api-Key` header in `.claude/settings.local.json`. Never logged.
+ *
+ * @param options - Optional key, env and settings path overrides.
+ * @returns The API key.
+ * @throws When no key is configured.
+ */
+export function resolveFireworksApiKey(options: FireworksLlmClientOptions = {}): string {
   const explicit = options.apiKey?.trim();
   if (explicit) return explicit;
   const env = options.env ?? process.env;
@@ -109,6 +121,8 @@ function resolveApiKey(options: FireworksLlmClientOptions): string {
 }
 
 interface AnthropicResponseBody {
+  stop_reason?: string;
+  model?: string;
   content?: Array<{ type?: string; text?: string }>;
   usage?: { input_tokens?: number; output_tokens?: number };
 }
@@ -121,7 +135,11 @@ function extractResponseText(body: AnthropicResponseBody): string {
     .join("")
     .trim();
   if (text.length === 0) {
-    throw new Error("Fireworks Nexus returned an empty message");
+    const kinds = blocks.map((block) => block.type ?? "text").join(",") || "none";
+    throw new Error(
+      `Fireworks Nexus returned an empty message (stop_reason=${body.stop_reason ?? "unknown"}, ` +
+        `model=${body.model ?? "unknown"}, blocks=${kinds})`,
+    );
   }
   return text;
 }
@@ -134,6 +152,7 @@ function buildRequestBody(request: ResearchLlmRequest): Record<string, unknown> 
     messages: request.messages,
   };
   if (request.system !== undefined) body["system"] = request.system;
+  if (request.disableThinking === true) body["thinking"] = { type: "disabled" };
   return body;
 }
 
@@ -154,7 +173,7 @@ function errorSnippet(text: string): string {
 export function createFireworksLlmClient(
   options: FireworksLlmClientOptions = {},
 ): ResearchLlmClient {
-  const apiKey = resolveApiKey(options);
+  const apiKey = resolveFireworksApiKey(options);
   const endpoint = options.endpoint ?? NEXUS_MESSAGES_URL;
   const fetchImpl = options.fetchImpl ?? fetch;
 
@@ -214,6 +233,79 @@ export function parseLlmJson(content: string): unknown {
   throw new Error("LLM response did not contain valid JSON");
 }
 
+/** Attempts made by {@link completeJsonWithRetry}: the first call plus two retries. */
+export const LLM_JSON_ATTEMPTS = 3;
+/** Highest max_tokens a retry may raise a truncated request to. */
+export const MAX_TOKENS_CEILING = 32_768;
+
+function hitTokenLimit(response: ResearchLlmResponse | undefined, maxTokens: number): boolean {
+  return response?.outputTokens !== undefined && response.outputTokens >= maxTokens;
+}
+
+/**
+ * Complete an LLM request whose reply must parse, with up to two retries.
+ *
+ * - A reply cut off at max_tokens (empty reasoning-only reply, or JSON truncated at the
+ *   limit) is retried with the original messages, twice the token budget (up to
+ *   {@link MAX_TOKENS_CEILING}) and thinking disabled: Nexus `auto` may route to a
+ *   reasoning model whose thinking ran past 32k tokens on one long Vietnamese source.
+ * - Any other failed call (HTTP error, empty reply) is retried unchanged.
+ * - A complete reply that does not parse goes back to the model with the error, asking
+ *   for the full corrected JSON (live replies had a missing comma).
+ *
+ * @param llmClient - LLM boundary.
+ * @param request - The original request.
+ * @param parse - Parser that throws on invalid text.
+ * @param attempts - Total attempts (default {@link LLM_JSON_ATTEMPTS}).
+ * @returns The parsed value.
+ * @throws The last error when every attempt fails.
+ */
+export async function completeJsonWithRetry<T>(
+  llmClient: ResearchLlmClient,
+  request: ResearchLlmRequest,
+  parse: (text: string) => T,
+  attempts: number = LLM_JSON_ATTEMPTS,
+): Promise<T> {
+  let current: ResearchLlmRequest = request;
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const maxTokens = current.maxTokens ?? DEFAULT_MAX_TOKENS;
+    const raised: ResearchLlmRequest = {
+      ...request,
+      maxTokens: Math.min(maxTokens * 2, MAX_TOKENS_CEILING),
+      disableThinking: true,
+    };
+    let response: ResearchLlmResponse | undefined;
+    try {
+      response = await llmClient.complete(current);
+      return parse(response.text);
+    } catch (error) {
+      lastError = error;
+      const reason = error instanceof Error ? error.message : String(error);
+      if (response === undefined) {
+        current = reason.includes("stop_reason=max_tokens") ? raised : current;
+      } else if (hitTokenLimit(response, maxTokens)) {
+        current = raised;
+      } else {
+        current = {
+          ...current,
+          messages: [
+            ...request.messages,
+            { role: "assistant", content: response.text },
+            {
+              role: "user",
+              content:
+                `Your reply could not be used: ${reason.slice(0, 300)}. ` +
+                "Reply again with the complete corrected JSON object only, no prose.",
+            },
+          ],
+        };
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
 const PLANNER_SYSTEM_PROMPT = [
   "You are the Lead Planner for a heritage architecture research pipeline.",
   "Reply with a single JSON object only, no prose and no markdown fences.",
@@ -266,17 +358,21 @@ export async function generateResearchPlan(
   llmClient: ResearchLlmClient,
   tracer: TraceRecorder = NOOP_TRACER,
 ): Promise<ResearchPlan> {
-  const response = await tracer.withStageSpan(RESEARCH_STAGE, { step: "0.1" }, () =>
-    llmClient.complete({
-      system: PLANNER_SYSTEM_PROMPT,
-      messages: [{ role: "user", content: buildPlannerPrompt(input) }],
-      temperature: DEFAULT_TEMPERATURE,
-    }),
+  return tracer.withStageSpan(RESEARCH_STAGE, { step: "0.1" }, () =>
+    completeJsonWithRetry(
+      llmClient,
+      {
+        system: PLANNER_SYSTEM_PROMPT,
+        messages: [{ role: "user", content: buildPlannerPrompt(input) }],
+        temperature: DEFAULT_TEMPERATURE,
+      },
+      (text) => {
+        const result = ResearchPlanSchema.safeParse(coercePlan(parseLlmJson(text), input));
+        if (!result.success) {
+          throw new Error(`Research plan failed schema validation: ${result.error.message}`);
+        }
+        return result.data;
+      },
+    ),
   );
-  const parsed = parseLlmJson(response.text);
-  const result = ResearchPlanSchema.safeParse(coercePlan(parsed, input));
-  if (!result.success) {
-    throw new Error(`Research plan failed schema validation: ${result.error.message}`);
-  }
-  return result.data;
 }

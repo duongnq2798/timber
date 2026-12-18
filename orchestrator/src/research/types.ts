@@ -215,6 +215,11 @@ export interface ResearchLlmRequest {
   messages: ResearchLlmMessage[];
   maxTokens?: number;
   temperature?: number;
+  /**
+   * Ask the provider to skip extended thinking. Set by the JSON retry after a reasoning
+   * model spent the whole token budget thinking and returned no text.
+   */
+  disableThinking?: boolean;
 }
 
 /** Text result of one research LLM completion. */

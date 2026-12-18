@@ -65,10 +65,24 @@ describe("performance budget guards", () => {
     expect(details).toContain("galleryFriezeMatrices()");
   });
 
-  it("mounts the Khuê Văn Các details only in the Hoàn thiện finish", () => {
+  it("draws the 96 balustrade spindles as one InstancedMesh inside the balustrade part", () => {
+    const part = read("src/scene/ScultaPart.tsx");
+    const spindles = part.match(/<instancedMesh[\s\S]{0,200}?name="kvc-baluster-spindles"/g) ?? [];
+    expect(spindles).toHaveLength(1);
+    expect(part).toContain("kvcBalusterMatrices(layout)");
+    // Rendered for every finish: the mount is not gated on `finish` or shading.
+    const mount = part.slice(part.indexOf("export function ScultaPart"));
+    expect(mount).toMatch(/KVC_BALUSTER_HOST \? \(\s*<KvcBalusterSpindles/);
+  });
+
+  it("mounts the Khuê Văn Các details only in the Hoàn thiện finish, also under provenance shading", () => {
     const details = read("src/scene/KhueVanCacDetails.tsx");
     const gate = details.slice(details.indexOf("export function KhueVanCacDetails"));
-    expect(gate).toMatch(/heritageDecorRendered\(finish, shading\)/);
+    expect(gate).toMatch(/finish !== "heritage"/);
     expect(gate).toMatch(/return null/);
+    // Provenance shading keeps the details mounted with epistemic tier materials.
+    expect(details).toContain('epistemicMaterial("observed_geometry")');
+    expect(details).toContain('epistemicMaterial("architectural_inference")');
+    expect(details).toContain('epistemicMaterial("ai_detail")');
   });
 });

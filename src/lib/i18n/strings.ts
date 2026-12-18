@@ -28,6 +28,14 @@ export type StringKey =
   | "provenance.sourced"
   | "provenance.partial"
   | "provenance.estimated"
+  | "epistemic.legend"
+  | "epistemic.observed_geometry"
+  | "epistemic.architectural_inference"
+  | "epistemic.ai_detail"
+  | "inspector.epistemic"
+  | "inspector.epistemic.confidence"
+  | "inspector.epistemic.evidence"
+  | "inspector.epistemic.matrix"
   | "param.sourced"
   | "param.estimated"
   | "param.note"
@@ -158,6 +166,38 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "provenance.estimated": {
     vi: "Ước lượng",
     en: "Estimated",
+  },
+  "epistemic.legend": {
+    vi: "Chú giải mức độ nhận thức",
+    en: "Epistemic provenance",
+  },
+  "epistemic.observed_geometry": {
+    vi: "Hình học quan trắc",
+    en: "Observed Geometry",
+  },
+  "epistemic.architectural_inference": {
+    vi: "Suy luận kiến trúc",
+    en: "Architectural Inference",
+  },
+  "epistemic.ai_detail": {
+    vi: "Chi tiết AI tổng hợp",
+    en: "AI-Synthesized Detail",
+  },
+  "inspector.epistemic": {
+    vi: "Paradata nhận thức",
+    en: "Epistemic paradata",
+  },
+  "inspector.epistemic.confidence": {
+    vi: "Độ tin cậy",
+    en: "Confidence",
+  },
+  "inspector.epistemic.evidence": {
+    vi: "Ảnh bằng chứng",
+    en: "Evidence photos",
+  },
+  "inspector.epistemic.matrix": {
+    vi: "Extended Matrix / CRMdig",
+    en: "Extended Matrix / CRMdig",
   },
   "param.sourced": {
     vi: "Có nguồn",

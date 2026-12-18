@@ -22,7 +22,7 @@ export function FinishToggle(): JSX.Element {
   const setFinish = useTimber((state) => state.setFinish);
 
   const option = (active: boolean) =>
-    `ui-transition rounded-[2px] px-2.5 py-1 font-ui text-[12px] font-medium ${
+    `ui-transition rounded-[2px] px-1 py-1 font-ui text-[11px] font-medium sm:px-2.5 sm:text-[12px] ${
       active ? "bg-muc text-giay" : "text-muc-nhat hover:text-muc"
     }`;
 

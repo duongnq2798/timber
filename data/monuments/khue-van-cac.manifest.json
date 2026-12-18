@@ -25,7 +25,17 @@
         "plan.side",
         "plinth.height",
         "steps.tread"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.92,
+        "evidencePhotoIds": [
+          "hanoi-temple-of-literature-jpg-261ff3ab",
+          "constellation-of-literature-pavilion-temple-of-literature-ha-47d1c5b7"
+        ]
+      }
     },
     {
       "id": "pillars",
@@ -50,7 +60,16 @@
         "pillar.count",
         "pillar.width",
         "pillar.span"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.9,
+        "evidencePhotoIds": [
+          "kvc-photo-pillar-relief-front"
+        ]
+      }
     },
     {
       "id": "lowerBeams",
@@ -71,7 +90,14 @@
       "stageId": "lowerBeams",
       "extraParamKeys": [
         "lowerBeams.height"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.55,
+        "evidencePhotoIds": []
+      }
     },
     {
       "id": "galleryFloor",
@@ -93,7 +119,14 @@
       "extraParamKeys": [
         "gallery.side",
         "gallery.deckThickness"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.6,
+        "evidencePhotoIds": []
+      }
     },
     {
       "id": "balustrade",
@@ -113,7 +146,16 @@
         2,
         0
       ],
-      "stageId": "balustrade"
+      "stageId": "balustrade",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.88,
+        "evidencePhotoIds": [
+          "kvc-photo-front-facade"
+        ]
+      }
     },
     {
       "id": "upperWalls",
@@ -138,7 +180,17 @@
       "extraParamKeys": [
         "storey.count",
         "plan.side"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.94,
+        "evidencePhotoIds": [
+          "kvc-photo-front-facade",
+          "kvc-photo-upper-wall-plaque"
+        ]
+      }
     },
     {
       "id": "sunWindows",
@@ -163,7 +215,16 @@
         "sunWindow.openingSide",
         "sunWindow.centreHeight",
         "sunWindow.spokes"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.95,
+        "evidencePhotoIds": [
+          "kvc-photo-front-facade"
+        ]
+      }
     },
     {
       "id": "lowerRoof",
@@ -189,7 +250,16 @@
       "extraParamKeys": [
         "roof.tierCount",
         "roof.lowerHeight"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.9,
+        "evidencePhotoIds": [
+          "kvc-photo-front-facade"
+        ]
+      }
     },
     {
       "id": "upperRoof",
@@ -217,7 +287,16 @@
         "roof.neckSide",
         "roof.neckHeight",
         "roof.upperEaveSide"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.9,
+        "evidencePhotoIds": [
+          "kvc-photo-front-facade"
+        ]
+      }
     },
     {
       "id": "roofOrnaments",
@@ -240,7 +319,16 @@
       "stageId": "roofOrnaments",
       "extraParamKeys": [
         "overall.height"
-      ]
+      ],
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.86,
+        "evidencePhotoIds": [
+          "kvc-photo-front-facade"
+        ]
+      }
     }
   ],
   "assembly": {

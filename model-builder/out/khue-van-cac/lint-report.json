@@ -72,21 +72,21 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 3629,
-        "tris": 7658,
+        "verts": 122,
+        "tris": 260,
         "size": [
-          5.000000000000002,
-          5.000000000000002,
+          5,
+          5,
           0.6799999999999997
         ],
         "bboxMin": [
-          -2.500000000000001,
-          -2.500000000000001,
+          -2.5,
+          -2.5,
           4.05
         ],
         "bboxMax": [
-          2.5000000000000004,
-          2.5000000000000004,
+          2.5,
+          2.5,
           4.7299999999999995
         ]
       },
@@ -141,22 +141,22 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 3458,
-        "tris": 6912,
+        "verts": 6121,
+        "tris": 12382,
         "size": [
-          6.431652,
-          6.431652,
-          0.9000000000000004
+          6.735562249769889,
+          6.73519089514589,
+          0.9434857892616364
         ],
         "bboxMin": [
-          -3.215826,
-          -3.215826,
-          6.05
+          -3.3677811248849445,
+          -3.367595447572945,
+          6.0500005
         ],
         "bboxMax": [
-          3.215826,
-          3.215826,
-          6.95
+          3.3677811248849445,
+          3.367595447572945,
+          6.993486289261637
         ]
       },
       "pillars": {
@@ -256,21 +256,21 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 2780,
-        "tris": 5556,
+        "verts": 6029,
+        "tris": 12214,
         "size": [
-          4.566904,
-          4.566904,
+          4.746828702526129,
+          4.835220559785637,
           1.2000000000000002
         ],
         "bboxMin": [
-          -2.283452,
-          -2.283452,
+          -2.3734143512630643,
+          -2.4176102798928185,
           6.95
         ],
         "bboxMax": [
-          2.283452,
-          2.283452,
+          2.3734143512630643,
+          2.4176102798928185,
           8.15
         ]
       },
@@ -697,15 +697,15 @@
     {
       "name": "lowerRoof.eave on walls",
       "expected": 6.05,
-      "actual": 6.05,
+      "actual": 6.050001,
       "tolerance": 0.000001,
       "ok": true
     },
     {
-      "name": "lowerRoof.span (+ đầu đao)",
-      "expected": 6.431652467121674,
-      "actual": 6.431652,
-      "tolerance": 0.001,
+      "name": "lowerRoof.span (+ flare + đầu đao)",
+      "expected": 6.742144328079352,
+      "actual": 6.735562,
+      "tolerance": 0.01,
       "ok": true
     },
     {
@@ -723,10 +723,10 @@
       "ok": true
     },
     {
-      "name": "upperRoof.span (+ đầu đao)",
-      "expected": 4.566904597053424,
-      "actual": 4.566904,
-      "tolerance": 0.001,
+      "name": "upperRoof.span (+ flare + đầu đao)",
+      "expected": 4.753114033950179,
+      "actual": 4.746829,
+      "tolerance": 0.01,
       "ok": true
     },
     {
@@ -763,7 +763,7 @@
     },
     {
       "path": "out/khue-van-cac/parts/balustrade.glb",
-      "bytes": 455484
+      "bytes": 18164
     },
     {
       "path": "out/khue-van-cac/parts/upperWalls.glb",
@@ -775,11 +775,11 @@
     },
     {
       "path": "out/khue-van-cac/parts/lowerRoof.glb",
-      "bytes": 500520
+      "bytes": 647420
     },
     {
       "path": "out/khue-van-cac/parts/upperRoof.glb",
-      "bytes": 386692
+      "bytes": 564448
     },
     {
       "path": "out/khue-van-cac/parts/roofOrnaments.glb",
@@ -787,18 +787,18 @@
     },
     {
       "path": "out/khue-van-cac/previews/assembly-quad.png",
-      "bytes": 235407
+      "bytes": 293097
     },
     {
       "path": "out/khue-van-cac/previews/closeup-pavilion.png",
-      "bytes": 344975
+      "bytes": 366564
     },
     {
       "path": "out/khue-van-cac/blueprints/assembly.svg",
-      "bytes": 3293332
+      "bytes": 3181560
     }
   ],
-  "totalGlbBytes": 1696300,
+  "totalGlbBytes": 1583636,
   "maxGlbBytes": 2621440,
   "ok": true
 }

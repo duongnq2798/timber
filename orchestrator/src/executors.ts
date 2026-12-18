@@ -5,10 +5,14 @@
  * `make sculpts/dry-run` and `make monument/detail/dry-run` targets.
  */
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { readFile, symlink } from "node:fs/promises";
 import path from "node:path";
 import { formatLintFeedback } from "./feedback.js";
+import { defectsFromCoverageRecords, type CadRebuildPartDefect } from "./escalation.js";
+import { findBaseGeometryBlockers } from "./detail/audit.js";
+import { ComponentAuditRecordSchema } from "./detail/checklist.js";
+import { runSilhouetteGate } from "./silhouette/gate.js";
 import {
   ESTIMATED_MESHY_CREDITS_PER_SCULPT,
   type DetailPlanSummary,
@@ -38,6 +42,7 @@ export const STAGE_MAKE_TARGETS: Readonly<Record<MakeStage, string>> = {
   init: "monument/init",
   extract: "data/collect",
   cad: "model/build",
+  silhouette_gate: "monument/silhouette-gate",
   texture: "texture/build",
   sculpts: "sculpts/generate",
   detail: "monument/detail",
@@ -80,6 +85,7 @@ export function createDefaultExecutors(runMake: MakeRunner = spawnMake): StageEx
     init: makeStage("init", runMake),
     extract: makeStage("extract", runMake),
     cad: cadStage(runMake),
+    silhouette_gate: silhouetteGateStage(),
     texture: makeStage("texture", runMake),
     sculpts: sculptsStage(runMake),
     detail: detailStage(runMake),
@@ -202,6 +208,16 @@ function detailStage(runMake: MakeRunner): StageExecutor {
         summary: `No detail manifest for ${ctx.monument}; skipping Stage 6.5`,
       };
     }
+    const defects = detailGate6Defects(manifestPath);
+    if (defects.length > 0) {
+      return {
+        status: "failed",
+        error:
+          `D6_no_base_geometry_blocker: ${defects.length} part(s) need a Stage 3 CAD rebuild ` +
+          `(${defects.map((defect) => defect.partId).join(", ")}); Stage 6.5 spent 0 Nano Banana calls`,
+        defects,
+      };
+    }
     const plan = await planDetail(ctx, runMake);
     if (ctx.dryRun || plan.plannedCalls === 0) {
       return { status: "passed", summary: `Detail plan: ${plan.detail}`, detail: plan };
@@ -218,6 +234,97 @@ function detailStage(runMake: MakeRunner): StageExecutor {
         detailCostUsd: plan.estimatedCostUsd ?? 0,
       },
     };
+  };
+}
+
+/**
+ * Gate D6 precheck: base-geometry blockers parsed straight from the sandbox's
+ * detail manifest, so the pipeline fails before any paid call is planned.
+ */
+function detailGate6Defects(manifestPath: string): CadRebuildPartDefect[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(manifestPath, "utf8"));
+  } catch {
+    return [];
+  }
+  const coverage =
+    typeof parsed === "object" && parsed !== null
+      ? (parsed as { componentCoverage?: unknown }).componentCoverage
+      : undefined;
+  if (!Array.isArray(coverage)) return [];
+  const records = coverage.flatMap((item) => {
+    const result = ComponentAuditRecordSchema.safeParse(item);
+    return result.success ? [result.data] : [];
+  });
+  const blocked = findBaseGeometryBlockers(records);
+  return defectsFromCoverageRecords(blocked);
+}
+
+/**
+ * Stage 3.5 silhouette gate: in-process, deterministic and free ($0). Skips
+ * in a dry run and when no exported CAD parts exist; a `fail` verdict fails
+ * the stage with structured defects for the escalation router.
+ */
+function silhouetteGateStage(): StageExecutor {
+  return async (ctx) => {
+    if (ctx.dryRun) {
+      return {
+        status: "skipped",
+        summary: `Dry run: would run the Stage 3.5 silhouette gate for ${ctx.monument}`,
+      };
+    }
+    const partsDir = path.join(
+      ctx.sandbox.path,
+      "model-builder",
+      "out",
+      ctx.monument,
+      "parts",
+    );
+    if (!existsSync(partsDir)) {
+      return {
+        status: "skipped",
+        summary: `No exported CAD parts for ${ctx.monument}; skipping Stage 3.5`,
+      };
+    }
+    try {
+      const report = await runSilhouetteGate({
+        monument: ctx.monument,
+        repoRoot: ctx.sandbox.path,
+        partsDir,
+        overlayDir: path.join(
+          ctx.sandbox.path,
+          "model-builder",
+          "out",
+          ctx.monument,
+          "silhouette",
+        ),
+      });
+      if (report.verdict === "fail") {
+        return {
+          status: "failed",
+          error:
+            `Silhouette gate failed: ${report.defects
+              .map((defect) => `${defect.partId}:${defect.kind}`)
+              .join(", ")}`,
+          defects: report.defects,
+        };
+      }
+      const suffix = report.poses.length > 0
+        ? `, IoU ${Math.min(...report.poses.map((pose) => pose.iouGlobal)).toFixed(3)}`
+        : ", no reference mask";
+      return {
+        status: "passed",
+        summary:
+          `Stage 3.5 silhouette gate ${report.verdict} (${report.durationMs} ms, ` +
+          `$${report.costUsd.toFixed(2)}${suffix})`,
+      };
+    } catch (error) {
+      return {
+        status: "failed",
+        error: `silhouette gate crashed: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
   };
 }
 

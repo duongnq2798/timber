@@ -5,13 +5,15 @@ import {
   encodeAlbedoWebp,
   encodeNormalWebp,
   encodeOrmWebp,
+  encodeWebp,
+  DATA_MAP_NEAR_LOSSLESS_LEVEL,
   packMaterial,
   packOrm,
   packOrmPixels,
 } from "../src/pack";
 import { loadMaterialsManifest } from "../src/schema";
 import { materialsYamlPath } from "../src/paths";
-import { horizontalGradient, pngBuffer, solidImage } from "./helpers";
+import { horizontalGradient, noiseImage, pngBuffer, solidImage } from "./helpers";
 
 const spec = loadMaterialsManifest(materialsYamlPath("chua-mot-cot")).materials[0]!;
 
@@ -58,20 +60,42 @@ describe("ORM channel packing (R=AO, G=Roughness, B=Metalness)", () => {
 });
 
 describe("WebP export", () => {
-  it("keeps ORM and normal channels byte-exact with lossless WebP", async () => {
+  it("keeps ORM channels near-exact and never bleeds into constant metalness", async () => {
     const orm = packOrmPixels(
-      solidImage(8, 8, [17, 17, 17]),
-      horizontalGradient(8, 8),
+      noiseImage(64, 64, 7),
+      noiseImage(64, 64, 11),
       0,
     );
-    const ormBuffer = await encodeOrmWebp(orm);
-    const decodedOrm = await decodeRgb(ormBuffer);
-    expect([...decodedOrm.data]).toEqual([...orm.data]);
+    const decodedOrm = await decodeRgb(await encodeOrmWebp(orm));
+    for (let index = 0; index < orm.data.length; index += 3) {
+      expect(Math.abs((decodedOrm.data[index] ?? 0) - (orm.data[index] ?? 0))).toBeLessThanOrEqual(16);
+      expect(
+        Math.abs((decodedOrm.data[index + 1] ?? 0) - (orm.data[index + 1] ?? 0)),
+      ).toBeLessThanOrEqual(16);
+      expect(decodedOrm.data[index + 2]).toBe(0);
+    }
+  });
 
-    const normal = solidImage(8, 8, [128, 128, 255]);
-    const normalBuffer = await encodeNormalWebp(normal);
-    const decodedNormal = await decodeRgb(normalBuffer);
-    expect([...decodedNormal.data]).toEqual([...normal.data]);
+  it("keeps a flat normal exact and noisy normals within a few degrees", async () => {
+    const flat = solidImage(8, 8, [128, 128, 255]);
+    const decodedFlat = await decodeRgb(await encodeNormalWebp(flat));
+    expect([...decodedFlat.data]).toEqual([...flat.data]);
+
+    const noisy = noiseImage(64, 64, 3);
+    const decoded = await decodeRgb(await encodeNormalWebp(noisy));
+    for (let index = 0; index < noisy.data.length; index += 1) {
+      expect(Math.abs((decoded.data[index] ?? 0) - (noisy.data[index] ?? 0))).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it("encodes the data maps with the near-lossless (RGB) codec, not lossy YUV", async () => {
+    const noisy = noiseImage(64, 64, 5);
+    const lossless = await encodeWebp(noisy, { lossless: true });
+    const normal = await encodeNormalWebp(noisy);
+    expect(normal.length).toBeLessThan(lossless.length);
+    expect(DATA_MAP_NEAR_LOSSLESS_LEVEL).toBeLessThan(100);
+    // VP8L (lossless bitstream) chunk tag, not VP8 (lossy YUV).
+    expect(normal.subarray(12, 16).toString("ascii")).toBe("VP8L");
   });
 
   it("encodes albedo as WebP close to the calibrated source", async () => {

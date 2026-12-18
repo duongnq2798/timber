@@ -11,9 +11,13 @@ import {
   runDetailStage,
 } from "../src/detail/runner";
 import {
+  AO_FLOOR,
+  GOLD_METALNESS,
   bakeReliefPbr,
   buildOrthographicReliefPrompt,
+  contactAo,
   loadSharp,
+  twoScaleNormal,
 } from "../src/detail/pbr-baker";
 import { DetailManifestSchema, type DetailManifestItem } from "../src/detail/types";
 
@@ -237,6 +241,94 @@ describe("bakeReliefPbr", () => {
   });
 });
 
+describe("two-scale normals, contact AO and ORM", () => {
+  it("keeps a flat field facing +Z and tilts a rising ramp away from +X", () => {
+    const width = 16;
+    const height = 16;
+    const flat = new Float32Array(width * height).fill(0.5);
+    const flatNormal = twoScaleNormal(flat, flat, width, height);
+    expect([flatNormal[0], flatNormal[1], flatNormal[2]]).toEqual([128, 128, 255]);
+    const ramp = Float32Array.from({ length: width * height }, (_, i) => (i % width) / width);
+    const rampNormal = twoScaleNormal(ramp, ramp, width, height);
+    const centre = ((height / 2) * width + width / 2) * 3;
+    expect(rampNormal[centre]).toBeLessThan(128);
+    expect(rampNormal[centre + 1]).toBe(128);
+  });
+
+  it("adds the macro slope on top of the fine slope", () => {
+    const width = 16;
+    const height = 16;
+    const flat = new Float32Array(width * height).fill(0.5);
+    const ramp = Float32Array.from({ length: width * height }, (_, i) => (i % width) / width);
+    const centre = ((height / 2) * width + width / 2) * 3;
+    const fineOnly = twoScaleNormal(ramp, flat, width, height)[centre]!;
+    const both = twoScaleNormal(ramp, ramp, width, height)[centre]!;
+    expect(both).toBeLessThan(fineOnly);
+  });
+
+  it("darkens a carved pit and leaves open flat relief unoccluded", async () => {
+    const width = 64;
+    const height = 64;
+    const flat = await contactAo(new Float32Array(width * height).fill(0.8), width, height);
+    expect(Math.min(...flat)).toBeGreaterThan(0.99);
+    const pit = new Float32Array(width * height).fill(0.8);
+    for (let y = 28; y < 36; y += 1) {
+      for (let x = 28; x < 36; x += 1) pit[y * width + x] = 0;
+    }
+    const ao = await contactAo(pit, width, height);
+    const inside = ao[32 * width + 32]!;
+    expect(inside).toBeLessThan(0.8);
+    expect(inside).toBeGreaterThanOrEqual(AO_FLOOR - 1e-6);
+    expect(ao[4 * width + 4]).toBeGreaterThan(0.99);
+  });
+
+  it("emits a half-resolution ORM with gilt metalness only on lacquer_gold", async () => {
+    const sharp = loadSharp();
+    const width = 32;
+    const height = 32;
+    const rgb = Buffer.alloc(width * height * 3);
+    for (let i = 0; i < width * height; i += 1) {
+      const gold = i % width >= width / 2;
+      rgb[i * 3] = gold ? 236 : 90;
+      rgb[i * 3 + 1] = gold ? 200 : 22;
+      rgb[i * 3 + 2] = gold ? 96 : 20;
+    }
+    const input = await sharp(rgb, { raw: { width, height, channels: 3 } }).png().toBuffer();
+    const dir = mkdtempSync(join(tmpdir(), "pbr-orm-"));
+    const gilt = await bakeReliefPbr(input, join(dir, "g"), "g", {
+      width,
+      height,
+      materialKind: "lacquer_gold",
+      emitOrm: true,
+    });
+    expect(gilt.files.map((f) => f.kind)).toEqual(["albedo", "normal", "roughness", "orm"]);
+    const orm = gilt.files.find((f) => f.kind === "orm")!;
+    expect([orm.width, orm.height]).toEqual([width / 2, height / 2]);
+    const { data, info } = await sharp(orm.path).raw().toBuffer({ resolveWithObject: true });
+    expect(info.width).toBe(width / 2);
+    const metalAt = (x: number, y: number): number => data[(y * info.width + x) * info.channels + 2]!;
+    expect(metalAt(12, 8)).toBeGreaterThan(Math.round(GOLD_METALNESS * 255) - 12);
+    expect(metalAt(2, 8)).toBeLessThan(12);
+    const plaster = await bakeReliefPbr(input, join(dir, "p"), "p", {
+      width,
+      height,
+      materialKind: "plaster",
+      emitOrm: true,
+    });
+    const plasterOrm = await sharp(plaster.files.find((f) => f.kind === "orm")!.path)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    for (let i = 2; i < plasterOrm.data.length; i += plasterOrm.info.channels) {
+      expect(plasterOrm.data[i]).toBe(0);
+    }
+  });
+
+  it("enables ORM output for every runner bake", () => {
+    expect(bakeOptionsForItem(baseItem()).emitOrm).toBe(true);
+    expect(bakeOptionsForItem(baseItem({ id: "pillar-relief-panels" })).emitOrm).toBe(true);
+  });
+});
+
 describe("buildOrthographicReliefPrompt", () => {
   it("demands a flat orthographic relief with no text, people or perspective", () => {
     const spec = baseItem();
@@ -383,7 +475,8 @@ describe("runDetailStage", () => {
     expect(report.nanoBananaCalls).toBe(0);
     const relief = report.items.find((i) => i.id === "test-frieze")!;
     expect(relief.status).toBe("cache_hit");
-    expect(relief.textures).toHaveLength(3);
+    expect(relief.textures).toHaveLength(4);
+    expect(relief.textures?.some((texture) => texture.endsWith("-orm.webp"))).toBe(true);
     expect(report.gates.every((g) => g.passed)).toBe(true);
   });
 

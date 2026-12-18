@@ -1,6 +1,9 @@
 import type { Bilingual, ParamKey } from "@/lib/data/schema";
 import { ACTIVE_MONUMENT } from "@/lib/monument";
-import { getMonumentManifest } from "@/lib/monumentManifest";
+import {
+  getMonumentManifest,
+  type EpistemicProvenance,
+} from "@/lib/monumentManifest";
 
 export type PartId =
   | "pond"
@@ -23,13 +26,15 @@ export type PartInfo = {
   description: Bilingual;
   paramKeys: ParamKey[];
   /**
-   * Secondary estimated details shown in the inspector without changing the
-   * part's provenance tier, which is derived from `paramKeys` alone.
+   * Secondary estimated details shown in the inspector; together with
+   * `paramKeys` they form the parameter union the provenance tier derives from.
    */
   extraParamKeys?: ParamKey[];
   explodeOffset: [number, number, number];
   /** Assembly stage that drops this part in. */
   stageId: string;
+  /** 3-tier epistemic provenance (Extended Matrix + CRMdig paradata). */
+  epistemicProvenance?: EpistemicProvenance;
 };
 
 const partsCache = new Map<string, Record<PartId, PartInfo>>();
@@ -52,6 +57,9 @@ export function getPartsForMonument(id: string): Record<PartId, PartInfo> {
       extraParamKeys: part.extraParamKeys,
       explodeOffset: part.explodeOffset,
       stageId: part.stageId,
+      ...(part.epistemicProvenance === undefined
+        ? {}
+        : { epistemicProvenance: part.epistemicProvenance }),
     };
   }
   partsCache.set(id, parts);

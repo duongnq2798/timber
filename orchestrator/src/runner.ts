@@ -8,6 +8,14 @@
  */
 import path from "node:path";
 import { stat } from "node:fs/promises";
+import {
+  classifyEscalation,
+  defectFingerprint,
+  type CadRebuildPartDefect,
+  type CadRebuildRequest,
+  type DefectEscalationTarget,
+  type EscalationRecord,
+} from "./escalation.js";
 import { createSandbox, rollbackSandbox, type Sandbox, type SandboxMode } from "./sandbox.js";
 import {
   createInitialRunState,
@@ -25,6 +33,7 @@ import {
   type RunMetrics,
   type RunState,
   type StageName,
+  type StagesRecord,
   type TraceRecorder,
 } from "./types.js";
 
@@ -59,6 +68,10 @@ export interface StageResult {
   metrics?: Partial<RunMetrics>;
   meshy?: MeshyPlanSummary;
   detail?: DetailPlanSummary;
+  /** Structured base-geometry defects that feed the escalation router. */
+  defects?: CadRebuildPartDefect[];
+  /** C1 photo insufficiency: the failure needs Stage 0 re-research first. */
+  researchGap?: { partId: string; reason: string };
 }
 
 /** Everything a stage executor receives. */
@@ -70,6 +83,8 @@ export interface StageContext {
   options: RunPipelineOptions;
   tracer: TraceRecorder;
   dryRun: boolean;
+  /** Active Stage 3 rebuild request while a cad-rebuild escalation runs. */
+  rebuildRequest?: CadRebuildRequest;
 }
 
 /** One stage implementation; injected in tests and wired to real tools in Wave 2. */
@@ -102,12 +117,33 @@ export interface RunPipelineOptions {
 type StageOutcome =
   | { kind: "result"; result: StageResult }
   | { kind: "awaiting_approval"; summary: string }
-  | { kind: "failed"; error: string };
+  | {
+      kind: "failed";
+      error: string;
+      defects?: CadRebuildPartDefect[];
+      researchGap?: { partId: string; reason: string };
+    };
+
+interface FailureEvidence {
+  stage: StageName;
+  error: string;
+  defects: CadRebuildPartDefect[];
+  researchGap?: { partId: string; reason: string };
+}
 
 interface StageRunOutcome {
   state: RunState;
-  halt: "continue" | "stop";
+  halt: "continue" | "stop" | "escalate";
+  failure?: FailureEvidence;
 }
+
+/** Which stage each escalation target rewinds the cursor to. */
+const ESCALATION_TARGET_STAGE: Readonly<Record<DefectEscalationTarget, StageName>> = {
+  stage0_reresearch: "research",
+  stage3_cad_rebuild: "cad",
+  stage5_retexture: "texture",
+  stage65_detail: "detail",
+};
 
 interface PreparedRun {
   state: RunState;
@@ -192,6 +228,23 @@ async function prepareRun(options: RunPipelineOptions, now: () => Date): Promise
   return { state, sandbox, resumeMode };
 }
 
+interface EscalationLoopContext {
+  runsRoot: string;
+  options: RunPipelineOptions;
+  tracer: TraceRecorder;
+  now: () => Date;
+  endIndex: number;
+  seenFingerprints: Set<string>;
+  rebuildsPerPart: Map<string, number>;
+}
+
+interface EscalationRoute {
+  done: boolean;
+  state: RunState;
+  cursor: number;
+  snapshot: StagesRecord | null;
+}
+
 async function executeRun(
   prepared: PreparedRun,
   options: RunPipelineOptions,
@@ -201,10 +254,36 @@ async function executeRun(
   const runsRoot = path.resolve(options.runsRoot);
   const { startIndex, endIndex } = resolveStageRange(options);
   const executors = options.stageExecutors ?? {};
+  const loop: EscalationLoopContext = {
+    runsRoot,
+    options,
+    tracer,
+    now,
+    endIndex,
+    seenFingerprints: new Set(prepared.state.escalations.map((record) => record.fingerprint)),
+    rebuildsPerPart: new Map(),
+  };
   let state = prepared.state;
-  for (let index = startIndex; index <= endIndex; index++) {
-    const stage = STAGE_ORDER[index] as StageName;
-    if (prepared.resumeMode && state.stages[stage].status === "passed") continue;
+  let cursor = startIndex;
+  let steps = 0;
+  const maxOuterSteps = STAGE_ORDER.length * (1 + state.budget.maxEscalationsPerRun);
+  let preEscalationStages: StagesRecord | null = null;
+  let lastDefectCount = 0;
+  let rewound = false;
+
+  while (cursor <= endIndex) {
+    if (steps >= maxOuterSteps) {
+      return await haltForApproval(state, loop);
+    }
+    steps += 1;
+    const stage = STAGE_ORDER[cursor] as StageName;
+    if (
+      state.stages[stage].status === "passed" &&
+      (prepared.resumeMode || rewound)
+    ) {
+      cursor += 1;
+      continue;
+    }
     const outcome = await runOneStage(
       stage,
       state,
@@ -216,9 +295,274 @@ async function executeRun(
       now,
     );
     state = outcome.state;
+    if (outcome.halt === "continue") {
+      if (stage === "silhouette_gate" && state.activeCadRebuild !== undefined) {
+        state = await markEscalationResolved(state, loop);
+        preEscalationStages = null;
+      }
+      cursor += 1;
+      continue;
+    }
     if (outcome.halt === "stop") return state;
+    const failure = outcome.failure;
+    if (failure === undefined) return state;
+    const defectCount = failure.defects.length;
+    if (
+      preEscalationStages !== null &&
+      state.activeCadRebuild !== undefined &&
+      defectCount > lastDefectCount
+    ) {
+      return await revertEscalation(
+        state,
+        preEscalationStages,
+        failure,
+        loop,
+      );
+    }
+    const route = await routeEscalation(state, failure, loop);
+    if (route.done) return route.state;
+    state = route.state;
+    cursor = route.cursor;
+    preEscalationStages = route.snapshot;
+    lastDefectCount = defectCount;
+    rewound = true;
   }
   return await finalizeRun(state, runsRoot, now);
+}
+
+async function haltForApproval(
+  state: RunState,
+  loop: EscalationLoopContext,
+): Promise<RunState> {
+  const next: RunState = {
+    ...state,
+    status: "awaiting_approval",
+    updatedAt: loop.now().toISOString(),
+  };
+  await saveRunState(next, loop.runsRoot);
+  loop.tracer.recordMetrics({
+    "timber.escalations_triggered": next.escalationsTriggered,
+    "timber.stage3_rebuilds": next.stage3Rebuilds,
+  });
+  return next;
+}
+
+async function markEscalationResolved(
+  state: RunState,
+  loop: EscalationLoopContext,
+): Promise<RunState> {
+  const escalations = [...state.escalations];
+  for (let i = escalations.length - 1; i >= 0; i -= 1) {
+    const record = escalations[i];
+    if (record !== undefined && record.outcome === "routed") {
+      escalations[i] = { ...record, outcome: "resolved" };
+      break;
+    }
+  }
+  const next: RunState = {
+    ...state,
+    activeCadRebuild: undefined,
+    escalations,
+    updatedAt: loop.now().toISOString(),
+  };
+  await saveRunState(next, loop.runsRoot);
+  return next;
+}
+
+async function revertEscalation(
+  state: RunState,
+  snapshot: StagesRecord,
+  failure: FailureEvidence,
+  loop: EscalationLoopContext,
+): Promise<RunState> {
+  const fingerprint = defectFingerprint(failure.defects);
+  const record: EscalationRecord = {
+    escalationId: `esc-revert-${fingerprint.slice(0, 12)}`,
+    monument: state.monument,
+    target: "stage3_cad_rebuild",
+    triggeredByStage: failure.stage,
+    fingerprint,
+    createdAt: loop.now().toISOString(),
+    outcome: "regression_reverted",
+    detail:
+      `rebuild regressed (${failure.defects.length} defects vs previous); ` +
+      "stage snapshot restored before the escalation",
+  };
+  const next: RunState = {
+    ...state,
+    activeCadRebuild: undefined,
+    stages: snapshot,
+    escalations: [...state.escalations, record],
+    status: "awaiting_approval",
+    updatedAt: loop.now().toISOString(),
+  };
+  await saveRunState(next, loop.runsRoot);
+  loop.tracer.captureError(new Error(`CAD rebuild regressed: ${failure.error}`), {
+    "timber.run_id": state.runId,
+    "timber.stage": failure.stage,
+  });
+  return next;
+}
+
+function budgetBlock(
+  state: RunState,
+  decision: { target: DefectEscalationTarget; request: CadRebuildRequest | null },
+  rebuildsPerPart: Map<string, number>,
+): string | null {
+  const budget = state.budget;
+  if (state.escalationsTriggered >= budget.maxEscalationsPerRun) {
+    return `maxEscalationsPerRun (${budget.maxEscalationsPerRun}) reached`;
+  }
+  if (decision.target === "stage3_cad_rebuild") {
+    if (state.stage3Rebuilds >= budget.maxStage3RebuildsPerRun) {
+      return `maxStage3RebuildsPerRun (${budget.maxStage3RebuildsPerRun}) reached`;
+    }
+    for (const defect of decision.request?.partDefects ?? []) {
+      const used = rebuildsPerPart.get(defect.partId) ?? 0;
+      if (used >= budget.maxStage3RebuildsPerPart) {
+        return `maxStage3RebuildsPerPart (${budget.maxStage3RebuildsPerPart}) reached for part ${defect.partId}`;
+      }
+    }
+  }
+  if (
+    decision.target === "stage5_retexture" &&
+    state.stage5Retextures >= budget.maxStage5RetexturesPerRun
+  ) {
+    return `maxStage5RetexturesPerRun (${budget.maxStage5RetexturesPerRun}) reached`;
+  }
+  return null;
+}
+
+function invalidateStagesForEscalation(
+  state: RunState,
+  target: DefectEscalationTarget,
+  request: CadRebuildRequest | null,
+  endIndex: number,
+): StagesRecord {
+  const targetStage = ESCALATION_TARGET_STAGE[target];
+  const targetIndex = STAGE_ORDER.indexOf(targetStage);
+  const preserveSculpts =
+    target === "stage3_cad_rebuild" && request?.preserveMeshyCache === true;
+  const stages: Record<string, unknown> = { ...state.stages };
+  for (let index = targetIndex; index <= endIndex; index += 1) {
+    const stage = STAGE_ORDER[index] as StageName;
+    if (preserveSculpts && stage === "sculpts") continue;
+    const record = state.stages[stage];
+    if (record.status === "pending") continue;
+    stages[stage] = { ...record, status: "pending", summary: undefined, error: undefined };
+  }
+  return stages as StagesRecord;
+}
+
+async function routeEscalation(
+  state: RunState,
+  failure: FailureEvidence,
+  loop: EscalationLoopContext,
+): Promise<EscalationRoute> {
+  const source = {
+    monument: state.monument,
+    triggeredByStage: failure.stage,
+    partDefects: failure.defects,
+    ...(failure.researchGap === undefined ? {} : { researchGap: failure.researchGap }),
+  };
+  const decision = await loop.tracer.withToolSpan(
+    "orchestrator.classify_escalation",
+    { stage: failure.stage, defects: failure.defects.length, run_id: state.runId },
+    async () => ({
+      result: classifyEscalation(source, { seenFingerprints: loop.seenFingerprints }),
+      passed: true,
+    }),
+  );
+  const fingerprint = defectFingerprint(failure.defects);
+  const escalationId = decision.request?.escalationId ?? `esc-${fingerprint.slice(0, 12)}`;
+  const baseRecord = {
+    escalationId,
+    monument: state.monument,
+    target: decision.target,
+    triggeredByStage: failure.stage,
+    fingerprint,
+    createdAt: loop.now().toISOString(),
+  };
+  if (decision.blocked) {
+    const record: EscalationRecord = {
+      ...baseRecord,
+      outcome: "blocked_oscillation",
+      detail: decision.reason,
+    };
+    const next: RunState = {
+      ...state,
+      escalations: [...state.escalations, record],
+      status: "awaiting_approval",
+      updatedAt: loop.now().toISOString(),
+    };
+    await saveRunState(next, loop.runsRoot);
+    return { done: true, state: next, cursor: 0, snapshot: null };
+  }
+  const budgetHit = budgetBlock(state, decision, loop.rebuildsPerPart);
+  if (budgetHit !== null) {
+    const record: EscalationRecord = {
+      ...baseRecord,
+      outcome: "budget_exhausted",
+      detail: budgetHit,
+    };
+    const next: RunState = {
+      ...state,
+      escalations: [...state.escalations, record],
+      status: "awaiting_approval",
+      updatedAt: loop.now().toISOString(),
+    };
+    await saveRunState(next, loop.runsRoot);
+    return { done: true, state: next, cursor: 0, snapshot: null };
+  }
+  const snapshot = structuredClone(state.stages);
+  const routed = await loop.tracer.withToolSpan(
+    "orchestrator.route_escalation",
+    { target: decision.target, escalationId, run_id: state.runId },
+    async () => {
+      const stages = invalidateStagesForEscalation(
+        state,
+        decision.target,
+        decision.request,
+        loop.endIndex,
+      );
+      const record: EscalationRecord = {
+        ...baseRecord,
+        outcome: "routed",
+        detail: decision.reason,
+        ...(decision.request === null ? {} : { request: decision.request }),
+      };
+      const next: RunState = {
+        ...state,
+        stages,
+        escalations: [...state.escalations, record],
+        escalationsTriggered: state.escalationsTriggered + 1,
+        stage3Rebuilds:
+          state.stage3Rebuilds + (decision.target === "stage3_cad_rebuild" ? 1 : 0),
+        stage5Retextures:
+          state.stage5Retextures + (decision.target === "stage5_retexture" ? 1 : 0),
+        ...(decision.request === null
+          ? {}
+          : { activeCadRebuild: decision.request }),
+        updatedAt: loop.now().toISOString(),
+      };
+      return { result: next, passed: true };
+    },
+  );
+  if (decision.target === "stage3_cad_rebuild" && decision.request !== null) {
+    for (const defect of decision.request.partDefects) {
+      loop.rebuildsPerPart.set(defect.partId, (loop.rebuildsPerPart.get(defect.partId) ?? 0) + 1);
+    }
+    // The cycle detector only locks after a CAD rebuild attempt: identical
+    // defects after a no-op rebuild halt; re-research first is not a loop.
+    loop.seenFingerprints.add(fingerprint);
+  }
+  await saveRunState(routed, loop.runsRoot);
+  return {
+    done: false,
+    state: routed,
+    cursor: STAGE_ORDER.indexOf(ESCALATION_TARGET_STAGE[decision.target]),
+    snapshot,
+  };
 }
 
 async function runOneStage(
@@ -277,6 +621,9 @@ async function runOneStage(
     options,
     tracer,
     dryRun: options.dryRun === true,
+    ...(stage === "cad" && running.activeCadRebuild !== undefined
+      ? { rebuildRequest: running.activeCadRebuild }
+      : {}),
   };
   const attrs = {
     "timber.monument": options.monument,
@@ -323,7 +670,14 @@ async function invokeExecutor(executor: StageExecutor, ctx: StageContext): Promi
     return { kind: "failed", error: errorMessage(error) };
   }
   if (result.status === "failed") {
-    return { kind: "failed", error: result.error ?? "Stage executor reported failure" };
+    return {
+      kind: "failed",
+      error: result.error ?? "Stage executor reported failure",
+      ...(result.defects === undefined || result.defects.length === 0
+        ? {}
+        : { defects: result.defects }),
+      ...(result.researchGap === undefined ? {} : { researchGap: result.researchGap }),
+    };
   }
   if (result.status === "awaiting_approval") {
     return { kind: "awaiting_approval", summary: result.summary ?? "Stage is awaiting approval" };
@@ -471,6 +825,21 @@ async function applyStageOutcome(
       { status: "failed", finishedAt, durationMs, error: outcome.error },
       finished,
     );
+    if (outcome.defects !== undefined && outcome.defects.length > 0) {
+      // Escalable failure: keep the sandbox in place so the routed stage can
+      // rebuild in it instead of rolling the run back.
+      await saveRunState(failed, runsRoot);
+      return {
+        state: failed,
+        halt: "escalate",
+        failure: {
+          stage,
+          error: outcome.error,
+          defects: outcome.defects,
+          ...(outcome.researchGap === undefined ? {} : { researchGap: outcome.researchGap }),
+        },
+      };
+    }
     const stateAfter = await handleFailure(failed, options, sandbox, runsRoot, tracer, now);
     return { state: stateAfter, halt: "stop" };
   }

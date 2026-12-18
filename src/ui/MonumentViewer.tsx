@@ -18,6 +18,7 @@ import { Inspector } from "@/ui/Inspector";
 import { LangToggle } from "@/ui/LangToggle";
 import { ModeBar } from "@/ui/ModeBar";
 import { PartsDrawer } from "@/ui/PartsDrawer";
+import { ProvenanceToggle } from "@/ui/ProvenanceToggle";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { useShortcuts } from "@/ui/useShortcuts";
 
@@ -165,11 +166,11 @@ export function MonumentViewer({
           <div
             ref={controlsRef}
             data-viewer-top-chrome="true"
-            className="pointer-events-none fixed inset-x-0 top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:px-4 sm:py-3 lg:block lg:p-4"
+            className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 px-3 py-2.5 sm:gap-x-2 sm:px-4 sm:py-3 lg:block lg:p-4"
           >
             <div
               data-viewer-nav-row="true"
-              className="pointer-events-auto col-start-1 row-start-1 flex items-center gap-2.5 whitespace-nowrap sm:gap-4 lg:col-auto lg:row-auto"
+              className="pointer-events-auto order-1 flex flex-1 items-center gap-2.5 whitespace-nowrap sm:gap-4 lg:order-none lg:flex-none"
             >
               {showBackToAtlas ? (
                 <Link
@@ -189,18 +190,22 @@ export function MonumentViewer({
             </div>
 
             <div className="contents lg:absolute lg:right-4 lg:top-4 lg:flex lg:items-center lg:gap-4">
-              <div className="pointer-events-auto col-span-2 row-start-3 justify-self-center lg:col-auto lg:row-auto">
+              <div className="pointer-events-auto order-4 lg:order-none">
                 <FinishToggle />
               </div>
-              <div className="pointer-events-auto col-start-2 row-start-1 justify-self-end lg:col-auto lg:row-auto">
+              <div className="pointer-events-auto order-2 lg:order-none">
                 <LangToggle />
               </div>
+            </div>
+
+            <div className="pointer-events-auto order-5 lg:order-none lg:absolute lg:left-4 lg:top-14">
+              <ProvenanceToggle />
             </div>
 
             <header
               ref={headerRef}
               data-viewer-header="true"
-              className="pointer-events-none col-span-2 row-start-2 px-1 text-center lg:absolute lg:inset-x-0 lg:top-4 lg:px-3"
+              className="pointer-events-none order-3 basis-full px-1 text-center lg:order-none lg:absolute lg:inset-x-0 lg:top-4 lg:px-3"
             >
               <div className="flex items-center justify-center gap-2.5 lg:flex-col lg:gap-0">
                 <span className="inline-grid h-8 w-8 shrink-0 place-items-center rounded-[2px] bg-son font-display text-[10px] font-medium leading-[1.05] tracking-[0.02em] text-[#F3E2D0] lg:h-11 lg:w-11 lg:text-[13px]">

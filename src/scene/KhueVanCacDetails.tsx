@@ -20,20 +20,19 @@ import {
 } from "react";
 import * as THREE from "three";
 import type { Group } from "three";
-import { heritageDecorRendered } from "@/geometry/heritageDecor";
 import { heritageMaterial } from "@/geometry/heritageMaterials";
 import {
-  CAU_DOI,
   GALLERY_FRIEZE,
-  HOANH_PHI,
   KVC_DAU_DAO_MODEL_URL,
   KVC_DETAIL_HOSTS,
   KVC_DETAILS_MONUMENT_ID,
   LANTERN,
   PILLAR_RELIEF,
+  cauDoiBoardsGeometry,
   cauDoiPlacements,
   galleryFriezeMatrices,
-  hoanhPhiPlacements,
+  galleryFriezeShellGeometry,
+  hoanhPhiBoardsGeometry,
   kvcDauDaoMatrices,
   kvcDetailTextureUrl,
   lanternLayout,
@@ -42,6 +41,7 @@ import {
 } from "@/geometry/kvcDetails";
 import { scultaModelRotationY } from "@/geometry/scultaAssets";
 import { useTimber, type ViewMode } from "@/lib/store";
+import { epistemicMaterial } from "@/scene/partMaterials";
 import {
   getAssemblyForMonument,
   getStage,
@@ -58,8 +58,8 @@ const SILK_GLOW_INTENSITY = 0.28;
 const GOLD_GLOW = "#C89B32";
 const GOLD_GLOW_INTENSITY = 0.28;
 
-/** Index of the +Z face in a BoxGeometry's material groups. */
-const BOX_FRONT_FACE = 4;
+/** Gilt metalness is baked into the ORM blue channel; the factor stays 1. */
+const ORM_METALNESS_FACTOR = 1;
 
 /**
  * Whether one detail group shows: always in overview, never in explode
@@ -108,76 +108,48 @@ function DetailsReady(): null {
 type DetailMaps = Record<
   | "reliefAlbedo"
   | "reliefNormal"
-  | "reliefRoughness"
+  | "reliefOrm"
   | "friezeAlbedo"
   | "friezeNormal"
-  | "friezeRoughness"
+  | "friezeOrm"
   | "plaqueAlbedo"
   | "plaqueNormal"
-  | "plaqueRoughness"
-  | "plaqueEmissive"
-  | "leftAlbedo"
-  | "leftNormal"
-  | "leftEmissive"
-  | "rightAlbedo"
-  | "rightNormal"
-  | "rightEmissive"
-  | "sideLeftAlbedo"
-  | "sideLeftNormal"
-  | "sideLeftEmissive"
-  | "sideRightAlbedo"
-  | "sideRightNormal"
-  | "sideRightEmissive",
+  | "plaqueOrm"
+  | "coupletAlbedo"
+  | "coupletNormal"
+  | "coupletOrm",
   THREE.Texture
 >;
 
 const DETAIL_MAP_URLS: Record<keyof DetailMaps, string> = {
   reliefAlbedo: kvcDetailTextureUrl("pillarRelief", "albedo"),
   reliefNormal: kvcDetailTextureUrl("pillarRelief", "normal"),
-  reliefRoughness: kvcDetailTextureUrl("pillarRelief", "roughness"),
+  reliefOrm: kvcDetailTextureUrl("pillarRelief", "orm"),
   friezeAlbedo: kvcDetailTextureUrl("galleryFrieze", "albedo"),
   friezeNormal: kvcDetailTextureUrl("galleryFrieze", "normal"),
-  friezeRoughness: kvcDetailTextureUrl("galleryFrieze", "roughness"),
+  friezeOrm: kvcDetailTextureUrl("galleryFrieze", "orm"),
   plaqueAlbedo: kvcDetailTextureUrl("hoanhPhi", "albedo"),
   plaqueNormal: kvcDetailTextureUrl("hoanhPhi", "normal"),
-  plaqueRoughness: kvcDetailTextureUrl("hoanhPhi", "roughness"),
-  plaqueEmissive: kvcDetailTextureUrl("hoanhPhi", "emissive"),
-  leftAlbedo: kvcDetailTextureUrl("cauDoiLeft", "albedo"),
-  leftNormal: kvcDetailTextureUrl("cauDoiLeft", "normal"),
-  leftEmissive: kvcDetailTextureUrl("cauDoiLeft", "emissive"),
-  rightAlbedo: kvcDetailTextureUrl("cauDoiRight", "albedo"),
-  rightNormal: kvcDetailTextureUrl("cauDoiRight", "normal"),
-  rightEmissive: kvcDetailTextureUrl("cauDoiRight", "emissive"),
-  sideLeftAlbedo: kvcDetailTextureUrl("cauDoiSideLeft", "albedo"),
-  sideLeftNormal: kvcDetailTextureUrl("cauDoiSideLeft", "normal"),
-  sideLeftEmissive: kvcDetailTextureUrl("cauDoiSideLeft", "emissive"),
-  sideRightAlbedo: kvcDetailTextureUrl("cauDoiSideRight", "albedo"),
-  sideRightNormal: kvcDetailTextureUrl("cauDoiSideRight", "normal"),
-  sideRightEmissive: kvcDetailTextureUrl("cauDoiSideRight", "emissive"),
+  plaqueOrm: kvcDetailTextureUrl("hoanhPhi", "orm"),
+  coupletAlbedo: kvcDetailTextureUrl("cauDoiAtlas", "albedo"),
+  coupletNormal: kvcDetailTextureUrl("cauDoiAtlas", "normal"),
+  coupletOrm: kvcDetailTextureUrl("cauDoiAtlas", "orm"),
 };
 
 const ALBEDO_KEYS = new Set<keyof DetailMaps>([
   "reliefAlbedo",
   "friezeAlbedo",
   "plaqueAlbedo",
-  "plaqueEmissive",
-  "leftAlbedo",
-  "leftEmissive",
-  "rightAlbedo",
-  "rightEmissive",
-  "sideLeftAlbedo",
-  "sideLeftEmissive",
-  "sideRightAlbedo",
-  "sideRightEmissive",
+  "coupletAlbedo",
 ]);
 
-const FRIEZE_KEYS = new Set<keyof DetailMaps>([
-  "friezeAlbedo",
-  "friezeNormal",
-  "friezeRoughness",
-]);
+const FRIEZE_KEYS = new Set<keyof DetailMaps>(["friezeAlbedo", "friezeNormal", "friezeOrm"]);
 
-/** Load every detail map (suspends) and set colour space and wrapping. */
+/**
+ * Load every detail map (suspends) and set colour space, wrapping and UV
+ * channel. Every map, the ORM `aoMap` included, reads `uv` (channel 0): the
+ * detail geometries carry one UV set, so the AO needs no second `uv1` set.
+ */
 function useDetailMaps(): DetailMaps {
   const maps = useTexture(DETAIL_MAP_URLS) as DetailMaps;
   useMemo(() => {
@@ -187,6 +159,7 @@ function useDetailMaps(): DetailMaps {
         ? THREE.SRGBColorSpace
         : THREE.NoColorSpace;
       texture.anisotropy = 8;
+      texture.channel = 0;
       if (FRIEZE_KEYS.has(key)) {
         texture.wrapS = THREE.RepeatWrapping;
         texture.repeat.set(GALLERY_FRIEZE.repeatU, 1);
@@ -209,22 +182,59 @@ function useDisposable<T extends { dispose(): void }>(factory: () => T, input: u
   return value;
 }
 
-/** One InstancedMesh of planes, matrices set once on mount. */
-function InstancedPlanes({
+type PbrMaps = { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture };
+
+/**
+ * A detail material on one albedo / normal / ORM set: the ORM map drives
+ * `aoMap` (R), `roughnessMap` (G) and `metalnessMap` (B) together.
+ */
+function detailMaterial(
+  name: string,
+  maps: PbrMaps,
+  extra: THREE.MeshStandardMaterialParameters = {},
+): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    name,
+    map: maps.albedo,
+    normalMap: maps.normal,
+    aoMap: maps.orm,
+    aoMapIntensity: 1,
+    roughnessMap: maps.orm,
+    metalnessMap: maps.orm,
+    roughness: 1,
+    metalness: ORM_METALNESS_FACTOR,
+    ...extra,
+  });
+}
+
+/**
+ * Gold-on-lacquer calligraphy material: gilt metalness from the ORM map and a
+ * soft glow that uses the albedo itself as the emissive map, so the gold leaf
+ * glows and the dark lacquer barely does.
+ */
+function giltBoardMaterial(name: string, maps: PbrMaps): THREE.MeshStandardMaterial {
+  return detailMaterial(name, maps, {
+    emissiveMap: maps.albedo,
+    emissive: GOLD_GLOW,
+    emissiveIntensity: GOLD_GLOW_INTENSITY,
+  });
+}
+
+/** One InstancedMesh of a shared geometry, matrices set once on mount. */
+function InstancedDetail({
   matrices,
-  width,
-  height,
+  geometry,
   material,
   name,
 }: {
   matrices: THREE.Matrix4[];
-  width: number;
-  height: number;
+  geometry: THREE.BufferGeometry;
   material: THREE.Material;
   name: string;
 }): JSX.Element {
   const meshRef = useRef<THREE.InstancedMesh>(null);
-  const geometry = useDisposable(() => new THREE.PlaneGeometry(width, height), `${width}x${height}`);
+  // Re-apply the instance matrices whenever the material swaps (provenance
+  // shading changes the constructor args, so R3F rebuilds the InstancedMesh).
   useLayoutEffect(() => {
     const mesh = meshRef.current;
     if (mesh === null) {
@@ -234,7 +244,7 @@ function InstancedPlanes({
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingBox();
     mesh.computeBoundingSphere();
-  }, [matrices]);
+  }, [matrices, material]);
   return (
     <instancedMesh
       ref={meshRef}
@@ -247,150 +257,47 @@ function InstancedPlanes({
   );
 }
 
-/** Box board whose +Z face carries the map and the rest dark lacquer. */
-function useBoardMaterials(
-  front: THREE.MeshStandardMaterial,
-  lacquer: THREE.MeshStandardMaterial,
-): THREE.Material[] {
-  return useMemo(() => {
-    const faces: THREE.Material[] = Array.from({ length: 6 }, () => lacquer);
-    faces[BOX_FRONT_FACE] = front;
-    return faces;
-  }, [front, lacquer]);
-}
-
-function HoanhPhi({
-  maps,
-  lacquer,
-  groupRef,
-}: {
-  maps: DetailMaps;
-  lacquer: THREE.MeshStandardMaterial;
-  groupRef: RefObject<Group | null>;
-}): JSX.Element {
-  const front = useDisposable(
-    () =>
-      new THREE.MeshStandardMaterial({
-        name: "kvc-hoanh-phi",
-        map: maps.plaqueAlbedo,
-        normalMap: maps.plaqueNormal,
-        roughnessMap: maps.plaqueRoughness,
-        emissiveMap: maps.plaqueEmissive,
-        emissive: GOLD_GLOW,
-        emissiveIntensity: GOLD_GLOW_INTENSITY,
-        roughness: 1,
-        metalness: 0.25,
-      }),
-    maps,
-  );
-  const faces = useBoardMaterials(front, lacquer);
-  return (
-    <group ref={groupRef} name="kvc-hoanh-phi">
-      {hoanhPhiPlacements().map((placement, index) => (
-        <group key={index} position={placement.position} rotation={[0, placement.yaw, 0]}>
-          <group rotation={[placement.tilt, 0, 0]}>
-            <mesh material={faces} castShadow={false} receiveShadow userData={{ noMerge: true }}>
-              <boxGeometry args={[HOANH_PHI.width, HOANH_PHI.height, HOANH_PHI.depth]} />
-            </mesh>
-            <mesh
-              position={[0, 0, -(HOANH_PHI.depth + HOANH_PHI.frameDepth) / 2 + 0.01]}
-              material={lacquer}
-              castShadow={false}
-              receiveShadow
-              userData={{ noMerge: true }}
-            >
-              <boxGeometry
-                args={[HOANH_PHI.frameWidth, HOANH_PHI.frameHeight, HOANH_PHI.frameDepth]}
-              />
-            </mesh>
-          </group>
-        </group>
-      ))}
-    </group>
-  );
-}
-
-type CoupletMaps = {
-  albedo: THREE.Texture;
-  normal: THREE.Texture;
-  emissive: THREE.Texture;
+type BoardMeshSpec = {
+  name: string;
+  geometry: THREE.BufferGeometry;
+  face: THREE.Material;
+  lacquer: THREE.Material;
 };
 
-/** One gold-on-lacquer couplet material from a map set. */
-function useCoupletMaterial(
-  name: string,
-  maps: CoupletMaps,
-  key: unknown,
-): THREE.MeshStandardMaterial {
-  return useDisposable(
-    () =>
-      new THREE.MeshStandardMaterial({
-        name,
-        map: maps.albedo,
-        normalMap: maps.normal,
-        emissiveMap: maps.emissive,
-        emissive: GOLD_GLOW,
-        emissiveIntensity: GOLD_GLOW_INTENSITY,
-        roughness: 0.38,
-        metalness: 0.2,
-      }),
-    key,
+/** One merged-board mesh: face group 0 (textured) and lacquer group 1. */
+function BoardMesh({ name, geometry, face, lacquer }: BoardMeshSpec): JSX.Element {
+  const materials = useMemo(() => [face, lacquer], [face, lacquer]);
+  return (
+    <mesh
+      name={name}
+      geometry={geometry}
+      material={materials}
+      castShadow={false}
+      receiveShadow
+      userData={{ noMerge: true }}
+    />
   );
 }
 
-function CauDoi({
-  maps,
-  lacquer,
+/**
+ * Merged lacquer boards: one geometry, two draw calls (textured faces in
+ * group 0, lacquer in group 1) however many boards it holds. Provenance mode
+ * may split the boards into several meshes so each epistemic tier gets its
+ * own matte material (observed front couplets, inferred side couplets).
+ */
+function Boards({
+  name,
+  meshes,
   groupRef,
 }: {
-  maps: DetailMaps;
-  lacquer: THREE.MeshStandardMaterial;
+  name: string;
+  meshes: BoardMeshSpec[];
   groupRef: RefObject<Group | null>;
 }): JSX.Element {
-  const left = useCoupletMaterial(
-    "kvc-cau-doi-left",
-    { albedo: maps.leftAlbedo, normal: maps.leftNormal, emissive: maps.leftEmissive },
-    maps,
-  );
-  const right = useCoupletMaterial(
-    "kvc-cau-doi-right",
-    { albedo: maps.rightAlbedo, normal: maps.rightNormal, emissive: maps.rightEmissive },
-    maps,
-  );
-  const sideLeft = useCoupletMaterial(
-    "kvc-cau-doi-side-left",
-    { albedo: maps.sideLeftAlbedo, normal: maps.sideLeftNormal, emissive: maps.sideLeftEmissive },
-    maps,
-  );
-  const sideRight = useCoupletMaterial(
-    "kvc-cau-doi-side-right",
-    {
-      albedo: maps.sideRightAlbedo,
-      normal: maps.sideRightNormal,
-      emissive: maps.sideRightEmissive,
-    },
-    maps,
-  );
-  const faces: Record<string, THREE.Material[]> = {
-    left: useBoardMaterials(left, lacquer),
-    right: useBoardMaterials(right, lacquer),
-    sideLeft: useBoardMaterials(sideLeft, lacquer),
-    sideRight: useBoardMaterials(sideRight, lacquer),
-  };
   return (
-    <group ref={groupRef} name="kvc-cau-doi">
-      {cauDoiPlacements().map((placement, index) => (
-        <mesh
-          key={index}
-          position={placement.position}
-          rotation={[0, placement.yaw, 0]}
-          material={faces[placement.line]}
-          castShadow={false}
-          receiveShadow
-          userData={{ noMerge: true }}
-        >
-          <boxGeometry args={[CAU_DOI.width, CAU_DOI.height, CAU_DOI.depth]} />
-        </mesh>
+    <group ref={groupRef} name={name}>
+      {meshes.map((mesh) => (
+        <BoardMesh key={mesh.name} {...mesh} />
       ))}
     </group>
   );
@@ -399,11 +306,14 @@ function CauDoi({
 /** Hexagonal lantern: brass rod, lacquered caps and ribs, glowing silk. */
 function Lantern({
   lacquer,
+  provenance,
   groupRef,
 }: {
   lacquer: THREE.MeshStandardMaterial;
+  provenance: boolean;
   groupRef: RefObject<Group | null>;
 }): JSX.Element {
+  const ai = epistemicMaterial("ai_detail");
   const layout = useMemo(() => lanternLayout(), []);
   const silk = useDisposable(
     () =>
@@ -439,6 +349,9 @@ function Lantern({
     () => new THREE.BoxGeometry(0.018, layout.bodyHeight + 0.01, 0.018),
     layout,
   );
+  const silkMaterial = provenance ? ai : silk;
+  const brassMaterial = provenance ? ai : brass;
+  const capMaterial = provenance ? ai : lacquer;
   useLayoutEffect(() => {
     const mesh = ribRef.current;
     if (mesh === null) {
@@ -447,7 +360,7 @@ function Lantern({
     ribMatrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [ribMatrices]);
+  }, [ribMatrices, capMaterial]);
 
   const [, cy] = layout.centre;
   const capY = layout.bodyHeight / 2 + layout.capHeight / 2;
@@ -455,21 +368,21 @@ function Lantern({
   const shared = { castShadow: false, receiveShadow: false, userData: { noMerge: true } };
   return (
     <group ref={groupRef} name="kvc-lantern">
-      <mesh position={[0, layout.rodBottomY + rodLength / 2, 0]} material={brass} {...shared}>
+      <mesh position={[0, layout.rodBottomY + rodLength / 2, 0]} material={brassMaterial} {...shared}>
         <cylinderGeometry args={[0.008, 0.008, rodLength, 8]} />
       </mesh>
       <group position={[0, cy, 0]}>
-        <mesh material={silk} {...shared}>
+        <mesh material={silkMaterial} {...shared}>
           <cylinderGeometry
             args={[LANTERN.radius, LANTERN.radius, layout.bodyHeight, LANTERN.sides, 1, true]}
           />
         </mesh>
-        <mesh position={[0, capY, 0]} material={lacquer} {...shared}>
+        <mesh position={[0, capY, 0]} material={capMaterial} {...shared}>
           <cylinderGeometry
             args={[0.05, LANTERN.radius + 0.025, layout.capHeight, LANTERN.sides]}
           />
         </mesh>
-        <mesh position={[0, -capY, 0]} material={lacquer} {...shared}>
+        <mesh position={[0, -capY, 0]} material={capMaterial} {...shared}>
           <cylinderGeometry
             args={[LANTERN.radius + 0.025, 0.04, layout.capHeight, LANTERN.sides]}
           />
@@ -477,7 +390,7 @@ function Lantern({
       </group>
       <instancedMesh
         ref={ribRef}
-        args={[ribGeometry, lacquer, ribMatrices.length]}
+        args={[ribGeometry, capMaterial, ribMatrices.length]}
         castShadow={false}
         userData={{ noMerge: true }}
       />
@@ -491,12 +404,16 @@ function Lantern({
  * by zeroing the matrix of the instances whose tier has not landed yet.
  */
 function DauDaoFinials({
+  provenance,
   groupRef,
 }: {
+  provenance: boolean;
   groupRef: RefObject<Group | null>;
 }): JSX.Element {
   const gltf = useGLTF(KVC_DAU_DAO_MODEL_URL);
-  const material = heritageMaterial("lime_plaster", KVC_DETAILS_MONUMENT_ID);
+  const material = provenance
+    ? epistemicMaterial("ai_detail")
+    : heritageMaterial("lime_plaster", KVC_DETAILS_MONUMENT_ID);
   const geometry = useMemo(() => {
     const meshes: THREE.Mesh[] = [];
     gltf.scene.traverse((object) => {
@@ -529,7 +446,9 @@ function DauDaoFinials({
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingBox();
     mesh.computeBoundingSphere();
-  }, [matrices]);
+    // A material swap rebuilds the InstancedMesh; re-apply the build mask.
+    maskRef.current = -1;
+  }, [matrices, material]);
 
   useFrame(() => {
     const mesh = meshRef.current;
@@ -572,6 +491,8 @@ function DauDaoFinials({
 /** The five Stage 6.5 details, once their maps have loaded. */
 function KvcDetailsScene(): JSX.Element {
   const maps = useDetailMaps();
+  const shading = useTimber((state) => state.shading);
+  const provenance = shading === "provenance";
   const pillarReliefsRef = useRef<Group>(null);
   const galleryFriezeRef = useRef<Group>(null);
   const hoanhPhiRef = useRef<Group>(null);
@@ -597,30 +518,47 @@ function KvcDetailsScene(): JSX.Element {
 
   const relief = useDisposable(
     () =>
-      new THREE.MeshStandardMaterial({
-        name: "kvc-pillar-relief",
-        map: maps.reliefAlbedo,
-        normalMap: maps.reliefNormal,
-        roughnessMap: maps.reliefRoughness,
-        roughness: 1,
-        metalness: 0,
+      detailMaterial("kvc-pillar-relief", {
+        albedo: maps.reliefAlbedo,
+        normal: maps.reliefNormal,
+        orm: maps.reliefOrm,
       }),
     maps,
   );
   const frieze = useDisposable(
     () =>
-      new THREE.MeshStandardMaterial({
-        name: "kvc-gallery-frieze",
-        map: maps.friezeAlbedo,
-        normalMap: maps.friezeNormal,
-        roughnessMap: maps.friezeRoughness,
-        roughness: 1,
-        metalness: 0.15,
-        alphaTest: 0.4,
-        side: THREE.DoubleSide,
+      detailMaterial(
+        "kvc-gallery-frieze",
+        { albedo: maps.friezeAlbedo, normal: maps.friezeNormal, orm: maps.friezeOrm },
+        { alphaTest: 0.4, side: THREE.DoubleSide },
+      ),
+    maps,
+  );
+  const plaque = useDisposable(
+    () =>
+      giltBoardMaterial("kvc-hoanh-phi", {
+        albedo: maps.plaqueAlbedo,
+        normal: maps.plaqueNormal,
+        orm: maps.plaqueOrm,
       }),
     maps,
   );
+  const couplet = useDisposable(
+    () =>
+      giltBoardMaterial("kvc-cau-doi-atlas", {
+        albedo: maps.coupletAlbedo,
+        normal: maps.coupletNormal,
+        orm: maps.coupletOrm,
+      }),
+    maps,
+  );
+  const reliefGeometry = useDisposable(
+    () => new THREE.PlaneGeometry(PILLAR_RELIEF.width, PILLAR_RELIEF.height),
+    null,
+  );
+  const friezeGeometry = useDisposable(() => galleryFriezeShellGeometry(), null);
+  const plaqueGeometry = useDisposable(() => hoanhPhiBoardsGeometry(), null);
+  const coupletGeometry = useDisposable(() => cauDoiBoardsGeometry(), null);
   const lacquer = useDisposable(
     () =>
       new THREE.MeshStandardMaterial({
@@ -633,48 +571,121 @@ function KvcDetailsScene(): JSX.Element {
   );
   const reliefMatrices = useMemo(() => pillarReliefMatrices(), []);
   const friezeMatrices = useMemo(() => galleryFriezeMatrices(), []);
+  const aiDetail = epistemicMaterial("ai_detail");
+  const observed = epistemicMaterial("observed_geometry");
+  const inferred = epistemicMaterial("architectural_inference");
+
+  // Front couplets are photographed (observed geometry); the side couplets
+  // are symmetry-inferred from them (architectural inference). The heritage
+  // path keeps all eight boards in one two-group mesh; provenance splits them
+  // so each tier gets its own matte material.
+  const frontCoupletPlacements = useMemo(
+    () => cauDoiPlacements().filter((p) => p.line === "left" || p.line === "right"),
+    [],
+  );
+  const sideCoupletPlacements = useMemo(
+    () => cauDoiPlacements().filter((p) => p.line === "sideLeft" || p.line === "sideRight"),
+    [],
+  );
+  const frontCoupletGeometry = useDisposable(
+    () => cauDoiBoardsGeometry(frontCoupletPlacements),
+    frontCoupletPlacements,
+  );
+  const sideCoupletGeometry = useDisposable(
+    () => cauDoiBoardsGeometry(sideCoupletPlacements),
+    sideCoupletPlacements,
+  );
+
+  const plaqueMeshes = useMemo<BoardMeshSpec[]>(
+    () => [
+      {
+        name: "kvc-hoanh-phi-boards",
+        geometry: plaqueGeometry,
+        face: provenance ? observed : plaque,
+        lacquer: provenance ? observed : lacquer,
+      },
+    ],
+    [plaqueGeometry, plaque, lacquer, observed, provenance],
+  );
+  const coupletMeshes = useMemo<BoardMeshSpec[]>(
+    () =>
+      provenance
+        ? [
+            {
+              name: "kvc-cau-doi-front-boards",
+              geometry: frontCoupletGeometry,
+              face: observed,
+              lacquer: observed,
+            },
+            {
+              name: "kvc-cau-doi-side-boards",
+              geometry: sideCoupletGeometry,
+              face: inferred,
+              lacquer: inferred,
+            },
+          ]
+        : [
+            {
+              name: "kvc-cau-doi-boards",
+              geometry: coupletGeometry,
+              face: couplet,
+              lacquer,
+            },
+          ],
+    [
+      provenance,
+      frontCoupletGeometry,
+      sideCoupletGeometry,
+      coupletGeometry,
+      observed,
+      inferred,
+      couplet,
+      lacquer,
+    ],
+  );
 
   return (
     <>
       <DetailsReady />
       <group ref={pillarReliefsRef} name="kvc-pillar-reliefs">
-        <InstancedPlanes
+        <InstancedDetail
           name="kvc-pillar-relief-panels"
           matrices={reliefMatrices}
-          width={PILLAR_RELIEF.width}
-          height={PILLAR_RELIEF.height}
-          material={relief}
+          geometry={reliefGeometry}
+          material={provenance ? aiDetail : relief}
         />
       </group>
       <group ref={galleryFriezeRef} name="kvc-gallery-frieze">
-        <InstancedPlanes
+        <InstancedDetail
           name="kvc-gallery-frieze-strips"
           matrices={friezeMatrices}
-          width={GALLERY_FRIEZE.width}
-          height={GALLERY_FRIEZE.height}
-          material={frieze}
+          geometry={friezeGeometry}
+          material={provenance ? aiDetail : frieze}
         />
       </group>
-      <HoanhPhi maps={maps} lacquer={lacquer} groupRef={hoanhPhiRef} />
-      <CauDoi maps={maps} lacquer={lacquer} groupRef={cauDoiRef} />
-      <Lantern lacquer={lacquer} groupRef={lanternRef} />
-      <DauDaoFinials groupRef={dauDaoRef} />
+      <Boards name="kvc-hoanh-phi" meshes={plaqueMeshes} groupRef={hoanhPhiRef} />
+      <Boards name="kvc-cau-doi" meshes={coupletMeshes} groupRef={cauDoiRef} />
+      <Lantern lacquer={lacquer} provenance={provenance} groupRef={lanternRef} />
+      <DauDaoFinials provenance={provenance} groupRef={dauDaoRef} />
     </>
   );
 }
 
 /**
  * Stage 6.5 component details of Khuê Văn Các (carved pillar reliefs, hoành
- * phi, câu đối, pierced gallery frieze, hanging lantern). Mounted only in the
- * `Hoàn thiện` finish of Khuê Văn Các and never under provenance shading;
- * `Mộc bản` and `Vật liệu` never load the maps. It shares the Sculta parts'
- * rotation so every placement uses the CAD frame.
+ * phi, câu đối, pierced gallery frieze, hanging lantern, đầu đao finials).
+ * Mounted only in the `Hoàn thiện` finish of Khuê Văn Các; `Mộc bản` and
+ * `Vật liệu` never load the maps. Under provenance shading the details stay
+ * mounted and render with their 3-tier epistemic matte materials: observed
+ * geometry for the photographed plaques/couplets, architectural inference for
+ * the symmetry-inferred side couplets, AI-synthesized detail for the Meshy
+ * sculpts and Nano Banana reliefs. It shares the Sculta parts' rotation so
+ * every placement uses the CAD frame.
  */
 export function KhueVanCacDetails(): JSX.Element | null {
   const finish = useTimber((state) => state.finish);
-  const shading = useTimber((state) => state.shading);
   const monumentId = useTimber((state) => state.monumentId);
-  if (monumentId !== KVC_DETAILS_MONUMENT_ID || !heritageDecorRendered(finish, shading)) {
+  if (monumentId !== KVC_DETAILS_MONUMENT_ID || finish !== "heritage") {
     return null;
   }
   return (

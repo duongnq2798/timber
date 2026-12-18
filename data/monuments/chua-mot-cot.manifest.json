@@ -3,57 +3,139 @@
   "parts": [
     {
       "id": "pond",
-      "label": { "vi": "Hồ Linh Chiểu", "en": "Lotus pond" },
+      "label": {
+        "vi": "Hồ Linh Chiểu",
+        "en": "Lotus pond"
+      },
       "description": {
         "vi": "Hồ vuông có lan can gạch men xanh, cột đá đứng giữa hồ.",
         "en": "A square pond ringed by a green-glazed brick railing, the stone pillar rising at its centre."
       },
-      "paramKeys": ["pond.side", "pond.bankHeight"],
-      "explodeOffset": [0, -0.4, 0],
-      "stageId": "bank"
+      "paramKeys": [
+        "pond.side",
+        "pond.bankHeight"
+      ],
+      "explodeOffset": [
+        0,
+        -0.4,
+        0
+      ],
+      "stageId": "bank",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.9,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "steps",
-      "label": { "vi": "Bậc thang", "en": "Steps" },
+      "label": {
+        "vi": "Bậc thang",
+        "en": "Steps"
+      },
       "description": {
         "vi": "Mười ba bậc gạch dẫn lên sân chùa, có tường gạch hai bên.",
         "en": "Thirteen brick steps lead up to the temple platform, with brick walls on both sides."
       },
-      "paramKeys": ["steps.count", "steps.width"],
-      "explodeOffset": [0, 0.35, 0],
-      "stageId": "steps"
+      "paramKeys": [
+        "steps.count",
+        "steps.width"
+      ],
+      "explodeOffset": [
+        0,
+        0.35,
+        0
+      ],
+      "stageId": "steps",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.85,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "gate",
-      "label": { "vi": "Cổng gỗ chân thang", "en": "Stair-foot wooden gate" },
+      "label": {
+        "vi": "Cổng gỗ chân thang",
+        "en": "Stair-foot wooden gate"
+      },
       "description": {
         "vi": "Hai cánh cổng gỗ chạm khắc màu đỏ nâu, đỉnh vòm, có chạm lộng ở phần trên, mở ra hai bên trên hai cột đá có nụ sen ở chân cầu thang.",
         "en": "Two dark red-brown carved wooden leaves with arched tops and openwork upper panels, swung open on two stone posts with lotus-bud finials at the foot of the stair."
       },
-      "paramKeys": ["gate.width", "gate.height", "gate.leafCount"],
-      "explodeOffset": [0, 0.55, 0],
-      "stageId": "steps"
+      "paramKeys": [
+        "gate.width",
+        "gate.height",
+        "gate.leafCount"
+      ],
+      "explodeOffset": [
+        0,
+        0.55,
+        0
+      ],
+      "stageId": "steps",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.8,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "pillar",
-      "label": { "vi": "Cột đá", "en": "Stone pillar" },
+      "label": {
+        "vi": "Cột đá",
+        "en": "Stone pillar"
+      },
       "description": {
         "vi": "Hai khối đá tròn ghép lại, cao 4 m, đỡ toàn bộ đài sen.",
         "en": "Two round stone blocks joined as one, 4 m tall, carrying the whole lotus pavilion."
       },
-      "paramKeys": ["pillar.diameter", "pillar.height", "pillar.blocks"],
+      "paramKeys": [
+        "pillar.diameter",
+        "pillar.height",
+        "pillar.blocks"
+      ],
       "extraParamKeys": [
         "pillar.plinthHeight",
         "pillar.plinthProjection",
         "pillar.capitalHeight",
         "pillar.capitalProjection"
       ],
-      "explodeOffset": [0, 0.8, 0],
-      "stageId": "pillar"
+      "explodeOffset": [
+        0,
+        0.8,
+        0
+      ],
+      "stageId": "pillar",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.95,
+        "evidencePhotoIds": [
+          "salles-1896-photo",
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "struts",
-      "label": { "vi": "Cánh gỗ đỡ", "en": "Wooden struts" },
+      "label": {
+        "vi": "Cánh gỗ đỡ",
+        "en": "Wooden struts"
+      },
       "description": {
         "vi": "Tám cánh gỗ như cánh sen nửa nở, nối cột đá với tám cột gỗ.",
         "en": "Eight wooden petals, like a half-open lotus, link the stone pillar to the eight columns."
@@ -64,12 +146,28 @@
         "struts.radius",
         "struts.seatDepth"
       ],
-      "explodeOffset": [0, 1.8, 0],
-      "stageId": "struts"
+      "explodeOffset": [
+        0,
+        1.8,
+        0
+      ],
+      "stageId": "struts",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.85,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "floorFrame",
-      "label": { "vi": "Khung sàn", "en": "Floor frame" },
+      "label": {
+        "vi": "Khung sàn",
+        "en": "Floor frame"
+      },
       "description": {
         "vi": "Khung gỗ vuông có lưới dầm chữ # ôm đầu cột, cột treo và dầm vòng giằng dưới, tạo mặt bằng cho đài sen.",
         "en": "A square timber frame with a # tie-beam grid locked over the pillar head, hanging posts and a lower ring, forming the floor of the lotus pavilion."
@@ -85,96 +183,249 @@
         "floor.ringBeamWidth",
         "floor.ringBeamHeight"
       ],
-      "explodeOffset": [0, 2.8, 0],
-      "stageId": "floorFrame"
+      "explodeOffset": [
+        0,
+        2.8,
+        0
+      ],
+      "stageId": "floorFrame",
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.6,
+        "evidencePhotoIds": []
+      }
     },
     {
       "id": "columns",
-      "label": { "vi": "Cột gỗ", "en": "Wooden columns" },
+      "label": {
+        "vi": "Cột gỗ",
+        "en": "Wooden columns"
+      },
       "description": {
         "vi": "Bốn cột lớn và bốn cột phụ đỡ các dầm mái.",
         "en": "Four large and four secondary columns carry the roof beams."
       },
-      "paramKeys": ["pavilion.side", "pavilion.columns"],
-      "extraParamKeys": ["pavilion.columnInset"],
-      "explodeOffset": [0, 3.4, 0],
-      "stageId": "columns"
+      "paramKeys": [
+        "pavilion.side",
+        "pavilion.columns"
+      ],
+      "extraParamKeys": [
+        "pavilion.columnInset"
+      ],
+      "explodeOffset": [
+        0,
+        3.4,
+        0
+      ],
+      "stageId": "columns",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.88,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "walls",
-      "label": { "vi": "Vách", "en": "Walls" },
+      "label": {
+        "vi": "Vách",
+        "en": "Walls"
+      },
       "description": {
         "vi": "Vách gỗ nhẹ bao quanh gian thờ, để hở cho ánh sáng và gió.",
         "en": "Light wooden walls enclose the shrine, left open to light and air."
       },
-      "paramKeys": ["pavilion.side", "pavilion.columns"],
-      "extraParamKeys": ["walls.railingHeight"],
-      "explodeOffset": [0, 4.0, 0],
-      "stageId": "walls"
+      "paramKeys": [
+        "pavilion.side",
+        "pavilion.columns"
+      ],
+      "extraParamKeys": [
+        "walls.railingHeight"
+      ],
+      "explodeOffset": [
+        0,
+        4.0,
+        0
+      ],
+      "stageId": "walls",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.9,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "beams",
-      "label": { "vi": "Dầm ngang", "en": "Beams" },
+      "label": {
+        "vi": "Dầm ngang",
+        "en": "Beams"
+      },
       "description": {
         "vi": "Các dầm ngang nối đầu cột, giữ khung nhà vững chắc.",
         "en": "Horizontal beams tie the column tops together and stiffen the frame."
       },
-      "paramKeys": ["pavilion.floorToEave"],
-      "explodeOffset": [0, 4.6, 0],
-      "stageId": "beams"
+      "paramKeys": [
+        "pavilion.floorToEave"
+      ],
+      "explodeOffset": [
+        0,
+        4.6,
+        0
+      ],
+      "stageId": "beams",
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.62,
+        "evidencePhotoIds": []
+      }
     },
     {
       "id": "roofFrame",
-      "label": { "vi": "Khung mái", "en": "Roof frame" },
+      "label": {
+        "vi": "Khung mái",
+        "en": "Roof frame"
+      },
       "description": {
         "vi": "Hệ rui kèo mái hồi: hai dốc dài, hai đầu hồi lộ hồi có ván diềm và ván lá đề, hai mái hồi phụ thấp hơn.",
         "en": "The hip-and-gable roof frame: two long slopes, two open gable ends with bargeboards and a carved medallion, and two lower hip skirts."
       },
-      "paramKeys": ["roof.slopes", "roof.eaveSide", "roof.height"],
+      "paramKeys": [
+        "roof.slopes",
+        "roof.eaveSide",
+        "roof.height"
+      ],
       "extraParamKeys": [
         "roof.ridgeLength",
         "roof.gableCount",
         "roof.gableBaseWidth",
         "roof.gableMedallionWidth"
       ],
-      "explodeOffset": [0, 5.2, 0],
-      "stageId": "roofFrame"
+      "explodeOffset": [
+        0,
+        5.2,
+        0
+      ],
+      "stageId": "roofFrame",
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.65,
+        "evidencePhotoIds": []
+      }
     },
     {
       "id": "roofTiles",
-      "label": { "vi": "Ngói", "en": "Roof tiles" },
+      "label": {
+        "vi": "Ngói",
+        "en": "Roof tiles"
+      },
       "description": {
         "vi": "Ngói ta là ngói vảy/ngói mũi hài phẳng xếp lớp như vảy cá theo hàng ngang song song diềm mái.",
         "en": "Traditional ngoi ta as flat overlapping scale tiles (ngoi vay / ngoi mui hai) laid in horizontal courses parallel to the eaves."
       },
-      "paramKeys": ["roof.slopes", "roof.eaveSide", "roof.height"],
-      "extraParamKeys": ["roof.tileModuleWidth"],
-      "explodeOffset": [0, 5.8, 0],
-      "stageId": "roofTiles"
+      "paramKeys": [
+        "roof.slopes",
+        "roof.eaveSide",
+        "roof.height"
+      ],
+      "extraParamKeys": [
+        "roof.tileModuleWidth"
+      ],
+      "explodeOffset": [
+        0,
+        5.8,
+        0
+      ],
+      "stageId": "roofTiles",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.93,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "dauDao",
-      "label": { "vi": "Đầu đao", "en": "Upturned roof corners" },
+      "label": {
+        "vi": "Đầu đao",
+        "en": "Upturned roof corners"
+      },
       "description": {
         "vi": "Bốn góc mái uốn cong vút lên, đắp vữa trắng hình đầu rồng có đuôi cuộn.",
         "en": "Four corners sweep upward in white plaster, moulded as dragon heads with curled tails."
       },
-      "paramKeys": ["roof.cornerCount", "roof.cornerLift"],
-      "extraParamKeys": ["roof.cornerFinialHeight", "roof.cornerFinialReach"],
-      "explodeOffset": [0, 6.4, 0],
-      "stageId": "dauDao"
+      "paramKeys": [
+        "roof.cornerCount",
+        "roof.cornerLift"
+      ],
+      "extraParamKeys": [
+        "roof.cornerFinialHeight",
+        "roof.cornerFinialReach"
+      ],
+      "explodeOffset": [
+        0,
+        6.4,
+        0
+      ],
+      "stageId": "dauDao",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.82,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     },
     {
       "id": "ridgeOrnament",
-      "label": { "vi": "Lưỡng long chầu nguyệt", "en": "Ridge ornament" },
+      "label": {
+        "vi": "Lưỡng long chầu nguyệt",
+        "en": "Ridge ornament"
+      },
       "description": {
         "vi": "Hai rồng vữa xám phong hóa hướng đầu vào mặt nguyệt đỏ bốc lửa ở giữa nóc mái.",
         "en": "Two weathered grey-plaster dragons face a reddish flaming moon disc at the centre of the ridge."
       },
-      "paramKeys": ["ridge.ornamentHeight", "roof.ridgeLength"],
-      "extraParamKeys": ["ridge.ornamentLength", "ridge.moonDiameter"],
-      "explodeOffset": [0, 7.0, 0],
-      "stageId": "ridge"
+      "paramKeys": [
+        "ridge.ornamentHeight",
+        "roof.ridgeLength"
+      ],
+      "extraParamKeys": [
+        "ridge.ornamentLength",
+        "ridge.moonDiameter"
+      ],
+      "explodeOffset": [
+        0,
+        7.0,
+        0
+      ],
+      "stageId": "ridge",
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.8,
+        "evidencePhotoIds": [
+          "commons-dsc03500"
+        ]
+      }
     }
   ],
   "assembly": {
@@ -185,8 +436,13 @@
       {
         "id": "bank",
         "seconds": 1.4,
-        "parts": ["pond"],
-        "label": { "vi": "Bờ hồ", "en": "Pond bank" },
+        "parts": [
+          "pond"
+        ],
+        "label": {
+          "vi": "Bờ hồ",
+          "en": "Pond bank"
+        },
         "caption": {
           "vi": "Hồ Linh Chiểu vuông cạnh 16 m bao quanh đài chùa, định vị móng trụ.",
           "en": "Square Linh Chiểu pond, 16 m a side, framing the pagoda and anchoring its base."
@@ -196,7 +452,10 @@
         "id": "water",
         "seconds": 1.0,
         "parts": [],
-        "label": { "vi": "Nước dâng", "en": "Water fills" },
+        "label": {
+          "vi": "Nước dâng",
+          "en": "Water fills"
+        },
         "caption": {
           "vi": "Mặt nước Linh Chiểu nâng đóa sen Liên Hoa Đài vươn lên.",
           "en": "Linh Chiểu's water surface lifts the lotus pavilion above it."
@@ -205,8 +464,13 @@
       {
         "id": "pillar",
         "seconds": 1.3,
-        "parts": ["pillar"],
-        "label": { "vi": "Dựng cột đá", "en": "Raising the pillar" },
+        "parts": [
+          "pillar"
+        ],
+        "label": {
+          "vi": "Dựng cột đá",
+          "en": "Raising the pillar"
+        },
         "caption": {
           "vi": "Trụ đá đường kính 1,2 m cao 4 m đỡ toàn bộ Liên Hoa Đài.",
           "en": "Stone pillar (1.2 m wide, 4 m tall) supporting the entire pavilion."
@@ -215,8 +479,13 @@
       {
         "id": "struts",
         "seconds": 1.2,
-        "parts": ["struts"],
-        "label": { "vi": "Cánh gỗ đỡ", "en": "Wooden struts" },
+        "parts": [
+          "struts"
+        ],
+        "label": {
+          "vi": "Cánh gỗ đỡ",
+          "en": "Wooden struts"
+        },
         "caption": {
           "vi": "Tám cánh gỗ đỡ vươn chéo tỏa tải từ sàn xuống đầu trụ.",
           "en": "Eight diagonal timber struts spreading the pavilion load onto the pillar."
@@ -225,8 +494,13 @@
       {
         "id": "floorFrame",
         "seconds": 1.0,
-        "parts": ["floorFrame"],
-        "label": { "vi": "Khung sàn", "en": "Floor frame" },
+        "parts": [
+          "floorFrame"
+        ],
+        "label": {
+          "vi": "Khung sàn",
+          "en": "Floor frame"
+        },
         "caption": {
           "vi": "Khung dầm gỗ đỡ sàn Liên Hoa Đài vuông 3 m mỗi cạnh.",
           "en": "Timber beam frame carrying the 3 m square pavilion floor."
@@ -236,7 +510,10 @@
         "id": "floor",
         "seconds": 0.8,
         "parts": [],
-        "label": { "vi": "Lát sàn", "en": "Laying the floor" },
+        "label": {
+          "vi": "Lát sàn",
+          "en": "Laying the floor"
+        },
         "caption": {
           "vi": "Sàn gỗ Liên Hoa Đài rộng 3 m mỗi cạnh, cách diềm mái 2,2 m.",
           "en": "Wooden pavilion floor, 3 m per side, 2.2 m below the eaves."
@@ -245,8 +522,14 @@
       {
         "id": "steps",
         "seconds": 0.8,
-        "parts": ["steps", "gate"],
-        "label": { "vi": "Xây bậc thang", "en": "Laying the stairs" },
+        "parts": [
+          "steps",
+          "gate"
+        ],
+        "label": {
+          "vi": "Xây bậc thang",
+          "en": "Laying the stairs"
+        },
         "caption": {
           "vi": "Mười ba bậc gạch rộng 1,4 m có tường gạch hai bên.",
           "en": "Thirteen brick steps, 1.4 m wide, with brick walls on both sides."
@@ -255,8 +538,13 @@
       {
         "id": "columns",
         "seconds": 1.3,
-        "parts": ["columns"],
-        "label": { "vi": "Dựng cột gỗ", "en": "Raising the columns" },
+        "parts": [
+          "columns"
+        ],
+        "label": {
+          "vi": "Dựng cột gỗ",
+          "en": "Raising the columns"
+        },
         "caption": {
           "vi": "Tám cột gỗ: bốn cột lớn, bốn cột phụ đỡ dầm mái.",
           "en": "Eight timber columns, four large and four secondary, carrying roof beams."
@@ -265,8 +553,13 @@
       {
         "id": "beams",
         "seconds": 1.0,
-        "parts": ["beams"],
-        "label": { "vi": "Lên dầm", "en": "Setting the beams" },
+        "parts": [
+          "beams"
+        ],
+        "label": {
+          "vi": "Lên dầm",
+          "en": "Setting the beams"
+        },
         "caption": {
           "vi": "Dầm mái ngang liên kết tám cột bằng mộng khít, không cần chêm.",
           "en": "Horizontal roof beams tie the eight columns with tight mortise-and-tenon joints."
@@ -275,8 +568,13 @@
       {
         "id": "walls",
         "seconds": 1.3,
-        "parts": ["walls"],
-        "label": { "vi": "Vách và lan can", "en": "Walls and railing" },
+        "parts": [
+          "walls"
+        ],
+        "label": {
+          "vi": "Vách và lan can",
+          "en": "Walls and railing"
+        },
         "caption": {
           "vi": "Vách gỗ và lan can bao sàn, bên trong đặt tượng Quan Âm.",
           "en": "Timber walls and railing enclose the floor around the Quan Âm statue."
@@ -285,8 +583,13 @@
       {
         "id": "roofFrame",
         "seconds": 1.5,
-        "parts": ["roofFrame"],
-        "label": { "vi": "Khung mái", "en": "Roof frame" },
+        "parts": [
+          "roofFrame"
+        ],
+        "label": {
+          "vi": "Khung mái",
+          "en": "Roof frame"
+        },
         "caption": {
           "vi": "Khung mái hồi bốn dốc với hai tam giác đầu hồi lộ hồi.",
           "en": "Hip-and-gable roof frame with four slopes and two open gables."
@@ -295,8 +598,13 @@
       {
         "id": "roofTiles",
         "seconds": 4.0,
-        "parts": ["roofTiles"],
-        "label": { "vi": "Lợp ngói", "en": "Laying tiles" },
+        "parts": [
+          "roofTiles"
+        ],
+        "label": {
+          "vi": "Lợp ngói",
+          "en": "Laying tiles"
+        },
         "caption": {
           "vi": "Mái lợp ngói ta phẳng xếp lớp như vảy cá theo hàng ngang.",
           "en": "Flat traditional tiles laid in overlapping horizontal courses like fish scales."
@@ -305,8 +613,13 @@
       {
         "id": "dauDao",
         "seconds": 1.0,
-        "parts": ["dauDao"],
-        "label": { "vi": "Uốn đầu đao", "en": "Turning the roof corners" },
+        "parts": [
+          "dauDao"
+        ],
+        "label": {
+          "vi": "Uốn đầu đao",
+          "en": "Turning the roof corners"
+        },
         "caption": {
           "vi": "Bốn góc đao uốn cong đắp hình đầu rồng.",
           "en": "Four upturned corners (đầu đao) moulded as dragon heads."
@@ -315,8 +628,13 @@
       {
         "id": "ridge",
         "seconds": 1.0,
-        "parts": ["ridgeOrnament"],
-        "label": { "vi": "Đặt lưỡng long", "en": "Setting the ridge" },
+        "parts": [
+          "ridgeOrnament"
+        ],
+        "label": {
+          "vi": "Đặt lưỡng long",
+          "en": "Setting the ridge"
+        },
         "caption": {
           "vi": "Lưỡng long chầu nguyệt: hai đầu rồng hướng vào mặt nguyệt bốc lửa.",
           "en": "Lưỡng long chầu nguyệt: two dragon heads facing a flaming moon disc."
@@ -328,28 +646,40 @@
     {
       "id": "hero",
       "shortcut": "1",
-      "label": { "vi": "Toàn cảnh", "en": "Overview" },
+      "label": {
+        "vi": "Toàn cảnh",
+        "en": "Overview"
+      },
       "framingMode": "hero"
     },
     {
       "id": "roof",
       "shortcut": "2",
       "partId": "ridgeOrnament",
-      "label": { "vi": "Lưỡng long chầu nguyệt", "en": "Ridge ornament" },
+      "label": {
+        "vi": "Lưỡng long chầu nguyệt",
+        "en": "Ridge ornament"
+      },
       "framingMode": "roof"
     },
     {
       "id": "struts",
       "shortcut": "3",
       "partId": "struts",
-      "label": { "vi": "Cánh gỗ đỡ", "en": "Wooden struts" },
+      "label": {
+        "vi": "Cánh gỗ đỡ",
+        "en": "Wooden struts"
+      },
       "framingMode": "struts"
     },
     {
       "id": "pillar",
       "shortcut": "4",
       "partId": "pillar",
-      "label": { "vi": "Cột đá", "en": "Stone pillar" },
+      "label": {
+        "vi": "Cột đá",
+        "en": "Stone pillar"
+      },
       "framingMode": "pillar"
     }
   ],

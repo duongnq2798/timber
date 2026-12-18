@@ -79,6 +79,10 @@ monument/auto:
 monument/auto-dry-run:
 	cd orchestrator && npx tsx src/cli.ts --monument $(MONUMENT) --dry-run
 
+# v5.0 Stage 3.5: deterministic silhouette gate ($0, <1 s; no API key).
+monument/silhouette-gate:
+	cd orchestrator && npx tsx src/cli.ts silhouette $(MONUMENT)
+
 # v4.3 Stage 6.5: Nano Banana 3 modular reliefs + PBR bake (needs GEMINI_API_KEY; budget-gated).
 monument/detail:
 	cd orchestrator && npx tsx src/cli.ts detail $(MONUMENT)

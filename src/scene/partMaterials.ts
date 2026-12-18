@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { FinishMode, PartProvenance } from "@/lib/store";
 import type { PartId } from "@/geometry/parts";
+import type { EpistemicSourceTier } from "@/lib/monumentManifest";
 import { woodenMaterialForPart } from "@/geometry/woodenMaterials";
 import { heritageMaterialForMesh } from "@/geometry/heritageMaterials";
 
@@ -43,8 +44,77 @@ export const PROVENANCE_ROUGHNESS: Record<PartProvenance, number> = {
   estimated: 0.96,
 };
 
+/**
+ * 3-tier epistemic palette for Stage 6.5 details shown in provenance shading:
+ * observed geometry is the sourced green, architectural inference the gold,
+ * AI-synthesized detail a muted plum so it never reads as documented.
+ */
+export const EPISTEMIC_COLORS: Record<EpistemicSourceTier, string> = {
+  observed_geometry: "#2E4A2B",
+  architectural_inference: "#B48A44",
+  ai_detail: "#8C4A5E",
+};
+
+export const EPISTEMIC_ROUGHNESS: Record<EpistemicSourceTier, number> = {
+  observed_geometry: 0.95,
+  architectural_inference: 0.94,
+  ai_detail: 0.96,
+};
+
+const EPISTEMIC_TIER_KEY = "epistemicTier";
+
 const highlightedCache = new Map<THREE.Material, THREE.Material>();
 const provenanceCache = new Map<PartProvenance, THREE.MeshStandardMaterial>();
+const epistemicCache = new Map<EpistemicSourceTier, THREE.MeshStandardMaterial>();
+
+/**
+ * Cached matte material for one epistemic tier (provenance shading of
+ * Stage 6.5 details). Shared across the detail meshes of that tier.
+ */
+export function epistemicMaterial(tier: EpistemicSourceTier): THREE.MeshStandardMaterial {
+  const cached = epistemicCache.get(tier);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const material = new THREE.MeshStandardMaterial({
+    name: `epistemic-${tier}`,
+    color: new THREE.Color(EPISTEMIC_COLORS[tier]),
+    roughness: EPISTEMIC_ROUGHNESS[tier],
+    metalness: 0,
+    normalScale: new THREE.Vector2(0, 0),
+    aoMapIntensity: 0,
+  });
+  epistemicCache.set(tier, material);
+  return material;
+}
+
+/**
+ * Tag a mesh with its 3-tier epistemic source, overriding the part-level
+ * provenance tier while provenance shading is active. Heritage sculpts use
+ * this: they are Meshy AI-synthesized geometry (`ai_detail`), not the
+ * observed CAD of the part they replace.
+ */
+export function markEpistemicTier(mesh: THREE.Mesh, tier: EpistemicSourceTier): void {
+  mesh.userData[EPISTEMIC_TIER_KEY] = tier;
+}
+
+function epistemicTierFor(mesh: THREE.Mesh): EpistemicSourceTier | undefined {
+  const value = mesh.userData[EPISTEMIC_TIER_KEY];
+  return value === "observed_geometry" ||
+    value === "architectural_inference" ||
+    value === "ai_detail"
+    ? value
+    : undefined;
+}
+
+/** Provenance matte for a mesh: its epistemic tier when tagged, else the part tier. */
+function meshProvenanceMaterial(
+  mesh: THREE.Mesh,
+  tier: PartProvenance,
+): THREE.MeshStandardMaterial {
+  const epistemic = epistemicTierFor(mesh);
+  return epistemic !== undefined ? epistemicMaterial(epistemic) : provenanceMaterial(tier);
+}
 
 function provenanceMaterial(tier: PartProvenance): THREE.MeshStandardMaterial {
   const cached = provenanceCache.get(tier);
@@ -106,7 +176,7 @@ function baseMaterial(mesh: THREE.Mesh): THREE.Material {
   if (mesh.userData[SHADING_KEY] === "provenance") {
     const tier = mesh.userData[TIER_KEY] as PartProvenance | undefined;
     if (tier !== undefined) {
-      return provenanceMaterial(tier);
+      return meshProvenanceMaterial(mesh, tier);
     }
   }
   const original = mesh.userData[ORIGINAL_KEY] as THREE.Material | undefined;
@@ -163,7 +233,7 @@ export function applyProvenance(
     mesh.userData[SHADING_KEY] = "provenance";
     mesh.userData[TIER_KEY] = tier;
     disableInstanceColor(mesh);
-    const base = provenanceMaterial(tier);
+    const base = meshProvenanceMaterial(mesh, tier);
     const next =
       mesh.userData[HIGHLIGHT_KEY] === true ? highlightMaterial(base) : base;
     if (mesh.material !== next) {
@@ -217,7 +287,7 @@ export function restorePart(group: THREE.Object3D): void {
     if (mesh.userData[SHADING_KEY] === "provenance") {
       const tier = mesh.userData[TIER_KEY] as PartProvenance | undefined;
       if (tier !== undefined) {
-        mesh.material = provenanceMaterial(tier);
+        mesh.material = meshProvenanceMaterial(mesh, tier);
       }
       return;
     }
@@ -250,7 +320,7 @@ export function applyFinish(
     if (mesh.userData[SHADING_KEY] === "provenance") {
       const tier = mesh.userData[TIER_KEY] as PartProvenance | undefined;
       if (tier !== undefined) {
-        const base = provenanceMaterial(tier);
+        const base = meshProvenanceMaterial(mesh, tier);
         const next =
           mesh.userData[HIGHLIGHT_KEY] === true ? highlightMaterial(base) : base;
         if (mesh.material !== next) {
@@ -288,4 +358,8 @@ export function disposePartMaterials(): void {
     material.dispose();
   }
   provenanceCache.clear();
+  for (const material of epistemicCache.values()) {
+    material.dispose();
+  }
+  epistemicCache.clear();
 }

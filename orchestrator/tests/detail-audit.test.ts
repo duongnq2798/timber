@@ -139,6 +139,9 @@ describe("evaluateDetailManifest", () => {
       "D2_instancing_and_shadow",
       "D3_reference_grounding",
       "D4_asset_paths",
+      "D6_no_base_geometry_blocker",
+      "D7_epistemic_provenance",
+      "D8_instance_consistency",
     ]);
     expect(result.gates.every((g) => g.passed)).toBe(true);
   });
@@ -265,33 +268,25 @@ describe("khue-van-cac.detail.json manifest", () => {
     const raw = JSON.parse(readFileSync(manifestPath, "utf8"));
     const manifest = DetailManifestSchema.parse(raw);
     const textures = manifest.items.flatMap((item) => item.textures);
-    expect(textures).toContain(
-      "public/textures/heritage/khue-van-cac/details/hoanh-phi-emissive.webp",
-    );
-    expect(textures).toContain(
-      "public/textures/heritage/khue-van-cac/details/cau-doi-left-emissive.webp",
-    );
-    expect(textures).toContain(
-      "public/textures/heritage/khue-van-cac/details/cau-doi-right-emissive.webp",
-    );
-    for (const side of ["side-left", "side-right"]) {
-      for (const map of ["albedo", "normal", "emissive"]) {
+    for (const prefix of ["pillar-relief", "gallery-frieze", "hoanh-phi", "cau-doi-atlas"]) {
+      for (const map of ["albedo", "normal", "orm"]) {
         expect(textures).toContain(
-          `public/textures/heritage/khue-van-cac/details/cau-doi-${side}-${map}.webp`,
+          `public/textures/heritage/khue-van-cac/details/${prefix}-${map}.webp`,
         );
       }
     }
+    expect(textures.some((texture) => /-(roughness|emissive)\.webp$/.test(texture))).toBe(false);
     for (const texture of textures) {
       expect(existsSync(join(repoRoot, texture)), texture).toBe(true);
     }
   });
 
-  it("records 8 câu đối boards (96 triangles) across all four faces", () => {
+  it("records 8 câu đối boards (96 triangles) sharing one 3-map atlas", () => {
     const raw = JSON.parse(readFileSync(manifestPath, "utf8"));
     const manifest = DetailManifestSchema.parse(raw);
     const couplets = manifest.items.find((item) => item.id === "cau-doi-couplets");
     expect(couplets?.instanceCount).toBe(8);
     expect(couplets?.triangles).toBe(96);
-    expect(couplets?.textures).toHaveLength(12);
+    expect(couplets?.textures).toHaveLength(3);
   });
 });

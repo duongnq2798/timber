@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { NOOP_TRACER, type TraceRecorder } from "../types.js";
-import { evaluateDetailManifest, type DetailEvalGate } from "./audit.js";
+import { evaluateDetailManifest, findBaseGeometryBlockers, type DetailEvalGate } from "./audit.js";
 import {
   estimateNanoBananaCostUsd,
   generateNanoBananaImage,
@@ -199,12 +199,13 @@ export function bakeOptionsForItem(item: DetailManifestItem): BakeReliefPbrOptio
       alphaLumaThreshold: 30,
       opaqueTopFraction: 0.22,
       materialKind: "lacquer_gold",
+      emitOrm: true,
     };
   }
   if (id.includes("pillar") || id.includes("stucco")) {
-    return { cropDarkBackdrop: false, materialKind: "plaster" };
+    return { cropDarkBackdrop: false, materialKind: "plaster", emitOrm: true };
   }
-  return { cropDarkBackdrop: true, materialKind: "plaster" };
+  return { cropDarkBackdrop: true, materialKind: "plaster", emitOrm: true };
 }
 
 function nearestAspectRatio(width: number, height: number): NanoBananaAspectRatio {
@@ -404,7 +405,7 @@ async function generateAndBake(
     ...(referencePhotoPath === undefined ? {} : { referencePhotoPath }),
     cacheFile: toRepoRelative(ctx.repoRoot, cacheFile),
     textures,
-    note: `generated via ${generated.model} and baked albedo/normal/roughness WebP maps`,
+    note: `generated via ${generated.model} and baked albedo/normal/roughness/ORM WebP maps`,
   };
 }
 
@@ -518,6 +519,26 @@ export async function runDetailStage(
     ...(options.loadEnv === undefined ? {} : { loadEnv: options.loadEnv }),
     state: { calls: 0, costUsd: 0, plannedCalls: 0 },
   };
+
+  const blockers = findBaseGeometryBlockers(manifest.componentCoverage ?? []);
+  if (blockers.length > 0) {
+    // Gate D6: a base-geometry blocker hard-blocks Stage 6.5 before any paid call.
+    const blockedEvaluation = evaluateDetailManifest(manifest, { baseDir: options.repoRoot });
+    return {
+      monument: manifest.monument,
+      dryRun: ctx.dryRun,
+      model,
+      items: [],
+      plannedCalls: 0,
+      nanoBananaCalls: 0,
+      estimatedCostUsd: 0,
+      cacheHits: 0,
+      budget,
+      gates: blockedEvaluation.gates,
+      issues: blockedEvaluation.issues,
+      ok: false,
+    };
+  }
 
   const items: DetailItemReport[] = [];
   for (const item of manifest.items) {

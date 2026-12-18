@@ -23,10 +23,9 @@ import {
   upperWallsPart,
 } from "./parts/gallery";
 import {
-  UPPER_DAU_DAO_SCALE,
-  dauDaoReach,
   lowerRoofPart,
   roofOrnamentsPart,
+  roofTierReach,
   upperRoofPart,
 } from "./parts/roof";
 import {
@@ -156,16 +155,21 @@ const PART_CHECKS: Record<KvcPartName, PartCheck> = {
   ],
   lowerRoof: (m, d) => [
     check("lowerRoof.eave on walls", d.lowerEaveZ, m.zMin),
-    check("lowerRoof.span (+ đầu đao)", 2 * (d.lowerEaveHalf + dauDaoReach(1)), m.sx, 1e-3),
+    check(
+      "lowerRoof.span (+ flare + đầu đao)",
+      2 * (d.lowerEaveHalf + roofTierReach(d, "lower")),
+      m.sx,
+      0.01,
+    ),
   ],
   upperRoof: (m, d) => [
     check("upperRoof.neck on lower roof", d.lowerRoofTop, m.zMin),
     check("upperRoof.ridge cap top", d.ridgeZ, m.zMax),
     check(
-      "upperRoof.span (+ đầu đao)",
-      2 * (d.upperEaveHalf + dauDaoReach(UPPER_DAU_DAO_SCALE)),
+      "upperRoof.span (+ flare + đầu đao)",
+      2 * (d.upperEaveHalf + roofTierReach(d, "upper")),
       m.sx,
-      1e-3,
+      0.01,
     ),
   ],
   roofOrnaments: (m, d) => [

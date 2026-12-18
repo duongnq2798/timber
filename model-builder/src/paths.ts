@@ -77,7 +77,10 @@ export function semanticScriptPath(monument: string, name: string): string {
   return path.join(semanticScriptsDir(monument), `${name}.sculta`);
 }
 
-/** Read `--monument <id>` (or `--monument=<id>`) from argv; default chua-mot-cot. */
+/**
+ * Read `--monument <id>`, `--monument=<id>` or a bare positional `<id>` from
+ * argv; default chua-mot-cot.
+ */
 export function parseMonumentArg(argv: string[] = process.argv.slice(2)): string {
   let monument = "chua-mot-cot";
   for (let index = 0; index < argv.length; index += 1) {
@@ -91,6 +94,8 @@ export function parseMonumentArg(argv: string[] = process.argv.slice(2)): string
       const value = arg.slice("--monument=".length);
       if (!value) throw new Error("--monument requires a value");
       monument = value;
+    } else if (!arg.startsWith("-")) {
+      monument = arg;
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }

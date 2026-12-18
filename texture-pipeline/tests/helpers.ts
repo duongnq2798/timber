@@ -42,3 +42,26 @@ export function horizontalGradient(
   }
   return { width, height, data };
 }
+
+/**
+ * Deterministic textured image: a diagonal gradient plus seeded grain of
+ * +/-24 per channel, like a calibrated data map (compressible, not flat).
+ */
+export function noiseImage(width: number, height: number, seed: number): DecodedRgb {
+  const data = new Uint8Array(width * height * 3);
+  let state = seed >>> 0;
+  const next = (): number => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const base = 64 + ((x + y) / Math.max(1, width + height - 2)) * 128;
+      const index = (y * width + x) * 3;
+      for (let channel = 0; channel < 3; channel += 1) {
+        data[index + channel] = Math.round(Math.min(255, Math.max(0, base + (next() - 0.5) * 48)));
+      }
+    }
+  }
+  return { width, height, data };
+}

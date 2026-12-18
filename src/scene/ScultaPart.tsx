@@ -9,8 +9,15 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, type JSX } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, type JSX } from "react";
 import type * as THREE from "three";
+import {
+  KVC_BALUSTER_HOST,
+  kvcBalusterGeometry,
+  kvcBalusterLayout,
+  kvcBalusterMatrices,
+} from "@/geometry/kvcBalusters";
+import { KVC_DETAILS_MONUMENT_ID } from "@/geometry/kvcDetails";
 import type { PartId } from "@/geometry/parts";
 import {
   SCULTA_MODEL_BASE,
@@ -25,6 +32,7 @@ import { heritageMaterialForMesh } from "@/geometry/heritageMaterials";
 import { woodenMaterialForPart } from "@/geometry/woodenMaterials";
 import { ACTIVE_MONUMENT } from "@/lib/monument";
 import { useTimber } from "@/lib/store";
+import { epistemicMaterial, markEpistemicTier } from "@/scene/partMaterials";
 
 export {
   SCULTA_MODEL_BASE,
@@ -126,13 +134,23 @@ function HeritageSculptMesh({
   const gltf = useGLTF(url);
   const scene = useMemo(() => {
     const cloned = gltf.scene.clone(true);
+    // A heritage sculpt is Meshy AI-synthesized geometry, not the part's
+    // observed CAD: tag it so provenance shading renders it in the ai_detail
+    // Cinnabar Rose instead of the part-level tier colour. The initial
+    // material honours provenance for a sculpt that resolves after the
+    // parent's shading effect has already run.
+    const initialShading = useTimber.getState().shading;
     cloned.traverse((object) => {
       const mesh = object as THREE.Mesh;
       if (!mesh.isMesh) {
         return;
       }
       mesh.userData.semanticMaterial = sourceMaterialName(mesh) ?? "lime_plaster";
-      mesh.material = heritageMaterialForMesh(mesh, id, monumentId);
+      markEpistemicTier(mesh, "ai_detail");
+      mesh.material =
+        initialShading === "provenance"
+          ? epistemicMaterial("ai_detail")
+          : heritageMaterialForMesh(mesh, id, monumentId);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.userData.noMerge = true;
@@ -143,6 +161,42 @@ function HeritageSculptMesh({
   useRefreshShadows(scene);
 
   return <primitive object={scene} />;
+}
+
+/**
+ * The 96 con tiện spindles of the Khuê Văn Các balustrade as one InstancedMesh
+ * (one draw call). It lives in the balustrade part group next to the rails, so
+ * it starts on the same raw-wood material and `applyFinish`, provenance
+ * shading and the highlight swap it exactly like the rails; explode and the
+ * build timeline move it with the part. It never joins the static merge.
+ */
+function KvcBalusterSpindles({ partId }: { partId: PartId }): JSX.Element {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const layout = useMemo(() => kvcBalusterLayout(), []);
+  const geometry = useMemo(() => kvcBalusterGeometry(layout.height), [layout]);
+  const matrices = useMemo(() => kvcBalusterMatrices(layout), [layout]);
+  const material = woodenMaterialForPart(partId);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useLayoutEffect(() => {
+    const mesh = meshRef.current;
+    if (mesh === null) {
+      return;
+    }
+    matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingBox();
+    mesh.computeBoundingSphere();
+  }, [matrices]);
+  return (
+    <instancedMesh
+      ref={meshRef}
+      name="kvc-baluster-spindles"
+      args={[geometry, material, matrices.length]}
+      castShadow
+      receiveShadow
+      userData={{ noMerge: true, semanticMaterial: "lacquer_red" }}
+    />
+  );
 }
 
 /**
@@ -175,6 +229,9 @@ export function ScultaPart({ id }: { id: PartId }): JSX.Element {
       ) : (
         <ScultaCadMesh id={id} monumentId={monumentId} />
       )}
+      {monumentId === KVC_DETAILS_MONUMENT_ID && String(id) === KVC_BALUSTER_HOST ? (
+        <KvcBalusterSpindles partId={id} />
+      ) : null}
     </group>
   );
 }

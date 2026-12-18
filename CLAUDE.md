@@ -12,6 +12,7 @@ rules from the v1.4 → v4.0.2 post-mortem.
 5. **Performance Budget** — no eager or idle heritage preloading on mount; decorative props (`lotus`, `shrine`) stay `InstancedMesh` and `castShadow={false}`.
 6. **SEO/OG Contract** — `/` title is `"Mộc Bản"`; every page ships `openGraph.images` pointing at an existing file in `public/` plus a `summary_large_image` Twitter card.
 7. **Anti-Clutter UI** — no `MonumentSwitcher` tabs, no `Mộc bản`/`Hoàn thiện` toggle on `/`, no dev badges or marketing/AI explainer cards; switching monuments goes through the atlas.
+8. **Camera Preset Part-Name Rule** — never invent decorative camera preset names (`Mái chồng diêm`, `Nóc rồng`, `Cửa mặt trời`, …). Except `hero`, which is always `{ vi: "Toàn cảnh", en: "Overview" }`, every `cameraPresets` entry must set `partId` to an existing `parts[].id` and copy `label.vi` / `label.en` verbatim from that part's `label`; `MonumentManifestSchema` rejects any mismatch.
 
 ## v4.2 Three-Tab Finish & Stage 6.5 Component Detailing
 

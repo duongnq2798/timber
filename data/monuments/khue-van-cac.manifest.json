@@ -426,9 +426,10 @@
     {
       "id": "roof",
       "shortcut": "2",
+      "partId": "upperRoof",
       "label": {
-        "vi": "Mái chồng diêm",
-        "en": "Two-tier roof"
+        "vi": "Mái thượng",
+        "en": "Upper roof"
       },
       "framingMode": "fixed",
       "fixedPose": {
@@ -448,9 +449,10 @@
     {
       "id": "sunWindow",
       "shortcut": "3",
+      "partId": "sunWindows",
       "label": {
-        "vi": "Cửa mặt trời",
-        "en": "Sun window"
+        "vi": "Cửa tròn mặt trời",
+        "en": "Sun windows"
       },
       "framingMode": "fixed",
       "fixedPose": {
@@ -470,6 +472,7 @@
     {
       "id": "pillars",
       "shortcut": "4",
+      "partId": "pillars",
       "label": {
         "vi": "Bốn trụ gạch",
         "en": "Four brick pillars"

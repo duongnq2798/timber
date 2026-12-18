@@ -51,6 +51,7 @@ export const MonumentCameraPresetSchema = z
   .strictObject({
     id: z.string().min(1),
     shortcut: z.enum(["1", "2", "3", "4"]),
+    partId: z.string().min(1).optional(),
     label: BilingualSchema,
     framingMode: MonumentFramingModeSchema,
     fixedPose: MonumentFixedPoseSchema.optional(),
@@ -82,6 +83,60 @@ const MonumentAssemblySchema = z.strictObject({
 });
 
 export type MonumentAssembly = z.infer<typeof MonumentAssemblySchema>;
+
+interface CameraPresetLabelSource {
+  parts: readonly Pick<MonumentPart, "id" | "label">[];
+  cameraPresets: readonly Pick<MonumentCameraPreset, "id" | "partId" | "label">[];
+}
+
+/**
+ * Enforce the Camera Preset Part-Name Rule: `hero` is always
+ * `{ vi: "Toàn cảnh", en: "Overview" }`, and every other preset must point at
+ * an existing part with labels copied verbatim from that part.
+ */
+function checkCameraPresetLabels(
+  manifest: CameraPresetLabelSource,
+  ctx: z.RefinementCtx,
+): void {
+  for (const preset of manifest.cameraPresets) {
+    if (preset.id === "hero") {
+      if (preset.label.vi !== "Toàn cảnh" || preset.label.en !== "Overview") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["cameraPresets"],
+          message: `camera preset "hero" must be labelled { vi: "Toàn cảnh", en: "Overview" }`,
+        });
+      }
+      continue;
+    }
+    if (preset.partId === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["cameraPresets"],
+        message: `camera preset "${preset.id}" needs a partId referencing a manifest part`,
+      });
+      continue;
+    }
+    const part = manifest.parts.find((candidate) => candidate.id === preset.partId);
+    if (part === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["cameraPresets"],
+        message: `camera preset "${preset.id}" refers to unknown part "${preset.partId}"`,
+      });
+      continue;
+    }
+    if (preset.label.vi !== part.label.vi || preset.label.en !== part.label.en) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["cameraPresets"],
+        message:
+          `camera preset "${preset.id}" label must match part "${part.id}" label ` +
+          `({ vi: "${part.label.vi}", en: "${part.label.en}" })`,
+      });
+    }
+  }
+}
 
 /** Full per-monument manifest: parts, build assembly, camera presets and decor. */
 export const MonumentManifestSchema = z
@@ -180,6 +235,8 @@ export const MonumentManifestSchema = z
       }
       shortcuts.add(preset.shortcut);
     }
+
+    checkCameraPresetLabels(manifest, ctx);
   });
 
 export type MonumentManifest = z.infer<typeof MonumentManifestSchema>;

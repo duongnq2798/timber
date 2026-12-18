@@ -8,7 +8,7 @@ type MonumentPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const OG_IMAGE = "/og-moc-ban-v5.png";
+const OG_IMAGE = "/og-moc-ban-v6.png";
 
 const MONUMENT_DESCRIPTIONS: Record<string, string> = {
   "khue-van-cac":

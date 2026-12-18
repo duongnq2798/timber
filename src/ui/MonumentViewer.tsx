@@ -18,7 +18,6 @@ import { Inspector } from "@/ui/Inspector";
 import { LangToggle } from "@/ui/LangToggle";
 import { ModeBar } from "@/ui/ModeBar";
 import { PartsDrawer } from "@/ui/PartsDrawer";
-import { ProvenanceToggle } from "@/ui/ProvenanceToggle";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { useShortcuts } from "@/ui/useShortcuts";
 
@@ -196,10 +195,6 @@ export function MonumentViewer({
               <div className="pointer-events-auto order-2 lg:order-none">
                 <LangToggle />
               </div>
-            </div>
-
-            <div className="pointer-events-auto order-5 lg:order-none lg:absolute lg:left-4 lg:top-14">
-              <ProvenanceToggle />
             </div>
 
             <header

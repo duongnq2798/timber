@@ -41,11 +41,11 @@ test("loads with no panel open, renders the canvas and logs no console errors", 
     "aria-expanded",
     "false",
   );
-  // v5.0 HUD: no explode button; the Material / Provenance toggle is mounted
-  // and defaults to Material (English).
+  // v5.0 HUD: no explode button; the Material / Provenance toggle stays out of
+  // the viewer header.
   await expect(page.getByRole("button", { name: "Explode" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Material" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Provenance" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Material" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Provenance" })).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Provenance legend" })).toHaveCount(0);
   // The page opens on View and never autoplays.
   await expect(page.getByRole("button", { name: "View", exact: true })).toHaveAttribute(
@@ -155,24 +155,18 @@ test("opens the inspector from the parts drawer and closes it with Esc", async (
   await expect(page.getByRole("button", { name: "Parts" })).toBeFocused();
 });
 
-test("shows the provenance toggle by default and ?shot=provenance opens in provenance mode", async ({
+test("omits the provenance toggle from the viewer and keeps ?shot=provenance working", async ({
   page,
 }) => {
   const errors = collectErrors(page);
 
   await page.goto(VIEWER);
   await awaitCanvas(page);
-  await expect(page.getByRole("button", { name: "Material" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("button", { name: "Material" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Provenance" })).toHaveCount(0);
   await expect(
     page.getByRole("list", { name: "Provenance legend" }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Provenance" }).click();
-  await expect(
-    page.getByRole("list", { name: "Provenance legend" }),
-  ).toBeVisible();
 
   await page.goto("/?shot=provenance");
   await awaitCanvas(page);
@@ -183,10 +177,10 @@ test("shows the provenance toggle by default and ?shot=provenance opens in prove
     .toBe(true);
   await expect(
     page.getByRole("button", { name: "Nguồn dữ liệu" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  ).toHaveCount(0);
   await expect(
     page.getByRole("list", { name: "Chú giải nguồn dữ liệu" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

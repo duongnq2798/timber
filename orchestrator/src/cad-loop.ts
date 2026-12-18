@@ -9,6 +9,7 @@
  * worse than it started.
  */
 import { countLintDefects, formatLintFeedback } from "./feedback";
+import type { CadRebuildRequest } from "./escalation.js";
 import { DEFAULT_BUDGET, NOOP_TRACER } from "./types";
 import type { FeedbackMode, LintReportSummary, TraceRecorder } from "./types";
 
@@ -34,6 +35,10 @@ export interface CadRepairLoopOptions<TSnapshot = unknown> {
   maxCadTurns?: number;
   feedbackMode?: FeedbackMode;
   tracer?: TraceRecorder;
+  /** Typed Stage 3.5/6.5 rebuild request; prepends the structural brief. */
+  rebuildRequest?: CadRebuildRequest;
+  /** Files changed by the last patch; enables the localized patch guard. */
+  listChangedFiles?: () => Awaitable<string[]>;
   buildAndCheck: () => Awaitable<CadGateResult>;
   proposePatch: (feedback: string, turn: number) => Awaitable<CadPatchResult | void>;
   snapshot: () => Awaitable<TSnapshot>;
@@ -49,6 +54,8 @@ export interface CadTurnRecord {
   restored: boolean;
   patchDescription?: string;
   error?: string;
+  /** True when the localized patch guard rejected the edit and reverted it. */
+  guardRejected?: boolean;
 }
 
 export interface CadRepairLoopResult {
@@ -125,8 +132,10 @@ function buildTurnFeedback(
   gate: CadGateResult,
   mode: FeedbackMode,
   regressionNote?: string,
+  rebuildRequest?: CadRebuildRequest,
 ): string {
   const parts: string[] = [];
+  if (rebuildRequest !== undefined) parts.push(formatRebuildBrief(rebuildRequest));
   if (regressionNote) parts.push(`REGRESSION NOTICE: ${regressionNote}`);
   if (gate.report) {
     parts.push(formatLintFeedback(gate.report, mode, gate.rawOutput));
@@ -144,6 +153,75 @@ function buildTurnFeedback(
       .join("\n"),
   );
   return parts.join("\n\n");
+}
+
+/**
+ * SeeFixBench-style typed structural rebuild brief, prepended above the
+ * v3_anchored lint feedback whenever a rebuild request is active.
+ *
+ * @param request - The typed Stage 6.5/3.5 rebuild request.
+ * @returns The brief text.
+ */
+export function formatRebuildBrief(request: CadRebuildRequest): string {
+  const lines = [
+    "STAGE 6.5 / 3.5 STRUCTURAL REBUILD BRIEF",
+    `monument: ${request.monument} · escalation: ${request.escalationId} · ` +
+      `triggered by: ${request.triggeredByStage} · fingerprint: ${request.fingerprint.slice(0, 12)}`,
+  ];
+  if (request.immutableDatumNames.length > 0) {
+    lines.push(`immutable data (never change these params): ${request.immutableDatumNames.join(", ")}`);
+  } else {
+    lines.push("immutable data: none beyond the `sourced` parameter locks");
+  }
+  lines.push("part defects:");
+  for (const defect of request.partDefects) {
+    lines.push(
+      `- ${defect.partId} [${defect.kind}]: ${defect.detail}` +
+        (defect.suspectedParameters.length > 0
+          ? `; suspected params: ${defect.suspectedParameters.join(", ")}`
+          : ""),
+    );
+  }
+  lines.push(
+    "patch scope: touch only the CAD part sources for the defect parts above" +
+      " and never edit specs/" +
+      request.monument +
+      ".hypergraph.json or any file outside the defect parts' sources.",
+  );
+  return lines.join("\n");
+}
+
+/** The hypergraph spec file no localized rebuild patch may ever touch. */
+export function hypergraphSpecPath(monument: string): string {
+  return `specs/${monument}.hypergraph.json`;
+}
+
+interface GuardResult {
+  rejected: boolean;
+  violations: string[];
+}
+
+/**
+ * BrepRevise localized patch guard: reject edits outside the defect parts'
+ * allowed files and any edit to the hypergraph spec.
+ */
+async function checkLocalizedPatchGuard<TSnapshot>(
+  options: CadRepairLoopOptions<TSnapshot>,
+  changedFiles: readonly string[],
+): Promise<GuardResult> {
+  const request = options.rebuildRequest;
+  if (request === undefined) return { rejected: false, violations: [] };
+  const forbidden = new Set<string>([hypergraphSpecPath(options.monument)]);
+  const allowed = new Set<string>();
+  for (const defect of request.partDefects) {
+    for (const file of defect.allowedFiles) allowed.add(file);
+  }
+  const violations = changedFiles.filter((file) => {
+    if (forbidden.has(file)) return true;
+    if (allowed.size === 0) return false;
+    return !allowed.has(file);
+  });
+  return { rejected: violations.length > 0, violations };
 }
 
 async function applyPatch<TSnapshot>(
@@ -211,7 +289,12 @@ async function runTurn<TSnapshot>(
   turn: number,
   state: LoopState<TSnapshot>,
 ): Promise<TurnStep<TSnapshot>> {
-  const feedback = buildTurnFeedback(state.current.gate, mode, state.regressionNote);
+  const feedback = buildTurnFeedback(
+    state.current.gate,
+    mode,
+    state.regressionNote,
+    options.rebuildRequest,
+  );
   const prePatch = await options.snapshot();
   const patch = await applyPatch(tracer, options, feedback, turn);
   if (patch.error) {
@@ -229,6 +312,30 @@ async function runTurn<TSnapshot>(
       },
       current: state.current,
       regressionNote: `Turn ${turn} patch failed (${patch.error}) and was reverted.`,
+      passed: false,
+    };
+  }
+  const guard = await checkLocalizedPatchGuard(
+    options,
+    options.listChangedFiles === undefined ? [] : await options.listChangedFiles(),
+  );
+  if (guard.rejected) {
+    await restoreSnapshot(tracer, options, prePatch, turn);
+    const error = `Localized patch guard rejected edits outside allowedFiles: ${guard.violations.join(", ")}`;
+    return {
+      record: {
+        turn,
+        ok: false,
+        defectCount: null,
+        regressed: false,
+        crashed: false,
+        restored: true,
+        guardRejected: true,
+        patchDescription: patch.description,
+        error,
+      },
+      current: state.current,
+      regressionNote: `Turn ${turn} patch was reverted (${error}). Stay inside the allowed files.`,
       passed: false,
     };
   }

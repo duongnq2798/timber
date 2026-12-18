@@ -1,4 +1,4 @@
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { copyFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const sharp = require("../texture-pipeline/node_modules/sharp");
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const OUT = path.join(ROOT, "public", "og-moc-ban-v5.png");
+const OUT = path.join(ROOT, "public", "og-moc-ban-v6.png");
 const PREVIEW = "/tmp/v47-og-preview.png";
 
 const W = 1200;
@@ -25,20 +25,15 @@ const SERIF = "Baskerville, Georgia, 'Times New Roman', serif";
 const SANS = "'Avenir Next', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 const KVC = {
-  file: "docs/shots/v4.6/02-kvc-heritage-hero.png",
-  crop: { left: 396, top: 132, width: 690, height: 670 },
-  target: { width: 500, height: 478, left: 652, top: 60 },
-  feather: 38,
+  file: "docs/shots/v5.0/01-kvc-heritage-hero-clean.png",
+  crop: { left: 271, top: 77, width: 957, height: 906 },
+  target: { width: 560, height: 530, left: 595, top: 50 },
+  feather: 18,
+  padBottom: 120,
+  fadeLeft: 72,
 };
 
-const PAGODA = {
-  file: "docs/shots/v2.2.3/heritage/01-heritage-hero.png",
-  crop: { left: 170, top: 136, width: 950, height: 560 },
-  target: { width: 388, height: 229, left: 536, top: 344 },
-  feather: 34,
-};
-
-const SHOT_BG = { r: 232, g: 222, b: 202 };
+const SHOT_BG = { r: 232, g: 223, b: 202 };
 const PAPER_RGB = { r: 239, g: 230, b: 211 };
 const KEY_LOW = 11;
 const KEY_HIGH = 34;
@@ -66,10 +61,58 @@ function keyAlpha(r, g, b) {
   return Math.min(1, Math.max(0, (dist - KEY_LOW) / (KEY_HIGH - KEY_LOW)));
 }
 
+function plinthBottom(src, srcW, srcH, padRows) {
+  const out = Buffer.alloc(srcW * (srcH + padRows) * 3);
+  src.copy(out, 0);
+  const bgOffset = srcW * srcH * 3;
+  for (let i = 0; i < srcW * padRows; i += 1) {
+    out[bgOffset + i * 3] = SHOT_BG.r;
+    out[bgOffset + i * 3 + 1] = SHOT_BG.g;
+    out[bgOffset + i * 3 + 2] = SHOT_BG.b;
+  }
+  const lastRow = srcH - 1;
+  for (let x = 548; x <= 759; x += 1) {
+    const yLeft = 880 + (x - 547) / 1.579;
+    const yRight = 880 + (760 - x) / 4;
+    const yCorner = Math.min(yLeft, yRight, lastRow + padRows - 1);
+    for (let y = srcH; y <= yCorner; y += 1) {
+      const from = lastRow - (y - srcH);
+      src.copy(
+        out,
+        (y * srcW + x) * 3,
+        (from * srcW + x) * 3,
+        (from * srcW + x) * 3 + 3,
+      );
+    }
+  }
+  return out;
+}
+
+async function loadShot(shot) {
+  const raw = await sharp(path.join(ROOT, shot.file))
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  if (!shot.padBottom) return sharp(raw.data, { raw: raw.info });
+  const extended = plinthBottom(
+    raw.data,
+    raw.info.width,
+    raw.info.height,
+    shot.padBottom,
+  );
+  return sharp(extended, {
+    raw: {
+      width: raw.info.width,
+      height: raw.info.height + shot.padBottom,
+      channels: 3,
+    },
+  });
+}
+
 async function preparePanel(shot) {
   const { width, height } = shot.target;
-  const buf = await readFile(path.join(ROOT, shot.file));
-  const scaled = await sharp(buf)
+  const shotImage = await loadShot(shot);
+  const scaled = await shotImage
     .extract(shot.crop)
     .resize(width, height, { fit: "cover" })
     .recomb([
@@ -85,11 +128,14 @@ async function preparePanel(shot) {
     .raw()
     .toBuffer();
   const rgba = Buffer.alloc(width * height * 4);
+  const fadeLeft = shot.fadeLeft ?? 0;
   for (let i = 0; i < width * height; i += 1) {
+    const x = i % width;
     const r = scaled[i * 3];
     const g = scaled[i * 3 + 1];
     const b = scaled[i * 3 + 2];
-    const alpha = Math.round(keyAlpha(r, g, b) * maskRaw[i]);
+    const edge = fadeLeft > 0 ? Math.min(1, x / fadeLeft) : 1;
+    const alpha = Math.round(keyAlpha(r, g, b) * maskRaw[i] * edge);
     rgba[i * 4] = r;
     rgba[i * 4 + 1] = g;
     rgba[i * 4 + 2] = b;
@@ -176,7 +222,7 @@ function textColumnSvg() {
     <line x1="56" y1="548" x2="506" y2="548" stroke="${FRAME}"
       stroke-opacity="0.14" stroke-width="1"/>
     <text x="56" y="574" font-family=${JSON.stringify(SANS)} font-size="14"
-      letter-spacing="0.4" fill="${MUTED}">One Pillar Pagoda · Khuê Văn Các · Hà Nội</text>
+      letter-spacing="0.4" fill="${MUTED}">Khuê Văn Các · Văn Miếu – Quốc Tử Giám · Hà Nội</text>
   `;
 }
 
@@ -210,23 +256,15 @@ function glowSvg() {
 }
 
 async function main() {
-  const [kvcPanel, pagodaPanel] = await Promise.all([
-    preparePanel(KVC),
-    preparePanel(PAGODA),
-  ]);
-  const pagodaShadow = await shadowFor(PAGODA, pagodaPanel);
+  const kvcPanel = await preparePanel(KVC);
+  const kvcShadow = await shadowFor(KVC, kvcPanel);
   const png = await sharp({
     create: { width: W, height: H, channels: 3, background: PAPER },
   })
     .composite([
       { input: svgLayer(glowSvg()), left: 0, top: 0 },
+      kvcShadow,
       { input: kvcPanel, left: KVC.target.left, top: KVC.target.top },
-      pagodaShadow,
-      {
-        input: pagodaPanel,
-        left: PAGODA.target.left,
-        top: PAGODA.target.top,
-      },
       { input: svgLayer(`${textColumnSvg()}${frameSvg()}`), left: 0, top: 0 },
     ])
     .png({ compressionLevel: 9, palette: true, colours: 256, dither: 0 })

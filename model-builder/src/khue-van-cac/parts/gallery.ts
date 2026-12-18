@@ -9,17 +9,6 @@ export const RAIL_WIDTH = 0.08;
 export const RAIL_HEIGHT = 0.08;
 export const RAIL_POST_SIZE = 0.12;
 export const RAIL_POST_RISE = 0.08;
-export const BALUSTER_SPACING = 0.2;
-export const BALUSTER_SEGMENTS = 6;
-/** Unit-height turned baluster (con tiện) profile: radius, height fraction. */
-export const BALUSTER_PROFILE: [number, number][] = [
-  [0.028, 0],
-  [0.042, 0.06],
-  [0.026, 0.25],
-  [0.02, 0.5],
-  [0.04, 0.78],
-  [0.03, 1],
-];
 /** Upper timber walls: board thickness and corner post size. */
 export const WALL_THICKNESS = 0.08;
 export const WALL_POST_SIZE = 0.2;
@@ -28,7 +17,11 @@ export const WINDOW_FRAME = 0.08;
 export const WINDOW_RING_BAND = 0.08;
 export const WINDOW_RAY_SECTION = 0.05;
 
-/** Balustrade posts, rails and turned balusters running round all four sides. */
+/**
+ * Balustrade rails and corner posts running round all four sides. The 96
+ * turned con tiện spindles between the rails are not baked here: the viewer
+ * draws them as one GPU InstancedMesh (`src/geometry/kvcBalusters.ts`).
+ */
 export function balustradePart(d: KvcDimensions): KvcPart {
   const r = d.galleryHalf - RAIL_INSET;
   const z0 = d.galleryTop;
@@ -43,33 +36,14 @@ export function balustradePart(d: KvcDimensions): KvcPart {
   const posts = CORNER_SIGNS.map(([sx, sy]) =>
     slab(RAIL_POST_SIZE, RAIL_POST_SIZE, sx * r, sy * r, z0, top + RAIL_POST_RISE),
   );
-  const balusterBase = z0 + RAIL_HEIGHT - WELD;
-  const balusterHeight = d.railingHeight - 2 * RAIL_HEIGHT + 2 * WELD;
-  const profile = BALUSTER_PROFILE.map(
-    ([radius, h]) => `(${fmt(radius)}, ${fmt(h * balusterHeight)})`,
-  ).join(", ");
-  const usable = len - RAIL_POST_SIZE;
-  const count = Math.max(1, Math.round(usable / BALUSTER_SPACING));
-  const along = Array.from({ length: count }, (_, i) => -usable / 2 + ((i + 0.5) * usable) / count);
-  const spots: [number, number][] = along.flatMap((t) => [
-    [t, -r],
-    [t, r],
-    [-r, t],
-    [r, t],
-  ]);
-  const balusters = spots.map(
-    ([x, y]) =>
-      `revolve([${profile}], segs=${BALUSTER_SEGMENTS})` +
-      ` | move(${fmt(x)}, ${fmt(y)}, ${fmt(balusterBase)})`,
-  );
   return {
     name: "balustrade",
     tone: WOOD_MID,
     pieces: [
       {
         material: "lacquer_red",
-        comment: "Red-lacquered rails, corner posts and turned balusters on the gallery edge.",
-        members: [...rails, ...posts, ...balusters],
+        comment: "Red-lacquered top and bottom rails with the four corner posts.",
+        members: [...rails, ...posts],
       },
     ],
   };

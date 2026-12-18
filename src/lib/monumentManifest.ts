@@ -5,6 +5,96 @@ import { ALL_PARAM_KEYS, BilingualSchema, MonumentIdSchema } from "@/lib/data/sc
 
 const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
 
+/**
+ * 3-tier epistemic provenance (Track 5): how a part's geometry is known —
+ * measured (`observed_geometry`), inferred from the construction grammar
+ * (`architectural_inference`) or synthesized by an AI generator (`ai_detail`).
+ */
+export const EpistemicSourceTierSchema = z.enum([
+  "observed_geometry",
+  "architectural_inference",
+  "ai_detail",
+]);
+
+export type EpistemicSourceTier = z.infer<typeof EpistemicSourceTierSchema>;
+
+export const EPISTEMIC_TIER_ORDER: readonly EpistemicSourceTier[] = [
+  "observed_geometry",
+  "architectural_inference",
+  "ai_detail",
+];
+
+/** Extended Matrix paradata codes (US | USVs | USVn). */
+export const ExtendedMatrixCodeSchema = z.enum(["US", "USVs", "USVn"]);
+
+export type ExtendedMatrixCode = z.infer<typeof ExtendedMatrixCodeSchema>;
+
+/** CRMdig derivation classes (D11 | D3 | D10). */
+export const CrmDigClassSchema = z.enum(["D11", "D3", "D10"]);
+
+export type CrmDigClass = z.infer<typeof CrmDigClassSchema>;
+
+/** Canonical tier → Extended Matrix + CRMdig mapping. */
+export const EPISTEMIC_TIER_MATRIX: Readonly<
+  Record<EpistemicSourceTier, { extendedMatrix: ExtendedMatrixCode; crmDig: CrmDigClass }>
+> = {
+  observed_geometry: { extendedMatrix: "US", crmDig: "D11" },
+  architectural_inference: { extendedMatrix: "USVs", crmDig: "D3" },
+  ai_detail: { extendedMatrix: "USVn", crmDig: "D10" },
+};
+
+/** Paradata for one part or detail item: tier, matrix codes, confidence, proof. */
+export const EpistemicProvenanceSchema = z
+  .strictObject({
+    tier: EpistemicSourceTierSchema,
+    extendedMatrix: ExtendedMatrixCodeSchema,
+    crmDig: CrmDigClassSchema,
+    confidence: z.number().min(0).max(1),
+    evidencePhotoIds: z.array(z.string().min(1)).default([]),
+  })
+  .superRefine((provenance, ctx) => {
+    const expected = EPISTEMIC_TIER_MATRIX[provenance.tier];
+    if (
+      provenance.extendedMatrix !== expected.extendedMatrix ||
+      provenance.crmDig !== expected.crmDig
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["extendedMatrix"],
+        message:
+          `tier "${provenance.tier}" must map to ${expected.extendedMatrix}/${expected.crmDig}, ` +
+          `got ${provenance.extendedMatrix}/${provenance.crmDig}`,
+      });
+    }
+    if (provenance.tier === "observed_geometry" && provenance.evidencePhotoIds.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["evidencePhotoIds"],
+        message: "observed_geometry requires at least one bound evidence photo",
+      });
+    }
+  });
+
+export type EpistemicProvenance = z.infer<typeof EpistemicProvenanceSchema>;
+
+/** Parametric template for a repeated component (one authored geometry). */
+export const ParametricTemplateSchema = z.strictObject({
+  id: z.string().min(1),
+  forkThresholdMm: z.number().positive().default(15),
+});
+
+export type ParametricTemplate = z.infer<typeof ParametricTemplateSchema>;
+
+/** One placed instance of a parametric template. */
+export const ComponentInstanceSchema = z.strictObject({
+  id: z.string().min(1),
+  variantId: z.string().min(1).optional(),
+  deviationMm: z.number().nonnegative().default(0),
+  provenanceOverride: EpistemicProvenanceSchema.optional(),
+});
+
+export type ComponentInstance = z.infer<typeof ComponentInstanceSchema>;
+
 /** One ordered part of a monument, with its bilingual copy and explode offset. */
 export const MonumentPartSchema = z.strictObject({
   id: z.string().min(1),
@@ -14,6 +104,8 @@ export const MonumentPartSchema = z.strictObject({
   extraParamKeys: z.array(z.enum(ALL_PARAM_KEYS)).optional(),
   explodeOffset: Vec3Schema,
   stageId: z.string().min(1),
+  /** 3-tier epistemic provenance of this part's CAD geometry. */
+  epistemicProvenance: EpistemicProvenanceSchema.optional(),
 });
 
 export type MonumentPart = z.infer<typeof MonumentPartSchema>;

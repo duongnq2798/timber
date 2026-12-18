@@ -3,9 +3,10 @@
  *
  * Reuses the `sharp` install from `texture-pipeline/package.json` (same pattern as
  * `scripts/build-kvc-detail-textures.mjs`) so the orchestrator adds no image dependency.
- * Produces compact WebP albedo, Sobel normal and material-calibrated roughness maps,
- * optionally with a dark-backdrop crop and a pierced alpha cutout guarded by a solid
- * top rail.
+ * Produces compact WebP albedo, two-scale relief normal (1.5 px crisp detail plus
+ * 6 px macro convexity) and material-calibrated roughness maps, optionally an ORM map
+ * (R = analytical multi-radius contact AO, G = roughness, B = metalness), a
+ * dark-backdrop crop and a pierced alpha cutout guarded by a solid top rail.
  */
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -24,9 +25,10 @@ export interface SharpPipeline {
   extract(region: { left: number; top: number; width: number; height: number }): SharpPipeline;
   resize(width: number, height: number, options?: Record<string, unknown>): SharpPipeline;
   removeAlpha(): SharpPipeline;
-  raw(): SharpPipeline;
+  raw(options?: { depth?: string }): SharpPipeline;
   greyscale(): SharpPipeline;
   blur(sigma: number): SharpPipeline;
+  toColourspace(space: string): SharpPipeline;
   toBuffer(options: { resolveWithObject: true }): Promise<{ data: Buffer; info: SharpRawInfo }>;
   toBuffer(): Promise<Buffer>;
   png(options?: Record<string, unknown>): SharpPipeline;
@@ -82,6 +84,12 @@ export interface BakeReliefPbrOptions {
   materialKind?: ReliefMaterialKind;
   /** WebP quality for albedo and normal maps (default 82). */
   quality?: number;
+  /**
+   * Also write `${baseName}-orm.webp` at half resolution: R = contact AO from the
+   * height field, G = roughness, B = metalness (GOLD_METALNESS on the gilt of a
+   * `lacquer_gold` relief, 0 elsewhere). Near-lossless, so channels never bleed.
+   */
+  emitOrm?: boolean;
 }
 
 export interface BakedTextureFile {
@@ -89,7 +97,7 @@ export interface BakedTextureFile {
   bytes: number;
   width: number;
   height: number;
-  kind: "albedo" | "normal" | "roughness";
+  kind: "albedo" | "normal" | "roughness" | "orm";
 }
 
 export interface BakeReliefPbrResult {
@@ -104,8 +112,22 @@ const DEFAULT_WIDTH = 1024;
 const DEFAULT_OPAQUE_TOP_FRACTION = 0.22;
 const DARK_ROW_LIT_THRESHOLD = 48;
 const DARK_ROW_MIN_LIT_FRACTION = 0.02;
-const BLUR_SIGMA = 1.2;
+/** Two-scale relief normals: crisp detail and macro convexity blur radii (px). */
+export const NORMAL_FINE_SIGMA = 1.5;
+export const NORMAL_MACRO_SIGMA = 6.0;
+const NORMAL_MACRO_WEIGHT = 1.5;
 const NORMAL_STRENGTH = 4.0;
+/** Contact AO radii (Gaussian sigma, px) and weights; AO never drops below the floor. */
+export const AO_RADII: readonly { sigma: number; weight: number }[] = [
+  { sigma: 2, weight: 0.5 },
+  { sigma: 6, weight: 0.3 },
+  { sigma: 16, weight: 0.2 },
+];
+const AO_STRENGTH = 2.5;
+export const AO_FLOOR = 0.35;
+/** Metalness of gilded glyphs and gold filigree; lacquer, plaster and wood stay 0. */
+export const GOLD_METALNESS = 0.85;
+const ORM_NEAR_LOSSLESS = 20;
 
 interface RoughnessProfile {
   base: number;
@@ -190,16 +212,17 @@ async function loadNormalizedRgb(
   return { data, width, height };
 }
 
-/** Height field 0..1 from an RGB buffer's luma, lightly blurred. */
+/** Height field 0..1 from an RGB buffer's luma, Gaussian-blurred by `sigma` px. */
 async function heightField(
   rgb: Buffer,
   width: number,
   height: number,
+  sigma: number,
 ): Promise<Float32Array> {
   const sharp = loadSharp();
   const grey = await sharp(rgb, { raw: { width, height, channels: 3 } })
     .greyscale()
-    .blur(BLUR_SIGMA)
+    .blur(sigma)
     .raw()
     .toBuffer();
   const field = new Float32Array(width * height);
@@ -210,21 +233,69 @@ async function heightField(
   return field;
 }
 
-/** OpenGL (+Y up) tangent-space normal map from a height field, Sobel kernel. */
-function sobelNormal(field: Float32Array, width: number, height: number): Buffer {
+/** Gaussian blur of a 0..1 field at 16-bit precision. */
+async function blurField(
+  field: Float32Array,
+  width: number,
+  height: number,
+  sigma: number,
+): Promise<Float32Array> {
+  const sharp = loadSharp();
+  const grey = Uint16Array.from(field, (value) => Math.round(clamp(value, 0, 1) * 65535));
+  const blurred = await sharp(grey, { raw: { width, height, channels: 1 } })
+    .toColourspace("grey16")
+    .blur(sigma)
+    .raw({ depth: "ushort" })
+    .toBuffer();
+  const values = new Uint16Array(blurred.buffer, blurred.byteOffset, blurred.length / 2);
+  return Float32Array.from(values, (value) => value / 65535);
+}
+
+/** Sobel slope (dx, dy) of a field at one pixel, edges clamped. */
+function sobelAt(
+  field: Float32Array,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+): [number, number] {
+  const at = (px: number, py: number): number =>
+    field[clamp(py, 0, height - 1) * width + clamp(px, 0, width - 1)] ?? 0;
+  const dx =
+    at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1) -
+    (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
+  const dy =
+    at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1) -
+    (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
+  return [dx, dy];
+}
+
+/**
+ * OpenGL (+Y up) tangent-space normal map from two height scales: the fine
+ * field carries the crisp carving edges, the macro field the broad convexity
+ * of each raised motif.
+ *
+ * @param fine - Height field blurred by {@link NORMAL_FINE_SIGMA}.
+ * @param macro - Height field blurred by {@link NORMAL_MACRO_SIGMA}.
+ * @param width - Field width in px.
+ * @param height - Field height in px.
+ * @param strength - Slope gain.
+ * @returns Packed RGB normal map.
+ */
+export function twoScaleNormal(
+  fine: Float32Array,
+  macro: Float32Array,
+  width: number,
+  height: number,
+  strength: number = NORMAL_STRENGTH,
+): Buffer {
   const out = Buffer.alloc(width * height * 3);
-  const at = (x: number, y: number): number =>
-    field[clamp(y, 0, height - 1) * width + clamp(x, 0, width - 1)] ?? 0;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      const dx =
-        at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1) -
-        (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
-      const dy =
-        at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1) -
-        (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
-      const nx = -dx * NORMAL_STRENGTH;
-      const ny = dy * NORMAL_STRENGTH;
+      const [fx, fy] = sobelAt(fine, width, height, x, y);
+      const [mx, my] = sobelAt(macro, width, height, x, y);
+      const nx = -(fx + NORMAL_MACRO_WEIGHT * mx) * strength;
+      const ny = (fy + NORMAL_MACRO_WEIGHT * my) * strength;
       const len = Math.hypot(nx, ny, 1);
       const i = (y * width + x) * 3;
       out[i] = Math.round(((nx / len) * 0.5 + 0.5) * 255);
@@ -233,6 +304,31 @@ function sobelNormal(field: Float32Array, width: number, height: number): Buffer
     }
   }
   return out;
+}
+
+/**
+ * Analytical multi-radius contact AO from a height field: at each radius a
+ * pixel lower than its blurred neighbourhood sits in a crevice, and the
+ * weighted depth below the neighbourhood darkens it, floored at {@link AO_FLOOR}.
+ *
+ * @param field - Height field 0..1.
+ * @param width - Field width in px.
+ * @param height - Field height in px.
+ * @returns AO per pixel, 1 = unoccluded.
+ */
+export async function contactAo(
+  field: Float32Array,
+  width: number,
+  height: number,
+): Promise<Float32Array> {
+  const ao = new Float32Array(field.length).fill(1);
+  for (const { sigma, weight } of AO_RADII) {
+    const around = await blurField(field, width, height, sigma);
+    for (let i = 0; i < ao.length; i += 1) {
+      ao[i] = (ao[i] ?? 1) - AO_STRENGTH * weight * Math.max(0, (around[i] ?? 0) - (field[i] ?? 0));
+    }
+  }
+  return ao.map((value) => clamp(value, AO_FLOOR, 1));
 }
 
 function buildAlbedo(
@@ -264,6 +360,29 @@ function buildAlbedo(
   return { buffer: albedo, channels: 4 };
 }
 
+/** Gilt weight 0..1 of each pixel: gold-hued (G/R high) and bright. */
+function giltMask(data: Buffer, pixels: number): Float32Array {
+  const gilt = new Float32Array(pixels);
+  for (let i = 0; i < pixels; i += 1) {
+    const r = data[i * 3] ?? 0;
+    const g = data[i * 3 + 1] ?? 0;
+    const b = data[i * 3 + 2] ?? 0;
+    gilt[i] = smoothstep(0.45, 0.7, g / Math.max(r, 1)) * smoothstep(60, 110, luma(r, g, b));
+  }
+  return gilt;
+}
+
+/** Pack AO, roughness (8-bit grey) and metalness into one RGB buffer. */
+function packOrm(ao: Float32Array, roughness: Buffer, metalness: Float32Array): Buffer {
+  const out = Buffer.alloc(ao.length * 3);
+  for (let i = 0; i < ao.length; i += 1) {
+    out[i * 3] = Math.round(clamp(ao[i] ?? 1, 0, 1) * 255);
+    out[i * 3 + 1] = roughness[i] ?? 0;
+    out[i * 3 + 2] = Math.round(clamp(metalness[i] ?? 0, 0, 1) * 255);
+  }
+  return out;
+}
+
 function buildRoughness(
   field: Float32Array,
   materialKind: ReliefMaterialKind,
@@ -286,18 +405,37 @@ async function writeWebp(
   kind: BakedTextureFile["kind"],
 ): Promise<BakedTextureFile> {
   const sharp = loadSharp();
+  // Sharp RGB to YUV keeps normal vectors closer than plain 4:2:0 subsampling.
+  const smartSubsample = kind === "normal";
   const written = await sharp(buffer, { raw })
-    .webp({ quality, effort: 6, alphaQuality: 90 })
+    .webp({ quality, effort: 6, alphaQuality: 90, smartSubsample })
     .toFile(file);
   return { path: file, bytes: written.size, width: raw.width, height: raw.height, kind };
 }
 
+/** Half-resolution near-lossless ORM WebP (no chroma bleed between channels). */
+async function writeOrmWebp(
+  file: string,
+  orm: Buffer,
+  width: number,
+  height: number,
+): Promise<BakedTextureFile> {
+  const sharp = loadSharp();
+  const half = { width: Math.max(1, Math.round(width / 2)), height: Math.max(1, Math.round(height / 2)) };
+  const written = await sharp(orm, { raw: { width, height, channels: 3 } })
+    .resize(half.width, half.height, { kernel: "lanczos3" })
+    .webp({ nearLossless: true, quality: ORM_NEAR_LOSSLESS, effort: 6 })
+    .toFile(file);
+  return { path: file, bytes: written.size, ...half, kind: "orm" };
+}
+
 /**
- * Bake albedo, Sobel normal and material-calibrated roughness WebP maps from one
- * relief image (generated by Nano Banana 3 or any other source).
+ * Bake albedo, two-scale normal and material-calibrated roughness WebP maps (plus a
+ * packed ORM map when `emitOrm` is set) from one relief image (generated by Nano
+ * Banana 3 or any other source).
  *
  * @param input - Source image buffer or file path.
- * @param outDir - Directory to write `${baseName}-{albedo,normal,roughness}.webp` into.
+ * @param outDir - Directory to write `${baseName}-{albedo,normal,roughness[,orm]}.webp` into.
  * @param baseName - Output filename prefix.
  * @param options - Size, crop, pierced-alpha, material and quality controls.
  * @returns The written files with byte sizes and the output dimensions.
@@ -309,9 +447,11 @@ export async function bakeReliefPbr(
   options: BakeReliefPbrOptions = {},
 ): Promise<BakeReliefPbrResult> {
   const { data, width, height } = await loadNormalizedRgb(input, options);
-  const field = await heightField(data, width, height);
-  const normal = sobelNormal(field, width, height);
-  const roughness = buildRoughness(field, options.materialKind ?? "plaster");
+  const field = await heightField(data, width, height, NORMAL_FINE_SIGMA);
+  const macro = await heightField(data, width, height, NORMAL_MACRO_SIGMA);
+  const normal = twoScaleNormal(field, macro, width, height);
+  const materialKind = options.materialKind ?? "plaster";
+  const roughness = buildRoughness(field, materialKind);
   const albedo = buildAlbedo(data, width, height, options);
   const quality = options.quality ?? 82;
 
@@ -341,6 +481,21 @@ export async function bakeReliefPbr(
       "roughness",
     ),
   ];
+  if (options.emitOrm === true) {
+    const metalness =
+      materialKind === "lacquer_gold"
+        ? giltMask(data, width * height).map((gilt) => GOLD_METALNESS * gilt)
+        : new Float32Array(width * height);
+    const ao = await contactAo(field, width, height);
+    files.push(
+      await writeOrmWebp(
+        path.join(outDir, `${baseName}-orm.webp`),
+        packOrm(ao, roughness, metalness),
+        width,
+        height,
+      ),
+    );
+  }
   return {
     baseName,
     width,

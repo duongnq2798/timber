@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import {
+  EPISTEMIC_COLORS,
   PROVENANCE_COLORS,
   PROVENANCE_ROUGHNESS,
   applyProvenance,
@@ -8,6 +9,7 @@ import {
   disposePartMaterials,
   highlightPart,
   isHighlighted,
+  markEpistemicTier,
   restorePart,
 } from "@/scene/partMaterials";
 import { mergeStaticSubtree } from "@/scene/mergeStatic";
@@ -180,6 +182,39 @@ describe("partMaterials provenance", () => {
     expect(restored.r).toBeCloseTo(tints[1].r, 5);
     expect(restored.g).toBeCloseTo(tints[1].g, 5);
     expect(restored.b).toBeCloseTo(tints[1].b, 5);
+  });
+
+  it("renders tagged heritage sculpt meshes in their epistemic ai_detail tier", () => {
+    const group = new THREE.Group();
+    const original = new THREE.MeshStandardMaterial({ color: "#D8D2C4" });
+    const sculpt = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), original);
+    sculpt.userData.noMerge = true;
+    markEpistemicTier(sculpt, "ai_detail");
+    const cad = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), original);
+    group.add(sculpt, cad);
+
+    applyProvenance(group, "estimated");
+    const sculptMaterial = sculpt.material as THREE.MeshStandardMaterial;
+    expect(sculptMaterial.color.getHexString()).toBe(
+      EPISTEMIC_COLORS.ai_detail.slice(1).toLowerCase(),
+    );
+    expect(sculptMaterial.name).toBe("epistemic-ai_detail");
+    // Untagged meshes keep the part-level provenance tier.
+    expect((cad.material as THREE.MeshStandardMaterial).color.getHexString()).toBe(
+      PROVENANCE_COLORS.estimated.slice(1).toLowerCase(),
+    );
+
+    // Highlight and restore keep the epistemic colour underneath.
+    highlightPart(group);
+    expect((sculpt.material as THREE.MeshStandardMaterial).color.getHexString()).toBe(
+      EPISTEMIC_COLORS.ai_detail.slice(1).toLowerCase(),
+    );
+    restorePart(group);
+    expect(sculpt.material).toBe(sculptMaterial);
+
+    clearProvenance(group);
+    expect(sculpt.material).toBe(original);
+    expect(cad.material).toBe(original);
   });
 
   it("keeps the highlight working in provenance mode without leaking materials", () => {

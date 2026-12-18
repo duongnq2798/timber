@@ -292,21 +292,50 @@ describe("evaluateComponentCoverage category-specific checklists", () => {
     expect(report.issues.some((issue) => issue.includes("tile_type_and_laying_pattern"))).toBe(true);
   });
 
-  it("allows a failing category check when the record is not accepted", () => {
+  it("allows a failing non-structural category check when the record is not accepted", () => {
+    const checks = categoryChecks("base", {
+      item: "water_edge_or_ground_contact",
+      status: "fail",
+      note: "plinth edge shows a 3 mm gap against the paving",
+    });
+    const plinth = record("plinth", {
+      coverageStatus: "needs_detail",
+      overallScore: 6.5,
+      category: "base",
+      categoryChecks: checks,
+    });
+    const report = evaluateComponentCoverage("khue-van-cac", ["plinth"], [plinth]);
+    expect(report.ok).toBe(true);
+    expect(report.needsDetailParts).toBe(1);
+  });
+
+  it("routes a failing structural category check to needs_cad_rebuild, never needs_detail", () => {
     const checks = categoryChecks("roof", {
       item: "roof_curvature_concavity",
       status: "fail",
       note: "roof sides are straight, no concave sag",
     });
-    const roof = record("lowerRoof", {
+    const routed = record("lowerRoof", {
+      coverageStatus: "needs_cad_rebuild",
+      overallScore: 6.5,
+      category: "roof",
+      categoryChecks: checks,
+    });
+    const report = evaluateComponentCoverage("khue-van-cac", ["lowerRoof"], [routed]);
+    expect(report.ok).toBe(true);
+    expect(report.needsCadRebuildParts).toBe(1);
+
+    const misrouted = record("lowerRoof", {
       coverageStatus: "needs_detail",
       overallScore: 6.5,
       category: "roof",
       categoryChecks: checks,
     });
-    const report = evaluateComponentCoverage("khue-van-cac", ["lowerRoof"], [roof]);
-    expect(report.ok).toBe(true);
-    expect(report.needsDetailParts).toBe(1);
+    const rejected = evaluateComponentCoverage("khue-van-cac", ["lowerRoof"], [misrouted]);
+    expect(rejected.ok).toBe(false);
+    expect(
+      rejected.issues.some((issue) => issue.includes('(expected "needs_cad_rebuild")')),
+    ).toBe(true);
   });
 
   it("keeps records without a category fully backward compatible", () => {

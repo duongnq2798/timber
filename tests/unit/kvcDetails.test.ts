@@ -3,7 +3,10 @@ import path from "node:path";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import {
+  BOARD_FACE_GROUP,
+  BOARD_LACQUER_GROUP,
   CAU_DOI,
+  CAU_DOI_ATLAS_ORDER,
   GALLERY_FRIEZE,
   HOANH_PHI,
   KVC_DAU_DAO,
@@ -12,18 +15,31 @@ import {
   KVC_DETAIL_HOSTS,
   LANTERN,
   PILLAR_RELIEF,
+  cauDoiAtlasRange,
+  cauDoiBoardsGeometry,
   cauDoiPlacements,
   galleryFriezeMatrices,
+  galleryFriezeShellGeometry,
+  hoanhPhiBoardsGeometry,
   hoanhPhiPlacements,
   kvcDatums,
   kvcDauDaoMatrices,
   kvcDetailTextureUrls,
+  kvcHipExit,
   lanternLayout,
   pillarReliefMatrices,
 } from "@/geometry/kvcDetails";
 import { monumentHasHeritageDecor } from "@/geometry/heritageDecor";
 import { getMonumentManifest } from "@/lib/monumentManifest";
 import { kvcDetailVisible } from "@/scene/KhueVanCacDetails";
+import {
+  KVC_BALUSTER_PROFILE,
+  KVC_BALUSTER_SEGMENTS,
+  KVC_RAIL,
+  kvcBalusterGeometry,
+  kvcBalusterLayout,
+  kvcBalusterMatrices,
+} from "@/geometry/kvcBalusters";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -97,6 +113,29 @@ describe("gallery frieze strips", () => {
     expect(GALLERY_FRIEZE.offset).toBeGreaterThan(kvcDatums().galleryHalf + 0.02);
     expect(GALLERY_FRIEZE.width).toBeCloseTo(5.04, 6);
   });
+
+  it("is a 3-layer pierced shell 25 mm deep in one 6-triangle geometry", () => {
+    const geometry = galleryFriezeShellGeometry();
+    const position = geometry.getAttribute("position");
+    const triangles = (geometry.index?.count ?? position.count) / 3;
+    expect(triangles).toBe(6);
+    const depths = new Set<number>();
+    for (let index = 0; index < position.count; index += 1) {
+      depths.add(Math.round(position.getZ(index) * 10000) / 10000);
+    }
+    expect([...depths].sort((a, b) => a - b)).toEqual([-0.0125, 0, 0.0125]);
+    geometry.computeBoundingBox();
+    const size = geometry.boundingBox!.getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(GALLERY_FRIEZE.width, 6);
+    expect(size.y).toBeCloseTo(GALLERY_FRIEZE.height, 6);
+    expect(size.z).toBeCloseTo(0.025, 6);
+    expect(geometry.getAttribute("uv").count).toBe(position.count);
+    // The shell stays clear of the gallery deck edge it hangs from.
+    expect(GALLERY_FRIEZE.offset - GALLERY_FRIEZE.shellDepth / 2).toBeGreaterThan(
+      kvcDatums().galleryHalf,
+    );
+    geometry.dispose();
+  });
 });
 
 describe("hoành phi and câu đối", () => {
@@ -169,6 +208,112 @@ describe("hoành phi and câu đối", () => {
   });
 });
 
+describe("merged gilt boards", () => {
+  function groupTriangles(geometry: THREE.BufferGeometry, materialIndex: number): number {
+    return geometry.groups
+      .filter((group) => group.materialIndex === materialIndex)
+      .reduce((sum, group) => sum + group.count / 3, 0);
+  }
+
+  it("packs the four couplet lines into equal atlas columns", () => {
+    expect(CAU_DOI_ATLAS_ORDER).toEqual(["left", "right", "sideLeft", "sideRight"]);
+    expect(CAU_DOI_ATLAS_ORDER.map(cauDoiAtlasRange)).toEqual([
+      [0, 0.25],
+      [0.25, 0.5],
+      [0.5, 0.75],
+      [0.75, 1],
+    ]);
+  });
+
+  it("draws all 8 câu đối in two groups, each face sampling only its own column", () => {
+    const placements = cauDoiPlacements();
+    const geometry = cauDoiBoardsGeometry(placements);
+    expect(geometry.groups.map((group) => group.materialIndex)).toEqual([
+      BOARD_FACE_GROUP,
+      BOARD_LACQUER_GROUP,
+    ]);
+    expect(groupTriangles(geometry, BOARD_FACE_GROUP)).toBe(8 * 2);
+    expect(groupTriangles(geometry, BOARD_LACQUER_GROUP)).toBe(8 * 10);
+    const uv = geometry.getAttribute("uv");
+    const normal = geometry.getAttribute("normal");
+    const position = geometry.getAttribute("position");
+    const faceGroup = geometry.groups[0]!;
+    for (let board = 0; board < placements.length; board += 1) {
+      const placement = placements[board]!;
+      const [u0, u1] = cauDoiAtlasRange(placement.line);
+      const outward = new THREE.Vector3(Math.sin(placement.yaw), 0, Math.cos(placement.yaw));
+      for (let corner = 0; corner < 6; corner += 1) {
+        const index = faceGroup.start + board * 6 + corner;
+        expect(uv.getX(index)).toBeGreaterThanOrEqual(u0 - 1e-6);
+        expect(uv.getX(index)).toBeLessThanOrEqual(u1 + 1e-6);
+        const n = new THREE.Vector3(normal.getX(index), normal.getY(index), normal.getZ(index));
+        expect(n.dot(outward)).toBeCloseTo(1, 6);
+        expect(position.getY(index)).toBeCloseTo(
+          CAU_DOI.centreY + (position.getY(index) > CAU_DOI.centreY ? 1 : -1) * (CAU_DOI.height / 2),
+          6,
+        );
+      }
+    }
+    geometry.dispose();
+  });
+
+  it("draws both hoành phi and their frames in two groups, tilted 7° forward", () => {
+    const geometry = hoanhPhiBoardsGeometry();
+    expect(geometry.groups.map((group) => group.materialIndex)).toEqual([
+      BOARD_FACE_GROUP,
+      BOARD_LACQUER_GROUP,
+    ]);
+    expect(groupTriangles(geometry, BOARD_FACE_GROUP)).toBe(2 * 2);
+    expect(groupTriangles(geometry, BOARD_LACQUER_GROUP)).toBe(2 * 10 + 2 * 12);
+    const normal = geometry.getAttribute("normal");
+    const first = geometry.groups[0]!.start;
+    const faceNormal = new THREE.Vector3(normal.getX(first), normal.getY(first), normal.getZ(first));
+    const tilt = THREE.MathUtils.radToDeg(Math.asin(-faceNormal.y));
+    expect(Math.abs(tilt)).toBeCloseTo(HOANH_PHI.tilt * (180 / Math.PI), 4);
+    geometry.dispose();
+  });
+});
+
+describe("instanced balustrade spindles", () => {
+  const d = kvcDatums();
+  const layout = kvcBalusterLayout(d);
+
+  it("places 96 con tiện spindles, 24 per side, between the corner posts", () => {
+    expect(layout.spots).toHaveLength(96);
+    const rail = d.galleryHalf - KVC_RAIL.inset;
+    const keys = new Set(layout.spots.map(([x, z]) => `${x.toFixed(4)},${z.toFixed(4)}`));
+    expect(keys.size).toBe(96);
+    for (const [x, z] of layout.spots) {
+      const onX = Math.abs(Math.abs(x) - rail) < 1e-9;
+      const onZ = Math.abs(Math.abs(z) - rail) < 1e-9;
+      expect(onX !== onZ).toBe(true);
+      const along = onX ? z : x;
+      expect(Math.abs(along)).toBeLessThan(rail - KVC_RAIL.postSize / 2);
+    }
+    expect(kvcBalusterMatrices(layout)).toHaveLength(96);
+  });
+
+  it("spans from inside the bottom rail to inside the top rail", () => {
+    expect(layout.baseY).toBeLessThan(d.galleryTop + KVC_RAIL.height);
+    expect(layout.baseY).toBeGreaterThan(d.galleryTop);
+    const top = layout.baseY + layout.height;
+    expect(top).toBeGreaterThan(d.galleryTop + d.railingHeight - KVC_RAIL.height);
+    expect(top).toBeLessThan(d.galleryTop + d.railingHeight);
+  });
+
+  it("shares one 10-segment lathe of 100 triangles across all 96 instances", () => {
+    const geometry = kvcBalusterGeometry(layout.height);
+    expect(KVC_BALUSTER_SEGMENTS).toBe(10);
+    const triangles = (geometry.index?.count ?? 0) / 3;
+    expect(triangles).toBe((KVC_BALUSTER_PROFILE.length - 1) * KVC_BALUSTER_SEGMENTS * 2);
+    expect(geometry.getAttribute("uv")).toBeDefined();
+    geometry.computeBoundingBox();
+    expect(geometry.boundingBox!.min.y).toBeCloseTo(0, 6);
+    expect(geometry.boundingBox!.max.y).toBeCloseTo(layout.height, 6);
+    geometry.dispose();
+  });
+});
+
 describe("hanging lantern", () => {
   it("hangs on the central axis from the roof neck with 6 ribs", () => {
     const layout = lanternLayout();
@@ -215,9 +360,10 @@ describe("build visibility", () => {
 });
 
 describe("detail texture files", () => {
-  it("ships every WebP map on disk within the 900 KB budget", () => {
+  it("ships 12 WebP maps (albedo, normal, ORM per detail) within the 850 KB budget", () => {
     const urls = kvcDetailTextureUrls();
-    expect(urls).toHaveLength(22);
+    expect(urls).toHaveLength(12);
+    expect(urls.filter((url) => url.endsWith("-orm.webp"))).toHaveLength(4);
     let total = 0;
     for (const url of urls) {
       const file = path.join(ROOT, "public", url);
@@ -227,85 +373,100 @@ describe("detail texture files", () => {
       expect(header.slice(8, 12), url).toBe("WEBP");
       total += statSync(file).size;
     }
-    expect(total).toBeLessThan(900 * 1024);
+    expect(total).toBeLessThan(850 * 1024);
   });
 });
 
 describe("corner đầu đao finials", () => {
   const d = kvcDatums();
 
-  it("places 8 finials on the 4 lower and 4 upper roof corners", () => {
+  it("places 8 finials on the lifted and flared curved roof corners", () => {
     const matrices = kvcDauDaoMatrices();
     expect(matrices).toHaveLength(8);
     expect(KVC_DAU_DAO_HOSTS).toHaveLength(8);
-    const lower = matrices.slice(0, 4);
-    const upper = matrices.slice(4);
-    const lowerPlan = d.lowerEaveHalf - KVC_DAU_DAO.lowerInset / Math.SQRT2;
-    const upperPlan = d.upperEaveHalf - KVC_DAU_DAO.upperInset / Math.SQRT2;
-    for (const [index, matrix] of lower.entries()) {
-      const { position, normal } = decompose(matrix);
-      expect(position.y).toBeCloseTo(d.lowerEaveY + KVC_DAU_DAO.lowerLift, 6);
-      expect(Math.abs(position.x)).toBeCloseTo(lowerPlan, 6);
-      expect(Math.abs(position.z)).toBeCloseTo(lowerPlan, 6);
-      expect(KVC_DAU_DAO_HOSTS[index]).toBe("lowerRoof");
-      expect(normal.length()).toBeCloseTo(1, 6);
-    }
-    for (const [index, matrix] of upper.entries()) {
-      const { position, normal } = decompose(matrix);
-      expect(position.y).toBeCloseTo(d.upperEaveY + KVC_DAU_DAO.upperLift, 6);
-      expect(Math.abs(position.x)).toBeCloseTo(upperPlan, 6);
-      expect(Math.abs(position.z)).toBeCloseTo(upperPlan, 6);
-      expect(KVC_DAU_DAO_HOSTS[index + 4]).toBe("upperRoof");
-      expect(normal.length()).toBeCloseTo(1, 6);
+    const tiers = [
+      {
+        matrices: matrices.slice(0, 4),
+        eaveHalf: d.lowerEaveHalf,
+        eaveY: d.lowerEaveY,
+        lift: 0.25,
+        flare: 0.17,
+        scale: KVC_DAU_DAO.lowerScale,
+        host: "lowerRoof",
+        offset: 0,
+      },
+      {
+        matrices: matrices.slice(4),
+        eaveHalf: d.upperEaveHalf,
+        eaveY: d.upperEaveY,
+        lift: 0.19,
+        flare: 0.13,
+        scale: KVC_DAU_DAO.upperScale,
+        host: "upperRoof",
+        offset: 4,
+      },
+    ];
+    for (const tier of tiers) {
+      // qǐqiào lift > 0.15 m and chōngchū flare > 0.08 m on both tiers.
+      expect(tier.lift).toBeGreaterThan(0.15);
+      expect(tier.flare).toBeGreaterThan(0.08);
+      for (const [index, matrix] of tier.matrices.entries()) {
+        const { position, normal } = decompose(matrix);
+        expect(position.y).toBeCloseTo(tier.eaveY + tier.lift, 6);
+        expect(Math.abs(position.x)).toBeCloseTo(tier.eaveHalf + tier.flare, 6);
+        expect(Math.abs(position.z)).toBeCloseTo(tier.eaveHalf + tier.flare, 6);
+        expect(KVC_DAU_DAO_HOSTS[index + tier.offset]).toBe(tier.host);
+        expect(normal.length()).toBeCloseTo(1, 6);
+      }
     }
   });
 
-  it("seats every finial base on the eave top, never below the drip tiles", () => {
-    // Fascia heights in model-builder/src/khue-van-cac/parts/roof.ts.
-    const [lowerFascia, upperFascia] = [0.12, 0.1];
+  it("sits every finial base above the eave datum, never below the drip tiles", () => {
     // The GLB base lip dips 0.048 below its origin.
     const baseLip = 0.048;
-    expect(KVC_DAU_DAO.lowerLift).toBeGreaterThanOrEqual(lowerFascia);
-    expect(KVC_DAU_DAO.upperLift).toBeGreaterThanOrEqual(upperFascia);
-    expect(KVC_DAU_DAO.lowerLift - baseLip * KVC_DAU_DAO.lowerScale).toBeGreaterThanOrEqual(
-      lowerFascia - 0.01,
-    );
-    expect(KVC_DAU_DAO.upperLift - baseLip * KVC_DAU_DAO.upperScale).toBeGreaterThanOrEqual(
-      upperFascia - 0.01,
-    );
-    expect(KVC_DAU_DAO.lowerInset).toBeGreaterThanOrEqual(0.32);
-    expect(KVC_DAU_DAO.lowerInset).toBeLessThanOrEqual(0.38);
-    expect(KVC_DAU_DAO.upperInset).toBeGreaterThanOrEqual(0.25);
-    expect(KVC_DAU_DAO.upperInset).toBeLessThanOrEqual(0.3);
-    // The sculpt sheathes the CAD corner tube head: its outer tip (1 m long
-    // model) must reach past the head sphere at 0.2232 + 0.058 m (0.85x on the
-    // upper tier) beyond the eave corner.
-    expect(KVC_DAU_DAO.lowerScale - KVC_DAU_DAO.lowerInset).toBeGreaterThan(0.2232 + 0.058);
-    expect(KVC_DAU_DAO.upperScale - KVC_DAU_DAO.upperInset).toBeGreaterThan(
-      (0.2232 + 0.058) * 0.85,
-    );
+    const matrices = kvcDauDaoMatrices();
+    for (const matrix of matrices.slice(0, 4)) {
+      const { position } = decompose(matrix);
+      expect(position.y - baseLip * KVC_DAU_DAO.lowerScale).toBeGreaterThan(d.lowerEaveY);
+    }
+    for (const matrix of matrices.slice(4)) {
+      const { position } = decompose(matrix);
+      expect(position.y - baseLip * KVC_DAU_DAO.upperScale).toBeGreaterThan(d.upperEaveY);
+    }
   });
 
-  it("sweeps every finial's +X tip out along its roof corner diagonal", () => {
+  it("composes yaw and corner hip exit pitch so the finial is G1 (< 5°)", () => {
     const matrices = kvcDauDaoMatrices();
-    for (const matrix of matrices) {
-      const position = new THREE.Vector3();
-      const quaternion = new THREE.Quaternion();
-      const scale = new THREE.Vector3();
-      matrix.decompose(position, quaternion, scale);
-      const tip = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
-      const diagonal = new THREE.Vector3(
-        Math.sign(position.x),
-        0,
-        Math.sign(position.z),
-      ).normalize();
-      expect(tip.x).toBeCloseTo(diagonal.x, 6);
-      expect(tip.z).toBeCloseTo(diagonal.z, 6);
-      expect(tip.y).toBeCloseTo(0, 6);
-      expect(scale.x).toBeCloseTo(scale.z, 6);
-      const expected =
-        position.y < d.upperEaveY ? KVC_DAU_DAO.lowerScale : KVC_DAU_DAO.upperScale;
-      expect(scale.x).toBeCloseTo(expected, 6);
+    const signs: [number, number][] = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ];
+    const cases = [
+      { matrices: matrices.slice(0, 4), tier: "lower" as const, scale: KVC_DAU_DAO.lowerScale },
+      { matrices: matrices.slice(4), tier: "upper" as const, scale: KVC_DAU_DAO.upperScale },
+    ];
+    for (const entry of cases) {
+      for (const [index, matrix] of entry.matrices.entries()) {
+        const position = new THREE.Vector3();
+        const quaternion = new THREE.Quaternion();
+        const scale = new THREE.Vector3();
+        matrix.decompose(position, quaternion, scale);
+        const [sx, sz] = signs[index] ?? [1, 1];
+        const exit = kvcHipExit(entry.tier, sx, sz);
+        expect(position.x).toBeCloseTo(exit.position[0], 6);
+        expect(position.y).toBeCloseTo(exit.position[1], 6);
+        expect(position.z).toBeCloseTo(exit.position[2], 6);
+        const tip = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
+        const tangent = new THREE.Vector3(...exit.tangent);
+        const angle = THREE.MathUtils.radToDeg(tip.angleTo(tangent));
+        expect(angle).toBeLessThan(5);
+        expect(tip.y).toBeCloseTo(tangent.y, 6);
+        expect(scale.x).toBeCloseTo(entry.scale, 6);
+        expect(scale.y).toBeCloseTo(entry.scale, 6);
+        expect(scale.z).toBeCloseTo(entry.scale, 6);
+      }
     }
   });
 

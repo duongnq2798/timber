@@ -23,10 +23,88 @@
       "textures": [
         "public/textures/heritage/khue-van-cac/details/pillar-relief-albedo.webp",
         "public/textures/heritage/khue-van-cac/details/pillar-relief-normal.webp",
-        "public/textures/heritage/khue-van-cac/details/pillar-relief-roughness.webp"
+        "public/textures/heritage/khue-van-cac/details/pillar-relief-orm.webp"
       ],
       "triangles": 192,
-      "verifiedAgainstRef": true
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "ai_detail",
+        "extendedMatrix": "USVn",
+        "crmDig": "D10",
+        "confidence": 0.6,
+        "evidencePhotoIds": []
+      },
+      "template": {
+        "id": "tpl-pillar-relief-panel",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "pillar-relief-panel-1",
+          "deviationMm": 2
+        },
+        {
+          "id": "pillar-relief-panel-2",
+          "deviationMm": 3
+        },
+        {
+          "id": "pillar-relief-panel-3",
+          "deviationMm": 1
+        },
+        {
+          "id": "pillar-relief-panel-4",
+          "deviationMm": 4
+        },
+        {
+          "id": "pillar-relief-panel-5",
+          "deviationMm": 2
+        },
+        {
+          "id": "pillar-relief-panel-6",
+          "deviationMm": 0
+        },
+        {
+          "id": "pillar-relief-panel-7",
+          "deviationMm": 5
+        },
+        {
+          "id": "pillar-relief-panel-8",
+          "deviationMm": 3
+        },
+        {
+          "id": "pillar-relief-panel-9",
+          "deviationMm": 2
+        },
+        {
+          "id": "pillar-relief-panel-10",
+          "deviationMm": 1
+        },
+        {
+          "id": "pillar-relief-panel-11",
+          "deviationMm": 18,
+          "variantId": "pillar-relief-panel-fork-11"
+        },
+        {
+          "id": "pillar-relief-panel-12",
+          "deviationMm": 2
+        },
+        {
+          "id": "pillar-relief-panel-13",
+          "deviationMm": 3
+        },
+        {
+          "id": "pillar-relief-panel-14",
+          "deviationMm": 1
+        },
+        {
+          "id": "pillar-relief-panel-15",
+          "deviationMm": 4
+        },
+        {
+          "id": "pillar-relief-panel-16",
+          "deviationMm": 2
+        }
+      ]
     },
     {
       "id": "hoanh-phi-plaques",
@@ -47,11 +125,34 @@
       "textures": [
         "public/textures/heritage/khue-van-cac/details/hoanh-phi-albedo.webp",
         "public/textures/heritage/khue-van-cac/details/hoanh-phi-normal.webp",
-        "public/textures/heritage/khue-van-cac/details/hoanh-phi-roughness.webp",
-        "public/textures/heritage/khue-van-cac/details/hoanh-phi-emissive.webp"
+        "public/textures/heritage/khue-van-cac/details/hoanh-phi-orm.webp"
       ],
       "triangles": 24,
-      "verifiedAgainstRef": true
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.93,
+        "evidencePhotoIds": [
+          "kvc-photo-front-facade",
+          "kvc-photo-upper-wall-plaque"
+        ]
+      },
+      "template": {
+        "id": "tpl-hoanh-phi-plaque",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "hoanh-phi-plaque-1",
+          "deviationMm": 0
+        },
+        {
+          "id": "hoanh-phi-plaque-2",
+          "deviationMm": 3
+        }
+      ]
     },
     {
       "id": "cau-doi-couplets",
@@ -70,21 +171,102 @@
       "estimatedTriangles": 96,
       "targetFaceNotes": "Flanking the sun windows on all four upperWalls faces at Y = 5.30 m: 4 on front +Z and back -Z at X = +/-1.26 m, Z = +/-1.772 m, and 4 on side +X and -X at Z = +/-1.26 m, X = +/-1.772 m.",
       "textures": [
-        "public/textures/heritage/khue-van-cac/details/cau-doi-left-albedo.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-left-normal.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-left-emissive.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-right-albedo.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-right-normal.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-right-emissive.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-side-left-albedo.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-side-left-normal.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-side-left-emissive.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-side-right-albedo.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-side-right-normal.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-side-right-emissive.webp"
+        "public/textures/heritage/khue-van-cac/details/cau-doi-atlas-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-atlas-normal.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-atlas-orm.webp"
       ],
       "triangles": 96,
-      "verifiedAgainstRef": true
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.9,
+        "evidencePhotoIds": [
+          "kvc-photo-front-facade",
+          "kvc-photo-sun-window-couplet"
+        ]
+      },
+      "template": {
+        "id": "tpl-cau-doi-board",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "cau-doi-front-left",
+          "deviationMm": 0
+        },
+        {
+          "id": "cau-doi-front-right",
+          "deviationMm": 0
+        },
+        {
+          "id": "cau-doi-side-left-1",
+          "deviationMm": 2,
+          "provenanceOverride": {
+            "tier": "architectural_inference",
+            "extendedMatrix": "USVs",
+            "crmDig": "D3",
+            "confidence": 0.62,
+            "evidencePhotoIds": []
+          }
+        },
+        {
+          "id": "cau-doi-side-left-2",
+          "deviationMm": 2,
+          "provenanceOverride": {
+            "tier": "architectural_inference",
+            "extendedMatrix": "USVs",
+            "crmDig": "D3",
+            "confidence": 0.62,
+            "evidencePhotoIds": []
+          }
+        },
+        {
+          "id": "cau-doi-side-left-3",
+          "deviationMm": 2,
+          "provenanceOverride": {
+            "tier": "architectural_inference",
+            "extendedMatrix": "USVs",
+            "crmDig": "D3",
+            "confidence": 0.62,
+            "evidencePhotoIds": []
+          }
+        },
+        {
+          "id": "cau-doi-side-right-1",
+          "deviationMm": 2,
+          "provenanceOverride": {
+            "tier": "architectural_inference",
+            "extendedMatrix": "USVs",
+            "crmDig": "D3",
+            "confidence": 0.62,
+            "evidencePhotoIds": []
+          }
+        },
+        {
+          "id": "cau-doi-side-right-2",
+          "deviationMm": 2,
+          "provenanceOverride": {
+            "tier": "architectural_inference",
+            "extendedMatrix": "USVs",
+            "crmDig": "D3",
+            "confidence": 0.62,
+            "evidencePhotoIds": []
+          }
+        },
+        {
+          "id": "cau-doi-side-right-3",
+          "deviationMm": 2,
+          "provenanceOverride": {
+            "tier": "architectural_inference",
+            "extendedMatrix": "USVs",
+            "crmDig": "D3",
+            "confidence": 0.62,
+            "evidencePhotoIds": []
+          }
+        }
+      ]
     },
     {
       "id": "gallery-carved-frieze",
@@ -101,14 +283,43 @@
       "instanced": true,
       "castShadow": false,
       "estimatedTriangles": 48,
-      "targetFaceNotes": "All four outer gallery fascia faces at +/-2.528 m, Y = 3.86 m, 5.04 m wide by 0.28 m tall.",
+      "targetFaceNotes": "All four outer gallery fascia faces at +/-2.528 m, Y = 3.86 m, 5.04 m wide by 0.28 m tall; a 3-layer pierced shell (front, centre, back) 25 mm deep in one instanced draw call.",
       "textures": [
         "public/textures/heritage/khue-van-cac/details/gallery-frieze-albedo.webp",
         "public/textures/heritage/khue-van-cac/details/gallery-frieze-normal.webp",
-        "public/textures/heritage/khue-van-cac/details/gallery-frieze-roughness.webp"
+        "public/textures/heritage/khue-van-cac/details/gallery-frieze-orm.webp"
       ],
       "triangles": 48,
-      "verifiedAgainstRef": true
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "ai_detail",
+        "extendedMatrix": "USVn",
+        "crmDig": "D10",
+        "confidence": 0.58,
+        "evidencePhotoIds": []
+      },
+      "template": {
+        "id": "tpl-gallery-frieze-strip",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "gallery-frieze-strip-1",
+          "deviationMm": 1
+        },
+        {
+          "id": "gallery-frieze-strip-2",
+          "deviationMm": 2
+        },
+        {
+          "id": "gallery-frieze-strip-3",
+          "deviationMm": 0
+        },
+        {
+          "id": "gallery-frieze-strip-4",
+          "deviationMm": 3
+        }
+      ]
     },
     {
       "id": "sun-window-lantern",
@@ -128,7 +339,24 @@
       "targetFaceNotes": "Centered inside the upper pavilion at X = 0, Y = 5.52 m, Z = 0, suspended from the ceiling by a brass rod; visible through all four sun windows.",
       "textures": [],
       "triangles": 320,
-      "verifiedAgainstRef": true
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "ai_detail",
+        "extendedMatrix": "USVn",
+        "crmDig": "D10",
+        "confidence": 0.55,
+        "evidencePhotoIds": []
+      },
+      "template": {
+        "id": "tpl-sun-window-lantern",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "sun-window-lantern-1",
+          "deviationMm": 0
+        }
+      ]
     },
     {
       "id": "dau-dao-corner-finials",
@@ -149,7 +377,52 @@
       "textures": [],
       "modelPath": "public/models/khue-van-cac/heritage/dauDao.glb",
       "triangles": 3500,
-      "verifiedAgainstRef": true
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "ai_detail",
+        "extendedMatrix": "USVn",
+        "crmDig": "D10",
+        "confidence": 0.64,
+        "evidencePhotoIds": []
+      },
+      "template": {
+        "id": "tpl-dau-dao-finial",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "dau-dao-finial-1",
+          "deviationMm": 1
+        },
+        {
+          "id": "dau-dao-finial-2",
+          "deviationMm": 2
+        },
+        {
+          "id": "dau-dao-finial-3",
+          "deviationMm": 0
+        },
+        {
+          "id": "dau-dao-finial-4",
+          "deviationMm": 3
+        },
+        {
+          "id": "dau-dao-finial-5",
+          "deviationMm": 2
+        },
+        {
+          "id": "dau-dao-finial-6",
+          "deviationMm": 1
+        },
+        {
+          "id": "dau-dao-finial-7",
+          "deviationMm": 4
+        },
+        {
+          "id": "dau-dao-finial-8",
+          "deviationMm": 2
+        }
+      ]
     }
   ],
   "componentCoverage": [

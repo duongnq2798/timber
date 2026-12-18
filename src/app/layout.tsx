@@ -32,7 +32,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 const TITLE = "Mộc Bản";
 const DESCRIPTION =
   "Interactive 3D atlas of Vietnamese heritage architecture — source-cited reconstructions across Woodblock, Materials, and Finished craft stages.";
-const OG_IMAGE = "/og-moc-ban-v5.png";
+const OG_IMAGE = "/og-moc-ban-v6.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

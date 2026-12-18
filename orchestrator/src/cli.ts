@@ -26,6 +26,7 @@ import { ResearchModeSchema, type ResearchMode } from "./research/types.js";
 import type { Stage0ResearchResult } from "./research/pipeline.js";
 import { createSentryTracer, verifySentryPipeline } from "./tracing.js";
 import { runLiveVlmReview, type LiveVlmReviewResult } from "./vlm-runner.js";
+import { runSilhouetteGate } from "./silhouette/gate.js";
 import { STAGE_ORDER, type BudgetConfig, type RunState, type StageName } from "./types.js";
 
 /** Parsed CLI options. */
@@ -346,6 +347,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   if (argv[0] === "vlm-review") {
     return await runVlmReviewCommand(argv.slice(1));
   }
+  if (argv[0] === "silhouette") {
+    return await runSilhouetteCommand(argv.slice(1));
+  }
   let options: CliOptions;
   try {
     options = parseCliArgs(normalizeRunArgs(argv));
@@ -383,6 +387,43 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   });
   printSummary(state);
   return exitCodeFor(state.status);
+}
+
+async function runSilhouetteCommand(argvAfterSilhouette: string[]): Promise<number> {
+  const monument = argvAfterSilhouette.find((arg) => !arg.startsWith("-"));
+  if (monument === undefined) {
+    process.stderr.write(
+      "Usage: cli.ts silhouette <monument> [--dry-run] [--overlay-dir <dir>] [--json]\n",
+    );
+    return 1;
+  }
+  if (argvAfterSilhouette.includes("--dry-run")) {
+    process.stdout.write(`Dry run: would run the Stage 3.5 silhouette gate for ${monument} ($0)\n`);
+    return 0;
+  }
+  const overlayIndex = argvAfterSilhouette.indexOf("--overlay-dir");
+  const overlayDir = overlayIndex >= 0 ? argvAfterSilhouette[overlayIndex + 1] : undefined;
+  const orchestratorDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repoRoot = path.resolve(orchestratorDir, "..");
+  try {
+    const report = await runSilhouetteGate({
+      monument,
+      repoRoot,
+      ...(overlayDir === undefined ? {} : { overlayDir }),
+    });
+    if (argvAfterSilhouette.includes("--json")) {
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    } else {
+      process.stdout.write(
+        `Silhouette gate ${report.verdict} for ${monument}: ${report.geometryAudits.length} ` +
+          `audit(s), ${report.defects.length} defect(s), ${report.durationMs} ms, $${report.costUsd}\n`,
+      );
+    }
+    return report.verdict === "fail" ? 1 : 0;
+  } catch (error) {
+    process.stderr.write(`Silhouette gate failed: ${errorMessage(error)}\n`);
+    return 1;
+  }
 }
 
 async function runResearchCommand(

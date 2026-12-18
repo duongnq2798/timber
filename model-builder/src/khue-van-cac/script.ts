@@ -63,25 +63,34 @@ function pieceLines(part: KvcPart): string[] {
 function pieceListLines(part: KvcPart): string[] {
   return part.pieces.flatMap((piece, index) => [
     `# ${piece.comment}`,
-    `${listName(part.name, index)} = [`,
+    `${listName(part.name, index)} = union([`,
     ...piece.members.map((member) => `  ${member},`),
-    "]",
+    "])",
   ]);
+}
+
+/** Pairwise-nested union: Sculta's batch union is slow on 3+ complex meshes. */
+function unionExpression(names: string[]): string {
+  const [first] = names;
+  if (first === undefined) {
+    throw new Error("unionExpression needs at least one member");
+  }
+  if (names.length === 1) return first;
+  if (names.length === 2) return `union([${first}, ${names[1]}])`;
+  return `union([${unionExpression(names.slice(0, -1))}, ${names[names.length - 1]}])`;
 }
 
 /** Plain maquette script: every piece unioned into one part with one wood tone. */
 export function plainPartScript(part: KvcPart): string {
-  const [first, ...rest] = part.pieces.map((_, index) => listName(part.name, index));
-  if (first === undefined) {
+  const names = part.pieces.map((_, index) => listName(part.name, index));
+  if (names.length === 0) {
     throw new Error(`part "${part.name}" has no pieces`);
   }
   return [
     'units("m")',
     ...pieceLines(part),
     "",
-    `${part.name} = ${first}`,
-    ...rest.map((name) => `  | add(${name})`),
-    "  | unwrap()",
+    `${part.name} = ${unionExpression(names)}`,
     materialOp(part.tone),
     "",
   ].join("\n");
@@ -94,7 +103,7 @@ export function semanticPartScript(part: KvcPart): string {
     groups.set(piece.material, [...(groups.get(piece.material) ?? []), listName(part.name, index)]);
   });
   const subParts = [...groups.entries()].flatMap(([material, lists]) => [
-    `${part.name}__${material} = ${lists.join(" + ")}`,
+    `${part.name}__${material} = ${unionExpression(lists)}`,
     "  | unwrap()",
     semanticMaterialOp(material),
     "",

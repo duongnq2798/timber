@@ -27,6 +27,30 @@ const PARCHMENT = "#E3D6BC";
 const HALO = "#CBB896";
 const CLUSTER_RING_RADIUS = 11.5;
 
+/**
+ * Fixed-precision coordinate formatter. SVG attributes rendered from projected
+ * floating-point values must serialize identically on the server and the client,
+ * otherwise React reports a hydration mismatch when Math.tan/sin/cos differ in
+ * their last bits across runtimes.
+ */
+function svgCoord(value: number): string {
+  return value.toFixed(2);
+}
+
+/** Fixed-precision percentage for absolutely positioned monument dots. */
+function percent(value: number): string {
+  return `${value.toFixed(3)}%`;
+}
+
+/** Deterministic 2-decimal projection used for clustering and rendered anchors. */
+function stableProjection(lon: number, lat: number): { x: number; y: number } {
+  const point = projectVietnamLonLat(lon, lat);
+  return {
+    x: Number(point.x.toFixed(2)),
+    y: Number(point.y.toFixed(2)),
+  };
+}
+
 export type VietnamMapProps = {
   monuments: readonly AtlasMonument[];
   activeId: string | null;
@@ -46,9 +70,12 @@ function statusLabel(status: AtlasMonument["status"], lang: Lang): string {
 function clusterAnchors(monuments: readonly AtlasMonument[]) {
   const anchors = new Map<string, { x: number; y: number }>();
   for (const monument of monuments) {
-    const truePoint = projectVietnamLonLat(monument.geo.lon, monument.geo.lat);
-    const displaced =
-      Math.hypot(monument.mapX - truePoint.x, monument.mapY - truePoint.y) > 0.75;
+    const truePoint = stableProjection(monument.geo.lon, monument.geo.lat);
+    const dx = monument.mapX - truePoint.x;
+    const dy = monument.mapY - truePoint.y;
+    // Squared-distance comparison avoids Math.hypot, whose last bits are not
+    // specified across JS runtimes.
+    const displaced = dx * dx + dy * dy > 0.75 * 0.75;
     if (!displaced) continue;
     const key = `${Math.round(truePoint.x)}:${Math.round(truePoint.y)}`;
     if (!anchors.has(key)) anchors.set(key, truePoint);
@@ -106,8 +133,8 @@ export function VietnamMap({
             {LATITUDE_LABELS.map((label) => (
               <text
                 key={label.label}
-                x={label.x}
-                y={label.y}
+                x={svgCoord(label.x)}
+                y={svgCoord(label.y)}
                 textAnchor={label.anchor}
               >
                 {label.label}
@@ -116,8 +143,8 @@ export function VietnamMap({
             {LONGITUDE_LABELS.map((label) => (
               <text
                 key={label.label}
-                x={label.x}
-                y={label.y}
+                x={svgCoord(label.x)}
+                y={svgCoord(label.y)}
                 textAnchor="middle"
               >
                 {label.label}
@@ -165,7 +192,12 @@ export function VietnamMap({
           {/* islets: Bạch Long Vĩ, Lý Sơn */}
           <g fill={INK} fillOpacity="0.78">
             {COASTAL_ISLETS.map((islet, index) => (
-              <circle key={`islet-${index}`} cx={islet.x} cy={islet.y} r="1.6" />
+              <circle
+                key={`islet-${index}`}
+                cx={svgCoord(islet.x)}
+                cy={svgCoord(islet.y)}
+                r="1.6"
+              />
             ))}
           </g>
 
@@ -174,15 +206,15 @@ export function VietnamMap({
             {HOANG_SA.map((dot, index) => (
               <circle
                 key={`hs-${index}`}
-                cx={dot.x}
-                cy={dot.y}
-                r={dot.r}
+                cx={svgCoord(dot.x)}
+                cy={svgCoord(dot.y)}
+                r={svgCoord(dot.r)}
               />
             ))}
           </g>
           <text
-            x={MAP_LABELS.hoangSa.x}
-            y={MAP_LABELS.hoangSa.y}
+            x={svgCoord(MAP_LABELS.hoangSa.x)}
+            y={svgCoord(MAP_LABELS.hoangSa.y)}
             fill={MUTED_INK}
             fontSize="8.5"
             letterSpacing="1.4"
@@ -197,15 +229,15 @@ export function VietnamMap({
             {TRUONG_SA.map((dot, index) => (
               <circle
                 key={`ts-${index}`}
-                cx={dot.x}
-                cy={dot.y}
-                r={dot.r}
+                cx={svgCoord(dot.x)}
+                cy={svgCoord(dot.y)}
+                r={svgCoord(dot.r)}
               />
             ))}
           </g>
           <text
-            x={MAP_LABELS.truongSa.x}
-            y={MAP_LABELS.truongSa.y}
+            x={svgCoord(MAP_LABELS.truongSa.x)}
+            y={svgCoord(MAP_LABELS.truongSa.y)}
             fill={MUTED_INK}
             fontSize="8.5"
             letterSpacing="1.4"
@@ -217,8 +249,8 @@ export function VietnamMap({
 
           {/* island labels */}
           <text
-            x={MAP_LABELS.phuQuoc.x}
-            y={MAP_LABELS.phuQuoc.y}
+            x={svgCoord(MAP_LABELS.phuQuoc.x)}
+            y={svgCoord(MAP_LABELS.phuQuoc.y)}
             fill={MUTED_INK}
             fillOpacity="0.85"
             fontSize="7.5"
@@ -229,8 +261,8 @@ export function VietnamMap({
             Đ. Phú Quốc
           </text>
           <text
-            x={MAP_LABELS.conDao.x}
-            y={MAP_LABELS.conDao.y}
+            x={svgCoord(MAP_LABELS.conDao.x)}
+            y={svgCoord(MAP_LABELS.conDao.y)}
             fill={MUTED_INK}
             fillOpacity="0.85"
             fontSize="7.5"
@@ -243,8 +275,8 @@ export function VietnamMap({
 
           {/* sea labels (Imhof) */}
           <text
-            x={MAP_LABELS.bienDong.x}
-            y={MAP_LABELS.bienDong.y}
+            x={svgCoord(MAP_LABELS.bienDong.x)}
+            y={svgCoord(MAP_LABELS.bienDong.y)}
             fill={MUTED_INK}
             fillOpacity="0.75"
             fontSize="11"
@@ -256,8 +288,8 @@ export function VietnamMap({
             Biển Đông
           </text>
           <text
-            x={MAP_LABELS.vinhBacBo.x}
-            y={MAP_LABELS.vinhBacBo.y}
+            x={svgCoord(MAP_LABELS.vinhBacBo.x)}
+            y={svgCoord(MAP_LABELS.vinhBacBo.y)}
             fill={MUTED_INK}
             fillOpacity="0.55"
             fontSize="8"
@@ -273,9 +305,9 @@ export function VietnamMap({
           {anchors.map((anchor, index) => (
             <circle
               key={`cluster-${index}`}
-              cx={anchor.x}
-              cy={anchor.y}
-              r={CLUSTER_RING_RADIUS}
+              cx={svgCoord(anchor.x)}
+              cy={svgCoord(anchor.y)}
+              r={svgCoord(CLUSTER_RING_RADIUS)}
               stroke={INK}
               strokeOpacity="0.32"
               strokeWidth="0.6"
@@ -288,8 +320,8 @@ export function VietnamMap({
           const isActive = monument.id === activeId;
           const label = `${monument.name[lang]} — ${monument.location[lang]}, ${monument.year} — ${statusLabel(monument.status, lang)}`;
           const position = {
-            left: `${(monument.mapX / VIETNAM_MAP_WIDTH) * 100}%`,
-            top: `${(monument.mapY / VIETNAM_MAP_HEIGHT) * 100}%`,
+            left: percent((monument.mapX / VIETNAM_MAP_WIDTH) * 100),
+            top: percent((monument.mapY / VIETNAM_MAP_HEIGHT) * 100),
           };
           const dot = (
             <span

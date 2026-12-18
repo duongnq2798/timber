@@ -49,6 +49,8 @@ export const ComponentCoverageStatusSchema = z.enum([
   "accepted",
   "needs_detail",
   "needs_research",
+  "needs_cad_rebuild",
+  "needs_retexture",
   "no_detail_needed",
 ]);
 
@@ -109,6 +111,37 @@ export const COMPONENT_CATEGORY_CHECKLISTS: Readonly<
   ],
 };
 
+/**
+ * Category checklist items whose failure is a base-geometry defect: only a
+ * Stage 3 CAD rebuild can fix them, never Stage 6.5 detail work.
+ */
+export const STRUCTURAL_CATEGORY_CHECKS: ReadonlySet<string> = new Set([
+  "roof_curvature_concavity",
+  "eave_drip_edge_and_soffit",
+  "hip_ridge_and_dau_dao_profile",
+  "ridge_crest_and_ornaments",
+  "plan_layout_and_entry_clearance",
+  "shaft_profile_and_entasis",
+  "capital_and_base_moldings",
+  "opening_proportions_and_framing",
+  "gable_closure_and_beam_junctions",
+  "baluster_profile_and_spacing",
+  "plinth_tiering_and_steps",
+  "silhouette_vs_closeup_photo",
+  "base_seating_and_proportion",
+]);
+
+/** Category checklist items whose failure is a texture/material defect. */
+export const TEXTURE_CATEGORY_CHECKS: ReadonlySet<string> = new Set([
+  "tile_type_and_laying_pattern",
+  "moss_and_weathering_gradient",
+  "material_patina",
+  "recessed_panel_reliefs",
+  "woodwork_joinery_and_lacquer",
+  "carved_frieze_and_fascia",
+  "paving_pattern_and_kerb",
+]);
+
 export const CategoryCheckResultSchema = z.object({
   item: z.string().min(1),
   status: CriterionStatusSchema,
@@ -147,6 +180,8 @@ export const MonumentCoverageReportSchema = z.object({
   noDetailNeededParts: z.number().int().nonnegative(),
   needsDetailParts: z.number().int().nonnegative(),
   needsResearchParts: z.number().int().nonnegative(),
+  needsCadRebuildParts: z.number().int().nonnegative(),
+  needsRetextureParts: z.number().int().nonnegative(),
   coverageRatio: z.number().min(0).max(1),
   allPartsScanned: z.boolean(),
   allPartsAccepted: z.boolean(),
@@ -172,7 +207,14 @@ interface StatusCounts {
   noDetailNeeded: number;
   needsDetail: number;
   needsResearch: number;
+  needsCadRebuild: number;
+  needsRetexture: number;
 }
+
+const STRUCTURAL_CRITERIA: ReadonlySet<string> = new Set([
+  "C2_silhouette_fidelity",
+  "C5_cad_alignment_and_contacts",
+]);
 
 function checkRecordCriteria(
   record: ComponentAuditRecord,
@@ -201,6 +243,7 @@ function checkRecordCriteria(
       issues.push(`${record.partId}: researchGap needs at least one Vietnamese and one English query`);
     }
   }
+  checkStructuralRouting(record, issues);
   if (record.coverageStatus === "accepted") {
     const failing = record.criteria.filter((criterion) => criterion.status === "fail");
     if (failing.length > 0) {
@@ -214,15 +257,51 @@ function checkRecordCriteria(
       );
     }
   }
-  if (
-    requireAllAccepted &&
-    (record.coverageStatus === "needs_detail" || record.coverageStatus === "needs_research")
-  ) {
+  if (requireAllAccepted && record.coverageStatus !== "accepted" && record.coverageStatus !== "no_detail_needed") {
     issues.push(
       `${record.partId}: coverageStatus "${record.coverageStatus}" is not accepted (requireAllAccepted)`,
     );
   }
   checkCategoryChecks(record, issues);
+}
+
+/**
+ * Failing C2/C5 or a structural category check is a base-geometry defect and
+ * MUST route to `needs_cad_rebuild` (never `needs_detail`); failing C3 or a
+ * texture category check must route to `needs_retexture`.
+ */
+function checkStructuralRouting(record: ComponentAuditRecord, issues: string[]): void {
+  const structuralFailures: string[] = record.criteria
+    .filter((criterion) => criterion.status === "fail" && STRUCTURAL_CRITERIA.has(criterion.criterion))
+    .map((criterion) => criterion.criterion as string);
+  const failingCategoryChecks = (record.categoryChecks ?? []).filter(
+    (check) => check.status === "fail",
+  );
+  for (const check of failingCategoryChecks) {
+    if (STRUCTURAL_CATEGORY_CHECKS.has(check.item)) structuralFailures.push(check.item);
+  }
+  const c1Failed = record.criteria.some(
+    (criterion) => criterion.criterion === "C1_photo_sufficiency" && criterion.status === "fail",
+  );
+  if (!c1Failed && structuralFailures.length > 0 && record.coverageStatus !== "needs_cad_rebuild") {
+    issues.push(
+      `${record.partId}: structural defect (${structuralFailures.join(", ")}) failed but coverageStatus is ` +
+        `"${record.coverageStatus}" (expected "needs_cad_rebuild")`,
+    );
+  }
+  if (c1Failed || structuralFailures.length > 0) return;
+  const textureFailures: string[] = record.criteria
+    .filter((criterion) => criterion.criterion === "C3_surface_relief_and_patina" && criterion.status === "fail")
+    .map((criterion) => criterion.criterion as string);
+  for (const check of failingCategoryChecks) {
+    if (TEXTURE_CATEGORY_CHECKS.has(check.item)) textureFailures.push(check.item);
+  }
+  if (textureFailures.length > 0 && record.coverageStatus !== "needs_retexture") {
+    issues.push(
+      `${record.partId}: texture defect (${textureFailures.join(", ")}) failed but coverageStatus is ` +
+        `"${record.coverageStatus}" (expected "needs_retexture")`,
+    );
+  }
 }
 
 function checkCategoryChecks(record: ComponentAuditRecord, issues: string[]): void {
@@ -253,13 +332,22 @@ function checkCategoryChecks(record: ComponentAuditRecord, issues: string[]): vo
 }
 
 function countStatuses(records: readonly ComponentAuditRecord[]): StatusCounts {
-  const counts: StatusCounts = { accepted: 0, noDetailNeeded: 0, needsDetail: 0, needsResearch: 0 };
+  const counts: StatusCounts = {
+    accepted: 0,
+    noDetailNeeded: 0,
+    needsDetail: 0,
+    needsResearch: 0,
+    needsCadRebuild: 0,
+    needsRetexture: 0,
+  };
   for (const record of records) {
     const status = record.coverageStatus;
     if (status === "accepted") counts.accepted += 1;
     else if (status === "no_detail_needed") counts.noDetailNeeded += 1;
     else if (status === "needs_detail") counts.needsDetail += 1;
-    else counts.needsResearch += 1;
+    else if (status === "needs_research") counts.needsResearch += 1;
+    else if (status === "needs_cad_rebuild") counts.needsCadRebuild += 1;
+    else counts.needsRetexture += 1;
   }
   return counts;
 }
@@ -350,6 +438,8 @@ export function evaluateComponentCoverage(
     allPartsScanned &&
     counts.needsDetail === 0 &&
     counts.needsResearch === 0 &&
+    counts.needsCadRebuild === 0 &&
+    counts.needsRetexture === 0 &&
     counts.accepted + counts.noDetailNeeded === totalParts;
   return MonumentCoverageReportSchema.parse({
     monument,
@@ -360,6 +450,8 @@ export function evaluateComponentCoverage(
     noDetailNeededParts: counts.noDetailNeeded,
     needsDetailParts: counts.needsDetail,
     needsResearchParts: counts.needsResearch,
+    needsCadRebuildParts: counts.needsCadRebuild,
+    needsRetextureParts: counts.needsRetexture,
     coverageRatio,
     allPartsScanned,
     allPartsAccepted,
@@ -438,7 +530,10 @@ export function buildComponentChecklistPrompt(
     "- If C1_photo_sufficiency is fail, you MUST set coverageStatus to \"needs_research\" and",
     "  include a researchGap with at least one Vietnamese query (queriesVi) and one English",
     "  query (queriesEn), plus requiredAngles and reason.",
-    "- coverageStatus must be one of: accepted | needs_detail | needs_research | no_detail_needed.",
+    "- coverageStatus must be one of: accepted | needs_detail | needs_research | needs_cad_rebuild | needs_retexture | no_detail_needed.",
+    "- A failing C2_silhouette_fidelity, C5_cad_alignment_and_contacts or structural category check MUST",
+    "  set coverageStatus to \"needs_cad_rebuild\" (never \"needs_detail\"); a failing C3_surface_relief_and_patina",
+    "  or texture category check MUST set \"needs_retexture\".",
     "- accepted requires zero failing criteria and overallScore >= 8.0.",
     ...(category === undefined
       ? []
@@ -447,7 +542,7 @@ export function buildComponentChecklistPrompt(
     "Respond with ONE JSON object and nothing else (no markdown fence, no commentary):",
     "{",
     `  "partId": "${partId}",`,
-    '  "coverageStatus": "accepted | needs_detail | needs_research | no_detail_needed",',
+    '  "coverageStatus": "accepted | needs_detail | needs_research | needs_cad_rebuild | needs_retexture | no_detail_needed",',
     '  "referencePhotoIds": ["<photo id from the list above>"],',
     '  "criteria": [',
     "    {",

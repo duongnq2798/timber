@@ -109,8 +109,8 @@ describe("Khuê Văn Các scripts", () => {
       balustrade: ["lacquer_red"],
       upperWalls: ["lacquer_red"],
       sunWindows: ["lacquer_red"],
-      lowerRoof: ["terracotta_tile", "lime_plaster"],
-      upperRoof: ["lacquer_red", "terracotta_tile", "lime_plaster"],
+      lowerRoof: ["terracotta_tile", "lacquer_red", "lime_plaster"],
+      upperRoof: ["lacquer_red", "terracotta_tile", "lime_plaster", "lim_wood"],
       roofOrnaments: ["lime_plaster"],
     });
     for (const slots of Object.values(materials)) {
@@ -119,6 +119,13 @@ describe("Khuê Văn Các scripts", () => {
     const semantic = model.semanticScripts();
     expect(semantic.upperRoof).toContain("upperRoof__lacquer_red =");
     expect(semantic.upperRoof).toContain('mat("lacquer_red"');
+  });
+
+  it("keeps the balustrade to rails and posts; the viewer instances the spindles", () => {
+    const balustrade = scripts.balustrade ?? "";
+    expect(balustrade).not.toContain("revolve(");
+    const boxes = balustrade.match(/box\(/g) ?? [];
+    expect(boxes).toHaveLength(8 + 4);
   });
 
   it("puts eight rays in every sun window", () => {

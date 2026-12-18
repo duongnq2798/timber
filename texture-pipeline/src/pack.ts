@@ -18,8 +18,21 @@ import {
   type TextureManifestEntry,
 } from "./schema";
 
-/** Albedo WebP quality (lossy); normal and ORM maps stay lossless. */
+/** Albedo WebP quality (lossy YUV). */
 export const ALBEDO_WEBP_QUALITY = 90;
+/**
+ * Near-lossless WebP preprocessing level for the linear data maps (normal and
+ * ORM). Lossy WebP converts to YUV 4:2:0, which bleeds roughness into the
+ * constant metalness channel (up to 30/255) and tilts normals by 15-27
+ * degrees at the 99th percentile, so the data maps stay in the lossless (RGB)
+ * codec and only quantise each channel. Benchmarked on the six Khuê Văn Các
+ * materials at 512 px: level 20 keeps the mean normal tilt at 0.8-2.3 degrees
+ * (99th percentile under 5.5), AO and roughness within 8/255 and metalness
+ * exact, and cuts the normal + ORM bytes by 53% against lossless.
+ */
+export const DATA_MAP_NEAR_LOSSLESS_LEVEL = 20;
+/** libwebp effort (0..6) for the near-lossless data maps. */
+export const DATA_MAP_EFFORT = 6;
 /** ORM channel order shared with Three.js: R = AO, G = Roughness, B = Metalness. */
 export const ORM_CHANNEL_ORDER = {
   ao: "R",
@@ -84,14 +97,33 @@ export async function packOrm(options: PackOrmOptions): Promise<DecodedRgb> {
   return packOrmPixels(ao, roughness, metalness);
 }
 
+export type WebpEncodeOptions = {
+  lossless?: boolean;
+  /** Near-lossless preprocessing level 1..100 (100 = exact); implies the lossless codec. */
+  nearLosslessLevel?: number;
+  quality?: number;
+};
+
+function webpOptionsFor(options: WebpEncodeOptions): Record<string, unknown> {
+  if (options.nearLosslessLevel !== undefined) {
+    return {
+      nearLossless: true,
+      quality: options.nearLosslessLevel,
+      effort: DATA_MAP_EFFORT,
+    };
+  }
+  if (options.lossless === true) {
+    return { lossless: true };
+  }
+  return { quality: options.quality ?? ALBEDO_WEBP_QUALITY };
+}
+
 /** Encode decoded RGB pixels to WebP. */
 export async function encodeWebp(
   image: DecodedRgb,
-  options: { lossless?: boolean; quality?: number } = {},
+  options: WebpEncodeOptions = {},
 ): Promise<Buffer> {
-  const webpOptions = options.lossless
-    ? { lossless: true as const }
-    : { quality: options.quality ?? ALBEDO_WEBP_QUALITY };
+  const webpOptions = webpOptionsFor(options);
   return sharp(Buffer.from(image.data), {
     raw: { width: image.width, height: image.height, channels: 3 },
   })
@@ -103,12 +135,14 @@ export async function encodeAlbedoWebp(image: DecodedRgb): Promise<Buffer> {
   return encodeWebp(image, { quality: ALBEDO_WEBP_QUALITY });
 }
 
+/** Tangent-space normal map: near-lossless RGB, no YUV chroma subsampling. */
 export async function encodeNormalWebp(image: DecodedRgb): Promise<Buffer> {
-  return encodeWebp(image, { lossless: true });
+  return encodeWebp(image, { nearLosslessLevel: DATA_MAP_NEAR_LOSSLESS_LEVEL });
 }
 
+/** ORM map: near-lossless RGB so the channels never bleed into each other. */
 export async function encodeOrmWebp(image: DecodedRgb): Promise<Buffer> {
-  return encodeWebp(image, { lossless: true });
+  return encodeWebp(image, { nearLosslessLevel: DATA_MAP_NEAR_LOSSLESS_LEVEL });
 }
 
 export type MaterialMapSources = {
@@ -126,7 +160,7 @@ export type PackedMaterial = {
   ormImage: DecodedRgb;
 };
 
-/** Pack one material into albedo, lossless normal and lossless ORM WebP buffers. */
+/** Pack one material into albedo, near-lossless normal and near-lossless ORM WebP buffers. */
 export async function packMaterial(
   spec: MaterialSpec,
   sources: MaterialMapSources,

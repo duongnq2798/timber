@@ -194,7 +194,7 @@ describe("runner", () => {
         stageExecutors: recordingExecutors(calls),
       }),
     );
-    expect(calls).toEqual(["cad", "texture", "sculpts", "detail", "vlm_review"]);
+    expect(calls).toEqual(["cad", "silhouette_gate", "texture", "sculpts", "detail", "vlm_review"]);
     expect(state.status).toBe("running");
     expect(state.stages.init.status).toBe("pending");
     expect(state.stages.verify.status).toBe("pending");
@@ -219,7 +219,14 @@ describe("runner", () => {
         stageExecutors: recordingExecutors(secondCalls),
       }),
     );
-    expect(secondCalls).toEqual(["texture", "sculpts", "detail", "vlm_review", "verify"]);
+    expect(secondCalls).toEqual([
+      "silhouette_gate",
+      "texture",
+      "sculpts",
+      "detail",
+      "vlm_review",
+      "verify",
+    ]);
     expect(resumed.runId).toBe("run-resume");
     expect(resumed.status).toBe("passed");
     expect(resumed.stages.cad.attempts).toBe(1);

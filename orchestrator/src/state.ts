@@ -99,6 +99,10 @@ export function createInitialRunState(input: CreateRunStateInput): RunState {
       vlmRounds: 0,
     },
     detailApproved: false,
+    escalationsTriggered: 0,
+    stage3Rebuilds: 0,
+    stage5Retextures: 0,
+    escalations: [],
   };
   return RunStateSchema.parse(candidate);
 }

@@ -88,8 +88,8 @@ describe("SEO / Open Graph contract", () => {
   it("ships the 1200x630 v5 OG card in public/", async () => {
     const { metadata } = await import("../../src/app/layout");
     const urls = imageUrls(metadata.openGraph?.images);
-    expect(urls).toContain("/og-moc-ban-v5.png");
-    const file = publicFileFor("/og-moc-ban-v5.png");
+    expect(urls).toContain("/og-moc-ban-v6.png");
+    const file = publicFileFor("/og-moc-ban-v6.png");
     expect(existsSync(file)).toBe(true);
     expect(pngSize(file)).toEqual({ width: 1200, height: 630 });
   });
@@ -118,7 +118,7 @@ describe("SEO / Open Graph contract", () => {
       expect(meta.title, monument.slug).toBe(`${monument.name.en} · Mộc Bản`);
       expectEnglishCopy(meta.description, `${monument.slug} description`);
       const urls = imageUrls(meta.openGraph?.images);
-      expect(urls, monument.slug).toContain("/og-moc-ban-v5.png");
+      expect(urls, monument.slug).toContain("/og-moc-ban-v6.png");
       for (const url of urls) {
         expect(existsSync(publicFileFor(url)), `${monument.slug}: ${url}`).toBe(
           true,

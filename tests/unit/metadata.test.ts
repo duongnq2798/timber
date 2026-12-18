@@ -28,7 +28,7 @@ describe("site metadata and social assets", () => {
     expect(metadata.openGraph).toMatchObject({ siteName: "Mộc Bản" });
     expect(metadata.openGraph?.images).toEqual([
       {
-        url: "/og-moc-ban-v5.png",
+        url: "/og-moc-ban-v6.png",
         width: 1200,
         height: 630,
         type: "image/png",
@@ -37,12 +37,12 @@ describe("site metadata and social assets", () => {
     ]);
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",
-      images: ["/og-moc-ban-v5.png"],
+      images: ["/og-moc-ban-v6.png"],
     });
   });
 
-  it("ships a 1200x630 og-moc-ban-v5.png under 250 KB", async () => {
-    const file = path.join(ROOT, "public/og-moc-ban-v5.png");
+  it("ships a 1200x630 og-moc-ban-v6.png under 250 KB", async () => {
+    const file = path.join(ROOT, "public/og-moc-ban-v6.png");
     expect(existsSync(file)).toBe(true);
     const meta = await sharp(file).metadata();
     expect(meta.width).toBe(1200);
@@ -64,7 +64,7 @@ describe("site metadata and social assets", () => {
     expect(meta.title).toBe("One Pillar Pagoda · Mộc Bản");
     expect(meta.openGraph?.images).toEqual([
       {
-        url: "/og-moc-ban-v5.png",
+        url: "/og-moc-ban-v6.png",
         width: 1200,
         height: 630,
         type: "image/png",
@@ -73,7 +73,7 @@ describe("site metadata and social assets", () => {
     ]);
     expect(meta.twitter).toMatchObject({
       card: "summary_large_image",
-      images: ["/og-moc-ban-v5.png"],
+      images: ["/og-moc-ban-v6.png"],
     });
 
     const missing = await generateMetadata({

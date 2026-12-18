@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { getBuilding } from "@/lib/data/load";
 
 /**
@@ -20,14 +21,17 @@ export const KVC_DETAIL_TEXTURE_BASE = "/textures/heritage/khue-van-cac/details"
 /** Heritage sculpt GLB of the corner đầu đao finial (instanced 8× on the roofs). */
 export const KVC_DAU_DAO_MODEL_URL = "/models/khue-van-cac/heritage/dauDao.glb";
 
+/**
+ * Three maps per textured detail, written by `scripts/build-kvc-detail-textures.mjs`:
+ * sRGB albedo, two-scale tangent normal and a packed ORM map (R = contact AO,
+ * G = roughness, B = metalness) that feeds `aoMap`, `roughnessMap` and
+ * `metalnessMap` at once. The four câu đối boards share one atlas.
+ */
 export const KVC_DETAIL_TEXTURES = {
-  pillarRelief: ["albedo", "normal", "roughness"],
-  galleryFrieze: ["albedo", "normal", "roughness"],
-  hoanhPhi: ["albedo", "normal", "roughness", "emissive"],
-  cauDoiLeft: ["albedo", "normal", "emissive"],
-  cauDoiRight: ["albedo", "normal", "emissive"],
-  cauDoiSideLeft: ["albedo", "normal", "emissive"],
-  cauDoiSideRight: ["albedo", "normal", "emissive"],
+  pillarRelief: ["albedo", "normal", "orm"],
+  galleryFrieze: ["albedo", "normal", "orm"],
+  hoanhPhi: ["albedo", "normal", "orm"],
+  cauDoiAtlas: ["albedo", "normal", "orm"],
 } as const;
 
 export type KvcDetailTexture = keyof typeof KVC_DETAIL_TEXTURES;
@@ -36,10 +40,7 @@ const TEXTURE_FILE_PREFIX: Record<KvcDetailTexture, string> = {
   pillarRelief: "pillar-relief",
   galleryFrieze: "gallery-frieze",
   hoanhPhi: "hoanh-phi",
-  cauDoiLeft: "cau-doi-left",
-  cauDoiRight: "cau-doi-right",
-  cauDoiSideLeft: "cau-doi-side-left",
-  cauDoiSideRight: "cau-doi-side-right",
+  cauDoiAtlas: "cau-doi-atlas",
 };
 
 /** Public URL of one detail map, e.g. `.../pillar-relief-normal.webp`. */
@@ -76,12 +77,18 @@ export type KvcDatums = {
   panelRecessBack: number;
   beamsTop: number;
   galleryHalf: number;
+  /** Gallery deck top, where the balustrade stands. */
+  galleryTop: number;
+  railingHeight: number;
   wallHalf: number;
   lowerEaveY: number;
   lowerRoofTopY: number;
   lowerEaveHalf: number;
+  neckHalf: number;
   upperEaveY: number;
   upperEaveHalf: number;
+  ridgeZ: number;
+  ridgeHalf: number;
   windowOpening: number;
   windowCentreY: number;
 };
@@ -107,6 +114,8 @@ export function kvcDatums(): KvcDatums {
   const galleryTop = beamsTop + param("gallery.deckThickness");
   const lowerEaveY = galleryTop + param("pavilion.floorToEave");
   const lowerRoofTopY = lowerEaveY + param("roof.lowerHeight");
+  const upperEaveY = lowerRoofTopY + param("roof.neckHeight");
+  const ridgeZ = upperEaveY + param("roof.upperHeight");
   const shaftBottom = plinthTop + PILLAR_BASE_HEIGHT - WELD;
   return {
     pillarCentre: (param("pillar.span") - pillarWidth) / 2,
@@ -118,12 +127,17 @@ export function kvcDatums(): KvcDatums {
     panelRecessBack: pillarWidth / 2 - PILLAR_PANEL_DEPTH,
     beamsTop,
     galleryHalf: param("gallery.side") / 2,
+    galleryTop,
+    railingHeight: param("walls.railingHeight"),
     wallHalf: param("pavilion.side") / 2,
     lowerEaveY,
     lowerRoofTopY,
     lowerEaveHalf: param("roof.eaveSide") / 2,
-    upperEaveY: lowerRoofTopY + param("roof.neckHeight"),
+    neckHalf: param("roof.neckSide") / 2,
+    upperEaveY,
     upperEaveHalf: param("roof.upperEaveSide") / 2,
+    ridgeZ,
+    ridgeHalf: param("roof.ridgeLength") / 2,
     windowOpening: param("sunWindow.openingSide"),
     windowCentreY: galleryTop + param("sunWindow.centreHeight"),
   };
@@ -140,7 +154,34 @@ export const GALLERY_FRIEZE = {
   height: 0.3,
   /** Texture repeats along U, keeping the carving close to its photo aspect. */
   repeatU: 3,
+  /** Front, centre and back pierced layers spread over this depth (metres). */
+  shellDepth: 0.025,
+  shellLayers: 3,
 } as const;
+
+/**
+ * The pierced frieze as a 3-layer shell: front, centre and back copies of the
+ * alpha-tested strip spread over `shellDepth`, merged into one small geometry
+ * (6 triangles) so the 4 strips stay one InstancedMesh draw call. Seen from
+ * below or at a grazing angle the offset layers read as a 25 mm carved board
+ * instead of a paper-thin decal.
+ */
+export function galleryFriezeShellGeometry(): THREE.BufferGeometry {
+  const { width, height, shellDepth, shellLayers } = GALLERY_FRIEZE;
+  const layers = Array.from({ length: shellLayers }, (_, index) => {
+    const z = -shellDepth / 2 + (index * shellDepth) / (shellLayers - 1);
+    return new THREE.PlaneGeometry(width, height).translate(0, 0, z);
+  });
+  const merged = mergeGeometries(layers, false);
+  for (const layer of layers) {
+    layer.dispose();
+  }
+  if (merged === null) {
+    throw new Error("gallery frieze shell: the plane layers could not be merged");
+  }
+  merged.name = "kvc-gallery-frieze-shell";
+  return merged;
+}
 
 export const HOANH_PHI = {
   width: 1.28,
@@ -247,6 +288,16 @@ export function hoanhPhiPlacements(): PlaquePlacement[] {
 
 export type CauDoiLine = "left" | "right" | "sideLeft" | "sideRight";
 
+/** Column order of the couplet boards in the 1024x1024 atlas (256 px each). */
+export const CAU_DOI_ATLAS_ORDER: readonly CauDoiLine[] = ["left", "right", "sideLeft", "sideRight"];
+
+/** U range [u0, u1] of one couplet line inside the atlas. */
+export function cauDoiAtlasRange(line: CauDoiLine): [number, number] {
+  const column = CAU_DOI_ATLAS_ORDER.indexOf(line);
+  const step = 1 / CAU_DOI_ATLAS_ORDER.length;
+  return [column * step, (column + 1) * step];
+}
+
 export type CauDoiPlacement = BoardPlacement & {
   /** Which couplet line: `right` is the first line, on the viewer's right. */
   line: CauDoiLine;
@@ -275,6 +326,142 @@ export function cauDoiPlacements(datums: KvcDatums = kvcDatums()): CauDoiPlaceme
     })),
   );
   return [...frontBack, ...sides];
+}
+
+/** Material group of a board geometry: the textured +Z face, or the lacquer rest. */
+export const BOARD_FACE_GROUP = 0;
+export const BOARD_LACQUER_GROUP = 1;
+
+/** Index of the +Z face in a BoxGeometry's material groups. */
+const BOX_FRONT_FACE = 4;
+
+export type BoardBox = {
+  size: [number, number, number];
+  matrix: THREE.Matrix4;
+  /** U range of the +Z face in its texture, or null when the whole box is lacquer. */
+  frontU: [number, number] | null;
+};
+
+function boxPart(box: BoardBox, front: boolean): THREE.BufferGeometry | null {
+  const source = new THREE.BoxGeometry(...box.size).toNonIndexed();
+  const groups = source.groups.filter((group) =>
+    front
+      ? group.materialIndex === BOX_FRONT_FACE && box.frontU !== null
+      : group.materialIndex !== BOX_FRONT_FACE || box.frontU === null,
+  );
+  if (groups.length === 0) {
+    source.dispose();
+    return null;
+  }
+  const part = new THREE.BufferGeometry();
+  for (const name of ["position", "normal", "uv"] as const) {
+    const attribute = source.getAttribute(name);
+    const values = groups.flatMap((group) =>
+      Array.from(
+        (attribute.array as Float32Array).subarray(
+          group.start * attribute.itemSize,
+          (group.start + group.count) * attribute.itemSize,
+        ),
+      ),
+    );
+    part.setAttribute(name, new THREE.Float32BufferAttribute(values, attribute.itemSize));
+  }
+  source.dispose();
+  if (front && box.frontU !== null) {
+    const [u0, u1] = box.frontU;
+    const uv = part.getAttribute("uv");
+    for (let index = 0; index < uv.count; index += 1) {
+      uv.setX(index, u0 + uv.getX(index) * (u1 - u0));
+    }
+  }
+  return part.applyMatrix4(box.matrix);
+}
+
+/**
+ * Merge lacquer boards into one geometry with two material groups: group
+ * {@link BOARD_FACE_GROUP} holds every textured +Z face (its U remapped into
+ * the board's atlas range) and {@link BOARD_LACQUER_GROUP} every other face,
+ * so any number of boards costs two draw calls.
+ */
+export function boardsGeometry(boxes: readonly BoardBox[]): THREE.BufferGeometry {
+  const collect = (front: boolean) =>
+    boxes.map((box) => boxPart(box, front)).filter((part): part is THREE.BufferGeometry => part !== null);
+  const fronts = collect(true);
+  const rest = collect(false);
+  const faceGeometry = fronts.length > 0 ? mergeGeometries(fronts, false) : null;
+  const lacquerGeometry = mergeGeometries(rest, false);
+  if (lacquerGeometry === null || (fronts.length > 0 && faceGeometry === null)) {
+    throw new Error("board geometry: the box faces could not be merged");
+  }
+  const merged = mergeGeometries(
+    faceGeometry === null ? [lacquerGeometry] : [faceGeometry, lacquerGeometry],
+    true,
+  );
+  for (const part of [...fronts, ...rest, faceGeometry, lacquerGeometry]) {
+    part?.dispose();
+  }
+  if (merged === null) {
+    throw new Error("board geometry: the face and lacquer groups could not be merged");
+  }
+  if (faceGeometry === null) {
+    merged.groups.forEach((group) => {
+      group.materialIndex = BOARD_LACQUER_GROUP;
+    });
+  }
+  return merged;
+}
+
+function placementMatrix(placement: BoardPlacement, tilt = 0, offsetZ = 0): THREE.Matrix4 {
+  const yaw = new THREE.Matrix4().makeRotationY(placement.yaw);
+  const local = new THREE.Matrix4()
+    .makeRotationX(tilt)
+    .multiply(new THREE.Matrix4().makeTranslation(0, 0, offsetZ));
+  return new THREE.Matrix4()
+    .makeTranslation(...placement.position)
+    .multiply(yaw)
+    .multiply(local);
+}
+
+/** The eight câu đối boards, each +Z face mapped to its column of the shared atlas. */
+export function cauDoiBoardsGeometry(
+  placements: readonly CauDoiPlacement[] = cauDoiPlacements(),
+): THREE.BufferGeometry {
+  const geometry = boardsGeometry(
+    placements.map((placement) => ({
+      size: [CAU_DOI.width, CAU_DOI.height, CAU_DOI.depth],
+      matrix: placementMatrix(placement),
+      frontU: cauDoiAtlasRange(placement.line),
+    })),
+  );
+  geometry.name = "kvc-cau-doi-boards";
+  return geometry;
+}
+
+/** The two hoành phi plaques and their dark lacquer backing frames. */
+export function hoanhPhiBoardsGeometry(
+  placements: readonly PlaquePlacement[] = hoanhPhiPlacements(),
+): THREE.BufferGeometry {
+  const frameOffset = -(HOANH_PHI.depth + HOANH_PHI.frameDepth) / 2 + 0.01;
+  const geometry = boardsGeometry(
+    placements.flatMap((placement) => [
+      {
+        size: [HOANH_PHI.width, HOANH_PHI.height, HOANH_PHI.depth] as [number, number, number],
+        matrix: placementMatrix(placement, placement.tilt),
+        frontU: [0, 1] as [number, number],
+      },
+      {
+        size: [HOANH_PHI.frameWidth, HOANH_PHI.frameHeight, HOANH_PHI.frameDepth] as [
+          number,
+          number,
+          number,
+        ],
+        matrix: placementMatrix(placement, placement.tilt, frameOffset),
+        frontU: null,
+      },
+    ]),
+  );
+  geometry.name = "kvc-hoanh-phi-boards";
+  return geometry;
 }
 
 export type LanternLayout = {
@@ -312,18 +499,13 @@ export function lanternLayout(datums: KvcDatums = kvcDatums()): LanternLayout {
 }
 
 /**
- * Corner đầu đao finials: per-tier instance scale, lift above the eave line
- * (the fascia tops sit at eaveY + 0.12 lower and eaveY + 0.10 upper) and the
- * pull-back along the corner diagonal that seats the triangular base on the
- * roof corner instead of hanging past it.
+ * Corner đầu đao finials: per-tier instance scale. Each finial sits on the
+ * actual lifted and flared curved roof corner H(0) and is pitched along the
+ * hip exit tangent (G1) of the double-curved roof kernel.
  */
 export const KVC_DAU_DAO = {
   lowerScale: 0.64,
   upperScale: 0.52,
-  lowerLift: 0.15,
-  upperLift: 0.12,
-  lowerInset: 0.34,
-  upperInset: 0.26,
 } as const;
 
 /** Host CAD part of each of the 8 finial instances (4 lower, then 4 upper). */
@@ -339,46 +521,173 @@ export const KVC_DAU_DAO_HOSTS = [
 ] as const;
 
 /**
- * Yaw around +Y that points the finial's +X curl out along the corner diagonal
- * (sx, sz): rotating +X by theta gives (cos theta, 0, -sin theta).
+ * Double-curved roof kernel mirrored from
+ * `model-builder/src/roof-surface.ts` (jǔzhé profile + qǐqiào lift + chōngchū
+ * flare) so the detail finials follow the same hip exit H(0) and tangent.
  */
-function dauDaoYaw(sx: number, sz: number): number {
-  return Math.atan2(-sz, sx);
+type WingParams = {
+  hLift: number;
+  deltaFlare: number;
+  betaZ: number;
+  qZ: number;
+  betaR: number;
+  qR: number;
+};
+
+const JUZHE_ALPHA = 0.45;
+const JUZHE_WEIGHT = 1.15;
+const JUZHE_SIGMA_LOWER = 0.2;
+const JUZHE_SIGMA_UPPER = 0.18;
+const LOWER_WING: WingParams = {
+  hLift: 0.25,
+  deltaFlare: 0.17,
+  betaZ: 0.7,
+  qZ: 2.4,
+  betaR: 0.55,
+  qR: 3,
+};
+const UPPER_WING: WingParams = {
+  hLift: 0.19,
+  deltaFlare: 0.13,
+  betaZ: 0.7,
+  qZ: 2.4,
+  betaR: 0.55,
+  qR: 3,
+};
+const RIDGE_HALF_WIDTH = 0.12;
+const RIDGE_CAP_HEIGHT = 0.1;
+
+type RoofSurface = {
+  eaveHalf: number;
+  topHalfX: number;
+  topHalfY: number;
+  eaveZ: number;
+  topZ: number;
+  sigma: number;
+  wing: WingParams;
+};
+
+function juzheProfile(v: number, sigma: number): { rho: number; zeta: number } {
+  const a = 1 - v;
+  const b = v;
+  const w = JUZHE_WEIGHT;
+  const denom = a * a + 2 * w * a * b + b * b;
+  const control = 2 * w * a * b;
+  return {
+    rho: (control * JUZHE_ALPHA + b * b) / denom,
+    zeta: (control * (JUZHE_ALPHA - sigma) + b * b) / denom,
+  };
+}
+
+function eaveLift(u: number, wing: WingParams): number {
+  const u2 = u * u;
+  return wing.hLift * ((1 - wing.betaZ) * u2 + wing.betaZ * u2 * u2);
+}
+
+function cornerFlare(u: number, wing: WingParams): number {
+  const u2 = u * u;
+  const u4 = u2 * u2;
+  return wing.deltaFlare * ((1 - wing.betaR) * u4 + wing.betaR * u4 * u2);
+}
+
+/** Hip seam point H(v) in the Sculta frame (x, y plan, z up). */
+function hipPoint(
+  surface: RoofSurface,
+  sx: number,
+  sy: number,
+  v: number,
+): [number, number, number] {
+  const { rho, zeta } = juzheProfile(v, surface.sigma);
+  const rx = surface.eaveHalf + (surface.topHalfX - surface.eaveHalf) * rho;
+  const ry = surface.eaveHalf + (surface.topHalfY - surface.eaveHalf) * rho;
+  const flare = cornerFlare(1, surface.wing) * (1 - v) ** surface.wing.qR;
+  const lift = eaveLift(1, surface.wing) * (1 - v) ** surface.wing.qZ;
+  return [
+    sx * (rx + flare),
+    sy * (ry + flare),
+    surface.eaveZ + (surface.topZ - surface.eaveZ) * zeta + lift,
+  ];
+}
+
+function roofSurface(tier: "lower" | "upper", datums: KvcDatums): RoofSurface {
+  if (tier === "lower") {
+    return {
+      eaveHalf: datums.lowerEaveHalf,
+      topHalfX: datums.neckHalf,
+      topHalfY: datums.neckHalf,
+      eaveZ: datums.lowerEaveY,
+      topZ: datums.lowerRoofTopY,
+      sigma: JUZHE_SIGMA_LOWER,
+      wing: LOWER_WING,
+    };
+  }
+  return {
+    eaveHalf: datums.upperEaveHalf,
+    topHalfX: datums.ridgeHalf,
+    topHalfY: RIDGE_HALF_WIDTH,
+    eaveZ: datums.upperEaveY,
+    topZ: datums.ridgeZ - RIDGE_CAP_HEIGHT,
+    sigma: JUZHE_SIGMA_UPPER,
+    wing: UPPER_WING,
+  };
+}
+
+export type KvcHipExit = {
+  /** Curved roof corner H(0) in the three.js detail frame. */
+  position: [number, number, number];
+  /** Unit hip exit tangent in the three.js detail frame, pointing out of the roof. */
+  tangent: [number, number, number];
+};
+
+/** Hip exit point H(0) and exit tangent of one roof corner, three.js frame. */
+export function kvcHipExit(
+  tier: "lower" | "upper",
+  sx: number,
+  sz: number,
+  datums: KvcDatums = kvcDatums(),
+): KvcHipExit {
+  const surface = roofSurface(tier, datums);
+  const eps = 1e-4;
+  const exit = hipPoint(surface, sx, -sz, 0);
+  const inward = hipPoint(surface, sx, -sz, eps);
+  const tx = exit[0] - inward[0];
+  const ty = exit[1] - inward[1];
+  const tz = exit[2] - inward[2];
+  const length = Math.hypot(tx, ty, tz);
+  // Sculta (x, y, z) -> glTF/three.js (x, z, -y).
+  return {
+    position: [exit[0], exit[2], -exit[1]],
+    tangent: [tx / length, tz / length, -ty / length],
+  };
 }
 
 /**
- * 8 matrices placing the sculpted đầu đao finial on every roof corner: four at
- * the lower eave and four at the upper eave, each swept out along its diagonal
- * with its base pulled back inside the corner so it sits on the roof.
+ * 8 matrices placing the sculpted đầu đao finial on every curved roof corner:
+ * four at the lower eave and four at the upper eave, at H(0) with yaw and
+ * pitch following the hip exit tangent (G1 continuity, no kink).
  */
 export function kvcDauDaoMatrices(datums: KvcDatums = kvcDatums()): THREE.Matrix4[] {
   const tiers = [
-    {
-      eaveHalf: datums.lowerEaveHalf,
-      y: datums.lowerEaveY + KVC_DAU_DAO.lowerLift,
-      scale: KVC_DAU_DAO.lowerScale,
-      inset: KVC_DAU_DAO.lowerInset,
-    },
-    {
-      eaveHalf: datums.upperEaveHalf,
-      y: datums.upperEaveY + KVC_DAU_DAO.upperLift,
-      scale: KVC_DAU_DAO.upperScale,
-      inset: KVC_DAU_DAO.upperInset,
-    },
+    { tier: "lower" as const, scale: KVC_DAU_DAO.lowerScale },
+    { tier: "upper" as const, scale: KVC_DAU_DAO.upperScale },
   ];
-  return tiers.flatMap((tier) => {
-    const plan = tier.eaveHalf - tier.inset / Math.SQRT2;
-    return CORNER_SIGNS.map(([sx, sz]) =>
-      new THREE.Matrix4().compose(
-        new THREE.Vector3(sx * plan, tier.y, sz * plan),
-        new THREE.Quaternion().setFromAxisAngle(
-          new THREE.Vector3(0, 1, 0),
-          dauDaoYaw(sx, sz),
-        ),
-        new THREE.Vector3(tier.scale, tier.scale, tier.scale),
-      ),
-    );
-  });
+  const axisY = new THREE.Vector3(0, 1, 0);
+  const axisZ = new THREE.Vector3(0, 0, 1);
+  return tiers.flatMap(({ tier, scale }) =>
+    CORNER_SIGNS.map(([sx, sz]) => {
+      const { position, tangent } = kvcHipExit(tier, sx, sz, datums);
+      const yaw = Math.atan2(-tangent[2], tangent[0]);
+      const pitch = Math.asin(THREE.MathUtils.clamp(tangent[1], -1, 1));
+      const quaternion = new THREE.Quaternion()
+        .setFromAxisAngle(axisY, yaw)
+        .multiply(new THREE.Quaternion().setFromAxisAngle(axisZ, pitch));
+      return new THREE.Matrix4().compose(
+        new THREE.Vector3(...position),
+        quaternion,
+        new THREE.Vector3(scale, scale, scale),
+      );
+    }),
+  );
 }
 
 /** Host CAD part (Khuê Văn Các part id) each detail group reveals with during the build. */

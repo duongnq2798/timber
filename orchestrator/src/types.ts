@@ -5,12 +5,14 @@
  * without agreement from all three workers, so the three branches stay type-compatible.
  */
 import { z } from "zod";
+import { CadRebuildRequestSchema, EscalationRecordSchema } from "./escalation.js";
 
 export const STAGE_ORDER = [
   "research",
   "init",
   "extract",
   "cad",
+  "silhouette_gate",
   "texture",
   "sculpts",
   "detail",
@@ -42,6 +44,10 @@ export const BudgetConfigSchema = z.object({
   maxNanoBananaCalls: z.number().int().nonnegative().default(6),
   maxDetailCostUsd: z.number().nonnegative().default(0.6),
   maxStageDurationMs: z.number().int().positive().default(600_000),
+  maxEscalationsPerRun: z.number().int().nonnegative().default(3),
+  maxStage3RebuildsPerRun: z.number().int().nonnegative().default(2),
+  maxStage3RebuildsPerPart: z.number().int().nonnegative().default(1),
+  maxStage5RetexturesPerRun: z.number().int().nonnegative().default(2),
 });
 
 export type BudgetConfig = z.infer<typeof BudgetConfigSchema>;
@@ -77,6 +83,11 @@ export const StagesSchema = z.object({
   init: StageRecordSchema,
   extract: StageRecordSchema,
   cad: StageRecordSchema,
+  silhouette_gate: StageRecordSchema.default({
+    stage: "silhouette_gate",
+    status: "pending",
+    attempts: 0,
+  }),
   texture: StageRecordSchema,
   sculpts: StageRecordSchema,
   detail: StageRecordSchema.default({ stage: "detail", status: "pending", attempts: 0 }),
@@ -97,6 +108,7 @@ export function createInitialStages(): StagesRecord {
     init: { stage: "init", status: "pending", attempts: 0 },
     extract: { stage: "extract", status: "pending", attempts: 0 },
     cad: { stage: "cad", status: "pending", attempts: 0 },
+    silhouette_gate: { stage: "silhouette_gate", status: "pending", attempts: 0 },
     texture: { stage: "texture", status: "pending", attempts: 0 },
     sculpts: { stage: "sculpts", status: "pending", attempts: 0 },
     detail: { stage: "detail", status: "pending", attempts: 0 },
@@ -142,6 +154,12 @@ export const RunStateSchema = z.object({
   stages: StagesSchema,
   metrics: RunMetricsSchema,
   detailApproved: z.boolean().default(false),
+  /** v5.0 closed-loop escalation counters and history. */
+  escalationsTriggered: z.number().int().nonnegative().default(0),
+  stage3Rebuilds: z.number().int().nonnegative().default(0),
+  stage5Retextures: z.number().int().nonnegative().default(0),
+  escalations: z.array(EscalationRecordSchema).default([]),
+  activeCadRebuild: CadRebuildRequestSchema.optional(),
 });
 
 export type RunState = z.infer<typeof RunStateSchema>;

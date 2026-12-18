@@ -1,9 +1,17 @@
 import type { Bilingual } from "@/lib/data/schema";
 import { listMonuments } from "@/lib/monument";
+import {
+  VIETNAM_MAP_HEIGHT,
+  VIETNAM_MAP_WIDTH,
+  projectVietnamLonLat,
+} from "@/lib/vietnamGeo";
 
 export type RegionId = "bac" | "trung" | "nam";
 export type RegionFilterId = "all" | RegionId;
 export type AtlasStatus = "live" | "planned";
+
+/** WGS-84 geographic coordinate of a monument. */
+export type GeoPoint = { readonly lat: number; readonly lon: number };
 
 export type AtlasMonument = {
   id: string;
@@ -16,16 +24,77 @@ export type AtlasMonument = {
   status: AtlasStatus;
   description: Bilingual;
   illustration: string;
-  /** Dot position in the Vietnam map's 520 x 640 viewBox. */
+  /** True WGS-84 location, projected onto the map at render time. */
+  geo: GeoPoint;
+  /** Dot position in the Vietnam map's 520 x 680 viewBox. */
   mapX: number;
   mapY: number;
   partCount: number | null;
 };
 
-type AtlasEntry = Omit<AtlasMonument, "status" | "partCount">;
+export type AtlasEntry = Omit<AtlasMonument, "status" | "partCount">;
+type AtlasSeed = Omit<AtlasEntry, "mapX" | "mapY">;
 
-export const VIETNAM_MAP_WIDTH = 520;
-export const VIETNAM_MAP_HEIGHT = 640;
+export { VIETNAM_MAP_WIDTH, VIETNAM_MAP_HEIGHT };
+
+/** Monuments projected closer than this are treated as one urban cluster. */
+const CLUSTER_THRESHOLD_PX = 14;
+/** Distance each clustered dot sits from the cluster's true map anchor (<= 11 px). */
+const CLUSTER_RADIUS_PX = 7.5;
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/**
+ * Lay out atlas dots: exact LCC projection of each WGS-84 coordinate, with a
+ * bounded radial offset only for monuments that would otherwise overlap.
+ */
+function layoutAtlasEntries(seeds: readonly AtlasSeed[]): AtlasEntry[] {
+  const projected = seeds.map((seed) => projectVietnamLonLat(seed.geo.lon, seed.geo.lat));
+  const parent = seeds.map((_, index) => index);
+  const find = (index: number): number => {
+    let root = index;
+    while (parent[root] !== root) root = parent[root];
+    return root;
+  };
+  for (let i = 0; i < projected.length; i += 1) {
+    for (let j = i + 1; j < projected.length; j += 1) {
+      const distance = Math.hypot(
+        projected[i].x - projected[j].x,
+        projected[i].y - projected[j].y,
+      );
+      if (distance < CLUSTER_THRESHOLD_PX) {
+        parent[find(i)] = find(j);
+      }
+    }
+  }
+  const groups = new Map<number, number[]>();
+  seeds.forEach((_, index) => {
+    const root = find(index);
+    groups.set(root, [...(groups.get(root) ?? []), index]);
+  });
+  const positions = projected.map((point) => ({ x: point.x, y: point.y }));
+  for (const members of groups.values()) {
+    if (members.length < 2) continue;
+    const anchorX =
+      members.reduce((sum, index) => sum + projected[index].x, 0) / members.length;
+    const anchorY =
+      members.reduce((sum, index) => sum + projected[index].y, 0) / members.length;
+    members.forEach((index, slot) => {
+      const angle = -Math.PI / 2 + (slot * 2 * Math.PI) / members.length;
+      positions[index] = {
+        x: anchorX + Math.cos(angle) * CLUSTER_RADIUS_PX,
+        y: anchorY + Math.sin(angle) * CLUSTER_RADIUS_PX,
+      };
+    });
+  }
+  return seeds.map((seed, index) => ({
+    ...seed,
+    mapX: round1(positions[index].x),
+    mapY: round1(positions[index].y),
+  }));
+}
 
 export const REGION_FILTERS: readonly {
   id: RegionFilterId;
@@ -38,7 +107,7 @@ export const REGION_FILTERS: readonly {
 ];
 
 /** The six heritage monuments of the atlas, in museum catalogue order. */
-export const ATLAS_ENTRIES: readonly AtlasEntry[] = [
+const ATLAS_SEEDS: readonly AtlasSeed[] = [
   {
     id: "chua-mot-cot",
     index: "01",
@@ -52,8 +121,7 @@ export const ATLAS_ENTRIES: readonly AtlasEntry[] = [
       en: "A wooden shrine on a single stone pillar in Linh Chiểu Pond, a symbol of Hà Nội.",
     },
     illustration: "chua-mot-cot",
-    mapX: 160,
-    mapY: 116,
+    geo: { lat: 21.0359, lon: 105.8336 },
   },
   {
     id: "khue-van-cac",
@@ -68,8 +136,7 @@ export const ATLAS_ENTRIES: readonly AtlasEntry[] = [
       en: "A square eight-roof pavilion at the Temple of Literature, Hà Nội.",
     },
     illustration: "khue-van-cac",
-    mapX: 188,
-    mapY: 96,
+    geo: { lat: 21.0285, lon: 105.8355 },
   },
   {
     id: "thap-rua",
@@ -84,8 +151,7 @@ export const ATLAS_ENTRIES: readonly AtlasEntry[] = [
       en: "A three-tier tower on an islet in Hoàn Kiếm Lake, Hà Nội.",
     },
     illustration: "thap-rua",
-    mapX: 176,
-    mapY: 132,
+    geo: { lat: 21.0288, lon: 105.8523 },
   },
   {
     id: "ngo-mon",
@@ -100,8 +166,7 @@ export const ATLAS_ENTRIES: readonly AtlasEntry[] = [
       en: "The five-passage main gate of the Huế Imperial Citadel.",
     },
     illustration: "ngo-mon",
-    mapX: 246,
-    mapY: 292,
+    geo: { lat: 16.4674, lon: 107.579 },
   },
   {
     id: "chua-cau",
@@ -116,8 +181,7 @@ export const ATLAS_ENTRIES: readonly AtlasEntry[] = [
       en: "A roofed wooden bridge with a small shrine in Hội An.",
     },
     illustration: "chua-cau",
-    mapX: 274,
-    mapY: 320,
+    geo: { lat: 15.8772, lon: 108.326 },
   },
   {
     id: "chua-giac-lam",
@@ -132,10 +196,12 @@ export const ATLAS_ENTRIES: readonly AtlasEntry[] = [
       en: "The oldest pagoda in Sài Gòn – Gia Định.",
     },
     illustration: "chua-giac-lam",
-    mapX: 206,
-    mapY: 520,
+    geo: { lat: 10.781, lon: 106.6462 },
   },
 ];
+
+/** The six heritage monuments of the atlas with projected map positions. */
+export const ATLAS_ENTRIES: readonly AtlasEntry[] = layoutAtlasEntries(ATLAS_SEEDS);
 
 /** Attach live/planned status from the set of registered monument ids. */
 export function resolveAtlasMonuments(

@@ -19,7 +19,7 @@ describe("site metadata and social assets", () => {
     const { metadata } = await import("../../src/app/layout");
     expect(metadata.title).toBe("Mộc Bản");
     expect(metadata.description).toBe(
-      "Atlat 3D Kiến trúc Di sản Việt Nam — Chùa Một Cột, Khuê Văn Các.",
+      "Interactive 3D atlas of Vietnamese heritage architecture — source-cited reconstructions across Woodblock, Materials, and Finished craft stages.",
     );
   });
 
@@ -28,21 +28,21 @@ describe("site metadata and social assets", () => {
     expect(metadata.openGraph).toMatchObject({ siteName: "Mộc Bản" });
     expect(metadata.openGraph?.images).toEqual([
       {
-        url: "/og-moc-ban-v4.png",
+        url: "/og-moc-ban-v5.png",
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Mộc Bản — Atlat 3D Kiến trúc Di sản Việt Nam",
+        alt: "Mộc Bản — 3D Atlas of Vietnamese Heritage Architecture",
       },
     ]);
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",
-      images: ["/og-moc-ban-v4.png"],
+      images: ["/og-moc-ban-v5.png"],
     });
   });
 
-  it("ships a 1200x630 og-moc-ban-v4.png under 250 KB", async () => {
-    const file = path.join(ROOT, "public/og-moc-ban-v4.png");
+  it("ships a 1200x630 og-moc-ban-v5.png under 250 KB", async () => {
+    const file = path.join(ROOT, "public/og-moc-ban-v5.png");
     expect(existsSync(file)).toBe(true);
     const meta = await sharp(file).metadata();
     expect(meta.width).toBe(1200);
@@ -61,19 +61,19 @@ describe("site metadata and social assets", () => {
     const meta = await generateMetadata({
       params: Promise.resolve({ slug: "chua-mot-cot" }),
     });
-    expect(meta.title).toBe("Chùa Một Cột · Mộc Bản");
+    expect(meta.title).toBe("One Pillar Pagoda · Mộc Bản");
     expect(meta.openGraph?.images).toEqual([
       {
-        url: "/og-moc-ban-v4.png",
+        url: "/og-moc-ban-v5.png",
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Mộc Bản — Atlat 3D Kiến trúc Di sản Việt Nam",
+        alt: "Mộc Bản — 3D Atlas of Vietnamese Heritage Architecture",
       },
     ]);
     expect(meta.twitter).toMatchObject({
       card: "summary_large_image",
-      images: ["/og-moc-ban-v4.png"],
+      images: ["/og-moc-ban-v5.png"],
     });
 
     const missing = await generateMetadata({

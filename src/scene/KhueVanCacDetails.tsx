@@ -121,7 +121,13 @@ type DetailMaps = Record<
   | "leftEmissive"
   | "rightAlbedo"
   | "rightNormal"
-  | "rightEmissive",
+  | "rightEmissive"
+  | "sideLeftAlbedo"
+  | "sideLeftNormal"
+  | "sideLeftEmissive"
+  | "sideRightAlbedo"
+  | "sideRightNormal"
+  | "sideRightEmissive",
   THREE.Texture
 >;
 
@@ -142,6 +148,12 @@ const DETAIL_MAP_URLS: Record<keyof DetailMaps, string> = {
   rightAlbedo: kvcDetailTextureUrl("cauDoiRight", "albedo"),
   rightNormal: kvcDetailTextureUrl("cauDoiRight", "normal"),
   rightEmissive: kvcDetailTextureUrl("cauDoiRight", "emissive"),
+  sideLeftAlbedo: kvcDetailTextureUrl("cauDoiSideLeft", "albedo"),
+  sideLeftNormal: kvcDetailTextureUrl("cauDoiSideLeft", "normal"),
+  sideLeftEmissive: kvcDetailTextureUrl("cauDoiSideLeft", "emissive"),
+  sideRightAlbedo: kvcDetailTextureUrl("cauDoiSideRight", "albedo"),
+  sideRightNormal: kvcDetailTextureUrl("cauDoiSideRight", "normal"),
+  sideRightEmissive: kvcDetailTextureUrl("cauDoiSideRight", "emissive"),
 };
 
 const ALBEDO_KEYS = new Set<keyof DetailMaps>([
@@ -153,6 +165,10 @@ const ALBEDO_KEYS = new Set<keyof DetailMaps>([
   "leftEmissive",
   "rightAlbedo",
   "rightEmissive",
+  "sideLeftAlbedo",
+  "sideLeftEmissive",
+  "sideRightAlbedo",
+  "sideRightEmissive",
 ]);
 
 const FRIEZE_KEYS = new Set<keyof DetailMaps>([
@@ -294,6 +310,34 @@ function HoanhPhi({
   );
 }
 
+type CoupletMaps = {
+  albedo: THREE.Texture;
+  normal: THREE.Texture;
+  emissive: THREE.Texture;
+};
+
+/** One gold-on-lacquer couplet material from a map set. */
+function useCoupletMaterial(
+  name: string,
+  maps: CoupletMaps,
+  key: unknown,
+): THREE.MeshStandardMaterial {
+  return useDisposable(
+    () =>
+      new THREE.MeshStandardMaterial({
+        name,
+        map: maps.albedo,
+        normalMap: maps.normal,
+        emissiveMap: maps.emissive,
+        emissive: GOLD_GLOW,
+        emissiveIntensity: GOLD_GLOW_INTENSITY,
+        roughness: 0.38,
+        metalness: 0.2,
+      }),
+    key,
+  );
+}
+
 function CauDoi({
   maps,
   lacquer,
@@ -303,36 +347,36 @@ function CauDoi({
   lacquer: THREE.MeshStandardMaterial;
   groupRef: RefObject<Group | null>;
 }): JSX.Element {
-  const left = useDisposable(
-    () =>
-      new THREE.MeshStandardMaterial({
-        name: "kvc-cau-doi-left",
-        map: maps.leftAlbedo,
-        normalMap: maps.leftNormal,
-        emissiveMap: maps.leftEmissive,
-        emissive: GOLD_GLOW,
-        emissiveIntensity: GOLD_GLOW_INTENSITY,
-        roughness: 0.38,
-        metalness: 0.2,
-      }),
+  const left = useCoupletMaterial(
+    "kvc-cau-doi-left",
+    { albedo: maps.leftAlbedo, normal: maps.leftNormal, emissive: maps.leftEmissive },
     maps,
   );
-  const right = useDisposable(
-    () =>
-      new THREE.MeshStandardMaterial({
-        name: "kvc-cau-doi-right",
-        map: maps.rightAlbedo,
-        normalMap: maps.rightNormal,
-        emissiveMap: maps.rightEmissive,
-        emissive: GOLD_GLOW,
-        emissiveIntensity: GOLD_GLOW_INTENSITY,
-        roughness: 0.38,
-        metalness: 0.2,
-      }),
+  const right = useCoupletMaterial(
+    "kvc-cau-doi-right",
+    { albedo: maps.rightAlbedo, normal: maps.rightNormal, emissive: maps.rightEmissive },
     maps,
   );
-  const leftFaces = useBoardMaterials(left, lacquer);
-  const rightFaces = useBoardMaterials(right, lacquer);
+  const sideLeft = useCoupletMaterial(
+    "kvc-cau-doi-side-left",
+    { albedo: maps.sideLeftAlbedo, normal: maps.sideLeftNormal, emissive: maps.sideLeftEmissive },
+    maps,
+  );
+  const sideRight = useCoupletMaterial(
+    "kvc-cau-doi-side-right",
+    {
+      albedo: maps.sideRightAlbedo,
+      normal: maps.sideRightNormal,
+      emissive: maps.sideRightEmissive,
+    },
+    maps,
+  );
+  const faces: Record<string, THREE.Material[]> = {
+    left: useBoardMaterials(left, lacquer),
+    right: useBoardMaterials(right, lacquer),
+    sideLeft: useBoardMaterials(sideLeft, lacquer),
+    sideRight: useBoardMaterials(sideRight, lacquer),
+  };
   return (
     <group ref={groupRef} name="kvc-cau-doi">
       {cauDoiPlacements().map((placement, index) => (
@@ -340,7 +384,7 @@ function CauDoi({
           key={index}
           position={placement.position}
           rotation={[0, placement.yaw, 0]}
-          material={placement.line === "left" ? leftFaces : rightFaces}
+          material={faces[placement.line]}
           castShadow={false}
           receiveShadow
           userData={{ noMerge: true }}

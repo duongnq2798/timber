@@ -56,26 +56,34 @@
     {
       "id": "cau-doi-couplets",
       "partId": "upperWalls",
-      "titleVi": "Câu đối thếp vàng hai bên cửa tròn",
-      "titleEn": "Gold-on-lacquer câu đối couplet boards",
-      "missingFromRef": "Stage 5 leaves the narrow red wall bays flanking the sun windows bare; the real photos show vertical gold-on-crimson calligraphy couplet boards.",
+      "titleVi": "Câu đối thếp vàng bốn mặt bên cửa tròn",
+      "titleEn": "Gold-on-lacquer câu đối couplet boards on all four faces",
+      "missingFromRef": "Stage 5 leaves the narrow red wall bays flanking the sun windows bare; the real photos show vertical gold-on-crimson calligraphy couplet boards on all four faces.",
       "tier": "plaque_decal",
       "referencePhotoIds": [
         "kvc-photo-front-facade",
         "kvc-photo-sun-window-couplet"
       ],
-      "instanceCount": 4,
+      "instanceCount": 8,
       "instanced": false,
       "castShadow": false,
-      "estimatedTriangles": 48,
-      "targetFaceNotes": "Flanking the sun windows on front +Z and back -Z upperWalls bays at X = +/-1.26 m, Y = 5.04 m, Z = +/-1.772 m.",
+      "estimatedTriangles": 96,
+      "targetFaceNotes": "Flanking the sun windows on all four upperWalls faces at Y = 5.30 m: 4 on front +Z and back -Z at X = +/-1.26 m, Z = +/-1.772 m, and 4 on side +X and -X at Z = +/-1.26 m, X = +/-1.772 m.",
       "textures": [
         "public/textures/heritage/khue-van-cac/details/cau-doi-left-albedo.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-right-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-left-normal.webp",
         "public/textures/heritage/khue-van-cac/details/cau-doi-left-emissive.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-right-emissive.webp"
+        "public/textures/heritage/khue-van-cac/details/cau-doi-right-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-right-normal.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-right-emissive.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-side-left-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-side-left-normal.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-side-left-emissive.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-side-right-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-side-right-normal.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-side-right-emissive.webp"
       ],
-      "triangles": 48,
+      "triangles": 96,
       "verifiedAgainstRef": true
     },
     {
@@ -137,7 +145,7 @@
       "instanced": true,
       "castShadow": false,
       "estimatedTriangles": 3500,
-      "targetFaceNotes": "4 lower corners at (+/-3.0, 6.09, +/-3.0) scale 0.58 m and 4 upper corners at (+/-2.1, 7.23, +/-2.1) scale 0.46 m, each yawed 45/135/225/315 degrees out along its diagonal.",
+      "targetFaceNotes": "4 lower corners at (+/-2.760, 6.20, +/-2.760) scale 0.64 m inset 0.34 m along the diagonal and 4 upper corners at (+/-1.916, 7.32, +/-1.916) scale 0.52 m inset 0.26 m, each yawed 45/135/225/315 degrees out along its diagonal.",
       "textures": [],
       "modelPath": "public/models/khue-van-cac/heritage/dauDao.glb",
       "triangles": 3500,
@@ -410,19 +418,19 @@
           "criterion": "C4_inscriptions_and_motifs",
           "status": "pass",
           "score": 10,
-          "evidence": "Gilded 閣 文 奎 hoành phi and real vanmieu.gov.vn câu đối are verified, oriented and legible."
+          "evidence": "Gilded 閣 文 奎 hoành phi and real vanmieu.gov.vn câu đối on all four faces (皇朝粉飾隆文治/傑閣珍藏集大觀, 聖賢一統圖書府/文獻千秋禮義邦) are verified, oriented and legible."
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
           "score": 9,
-          "evidence": "Plaques sit flush at Z = +/-1.815 m; couplets clear the balustrade handrail."
+          "evidence": "Plaques sit flush at Z = +/-1.815 m; couplets sit flush on all four faces and clear the balustrade handrail."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
           "score": 9,
-          "evidence": "plaque_decal castShadow false; 72 triangles total across plaques and couplets."
+          "evidence": "plaque_decal castShadow false; 120 triangles total across plaques and couplets."
         }
       ],
       "overallScore": 9.4

@@ -7,7 +7,8 @@
  *   - pillar-relief-{albedo,normal,roughness}  512x1024, from the approved relief photo
  *   - gallery-frieze-{albedo,normal,roughness} 1024x256, RGBA albedo with pierced holes
  *   - hoanh-phi-{albedo,normal,roughness,emissive} 1024x320, plaque "閣 文 奎" rendered from SVG
- *   - cau-doi-{left,right}-{albedo,normal,emissive} 256x1024, vertical couplet boards from SVG
+ *   - cau-doi-{left,right,side-left,side-right}-{albedo,normal,emissive} 256x1024, vertical
+ *     couplet boards from SVG (front/back faces and the two side faces)
  *
  * Calligraphy is typeset with a system serif CJK font (Songti TC); the script
  * fails when the glyphs come out as tofu boxes. Run: node scripts/build-kvc-detail-textures.mjs
@@ -28,7 +29,7 @@ const PILLAR_SOURCE = path.join(SOURCE_DIR, "khue_van_cac_pillar_relief_17975892
 const FRIEZE_SOURCE = path.join(SOURCE_DIR, "khue_van_cac_frieze_final_1797589333115.jpg");
 const OUT_DIR = path.join(ROOT, "public", "textures", "heritage", "khue-van-cac", "details");
 
-const BUDGET_BYTES = 700 * 1024;
+const BUDGET_BYTES = 900 * 1024;
 const LACQUER = "#5A1614";
 const GOLD = "#ECC860";
 const STUCCO = [0xb5, 0xb1, 0xa6];
@@ -43,6 +44,9 @@ export const HOANH_PHI_GLYPHS = ["閣", "文", "奎"];
  */
 export const CAU_DOI_RIGHT = "皇朝粉飾隆文治";
 export const CAU_DOI_LEFT = "傑閣珍藏集大觀";
+/** Side-face couplet (vanmieu.gov.vn): the first line on the viewer's right. */
+export const CAU_DOI_SIDE_RIGHT = "聖賢一統圖書府";
+export const CAU_DOI_SIDE_LEFT = "文獻千秋禮義邦";
 
 function clamp(value, lo, hi) {
   return Math.min(hi, Math.max(lo, value));
@@ -341,12 +345,13 @@ function litBox(data, width, box) {
 /**
  * Fail when the CJK font is missing: each glyph must ink a fair share of its
  * box, and no two glyph boxes may be identical (tofu boxes all look alike).
+ * The lower bound stays small because single-stroke glyphs like 一 ink ~3%.
  */
 function assertRealGlyphs(label, data, width, boxes) {
   const results = boxes.map((box) => litBox(data, width, box));
   results.forEach(({ lit }, i) => {
     const area = (boxes[i].x1 - boxes[i].x0) * (boxes[i].y1 - boxes[i].y0);
-    if (lit < area * 0.08 || lit > area * 0.6) {
+    if (lit < area * 0.02 || lit > area * 0.6) {
       throw new Error(`${label}: glyph ${i} inks ${lit}/${area} px; check the CJK font`);
     }
   });
@@ -397,6 +402,18 @@ async function buildCauDoi() {
   return [
     ...(await buildPlaqueMaps("cau-doi-left", (m) => cauDoiSvg(CAU_DOI_LEFT, m), boxes, false)),
     ...(await buildPlaqueMaps("cau-doi-right", (m) => cauDoiSvg(CAU_DOI_RIGHT, m), boxes, false)),
+    ...(await buildPlaqueMaps(
+      "cau-doi-side-left",
+      (m) => cauDoiSvg(CAU_DOI_SIDE_LEFT, m),
+      boxes,
+      false,
+    )),
+    ...(await buildPlaqueMaps(
+      "cau-doi-side-right",
+      (m) => cauDoiSvg(CAU_DOI_SIDE_RIGHT, m),
+      boxes,
+      false,
+    )),
   ];
 }
 

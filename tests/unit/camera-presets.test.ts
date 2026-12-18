@@ -90,42 +90,42 @@ describe("preset shortcuts 1-4", () => {
 describe("CameraPresets UI", () => {
   it("renders four bilingual buttons with aria-pressed on the active preset", () => {
     render(createElement(CameraPresets));
-    const group = screen.getByRole("group", { name: "Góc nhìn camera" });
+    const group = screen.getByRole("group", { name: "Camera views" });
     expect(group).toBeTruthy();
-    for (const label of ["1 Toàn cảnh", "2 Nóc rồng", "3 Cánh gỗ đỡ", "4 Cột đá"]) {
-      expect(screen.getByRole("button", { name: label })).toBeTruthy();
-    }
-    expect(
-      screen.getByRole("button", { name: "1 Toàn cảnh" }).getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(
-      screen.getByRole("button", { name: "2 Nóc rồng" }).getAttribute("aria-pressed"),
-    ).toBe("false");
-
-    fireEvent.click(screen.getByRole("button", { name: "2 Nóc rồng" }));
-    expect(useTimber.getState().cameraPreset).toBe("roof");
-    expect(
-      screen.getByRole("button", { name: "2 Nóc rồng" }).getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(
-      screen.getByRole("button", { name: "1 Toàn cảnh" }).getAttribute("aria-pressed"),
-    ).toBe("false");
-  });
-
-  it("switches labels to English", () => {
-    useTimber.setState({ lang: "en" });
-    render(createElement(CameraPresets));
     for (const label of ["1 Overview", "2 Roof", "3 Struts", "4 Pillar"]) {
       expect(screen.getByRole("button", { name: label })).toBeTruthy();
     }
-    expect(screen.getByRole("group", { name: "Camera views" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "1 Overview" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      screen.getByRole("button", { name: "2 Roof" }).getAttribute("aria-pressed"),
+    ).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "2 Roof" }));
+    expect(useTimber.getState().cameraPreset).toBe("roof");
+    expect(
+      screen.getByRole("button", { name: "2 Roof" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      screen.getByRole("button", { name: "1 Overview" }).getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+
+  it("switches labels to Vietnamese", () => {
+    useTimber.setState({ lang: "vi" });
+    render(createElement(CameraPresets));
+    for (const label of ["1 Toàn cảnh", "2 Nóc rồng", "3 Cánh gỗ đỡ", "4 Cột đá"]) {
+      expect(screen.getByRole("button", { name: label })).toBeTruthy();
+    }
+    expect(screen.getByRole("group", { name: "Góc nhìn camera" })).toBeTruthy();
   });
 
   it("shows the preset bar only in overview mode", () => {
     render(createElement(ModeBar));
-    expect(screen.getByRole("group", { name: "Góc nhìn camera" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Dựng" }));
-    expect(screen.queryByRole("group", { name: "Góc nhìn camera" })).toBeNull();
+    expect(screen.getByRole("group", { name: "Camera views" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Build" }));
+    expect(screen.queryByRole("group", { name: "Camera views" })).toBeNull();
   });
 });
 

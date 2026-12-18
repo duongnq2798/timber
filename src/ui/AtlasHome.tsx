@@ -80,14 +80,14 @@ export function AtlasHome(): JSX.Element {
       <div className="relative z-10">
         <header className="border-b border-ke">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="inline-grid h-11 w-11 place-items-center rounded-[2px] bg-son font-display text-[13px] font-medium leading-[1.05] tracking-[0.02em] text-[#F3E2D0]">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                <span className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-[2px] bg-son font-display text-[12px] font-medium leading-[1.05] tracking-[0.02em] text-[#F3E2D0] sm:h-11 sm:w-11 sm:text-[13px]">
                   Mộc
                   <br />
                   Bản
                 </span>
-                <span className="font-ui text-[12px] font-medium uppercase tracking-[0.18em] text-muc-nhat">
+                <span className="truncate font-ui text-[11px] font-medium uppercase tracking-[0.14em] text-muc-nhat sm:text-[12px] sm:tracking-[0.18em]">
                   TIMBER · MỘC BẢN
                 </span>
               </div>

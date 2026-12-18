@@ -94,7 +94,7 @@ const KHUE_ENTRY: MonumentEntry = {
 };
 
 beforeEach(() => {
-  useTimber.setState({ ...INITIAL_TIMBER_STATE });
+  useTimber.setState({ ...INITIAL_TIMBER_STATE, lang: "vi" });
   registerMonumentManifest(KHUE_MANIFEST_RAW);
 });
 

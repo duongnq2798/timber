@@ -141,7 +141,7 @@ export const INITIAL_TIMBER_STATE: TimberStore = {
   buildStep: 0,
   buildTotal: 0,
   explodeT: 0,
-  lang: "vi",
+  lang: "en",
   uiHidden: false,
   finish: "wooden",
   cameraPreset: "hero",

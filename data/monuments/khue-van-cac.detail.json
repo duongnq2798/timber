@@ -1,0 +1,123 @@
+{
+  "monument": "khue-van-cac",
+  "version": "1.0.0",
+  "finishTab": "heritage",
+  "maxAddedTriangles": 25000,
+  "items": [
+    {
+      "id": "pillar-relief-panels",
+      "partId": "pillars",
+      "titleVi": "Phù điêu chạm nổi trên bốn trụ",
+      "titleEn": "Carved stucco pillar relief panels",
+      "missingFromRef": "Stage 5 renders the four brick pillars as plain white plaster; the real Văn Miếu photos show recessed carved stucco relief panels on every pillar face.",
+      "tier": "modular_relief",
+      "referencePhotoIds": [
+        "kvc-photo-pillar-relief-front",
+        "kvc-photo-pillar-relief-oblique"
+      ],
+      "instanceCount": 16,
+      "instanced": true,
+      "castShadow": false,
+      "estimatedTriangles": 192,
+      "targetFaceNotes": "One recessed panel per pillar face (4 pillars x 4 faces), centered at Y = 2.145 m, flush inside the 0.61 x 2.31 m CAD cutout.",
+      "textures": [
+        "public/textures/heritage/khue-van-cac/details/pillar-relief-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/pillar-relief-normal.webp",
+        "public/textures/heritage/khue-van-cac/details/pillar-relief-roughness.webp"
+      ],
+      "triangles": 192,
+      "verifiedAgainstRef": true
+    },
+    {
+      "id": "hoanh-phi-plaques",
+      "partId": "upperWalls",
+      "titleVi": "Hoành phi \"奎文閣\" thếp vàng",
+      "titleEn": "Gilded \"Quê Văn Các\" hoành phi plaques",
+      "missingFromRef": "Stage 5 upper walls are plain red lacquer boards; the real photos show gilded hoành phi plaques beneath the lower eave on the front and back faces.",
+      "tier": "plaque_decal",
+      "referencePhotoIds": [
+        "kvc-photo-front-facade",
+        "kvc-photo-upper-wall-plaque"
+      ],
+      "instanceCount": 2,
+      "instanced": false,
+      "castShadow": false,
+      "estimatedTriangles": 24,
+      "targetFaceNotes": "Front +Z and back -Z faces of upperWalls, centered at X = 0, Y = 5.84 m, Z = +/-1.815 m, tilted 7 degrees beneath the lower eave.",
+      "textures": [
+        "public/textures/heritage/khue-van-cac/details/hoanh-phi-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/hoanh-phi-normal.webp",
+        "public/textures/heritage/khue-van-cac/details/hoanh-phi-roughness.webp"
+      ],
+      "triangles": 24,
+      "verifiedAgainstRef": true
+    },
+    {
+      "id": "cau-doi-couplets",
+      "partId": "upperWalls",
+      "titleVi": "Câu đối thếp vàng hai bên cửa tròn",
+      "titleEn": "Gold-on-lacquer câu đối couplet boards",
+      "missingFromRef": "Stage 5 leaves the narrow red wall bays flanking the sun windows bare; the real photos show vertical gold-on-crimson calligraphy couplet boards.",
+      "tier": "plaque_decal",
+      "referencePhotoIds": [
+        "kvc-photo-front-facade",
+        "kvc-photo-sun-window-couplet"
+      ],
+      "instanceCount": 4,
+      "instanced": false,
+      "castShadow": false,
+      "estimatedTriangles": 48,
+      "targetFaceNotes": "Flanking the sun windows on front +Z and back -Z upperWalls bays at X = +/-1.26 m, Y = 5.04 m, Z = +/-1.772 m.",
+      "textures": [
+        "public/textures/heritage/khue-van-cac/details/cau-doi-left-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-right-albedo.webp"
+      ],
+      "triangles": 48,
+      "verifiedAgainstRef": true
+    },
+    {
+      "id": "gallery-carved-frieze",
+      "partId": "galleryFloor",
+      "titleVi": "Diềm gỗ chạm lộng sơn son thếp vàng",
+      "titleEn": "Carved crimson-and-gold gallery frieze",
+      "missingFromRef": "Stage 5 gallery floor shows a plain timber edge; the real photos show a pierced carved crimson-and-gold frieze around all four gallery fascia faces.",
+      "tier": "modular_relief",
+      "referencePhotoIds": [
+        "kvc-photo-gallery-frieze-front",
+        "kvc-photo-gallery-frieze-corner"
+      ],
+      "instanceCount": 4,
+      "instanced": true,
+      "castShadow": false,
+      "estimatedTriangles": 48,
+      "targetFaceNotes": "All four outer gallery fascia faces at +/-2.528 m, Y = 3.86 m, 5.04 m wide by 0.28 m tall.",
+      "textures": [
+        "public/textures/heritage/khue-van-cac/details/gallery-frieze-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/gallery-frieze-normal.webp",
+        "public/textures/heritage/khue-van-cac/details/gallery-frieze-roughness.webp"
+      ],
+      "triangles": 48,
+      "verifiedAgainstRef": true
+    },
+    {
+      "id": "sun-window-lantern",
+      "partId": "sunWindows",
+      "titleVi": "Đèn lồng lục giác treo trong cửa tròn",
+      "titleEn": "Hanging hexagonal lantern inside the sun window",
+      "missingFromRef": "Stage 5 sun windows are open frames with no interior prop; the real photos show a traditional red-lacquered hexagonal lantern with ivory silk panels.",
+      "tier": "hero_sculpt",
+      "referencePhotoIds": [
+        "kvc-photo-sun-window-interior",
+        "kvc-photo-upper-pavilion-lantern"
+      ],
+      "instanceCount": 1,
+      "instanced": false,
+      "castShadow": false,
+      "estimatedTriangles": 320,
+      "targetFaceNotes": "Centered inside the upper pavilion at X = 0, Y = 5.52 m, Z = 0, suspended from the ceiling by a brass rod; visible through all four sun windows.",
+      "textures": [],
+      "triangles": 320,
+      "verifiedAgainstRef": true
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { PART_NAMES, type PartName } from "./generate";
+import { PART_NAMES } from "./generate";
+import { KVC_PART_NAMES } from "./khue-van-cac/part-names";
 import { PROJECT_ROOT, hypergraphPath } from "./paths";
 
 /** One structural pair declared in the hypergraph. */
@@ -12,17 +13,43 @@ const PairSchema = z.strictObject({
 
 export type ContactRule = z.infer<typeof PairSchema>;
 
-const DatumsSchema = z.strictObject({
-  waterZ: z.number(),
-  bankTopZ: z.number(),
-  pillarTopZ: z.number(),
-  floorTopZ: z.number(),
-  eaveZ: z.number(),
-  ridgeZ: z.number(),
-});
+/** Part names of every monument the model builder knows. */
+export const MONUMENT_PART_NAMES: Readonly<Record<string, readonly string[]>> = {
+  "chua-mot-cot": PART_NAMES,
+  "khue-van-cac": KVC_PART_NAMES,
+};
 
-export type DatumName = keyof z.infer<typeof DatumsSchema>;
+/** Datum names each monument's hypergraph must declare, no more and no less. */
+export const MONUMENT_DATUM_NAMES: Readonly<Record<string, readonly string[]>> = {
+  "chua-mot-cot": ["waterZ", "bankTopZ", "pillarTopZ", "floorTopZ", "eaveZ", "ridgeZ"],
+  "khue-van-cac": [
+    "groundZ",
+    "plinthTopZ",
+    "pillarTopZ",
+    "galleryFloorZ",
+    "lowerEaveZ",
+    "upperEaveZ",
+    "ridgeZ",
+    "topZ",
+  ],
+};
+
+const DatumsSchema = z.record(z.string().min(1), z.number());
+
 export type Datums = z.infer<typeof DatumsSchema>;
+
+const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
+
+/** An axis-aligned walkway box that no part may enter. */
+const ClearanceZoneSchema = z
+  .strictObject({
+    id: z.string().min(1),
+    min: Vec3Schema,
+    max: Vec3Schema,
+  })
+  .refine((zone) => zone.min.every((value, axis) => value < (zone.max[axis] ?? value)), {
+    message: "entryClearance zone min must be below max on every axis",
+  });
 
 /** Normalised unordered key for a part pair. */
 export function pairKey(a: string, b: string): string {
@@ -42,8 +69,29 @@ export const HypergraphSchema = z
     datums: DatumsSchema,
     requiredContacts: z.array(PairSchema).min(1),
     forbiddenIntersections: z.array(PairSchema),
+    entryClearance: z.array(ClearanceZoneSchema).min(1),
   })
   .superRefine((graph, ctx) => {
+    const datumNames = MONUMENT_DATUM_NAMES[graph.id];
+    if (datumNames !== undefined) {
+      const declared = Object.keys(graph.datums).sort();
+      const expected = [...datumNames].sort();
+      if (declared.join(",") !== expected.join(",")) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["datums"],
+          message: `${graph.id} datums must be exactly ${expected.join(", ")}; got ${declared.join(", ")}`,
+        });
+      }
+    }
+    const zoneIds = graph.entryClearance.map((zone) => zone.id);
+    if (new Set(zoneIds).size !== zoneIds.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["entryClearance"],
+        message: "entryClearance contains a duplicate zone id",
+      });
+    }
     const lists = [
       ["requiredContacts", graph.requiredContacts],
       ["forbiddenIntersections", graph.forbiddenIntersections],
@@ -87,7 +135,11 @@ function rel(filePath: string): string {
 }
 
 function assertKnownParts(graph: Hypergraph, file: string): void {
-  const known = new Set<string>(PART_NAMES);
+  const names = MONUMENT_PART_NAMES[graph.id];
+  if (names === undefined) {
+    throw new Error(`Hypergraph ${rel(file)} has unknown monument id "${graph.id}"`);
+  }
+  const known = new Set<string>(names);
   const referenced = [
     graph.root,
     ...graph.requiredContacts.flatMap((pair) => [pair.a, pair.b]),
@@ -125,11 +177,11 @@ export function loadHypergraph(monument: string, file = hypergraphPath(monument)
       .join("; ");
     throw new Error(`Invalid hypergraph spec ${rel(file)}: ${issues}`);
   }
+  if (parsed.data.id !== monument) {
+    throw new Error(
+      `Hypergraph ${rel(file)} declares id "${parsed.data.id}" but was loaded for "${monument}"`,
+    );
+  }
   assertKnownParts(parsed.data, file);
   return parsed.data;
-}
-
-/** True when `name` is a known part id. */
-export function isPartName(name: string): name is PartName {
-  return PART_NAMES.some((part) => part === name);
 }

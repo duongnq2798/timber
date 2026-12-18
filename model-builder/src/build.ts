@@ -1,13 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadSculta, type ScultaObservation, type ScultaSession } from "sculta-3d";
-import {
-  PART_NAMES,
-  writeScripts,
-  writeSemanticScripts,
-  type PartName,
-} from "./generate";
-import { loadBuildingData } from "./load-data";
+import { writeModelScripts } from "./generate";
+import { type MonumentModel } from "./monument";
+import { loadMonumentModel } from "./monuments";
 import {
   blueprintsDir,
   isMainModule,
@@ -20,21 +16,8 @@ import {
 export const PREVIEW_SIZE = 1024;
 /** Size of the pavilion closeup PNG in pixels. */
 export const CLOSEUP_SIZE = 1200;
-/** Parts shown in the pavilion closeup (structure, walls and roof). */
-export const CLOSEUP_PARTS: PartName[] = [
-  "struts",
-  "floorFrame",
-  "columns",
-  "beams",
-  "walls",
-  "roofFrame",
-  "roofTiles",
-  "dauDao",
-  "ridgeOrnament",
-];
-
 export type PartBuildResult = {
-  name: PartName;
+  name: string;
   bytes: number;
   verts: number;
   tris: number;
@@ -72,22 +55,33 @@ export function evalStrict(
   return observation;
 }
 
+function requireScript(scripts: Record<string, string>, name: string): string {
+  const source = scripts[name];
+  if (source === undefined) {
+    throw new Error(`missing generated script "${name}"`);
+  }
+  return source;
+}
+
 /** Generate scripts, export per-part GLBs, preview PNG and blueprint SVG. */
 export async function buildMonument(
-  monument: string,
+  model: MonumentModel,
 ): Promise<BuildResult> {
-  const data = loadBuildingData();
-  const scripts = writeScripts(monument, data);
-  const semanticScripts = writeSemanticScripts(monument, data);
+  const monument = model.id;
+  const { scripts, semanticScripts } = writeModelScripts(model);
   mkdirSync(partsDir(monument), { recursive: true });
   mkdirSync(previewsDir(monument), { recursive: true });
   mkdirSync(blueprintsDir(monument), { recursive: true });
 
   const engine = await loadSculta();
   const parts: PartBuildResult[] = [];
-  for (const name of PART_NAMES) {
+  for (const name of model.partNames) {
+    const source = semanticScripts[name];
+    if (source === undefined) {
+      throw new Error(`monument ${monument} has no semantic script for part "${name}"`);
+    }
     const session = engine.createSession();
-    const observation = evalStrict(session, semanticScripts[name], name);
+    const observation = evalStrict(session, source, name);
     const subNames = Object.keys(observation.parts);
     const invariants = subNames.map((sub) => observation.parts[sub]);
     if (subNames.length === 0 || invariants.some((entry) => entry === undefined)) {
@@ -107,7 +101,7 @@ export async function buildMonument(
   }
 
   const scene = engine.createSession();
-  evalStrict(scene, scripts.assembly, "assembly");
+  evalStrict(scene, requireScript(scripts, "assembly"), "assembly");
   const png = Buffer.from(scene.exportScenePngBytes(PREVIEW_SIZE, "quad"));
   writeFileSync(path.join(previewsDir(monument), "assembly-quad.png"), png);
   const svg = scene.exportSceneSvg();
@@ -117,7 +111,7 @@ export async function buildMonument(
   const closeup = engine.createSession();
   evalStrict(
     closeup,
-    CLOSEUP_PARTS.map((name) => scripts[name]).join("\n"),
+    model.closeupParts.map((name) => requireScript(scripts, name)).join("\n"),
     "closeup",
   );
   const closeupPng = Buffer.from(
@@ -139,7 +133,7 @@ export async function buildMonument(
 
 async function main(): Promise<void> {
   const monument = parseMonumentArg();
-  const result = await buildMonument(monument);
+  const result = await buildMonument(loadMonumentModel(monument));
   const total = result.parts.reduce((sum, part) => sum + part.bytes, 0);
   console.log(
     `built ${result.parts.length} parts for ${monument} ` +

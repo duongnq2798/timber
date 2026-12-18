@@ -225,6 +225,12 @@ export async function runVlmDiff(options: VlmDiffOptions): Promise<VlmDiffReport
     );
   }
   const { monument } = options;
+  if (monument !== "chua-mot-cot") {
+    throw new Error(
+      `vlm-diff grades against the Chùa Một Cột photo and rubric only; ` +
+        `"${monument}" has no rubric yet`,
+    );
+  }
   const referencePath = options.referencePath ?? REFERENCE_IMAGE_PATH;
   const images = [
     loadImage("reference", "Image 1: reference photograph of the real Chua Mot Cot.", referencePath),

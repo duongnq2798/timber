@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadSculta, type ScultaObservation, type ScultaSession } from "sculta-3d";
-import {
-  MAX_TOTAL_GLB_BYTES,
-  expectedComponents,
-  reachableParts,
-} from "../src/check";
+import { MAX_TOTAL_GLB_BYTES, reachableParts } from "../src/check";
+import { expectedComponents } from "../src/chua-mot-cot";
 import {
   generateScripts,
   generateSemanticScripts,
@@ -156,7 +153,10 @@ describe("sculta strict evaluation", () => {
         expect(primitive.material, name).toBeTypeOf("number");
       }
     }
-    expect([...seen].sort()).toEqual([...SEMANTIC_MATERIAL_IDS].sort());
+    const khueVanCacOnly = ["lacquer_red"];
+    expect([...seen].sort()).toEqual(
+      SEMANTIC_MATERIAL_IDS.filter((id) => !khueVanCacOnly.includes(id)).sort(),
+    );
     expect(totalBytes).toBeLessThanOrEqual(MAX_TOTAL_GLB_BYTES);
   });
 
@@ -185,7 +185,7 @@ describe("sculta strict evaluation", () => {
     }
     expect(report.contacts.filter((c) => c.kind === "Intersecting")).toEqual([]);
     expect(report.contacts.filter((c) => c.kind === "NearGap")).toEqual([]);
-    const reach = reachableParts(report.contacts, hypergraph.root);
+    const reach = reachableParts(report.contacts, hypergraph.root, PART_NAMES);
     expect(reach.missing).toEqual([]);
     expect(reach.reached).toHaveLength(PART_NAMES.length);
     scene.free();

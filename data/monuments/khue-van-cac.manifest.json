@@ -1,0 +1,456 @@
+{
+  "id": "khue-van-cac",
+  "parts": [
+    {
+      "id": "plinth",
+      "label": {
+        "vi": "Nền gạch",
+        "en": "Brick base"
+      },
+      "description": {
+        "vi": "Nền vuông 6,8 m lát gạch Bát Tràng, ba bậc đá ở hai đầu trục chính.",
+        "en": "A 6.8 m square base paved with Bát Tràng bricks, with three stone steps at both ends of the main axis."
+      },
+      "paramKeys": [
+        "steps.count",
+        "steps.width"
+      ],
+      "explodeOffset": [
+        0,
+        -0.3,
+        0
+      ],
+      "stageId": "plinth"
+    },
+    {
+      "id": "pillars",
+      "label": {
+        "vi": "Bốn trụ gạch",
+        "en": "Four brick pillars"
+      },
+      "description": {
+        "vi": "Bốn trụ gạch vuông 0,85 m trát vữa trắng, chạm mây, đứng trên chân tảng đá; tầng dưới thông thoáng bốn mặt.",
+        "en": "Four 0.85 m square brick pillars in white plaster carved with clouds, on stone bases; the ground floor is open on all four sides."
+      },
+      "paramKeys": [
+        "pillar.height"
+      ],
+      "explodeOffset": [
+        0,
+        0.6,
+        0
+      ],
+      "stageId": "pillars"
+    },
+    {
+      "id": "lowerBeams",
+      "label": {
+        "vi": "Dầm đỡ gác",
+        "en": "Gallery beams"
+      },
+      "description": {
+        "vi": "Gờ vữa đầu trụ và hệ dầm sơn son đỡ sàn gác.",
+        "en": "Plaster capitals on the pillar heads and red-lacquered beams carrying the gallery."
+      },
+      "paramKeys": [],
+      "explodeOffset": [
+        0,
+        1.2,
+        0
+      ],
+      "stageId": "lowerBeams"
+    },
+    {
+      "id": "galleryFloor",
+      "label": {
+        "vi": "Sàn gác",
+        "en": "Gallery floor"
+      },
+      "description": {
+        "vi": "Sàn gỗ vuông tầng trên, bốn cạnh có diềm gỗ chạm trổ.",
+        "en": "The square timber floor of the upper storey, edged with a carved fascia."
+      },
+      "paramKeys": [],
+      "explodeOffset": [
+        0,
+        1.6,
+        0
+      ],
+      "stageId": "galleryFloor"
+    },
+    {
+      "id": "balustrade",
+      "label": {
+        "vi": "Lan can con tiện",
+        "en": "Turned balustrade"
+      },
+      "description": {
+        "vi": "Lan can con tiện gỗ sơn son chạy quanh bốn mặt sàn gác.",
+        "en": "A red-lacquered turned-baluster railing round all four sides of the gallery."
+      },
+      "paramKeys": [
+        "walls.railingHeight"
+      ],
+      "explodeOffset": [
+        0,
+        2.0,
+        0
+      ],
+      "stageId": "balustrade"
+    },
+    {
+      "id": "upperWalls",
+      "label": {
+        "vi": "Vách gác",
+        "en": "Upper walls"
+      },
+      "description": {
+        "vi": "Bốn vách ván gỗ sơn son, mỗi mặt chừa một ô cửa cho cửa tròn.",
+        "en": "Four red-lacquered board walls, each with an opening for its round window."
+      },
+      "paramKeys": [
+        "pavilion.side",
+        "pavilion.floorToEave"
+      ],
+      "explodeOffset": [
+        0,
+        2.4,
+        0
+      ],
+      "stageId": "upperWalls"
+    },
+    {
+      "id": "sunWindows",
+      "label": {
+        "vi": "Cửa tròn mặt trời",
+        "en": "Sun windows"
+      },
+      "description": {
+        "vi": "Bốn cửa tròn, mỗi cửa có tám nan gỗ tỏa ra như tia sáng sao Khuê.",
+        "en": "Four round windows, each with eight timber rays like the light of the Khuê star."
+      },
+      "paramKeys": [],
+      "explodeOffset": [
+        0,
+        2.8,
+        0
+      ],
+      "stageId": "sunWindows"
+    },
+    {
+      "id": "lowerRoof",
+      "label": {
+        "vi": "Mái hạ",
+        "en": "Lower roof"
+      },
+      "description": {
+        "vi": "Bốn mái hạ lợp ngói mũi hài, bờ chảy vữa trắng và bốn đầu đao cong.",
+        "en": "Four lower slopes in mũi hài tiles, with white plaster hip ridges and four upturned corners."
+      },
+      "paramKeys": [
+        "roof.eaveSide",
+        "roof.slopes",
+        "roof.cornerCount"
+      ],
+      "explodeOffset": [
+        0,
+        3.3,
+        0
+      ],
+      "stageId": "lowerRoof"
+    },
+    {
+      "id": "upperRoof",
+      "label": {
+        "vi": "Mái thượng",
+        "en": "Upper roof"
+      },
+      "description": {
+        "vi": "Cổ diêm sơn son và bốn mái thượng lợp ngói, bờ nóc và bốn đầu đao.",
+        "en": "The red clerestory neck and four upper tiled slopes, with the ridge cap and four upturned corners."
+      },
+      "paramKeys": [
+        "roof.ridgeLength",
+        "roof.slopes",
+        "roof.cornerCount"
+      ],
+      "explodeOffset": [
+        0,
+        3.9,
+        0
+      ],
+      "stageId": "upperRoof"
+    },
+    {
+      "id": "roofOrnaments",
+      "label": {
+        "vi": "Mặt trời và đôi rồng",
+        "en": "Sun and ridge dragons"
+      },
+      "description": {
+        "vi": "Vòng mặt trời rỗng giữa nóc và đôi rồng cách điệu ở hai đầu bờ nóc.",
+        "en": "An open sun ring at the centre of the ridge and two stylised dragons at its ends."
+      },
+      "paramKeys": [
+        "ridge.ornamentHeight"
+      ],
+      "explodeOffset": [
+        0,
+        4.5,
+        0
+      ],
+      "stageId": "roofOrnaments"
+    }
+  ],
+  "assembly": {
+    "durationS": 16,
+    "dropHeightM": 1.5,
+    "dropFraction": 0.4,
+    "stages": [
+      {
+        "id": "plinth",
+        "seconds": 1.4,
+        "parts": [
+          "plinth"
+        ],
+        "label": {
+          "vi": "Đắp nền",
+          "en": "Laying the base"
+        },
+        "caption": {
+          "vi": "Nền vuông 6,8 m mỗi cạnh lát gạch Bát Tràng, ba bậc đá lên nền.",
+          "en": "A square base, 6.8 m a side, paved with Bát Tràng bricks and reached by three stone steps."
+        }
+      },
+      {
+        "id": "pillars",
+        "seconds": 1.6,
+        "parts": [
+          "pillars"
+        ],
+        "label": {
+          "vi": "Xây bốn trụ",
+          "en": "Raising the pillars"
+        },
+        "caption": {
+          "vi": "Bốn trụ gạch vuông 0,85 m chạm mây, để trống tầng dưới.",
+          "en": "Four square brick pillars, 0.85 m a side and carved with clouds, leave the ground floor open."
+        }
+      },
+      {
+        "id": "lowerBeams",
+        "seconds": 1.0,
+        "parts": [
+          "lowerBeams"
+        ],
+        "label": {
+          "vi": "Gác dầm",
+          "en": "Setting the beams"
+        },
+        "caption": {
+          "vi": "Gờ vữa đầu trụ và dầm sơn son đỡ tầng gác.",
+          "en": "Plaster capitals and red-lacquered beams take the upper storey."
+        }
+      },
+      {
+        "id": "galleryFloor",
+        "seconds": 1.0,
+        "parts": [
+          "galleryFloor"
+        ],
+        "label": {
+          "vi": "Lát sàn gác",
+          "en": "Laying the gallery"
+        },
+        "caption": {
+          "vi": "Sàn gỗ vuông có diềm chạm, chừa lối bắc thang lên gác.",
+          "en": "A square timber floor with a carved fascia, leaving room for ladders."
+        }
+      },
+      {
+        "id": "balustrade",
+        "seconds": 1.2,
+        "parts": [
+          "balustrade"
+        ],
+        "label": {
+          "vi": "Lan can",
+          "en": "Balustrade"
+        },
+        "caption": {
+          "vi": "Lan can con tiện gỗ chạy quanh bốn mặt sàn gác.",
+          "en": "Turned timber balustrades run round the four sides of the gallery."
+        }
+      },
+      {
+        "id": "upperWalls",
+        "seconds": 1.2,
+        "parts": [
+          "upperWalls"
+        ],
+        "label": {
+          "vi": "Dựng vách gác",
+          "en": "Raising the walls"
+        },
+        "caption": {
+          "vi": "Bốn vách ván gỗ sơn son thếp vàng của tầng trên.",
+          "en": "The four red-lacquered, gilded board walls of the upper storey."
+        }
+      },
+      {
+        "id": "sunWindows",
+        "seconds": 1.6,
+        "parts": [
+          "sunWindows"
+        ],
+        "label": {
+          "vi": "Cửa mặt trời",
+          "en": "Sun windows"
+        },
+        "caption": {
+          "vi": "Bốn cửa tròn có nan tỏa như tia sao Khuê: cửa tròn là trời, giếng vuông là đất.",
+          "en": "Four round windows with radiating bars like the Khuê star's rays: the round window is heaven, the square well is earth."
+        }
+      },
+      {
+        "id": "lowerRoof",
+        "seconds": 2.0,
+        "parts": [
+          "lowerRoof"
+        ],
+        "label": {
+          "vi": "Lợp mái hạ",
+          "en": "Lower roof"
+        },
+        "caption": {
+          "vi": "Bốn mái hạ lợp ngói, bốn đầu đao cong vút.",
+          "en": "Four lower tiled slopes with four upturned corners."
+        }
+      },
+      {
+        "id": "upperRoof",
+        "seconds": 2.0,
+        "parts": [
+          "upperRoof"
+        ],
+        "label": {
+          "vi": "Lợp mái thượng",
+          "en": "Upper roof"
+        },
+        "caption": {
+          "vi": "Cổ diêm và bốn mái thượng: tám mái là bát quái.",
+          "en": "The clerestory neck and four upper slopes: eight slopes, the eight trigrams."
+        }
+      },
+      {
+        "id": "roofOrnaments",
+        "seconds": 1.2,
+        "parts": [
+          "roofOrnaments"
+        ],
+        "label": {
+          "vi": "Đặt mặt trời",
+          "en": "Crowning the ridge"
+        },
+        "caption": {
+          "vi": "Vòng mặt trời và đôi rồng trên nóc, thêm nóc là chín, số cực dương.",
+          "en": "The sun ring and two dragons crown the ridge; with the ridge the count is nine, the supreme yang number."
+        }
+      }
+    ]
+  },
+  "cameraPresets": [
+    {
+      "id": "hero",
+      "shortcut": "1",
+      "label": {
+        "vi": "Toàn cảnh",
+        "en": "Overview"
+      },
+      "framingMode": "fixed",
+      "fixedPose": {
+        "position": [
+          8.5,
+          5.2,
+          -12.5
+        ],
+        "target": [
+          0,
+          4.3,
+          0
+        ],
+        "fov": 35
+      }
+    },
+    {
+      "id": "roof",
+      "shortcut": "2",
+      "label": {
+        "vi": "Mái chồng diêm",
+        "en": "Two-tier roof"
+      },
+      "framingMode": "fixed",
+      "fixedPose": {
+        "position": [
+          5.0,
+          10.2,
+          -7.6
+        ],
+        "target": [
+          0,
+          7.3,
+          0
+        ],
+        "fov": 35
+      }
+    },
+    {
+      "id": "sunWindow",
+      "shortcut": "3",
+      "label": {
+        "vi": "Cửa mặt trời",
+        "en": "Sun window"
+      },
+      "framingMode": "fixed",
+      "fixedPose": {
+        "position": [
+          0,
+          5.3,
+          -6.8
+        ],
+        "target": [
+          0,
+          5.15,
+          0
+        ],
+        "fov": 30
+      }
+    },
+    {
+      "id": "pillars",
+      "shortcut": "4",
+      "label": {
+        "vi": "Bốn trụ gạch",
+        "en": "Four brick pillars"
+      },
+      "framingMode": "fixed",
+      "fixedPose": {
+        "position": [
+          3.6,
+          1.5,
+          -8.8
+        ],
+        "target": [
+          0,
+          2.0,
+          0
+        ],
+        "fov": 40
+      }
+    }
+  ],
+  "decor": {
+    "enabled": false,
+    "kind": "none"
+  }
+}

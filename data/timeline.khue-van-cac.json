@@ -1,0 +1,147 @@
+[
+  {
+    "id": "van-mieu-bac-thanh",
+    "year": 1802,
+    "label": {
+      "vi": "Văn Miếu Bắc Thành",
+      "en": "Bac Thanh temple"
+    },
+    "caption": {
+      "vi": "Năm 1802, vua Gia Long ấn định Văn Miếu Thăng Long là Văn Miếu của trấn Bắc Thành; Nguyễn Văn Thành được phong Tổng trấn Bắc Thành.",
+      "en": "In 1802 Emperor Gia Long made the Thang Long temple the Temple of Literature of Bac Thanh and appointed Nguyen Van Thanh its Governor-General."
+    },
+    "sourceIds": [
+      "vi-wiki-van-mieu",
+      "wiki-vi-nguyen-van-thanh-nha-nguyen"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  },
+  {
+    "id": "construction",
+    "year": 1805,
+    "label": {
+      "vi": "Dựng gác",
+      "en": "Built"
+    },
+    "caption": {
+      "vi": "Mùa thu năm 1805, Tổng trấn Nguyễn Văn Thành hoàn thành Khuê Văn Các bên giếng Thiên Quang.",
+      "en": "In the autumn of 1805, Governor-General Nguyen Van Thanh completed Khue Van Cac beside the Thien Quang Well."
+    },
+    "sourceIds": [
+      "wiki-vi-nguyen-van-thanh-nha-nguyen",
+      "vi-wiki-van-mieu",
+      "vnplus-kvc"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  },
+  {
+    "id": "restoration-1995",
+    "year": 1995,
+    "label": {
+      "vi": "Trùng tu",
+      "en": "Restored"
+    },
+    "caption": {
+      "vi": "Năm 1995, Khuê Văn Các được tu sửa cùng các cổng của Văn Miếu; cột và hoành phi câu đối được sơn son thiếp vàng lại.",
+      "en": "In 1995 Khue Van Cac was restored with the temple gates; its columns and boards were re-lacquered and gilded."
+    },
+    "sourceIds": [
+      "vi-wiki-van-mieu"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  },
+  {
+    "id": "capital-symbol",
+    "year": 1997,
+    "label": {
+      "vi": "Biểu tượng Hà Nội",
+      "en": "Symbol of Hanoi"
+    },
+    "caption": {
+      "vi": "Năm 1997, Ủy ban Nhân dân thành phố Hà Nội chọn hình ảnh Khuê Văn Các làm biểu tượng của Thủ đô.",
+      "en": "In 1997 the Hanoi People's Committee chose Khue Van Cac as the symbol of the capital."
+    },
+    "sourceIds": [
+      "vnplus-kvc"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  },
+  {
+    "id": "para-games-2003",
+    "year": 2003,
+    "label": {
+      "vi": "Biểu trưng ASEAN Para Games",
+      "en": "ASEAN Para Games emblem"
+    },
+    "caption": {
+      "vi": "Năm 2003, biểu trưng ASEAN Para Games lần thứ 2 tại Việt Nam đặt hình Khuê Văn Các giữa 11 vòng tròn.",
+      "en": "In 2003 the emblem of the 2nd ASEAN Para Games in Vietnam set Khue Van Cac inside 11 linked circles."
+    },
+    "sourceIds": [
+      "wiki-en-2003-asean-para-games"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  },
+  {
+    "id": "capital-law",
+    "year": 2012,
+    "label": {
+      "vi": "Luật Thủ đô",
+      "en": "Capital Law"
+    },
+    "caption": {
+      "vi": "Ngày 21 tháng 11 năm 2012, Luật Thủ đô quy định hình ảnh Khuê Văn Các là biểu tượng chính thức của Thủ đô.",
+      "en": "On 21 November 2012 the Capital Law made the image of Khue Van Cac the official symbol of the capital."
+    },
+    "sourceIds": [
+      "vnplus-kvc",
+      "vi-wiki-van-mieu"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  },
+  {
+    "id": "today",
+    "year": 2026,
+    "label": {
+      "vi": "Hiện nay",
+      "en": "Today"
+    },
+    "caption": {
+      "vi": "Khuê Văn Các hiện nay là công trình năm 1805 qua các lần tu sửa; mô hình dựng theo hiện trạng.",
+      "en": "Khue Van Cac today is the 1805 building after its restorations; the model follows its present state."
+    },
+    "sourceIds": [
+      "hn-kvc",
+      "vnplus-kvc"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  }
+]

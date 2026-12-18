@@ -29,5 +29,12 @@
   "forbiddenIntersections": [
     { "a": "steps", "b": "walls" },
     { "a": "gate", "b": "steps" }
+  ],
+  "entryClearance": [
+    {
+      "id": "stair-entry",
+      "min": [-0.7, -1.5, 4.21],
+      "max": [0.7, 0, 6]
+    }
   ]
 }

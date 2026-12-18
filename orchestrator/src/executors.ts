@@ -1,7 +1,8 @@
 /**
  * Default stage executors: each stage runs the matching root `make` target inside the run
  * sandbox. A dry run calls no paid API and changes no tracked output: every stage reports the
- * target it would run, except `sculpts`, whose plan comes from the free `make sculpts/dry-run`.
+ * target it would run, except `sculpts` and `detail`, whose plans come from the free
+ * `make sculpts/dry-run` and `make monument/detail/dry-run` targets.
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -10,6 +11,7 @@ import path from "node:path";
 import { formatLintFeedback } from "./feedback.js";
 import {
   ESTIMATED_MESHY_CREDITS_PER_SCULPT,
+  type DetailPlanSummary,
   type MeshyPlanSummary,
   type StageContext,
   type StageExecutor,
@@ -38,15 +40,20 @@ export const STAGE_MAKE_TARGETS: Readonly<Record<MakeStage, string>> = {
   cad: "model/build",
   texture: "texture/build",
   sculpts: "sculpts/generate",
+  detail: "monument/detail",
   verify: "verify/all",
 };
 
 /** Free target that prints the Meshy sculpt plan without calling the API. */
 export const SCULPTS_DRY_RUN_TARGET = "sculpts/dry-run";
 
+/** Free target that prints the Stage 6.5 Nano Banana 3 plan without calling the API. */
+export const DETAIL_DRY_RUN_TARGET = "monument/detail/dry-run";
+
 const OUTPUT_TAIL_CHARS = 2000;
 const PACKAGE_DIRS = [".", "source-scraper", "model-builder", "texture-pipeline", "orchestrator"];
 const SCULPT_SUMMARY_PATTERN = /Summary:\s*(\d+) sculpt\(s\),\s*(\d+) to generate/;
+const DETAIL_PLAN_PATTERN = /plannedCalls=(\d+).*?estimatedCostUsd=\$([0-9]+(?:\.[0-9]+)?)/;
 
 /**
  * Build the default executor for every stage.
@@ -62,6 +69,7 @@ export function createDefaultExecutors(runMake: MakeRunner = spawnMake): StageEx
     cad: cadStage(runMake),
     texture: makeStage("texture", runMake),
     sculpts: sculptsStage(runMake),
+    detail: detailStage(runMake),
     vlm_review: vlmReviewStage,
     verify: makeStage("verify", runMake),
   };
@@ -83,6 +91,25 @@ export function parseSculptPlan(output: string): MeshyPlanSummary | null {
     toGenerate,
     estimatedCredits: toGenerate * ESTIMATED_MESHY_CREDITS_PER_SCULPT,
     detail: `${total} sculpt(s), ${toGenerate} to generate`,
+  };
+}
+
+/**
+ * Parse the plan printed by `make monument/detail/dry-run`.
+ *
+ * @param output - Combined stdout/stderr of the dry run.
+ * @returns The Nano Banana 3 plan, or null when the plan line is missing.
+ */
+export function parseDetailPlan(output: string): DetailPlanSummary | null {
+  const match = DETAIL_PLAN_PATTERN.exec(output);
+  if (match === null) return null;
+  const plannedCalls = Number.parseInt(match[1] as string, 10);
+  const estimatedCostUsd = Number.parseFloat(match[2] as string);
+  return {
+    needsNanoBanana: plannedCalls > 0,
+    plannedCalls,
+    estimatedCostUsd,
+    detail: `${plannedCalls} call(s), estimated $${estimatedCostUsd.toFixed(2)}`,
   };
 }
 
@@ -128,6 +155,39 @@ function sculptsStage(runMake: MakeRunner): StageExecutor {
   };
 }
 
+function detailStage(runMake: MakeRunner): StageExecutor {
+  return async (ctx) => {
+    const manifestPath = path.join(
+      ctx.sandbox.path,
+      "data",
+      "monuments",
+      `${ctx.monument}.detail.json`,
+    );
+    if (!existsSync(manifestPath)) {
+      return {
+        status: "skipped",
+        summary: `No detail manifest for ${ctx.monument}; skipping Stage 6.5`,
+      };
+    }
+    const plan = await planDetail(ctx, runMake);
+    if (ctx.dryRun || plan.plannedCalls === 0) {
+      return { status: "passed", summary: `Detail plan: ${plan.detail}`, detail: plan };
+    }
+    const target = STAGE_MAKE_TARGETS.detail;
+    const result = await runTarget(ctx, target, runMake);
+    if (result.exitCode !== 0) return makeFailure(target, result, tail(result.output));
+    return {
+      status: "passed",
+      summary: `make ${target} passed (${plan.detail})`,
+      detail: plan,
+      metrics: {
+        nanoBananaCalls: plan.plannedCalls,
+        detailCostUsd: plan.estimatedCostUsd ?? 0,
+      },
+    };
+  };
+}
+
 const vlmReviewStage: StageExecutor = async () => ({
   status: "skipped",
   summary:
@@ -146,6 +206,23 @@ async function planSculpts(ctx: StageContext, runMake: MakeRunner): Promise<Mesh
   if (plan === null) {
     throw new Error(
       `make ${SCULPTS_DRY_RUN_TARGET} printed no "Summary:" line, so the Meshy plan is unknown.\n` +
+        tail(result.output),
+    );
+  }
+  return plan;
+}
+
+async function planDetail(ctx: StageContext, runMake: MakeRunner): Promise<DetailPlanSummary> {
+  const result = await runTarget(ctx, DETAIL_DRY_RUN_TARGET, runMake);
+  if (result.exitCode !== 0) {
+    throw new Error(
+      `make ${DETAIL_DRY_RUN_TARGET} failed (exit ${result.exitCode})\n${tail(result.output)}`,
+    );
+  }
+  const plan = parseDetailPlan(result.output);
+  if (plan === null) {
+    throw new Error(
+      `make ${DETAIL_DRY_RUN_TARGET} printed no "plannedCalls=" line, so the detail plan is unknown.\n` +
         tail(result.output),
     );
   }

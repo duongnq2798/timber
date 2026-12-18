@@ -2,9 +2,10 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises"
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { parseCliArgs } from "../src/cli.js";
+import { normalizeRunArgs, parseCliArgs } from "../src/cli.js";
 import {
   runPipeline,
+  type DetailPlanSummary,
   type MeshyPlanSummary,
   type RunPipelineOptions,
   type StageContext,
@@ -59,6 +60,26 @@ function sculptsExecutor(
       status: "passed",
       summary: "generated sculpts",
       metrics: { meshyCreditsSpent: creditsSpent },
+    };
+  };
+}
+
+function detailExecutor(
+  plan: DetailPlanSummary,
+  calls: string[],
+  metrics: { nanoBananaCalls?: number; detailCostUsd?: number } = {},
+): StageExecutor {
+  return async (ctx: StageContext) => {
+    calls.push(ctx.dryRun ? "dry" : "run");
+    if (ctx.dryRun) return { status: "passed", summary: "detail dry-run plan", detail: plan };
+    return {
+      status: "passed",
+      summary: "generated detail",
+      detail: plan,
+      metrics: {
+        nanoBananaCalls: metrics.nanoBananaCalls ?? plan.plannedCalls,
+        detailCostUsd: metrics.detailCostUsd ?? plan.estimatedCostUsd ?? 0,
+      },
     };
   };
 }
@@ -173,7 +194,7 @@ describe("runner", () => {
         stageExecutors: recordingExecutors(calls),
       }),
     );
-    expect(calls).toEqual(["cad", "texture", "sculpts", "vlm_review"]);
+    expect(calls).toEqual(["cad", "texture", "sculpts", "detail", "vlm_review"]);
     expect(state.status).toBe("running");
     expect(state.stages.init.status).toBe("pending");
     expect(state.stages.verify.status).toBe("pending");
@@ -198,7 +219,7 @@ describe("runner", () => {
         stageExecutors: recordingExecutors(secondCalls),
       }),
     );
-    expect(secondCalls).toEqual(["texture", "sculpts", "vlm_review", "verify"]);
+    expect(secondCalls).toEqual(["texture", "sculpts", "detail", "vlm_review", "verify"]);
     expect(resumed.runId).toBe("run-resume");
     expect(resumed.status).toBe("passed");
     expect(resumed.stages.cad.attempts).toBe(1);
@@ -415,6 +436,167 @@ describe("runner", () => {
     });
   });
 
+  describe("HITL Gate 2 at detail", () => {
+    const paidPlan: DetailPlanSummary = {
+      needsNanoBanana: true,
+      plannedCalls: 2,
+      estimatedCostUsd: 0.2,
+      detail: "2 call(s), estimated $0.20",
+    };
+
+    it("runs detail between sculpts and vlm_review", async () => {
+      const calls: StageName[] = [];
+      const state = await runPipeline(
+        baseOptions({
+          runId: "run-detail-order",
+          fromStage: "sculpts",
+          toStage: "vlm_review",
+          stageExecutors: recordingExecutors(calls, {
+            detail: detailExecutor({ needsNanoBanana: false, plannedCalls: 0 }, []),
+          }),
+        }),
+      );
+      expect(calls).toEqual(["sculpts", "detail", "vlm_review"]);
+      expect(state.stages.detail.status).toBe("passed");
+    });
+
+    it("stops at awaiting_approval when detail calls need Nano Banana 3 without approval", async () => {
+      const calls: StageName[] = [];
+      const detailCalls: string[] = [];
+      const state = await runPipeline(
+        baseOptions({
+          runId: "run-detail-hitl",
+          fromStage: "detail",
+          toStage: "detail",
+          stageExecutors: recordingExecutors(calls, {
+            detail: detailExecutor(paidPlan, detailCalls),
+          }),
+        }),
+      );
+      expect(detailCalls).toEqual(["dry"]);
+      expect(state.status).toBe("awaiting_approval");
+      expect(state.stages.detail.status).toBe("awaiting_approval");
+      expect(state.stages.detail.summary).toContain("2 detail component(s)");
+      expect(state.stages.detail.summary).toContain("$0.20");
+      expect(state.stages.detail.summary).toContain("--approve-detail");
+      expect(state.metrics.nanoBananaCalls).toBe(0);
+      expect(state.metrics.detailCostUsd).toBe(0);
+      expect(state.detailApproved).toBe(false);
+    });
+
+    it("generates after resuming with approveDetail and records metrics", async () => {
+      const detailCalls: string[] = [];
+      await runPipeline(
+        baseOptions({
+          runId: "run-detail-approve",
+          fromStage: "detail",
+          toStage: "detail",
+          stageExecutors: recordingExecutors([], {
+            detail: detailExecutor(paidPlan, detailCalls),
+          }),
+        }),
+      );
+      const resumed = await runPipeline(
+        baseOptions({
+          resume: "run-detail-approve",
+          fromStage: "detail",
+          toStage: "detail",
+          approveDetail: true,
+          stageExecutors: recordingExecutors([], {
+            detail: detailExecutor(paidPlan, detailCalls),
+          }),
+        }),
+      );
+      expect(detailCalls).toEqual(["dry", "dry", "run"]);
+      expect(resumed.status).toBe("running");
+      expect(resumed.stages.detail.status).toBe("passed");
+      expect(resumed.stages.detail.attempts).toBe(2);
+      expect(resumed.metrics.nanoBananaCalls).toBe(2);
+      expect(resumed.metrics.detailCostUsd).toBeCloseTo(0.2);
+      expect(resumed.detailApproved).toBe(true);
+      const persisted = await loadRunState(runsRoot, "chua-mot-cot", "run-detail-approve");
+      expect(persisted.detailApproved).toBe(true);
+    });
+
+    it("fails when planned calls exceed maxNanoBananaCalls", async () => {
+      const detailCalls: string[] = [];
+      const state = await runPipeline(
+        baseOptions({
+          runId: "run-detail-calls-cap",
+          fromStage: "detail",
+          toStage: "detail",
+          approveDetail: true,
+          budget: { maxNanoBananaCalls: 1 },
+          stageExecutors: recordingExecutors([], {
+            detail: detailExecutor(paidPlan, detailCalls),
+          }),
+        }),
+      );
+      expect(detailCalls).toEqual(["dry"]);
+      expect(state.status).toBe("rolled_back");
+      expect(state.stages.detail.status).toBe("failed");
+      expect(state.stages.detail.error).toMatch(/maxNanoBananaCalls=1/);
+    });
+
+    it("fails when estimated cost exceeds maxDetailCostUsd", async () => {
+      const detailCalls: string[] = [];
+      const state = await runPipeline(
+        baseOptions({
+          runId: "run-detail-cost-cap",
+          fromStage: "detail",
+          toStage: "detail",
+          approveDetail: true,
+          budget: { maxDetailCostUsd: 0.05 },
+          stageExecutors: recordingExecutors([], {
+            detail: detailExecutor(paidPlan, detailCalls),
+          }),
+        }),
+      );
+      expect(detailCalls).toEqual(["dry"]);
+      expect(state.status).toBe("rolled_back");
+      expect(state.stages.detail.status).toBe("failed");
+      expect(state.stages.detail.error).toMatch(/maxDetailCostUsd=\$0\.05/);
+    });
+
+    it("passes a cache-hit plan without approval and without spending", async () => {
+      const detailCalls: string[] = [];
+      const state = await runPipeline(
+        baseOptions({
+          runId: "run-detail-cache",
+          fromStage: "detail",
+          toStage: "detail",
+          stageExecutors: recordingExecutors([], {
+            detail: detailExecutor({ needsNanoBanana: false, plannedCalls: 0 }, detailCalls),
+          }),
+        }),
+      );
+      expect(detailCalls).toEqual(["dry"]);
+      expect(state.status).toBe("running");
+      expect(state.stages.detail.status).toBe("passed");
+      expect(state.metrics.nanoBananaCalls).toBe(0);
+    });
+
+    it("with --dry-run passes the plan without approval or live calls", async () => {
+      const detailCalls: string[] = [];
+      const state = await runPipeline(
+        baseOptions({
+          runId: "run-detail-dry",
+          fromStage: "detail",
+          toStage: "detail",
+          dryRun: true,
+          stageExecutors: recordingExecutors([], {
+            detail: detailExecutor(paidPlan, detailCalls),
+          }),
+        }),
+      );
+      expect(detailCalls).toEqual(["dry"]);
+      expect(state.status).toBe("running");
+      expect(state.stages.detail.status).toBe("passed");
+      expect(state.stages.detail.summary).toMatch(/Dry run/);
+      expect(state.metrics.nanoBananaCalls).toBe(0);
+    });
+  });
+
   describe("failure and rollback", () => {
     it("rolls the sandbox back and records rolled_back when a stage throws", async () => {
       const calls: StageName[] = [];
@@ -578,6 +760,7 @@ describe("cli parsing", () => {
       "run-42",
       "--dry-run",
       "--approve-meshy",
+      "--approve-detail",
       "--max-cad-turns",
       "5",
       "--max-vlm-rounds",
@@ -593,6 +776,7 @@ describe("cli parsing", () => {
       resumeRunId: "run-42",
       dryRun: true,
       approveMeshy: true,
+      approveDetail: true,
       maxCadTurns: 5,
       maxVlmRounds: 2,
       maxMeshyCredits: 40,
@@ -602,6 +786,30 @@ describe("cli parsing", () => {
       approveDeepResearch: false,
       help: false,
     });
+  });
+
+  it("normalizes the run <slug> subcommand into --monument form", () => {
+    expect(normalizeRunArgs(["run", "khue-van-cac", "--dry-run"])).toEqual([
+      "--monument",
+      "khue-van-cac",
+      "--dry-run",
+    ]);
+    expect(normalizeRunArgs(["--monument", "m"])).toEqual(["--monument", "m"]);
+  });
+
+  it("accepts detail as a stage and parses --approve-detail", () => {
+    const options = parseCliArgs([
+      "--monument",
+      "m",
+      "--from",
+      "detail",
+      "--to",
+      "detail",
+      "--approve-detail",
+    ]);
+    expect(options.fromStage).toBe("detail");
+    expect(options.toStage).toBe("detail");
+    expect(options.approveDetail).toBe(true);
   });
 
   it("treats a bare --resume as latest and accepts --resume=<id>", () => {

@@ -4,6 +4,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   createDefaultExecutors,
+  DETAIL_DRY_RUN_TARGET,
+  parseDetailPlan,
   parseSculptPlan,
   SCULPTS_DRY_RUN_TARGET,
   type MakeResult,
@@ -19,6 +21,14 @@ function sculptSummary(total: number, toGenerate: number): string {
   return [
     `Meshy sculpt plan for ${MONUMENT} (dry run; no API calls):`,
     `Summary: ${total} sculpt(s), ${toGenerate} to generate, ${total - toGenerate} to skip.`,
+  ].join("\n");
+}
+
+function detailSummary(plannedCalls: number, estimatedCostUsd: number): string {
+  return [
+    `Detail stage ${MONUMENT} (dry-run) -> PASS`,
+    `  model=gemini-3-pro-image-preview plannedCalls=${plannedCalls} nanoBananaCalls=0 ` +
+      `estimatedCostUsd=$${estimatedCostUsd.toFixed(2)} cacheHits=0 budget=6 calls/$0.60`,
   ].join("\n");
 }
 
@@ -75,6 +85,28 @@ describe("parseSculptPlan", () => {
   });
 });
 
+describe("parseDetailPlan", () => {
+  it("reads planned calls and estimated cost", () => {
+    expect(parseDetailPlan(detailSummary(2, 0.22))).toEqual({
+      needsNanoBanana: true,
+      plannedCalls: 2,
+      estimatedCostUsd: 0.22,
+      detail: "2 call(s), estimated $0.22",
+    });
+  });
+
+  it("reports no Nano Banana need when zero calls are planned", () => {
+    const plan = parseDetailPlan(detailSummary(0, 0));
+    expect(plan?.needsNanoBanana).toBe(false);
+    expect(plan?.plannedCalls).toBe(0);
+  });
+
+  it("returns null when the plan line is missing", () => {
+    expect(parseDetailPlan("")).toBeNull();
+    expect(parseDetailPlan("Detail stage (dry-run) -> PASS")).toBeNull();
+  });
+});
+
 describe("default executors in the pipeline", () => {
   let tmp: string;
   let source: string;
@@ -105,6 +137,12 @@ describe("default executors in the pipeline", () => {
     };
   }
 
+  async function writeDetailManifest(): Promise<void> {
+    const dir = path.join(source, "data", "monuments");
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, `${MONUMENT}.detail.json`), "{}\n");
+  }
+
   it("dry run calls only the free sculpts dry-run target and passes", async () => {
     const make = fakeMake({ [SCULPTS_DRY_RUN_TARGET]: { output: sculptSummary(3, 0) } });
     const state = await runPipeline(options(make, { dryRun: true }));
@@ -114,8 +152,75 @@ describe("default executors in the pipeline", () => {
     expect(make.calls[0]?.cwd).toBe(state.sandboxPath);
     expect(state.stages.init.summary).toBe(`Dry run: would run make monument/init MONUMENT=${MONUMENT}`);
     expect(state.stages.sculpts.status).toBe("passed");
+    expect(state.stages.detail.status).toBe("skipped");
+    expect(state.stages.detail.summary).toBe(
+      `No detail manifest for ${MONUMENT}; skipping Stage 6.5`,
+    );
     expect(state.stages.vlm_review.status).toBe("skipped");
     expect(state.metrics.meshyCreditsSpent).toBe(0);
+  });
+
+  it("passes detail at $0 when the dry-run plans zero paid calls", async () => {
+    await writeDetailManifest();
+    const make = fakeMake({
+      [DETAIL_DRY_RUN_TARGET]: { output: detailSummary(0, 0) },
+    });
+    const state = await runPipeline(
+      options(make, { fromStage: "detail", toStage: "detail" }),
+    );
+    expect(state.stages.detail.status).toBe("passed");
+    expect(state.stages.detail.summary).toContain("0 call(s)");
+    expect(make.calls.map((call) => call.target)).toEqual([DETAIL_DRY_RUN_TARGET]);
+    expect(state.metrics.nanoBananaCalls).toBe(0);
+    expect(state.metrics.detailCostUsd).toBe(0);
+  });
+
+  it("passes detail in dry-run without calling the paid target", async () => {
+    await writeDetailManifest();
+    const make = fakeMake({
+      [DETAIL_DRY_RUN_TARGET]: { output: detailSummary(2, 0.22) },
+    });
+    const state = await runPipeline(
+      options(make, { fromStage: "detail", toStage: "detail", dryRun: true }),
+    );
+    expect(state.stages.detail.status).toBe("passed");
+    expect(state.stages.detail.summary).toMatch(/Dry run: 2 Nano Banana 3 call\(s\)/);
+    expect(make.calls.map((call) => call.target)).toEqual([DETAIL_DRY_RUN_TARGET]);
+    expect(state.metrics.nanoBananaCalls).toBe(0);
+  });
+
+  it("runs monument/detail after approval and records calls and cost", async () => {
+    await writeDetailManifest();
+    const make = fakeMake({
+      [DETAIL_DRY_RUN_TARGET]: { output: detailSummary(2, 0.22) },
+    });
+    const state = await runPipeline(
+      options(make, {
+        fromStage: "detail",
+        toStage: "detail",
+        approveDetail: true,
+      }),
+    );
+    expect(state.stages.detail.status).toBe("passed");
+    expect(make.calls.map((call) => call.target)).toEqual([
+      DETAIL_DRY_RUN_TARGET,
+      DETAIL_DRY_RUN_TARGET,
+      "monument/detail",
+    ]);
+    expect(state.metrics.nanoBananaCalls).toBe(2);
+    expect(state.metrics.detailCostUsd).toBeCloseTo(0.22);
+  });
+
+  it("fails the detail stage when the dry-run prints no plan line", async () => {
+    await writeDetailManifest();
+    const make = fakeMake({
+      [DETAIL_DRY_RUN_TARGET]: { output: "nothing useful" },
+    });
+    const state = await runPipeline(
+      options(make, { fromStage: "detail", toStage: "detail" }),
+    );
+    expect(state.stages.detail.status).toBe("failed");
+    expect(state.stages.detail.error).toMatch(/no "plannedCalls=" line/);
   });
 
   it("links source node_modules into the copy sandbox", async () => {

@@ -26,6 +26,7 @@ export interface CliOptions {
   resumeRunId?: string;
   dryRun: boolean;
   approveMeshy: boolean;
+  approveDetail: boolean;
   maxCadTurns?: number;
   maxVlmRounds?: number;
   maxMeshyCredits?: number;
@@ -39,16 +40,20 @@ export interface CliOptions {
 }
 
 const USAGE = [
-  "Usage: tsx src/cli.ts --monument <slug> [options]",
+  "Usage: tsx src/cli.ts run <slug> [options]",
+  "       tsx src/cli.ts --monument <slug> [options]",
   "       tsx src/cli.ts detail <monument> [--dry-run] [--model <id>] [--force] [--json]",
+  "",
+  "Stages (9): research → init → extract → cad → texture → sculpts → detail → vlm_review → verify",
   "",
   "Options:",
   "  --monument <slug>          Monument to build (required unless --verify-sentry)",
-  "  --from <stage>             First stage (research|init|extract|cad|texture|sculpts|vlm_review|verify)",
+  "  --from <stage>             First stage (research|init|extract|cad|texture|sculpts|detail|vlm_review|verify)",
   "  --to <stage>               Last stage to run (inclusive)",
   "  --resume [runId|latest]    Resume an existing run (skips stages already passed)",
   "  --dry-run                  Report stage plans without mutating or calling paid APIs",
   "  --approve-meshy            HITL Gate 1 approval to spend Meshy credits in the sculpts stage",
+  "  --approve-detail           HITL Gate 2 approval to spend Nano Banana 3 calls in the detail stage",
   "  --max-cad-turns <n>        Override budget.maxCadTurns",
   "  --max-vlm-rounds <n>       Override budget.maxVlmRounds",
   "  --max-meshy-credits <n>    Override budget.maxMeshyCredits",
@@ -74,6 +79,7 @@ export function parseCliArgs(argv: string[]): CliOptions {
     resume: false,
     dryRun: false,
     approveMeshy: false,
+    approveDetail: false,
     verifySentry: false,
     researchOnly: false,
     researchMode: "auto",
@@ -112,6 +118,9 @@ export function parseCliArgs(argv: string[]): CliOptions {
         break;
       case "--approve-meshy":
         options.approveMeshy = true;
+        break;
+      case "--approve-detail":
+        options.approveDetail = true;
         break;
       case "--max-cad-turns":
         options.maxCadTurns = requireInt(flag, requireValue(flag, next()), 1);
@@ -212,6 +221,20 @@ export function parseDetailCliArgs(argv: string[]): DetailCliOptions {
 }
 
 /**
+ * Rewrite `run <slug> [options]` into the flag form accepted by {@link parseCliArgs}.
+ *
+ * @param argv - Raw arguments after the script path.
+ * @returns Arguments in `--monument <slug>` form, unchanged when no `run` subcommand is used.
+ */
+export function normalizeRunArgs(argv: string[]): string[] {
+  if (argv[0] !== "run") return argv;
+  const rest = argv.slice(1);
+  const first = rest[0];
+  if (first === undefined || first.startsWith("-")) return rest;
+  return ["--monument", first, ...rest.slice(1)];
+}
+
+/**
  * CLI entry point.
  *
  * @param argv - Arguments after the script path.
@@ -223,7 +246,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   }
   let options: CliOptions;
   try {
-    options = parseCliArgs(argv);
+    options = parseCliArgs(normalizeRunArgs(argv));
   } catch (error) {
     process.stderr.write(`${errorMessage(error)}\n`);
     return 1;
@@ -252,6 +275,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     resume: options.resume ? (options.resumeRunId ?? "latest") : false,
     dryRun: options.dryRun,
     approveMeshy: options.approveMeshy,
+    approveDetail: options.approveDetail,
     budget: buildBudget(options),
     stageExecutors: createDefaultExecutors(),
   });
@@ -407,7 +431,9 @@ function printSummary(state: RunState): void {
   }
   if (state.status === "awaiting_approval") {
     lines.push(
-      "HITL Gate 1 is awaiting approval. Review the plan, then re-run with --approve-meshy.",
+      state.stages.detail.status === "awaiting_approval"
+        ? "HITL Gate 2 is awaiting approval. Review the plan, then re-run with --resume --approve-detail."
+        : "HITL Gate 1 is awaiting approval. Review the plan, then re-run with --approve-meshy.",
     );
   }
   process.stdout.write(`${lines.join("\n")}\n`);

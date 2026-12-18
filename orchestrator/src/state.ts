@@ -94,8 +94,11 @@ export function createInitialRunState(input: CreateRunStateInput): RunState {
       totalOutputTokens: 0,
       totalToolCalls: 0,
       meshyCreditsSpent: 0,
+      nanoBananaCalls: 0,
+      detailCostUsd: 0,
       vlmRounds: 0,
     },
+    detailApproved: false,
   };
   return RunStateSchema.parse(candidate);
 }

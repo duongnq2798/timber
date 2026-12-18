@@ -1,5 +1,5 @@
 /**
- * Deterministic 7-stage workflow engine for the Timber v3.0 orchestrator.
+ * Deterministic 9-stage workflow engine for the Timber v3.0 orchestrator.
  *
  * The runner walks `STAGE_ORDER` from `--from` to `--to`, checkpoints every stage into
  * `run-state.json`, skips already-passed stages on resume, enforces the HITL Gate 1
@@ -31,11 +31,22 @@ import {
 /** Conservative per-sculpt credit estimate used when an executor gives no figure. */
 export const ESTIMATED_MESHY_CREDITS_PER_SCULPT = 30;
 
+/** Conservative per-call Nano Banana 3 estimate used when an executor gives no figure. */
+export const ESTIMATED_NANO_BANANA_COST_PER_CALL_USD = 0.1;
+
 /** Dry-run plan reported by the sculpts stage executor. */
 export interface MeshyPlanSummary {
   needsMeshy?: boolean;
   toGenerate: number;
   estimatedCredits?: number;
+  detail?: string;
+}
+
+/** Dry-run plan reported by the detail stage executor. */
+export interface DetailPlanSummary {
+  needsNanoBanana: boolean;
+  plannedCalls: number;
+  estimatedCostUsd?: number;
   detail?: string;
 }
 
@@ -47,6 +58,7 @@ export interface StageResult {
   error?: string;
   metrics?: Partial<RunMetrics>;
   meshy?: MeshyPlanSummary;
+  detail?: DetailPlanSummary;
 }
 
 /** Everything a stage executor receives. */
@@ -78,6 +90,7 @@ export interface RunPipelineOptions {
   resume?: boolean | string;
   dryRun?: boolean;
   approveMeshy?: boolean;
+  approveDetail?: boolean;
   budget?: Partial<BudgetConfig>;
   autoRollback?: boolean;
   stageExecutors?: StageExecutors;
@@ -106,6 +119,12 @@ interface NormalizedPlan {
   needsMeshy: boolean;
   toGenerate: number;
   estimatedCredits: number;
+  detail?: string;
+}
+
+interface NormalizedDetailPlan {
+  plannedCalls: number;
+  estimatedCostUsd: number;
   detail?: string;
 }
 
@@ -287,10 +306,13 @@ async function executeStage(
   executor: StageExecutor,
   budget: BudgetConfig,
 ): Promise<StageOutcome> {
-  if (stage !== "sculpts") {
-    return await invokeExecutor(executor, ctx);
+  if (stage === "sculpts") {
+    return await runSculptsGate(ctx, executor, budget);
   }
-  return await runSculptsGate(ctx, executor, budget);
+  if (stage === "detail") {
+    return await runDetailGate(ctx, executor, budget);
+  }
+  return await invokeExecutor(executor, ctx);
 }
 
 async function invokeExecutor(executor: StageExecutor, ctx: StageContext): Promise<StageOutcome> {
@@ -359,6 +381,65 @@ async function runSculptsGate(
           `(~${plan.estimatedCredits} credits).` + detailSuffix,
         artifacts: preflight.result.artifacts,
       },
+    };
+  }
+  return await invokeExecutor(executor, ctx);
+}
+
+async function runDetailGate(
+  ctx: StageContext,
+  executor: StageExecutor,
+  budget: BudgetConfig,
+): Promise<StageOutcome> {
+  const preflight = await invokeExecutor(executor, { ...ctx, dryRun: true });
+  if (preflight.kind !== "result") return preflight;
+  const plan = normalizeDetailPlan(preflight.result.detail);
+  if (plan.plannedCalls <= 0) {
+    return {
+      kind: "result",
+      result: {
+        ...preflight.result,
+        status: preflight.result.status ?? "passed",
+        summary: preflight.result.summary ?? "No Nano Banana 3 calls needed for detail",
+      },
+    };
+  }
+  const detailSuffix = plan.detail === undefined ? "" : ` Plan: ${plan.detail}`;
+  const remainingCalls = budget.maxNanoBananaCalls - ctx.state.metrics.nanoBananaCalls;
+  const remainingCost = budget.maxDetailCostUsd - ctx.state.metrics.detailCostUsd;
+  if (plan.plannedCalls > remainingCalls || plan.estimatedCostUsd > remainingCost + 1e-9) {
+    return {
+      kind: "failed",
+      error:
+        `Detail stage needs ${plan.plannedCalls} Nano Banana 3 call(s) ` +
+        `(~$${plan.estimatedCostUsd.toFixed(2)}), exceeding the remaining budget of ` +
+        `${remainingCalls} call(s) / $${remainingCost.toFixed(2)} ` +
+        `(maxNanoBananaCalls=${budget.maxNanoBananaCalls}, ` +
+        `maxDetailCostUsd=$${budget.maxDetailCostUsd.toFixed(2)}). ` +
+        `Raise the budget or shrink the plan.${detailSuffix}`,
+    };
+  }
+  if (ctx.options.dryRun === true) {
+    return {
+      kind: "result",
+      result: {
+        status: "passed",
+        summary:
+          `Dry run: ${plan.plannedCalls} Nano Banana 3 call(s) would be made ` +
+          `(~$${plan.estimatedCostUsd.toFixed(2)}).${detailSuffix}`,
+        artifacts: preflight.result.artifacts,
+      },
+    };
+  }
+  const approved = ctx.options.approveDetail === true || ctx.state.detailApproved === true;
+  if (!approved) {
+    return {
+      kind: "awaiting_approval",
+      summary:
+        `HITL Gate 2: ${plan.plannedCalls} detail component(s) need Nano Banana 3 generation ` +
+        `(~$${plan.estimatedCostUsd.toFixed(2)}; ${remainingCalls} call(s) / ` +
+        `$${remainingCost.toFixed(2)} remaining). ` +
+        `Re-run with --resume --approve-detail to proceed.${detailSuffix}`,
     };
   }
   return await invokeExecutor(executor, ctx);
@@ -433,13 +514,19 @@ async function applyStageOutcome(
     },
     finished,
   );
-  const next: RunState = { ...updated, metrics };
+  const next: RunState = {
+    ...updated,
+    metrics,
+    ...(stage === "detail" && options.approveDetail === true ? { detailApproved: true } : {}),
+  };
   await saveRunState(next, runsRoot);
   tracer.recordMetrics({
     "timber.stage": stage,
     "timber.monument": options.monument,
     "timber.duration_ms": durationMs,
     "timber.meshy_credits_spent": metrics.meshyCreditsSpent,
+    "timber.nano_banana_calls": metrics.nanoBananaCalls,
+    "timber.detail_cost_usd": metrics.detailCostUsd,
     "timber.vlm_rounds": metrics.vlmRounds,
   });
   return { state: next, halt: "continue" };
@@ -582,6 +669,18 @@ function normalizePlan(meshy: MeshyPlanSummary | undefined): NormalizedPlan {
   };
 }
 
+function normalizeDetailPlan(detail: DetailPlanSummary | undefined): NormalizedDetailPlan {
+  if (detail === undefined) return { plannedCalls: 0, estimatedCostUsd: 0 };
+  const plannedCalls = Math.max(0, Math.floor(detail.plannedCalls));
+  const estimatedCostUsd =
+    detail.estimatedCostUsd ?? plannedCalls * ESTIMATED_NANO_BANANA_COST_PER_CALL_USD;
+  return {
+    plannedCalls,
+    estimatedCostUsd,
+    ...(detail.detail === undefined ? {} : { detail: detail.detail }),
+  };
+}
+
 function mergeMetrics(current: RunMetrics, delta: Partial<RunMetrics> | undefined): RunMetrics {
   if (delta === undefined) return current;
   return {
@@ -589,6 +688,8 @@ function mergeMetrics(current: RunMetrics, delta: Partial<RunMetrics> | undefine
     totalOutputTokens: current.totalOutputTokens + (delta.totalOutputTokens ?? 0),
     totalToolCalls: current.totalToolCalls + (delta.totalToolCalls ?? 0),
     meshyCreditsSpent: current.meshyCreditsSpent + (delta.meshyCreditsSpent ?? 0),
+    nanoBananaCalls: current.nanoBananaCalls + (delta.nanoBananaCalls ?? 0),
+    detailCostUsd: current.detailCostUsd + (delta.detailCostUsd ?? 0),
     vlmRounds: current.vlmRounds + (delta.vlmRounds ?? 0),
   };
 }
@@ -608,6 +709,18 @@ function checkStageBudget(
     return (
       `Meshy credits spent (${metrics.meshyCreditsSpent}) exceeded ` +
       `maxMeshyCredits (${budget.maxMeshyCredits})`
+    );
+  }
+  if (metrics.nanoBananaCalls > budget.maxNanoBananaCalls) {
+    return (
+      `Nano Banana 3 calls spent (${metrics.nanoBananaCalls}) exceeded ` +
+      `maxNanoBananaCalls (${budget.maxNanoBananaCalls})`
+    );
+  }
+  if (metrics.detailCostUsd > budget.maxDetailCostUsd) {
+    return (
+      `Detail cost spent ($${metrics.detailCostUsd.toFixed(2)}) exceeded ` +
+      `maxDetailCostUsd ($${budget.maxDetailCostUsd.toFixed(2)})`
     );
   }
   return null;

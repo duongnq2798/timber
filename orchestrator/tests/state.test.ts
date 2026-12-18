@@ -44,7 +44,12 @@ describe("state", () => {
     expect(state.budget.maxCadTurns).toBe(10);
     expect(state.budget.maxVlmRounds).toBe(3);
     expect(state.budget.maxMeshyCredits).toBe(100);
+    expect(state.budget.maxNanoBananaCalls).toBe(6);
+    expect(state.budget.maxDetailCostUsd).toBe(0.6);
     expect(state.metrics.meshyCreditsSpent).toBe(0);
+    expect(state.metrics.nanoBananaCalls).toBe(0);
+    expect(state.metrics.detailCostUsd).toBe(0);
+    expect(state.detailApproved).toBe(false);
     for (const stage of STAGE_ORDER) {
       expect(state.stages[stage].status).toBe("pending");
       expect(state.stages[stage].attempts).toBe(0);
@@ -88,6 +93,47 @@ describe("state", () => {
     expect(loaded).toEqual(state);
     const raw = await readFile(file, "utf8");
     expect(raw.endsWith("\n")).toBe(true);
+  });
+
+  it("loads a legacy state without detail fields using defaults", async () => {
+    const state = makeState();
+    const legacy = {
+      ...state,
+      metrics: {
+        totalInputTokens: 0,
+        totalOutputTokens: 0,
+        totalToolCalls: 0,
+        meshyCreditsSpent: 0,
+        vlmRounds: 0,
+      },
+      budget: {
+        maxCadTurns: 10,
+        maxVlmRounds: 3,
+        maxMeshyCredits: 100,
+        maxStageDurationMs: 600000,
+      },
+      stages: {
+        research: state.stages.research,
+        init: state.stages.init,
+        extract: state.stages.extract,
+        cad: state.stages.cad,
+        texture: state.stages.texture,
+        sculpts: state.stages.sculpts,
+        vlm_review: state.stages.vlm_review,
+        verify: state.stages.verify,
+      },
+    };
+    delete (legacy as { detailApproved?: boolean }).detailApproved;
+    const file = runStateFile(runsRoot, "chua-mot-cot", "run-1");
+    await saveRunState(state, runsRoot);
+    await writeFile(file, JSON.stringify(legacy), "utf8");
+    const loaded = await loadRunState(runsRoot, "chua-mot-cot", "run-1");
+    expect(loaded.detailApproved).toBe(false);
+    expect(loaded.metrics.nanoBananaCalls).toBe(0);
+    expect(loaded.metrics.detailCostUsd).toBe(0);
+    expect(loaded.budget.maxNanoBananaCalls).toBe(6);
+    expect(loaded.budget.maxDetailCostUsd).toBe(0.6);
+    expect(loaded.stages.detail.status).toBe("pending");
   });
 
   it("refuses to save a state that fails schema validation", async () => {

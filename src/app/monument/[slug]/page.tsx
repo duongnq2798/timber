@@ -34,8 +34,8 @@ export async function generateMetadata({
   const title = `${monument.name.vi} · Mộc Bản`;
   const description =
     id === "khue-van-cac"
-      ? "Khuê Văn Các kể lại bằng không gian 3D có trích dẫn nguồn — một khung CAD, hai hoàn thiện: Mộc bản & Hoàn thiện di sản."
-      : "Chùa Một Cột kể lại bằng không gian 3D có trích dẫn nguồn — một khung CAD, hai hoàn thiện: Mộc bản & Hoàn thiện di sản.";
+      ? "Khuê Văn Các kể lại bằng không gian 3D có trích dẫn nguồn — một khung CAD, ba lớp: Mộc bản, Vật liệu & Hoàn thiện."
+      : "Chùa Một Cột kể lại bằng không gian 3D có trích dẫn nguồn — một khung CAD, ba lớp: Mộc bản, Vật liệu & Hoàn thiện.";
   return {
     title,
     description,

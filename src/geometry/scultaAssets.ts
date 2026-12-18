@@ -1,5 +1,6 @@
 import type { PartId } from "./parts";
 import { ACTIVE_MONUMENT, getMonument, type MonumentEntry } from "@/lib/monument";
+import type { FinishMode } from "@/lib/store";
 
 /** Public directory holding the synced Sculta assets for the active monument. */
 export const SCULTA_MODEL_BASE = ACTIVE_MONUMENT.assets.modelsBase;
@@ -67,7 +68,7 @@ export const HERITAGE_SCULPT_MODEL_BASE =
   ACTIVE_MONUMENT.assets.heritageModelsBase;
 
 /** Finish modes that pick between the CAD and heritage geometry. */
-export type ScultaFinish = "wooden" | "heritage";
+export type ScultaFinish = FinishMode;
 
 /** Heritage sculpt GLB URL for the sculpt parts, null for the rest. */
 export function heritageModelUrl(
@@ -81,7 +82,8 @@ export function heritageModelUrl(
 
 /**
  * GLB URL a part renders for a finish: the heritage sculpt when one exists
- * and the finish is heritage, otherwise the Sculta CAD GLB.
+ * and the finish is heritage, otherwise the Sculta CAD GLB (`materials` keeps
+ * the CAD geometry under the PBR materials).
  */
 export function scultaGeometryUrl(
   id: PartId,

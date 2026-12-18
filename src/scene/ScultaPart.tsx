@@ -153,7 +153,8 @@ function HeritageSculptMesh({
  * can swap materials safely.
  *
  * In the heritage finish the monument's sculpted parts swap to their heritage
- * GLB; the rest and the wooden finish stay on the Sculta CAD geometry. Each
+ * GLB; the rest, the wooden finish and the materials finish (CAD under the
+ * Stage 5 PBR set) stay on the Sculta CAD geometry. Each
  * branch is its own component so its useGLTF hook list stays stable and the
  * inactive branch unmounts cleanly without disposing the shared cached
  * geometries.

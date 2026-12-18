@@ -7,7 +7,7 @@ import type { Lang } from "./data/schema";
 
 export type ViewMode = "overview" | "build" | "explode";
 export type ShadingMode = "material" | "provenance";
-export type FinishMode = "wooden" | "heritage";
+export type FinishMode = "wooden" | "materials" | "heritage";
 export type PartProvenance = "sourced" | "partial" | "estimated";
 export type BuildSpeed = 0.5 | 1 | 2 | 4;
 export type CameraPresetId = string;

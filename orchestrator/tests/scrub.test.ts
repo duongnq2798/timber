@@ -5,6 +5,7 @@ describe("scrubString", () => {
   it.each([
     ["Meshy key", "token msy_abcdefgh12345678 end", "token [REDACTED] end"],
     ["Fireworks key", "fw_ABCDEFGH_1234-xyz", REDACTED],
+    ["TinyFish key", "tf_abcdefgh_1234-xyz", REDACTED],
     ["OpenAI-style sk key", "sk-proj-abcdef1234567890", REDACTED],
     ["Sentry token", "sntrys_abcdefgh12345678", REDACTED],
     ["Sentry token without suffix", "sntry_abcdefgh12345678", REDACTED],

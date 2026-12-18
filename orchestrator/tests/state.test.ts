@@ -140,6 +140,8 @@ describe("state", () => {
 
   it("nextPendingStage walks STAGE_ORDER and treats passed/skipped as done", () => {
     let state = makeState();
+    expect(nextPendingStage(state)).toBe("research");
+    state = withStageUpdate(state, "research", { status: "passed" }, FIXED_NOW);
     expect(nextPendingStage(state)).toBe("init");
     state = withStageUpdate(state, "init", { status: "passed" }, FIXED_NOW);
     expect(nextPendingStage(state)).toBe("extract");

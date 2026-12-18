@@ -34,7 +34,7 @@ const USAGE = [
   "",
   "Options:",
   "  --monument <slug>          Monument to build (required unless --verify-sentry)",
-  "  --from <stage>             First stage (init|extract|cad|texture|sculpts|vlm_review|verify)",
+  "  --from <stage>             First stage (research|init|extract|cad|texture|sculpts|vlm_review|verify)",
   "  --to <stage>               Last stage to run (inclusive)",
   "  --resume [runId|latest]    Resume an existing run (skips stages already passed)",
   "  --dry-run                  Report stage plans without mutating or calling paid APIs",

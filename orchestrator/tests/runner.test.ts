@@ -189,7 +189,7 @@ describe("runner", () => {
         stageExecutors: recordingExecutors(firstCalls),
       }),
     );
-    expect(firstCalls).toEqual(["init", "extract", "cad"]);
+    expect(firstCalls).toEqual(["research", "init", "extract", "cad"]);
 
     const secondCalls: StageName[] = [];
     const resumed = await runPipeline(
@@ -430,7 +430,7 @@ describe("runner", () => {
           tracer,
         }),
       );
-      expect(calls).toEqual(["init", "extract", "cad"]);
+      expect(calls).toEqual(["research", "init", "extract", "cad"]);
       expect(state.status).toBe("rolled_back");
       expect(state.stages.cad.status).toBe("failed");
       expect(state.stages.cad.error).toBe("sculta lint failed");
@@ -491,8 +491,8 @@ describe("runner", () => {
         }),
       );
       expect(state.status).toBe("rolled_back");
-      expect(state.stages.init.status).toBe("failed");
-      expect(state.stages.init.error).toMatch(/maxStageDurationMs/);
+      expect(state.stages.research.status).toBe("failed");
+      expect(state.stages.research.error).toMatch(/maxStageDurationMs/);
     });
 
     it("fails fast when a stage has no registered executor", async () => {
@@ -503,9 +503,9 @@ describe("runner", () => {
         }),
       );
       expect(state.status).toBe("rolled_back");
-      expect(state.stages.extract.status).toBe("failed");
-      expect(state.stages.extract.error).toMatch(
-        /No stage executor registered for stage "extract"/,
+      expect(state.stages.research.status).toBe("failed");
+      expect(state.stages.research.error).toMatch(
+        /No stage executor registered for stage "research"/,
       );
     });
 

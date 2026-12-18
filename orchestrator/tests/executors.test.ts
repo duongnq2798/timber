@@ -130,6 +130,7 @@ describe("default executors in the pipeline", () => {
     const state = await runPipeline(options(make));
     expect(state.status).toBe("passed");
     expect(make.calls.map((call) => call.target)).toEqual([
+      "monument/research",
       "monument/init",
       "data/collect",
       "model/build",

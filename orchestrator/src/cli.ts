@@ -9,6 +9,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDefaultExecutors } from "./executors.js";
 import { initSentry, loadOrchestratorEnv } from "./instrument.js";
+import {
+  evaluateComponentCoverage,
+  readDetailComponentCoverage,
+  readMonumentPartIds,
+  type MonumentCoverageReport,
+} from "./detail/checklist.js";
+import {
+  runCoverageReResearchLoop,
+  type CoverageReResearchSummary,
+} from "./detail/research-loop.js";
 import { runDetailStage, type DetailStageReport } from "./detail/runner.js";
 import { runPipeline } from "./runner.js";
 import { readMonumentNames, researchDirs, runResearchOnly } from "./research/stage0-runner.js";
@@ -44,6 +54,7 @@ const USAGE = [
   "Usage: tsx src/cli.ts run <slug> [options]",
   "       tsx src/cli.ts --monument <slug> [options]",
   "       tsx src/cli.ts detail <monument> [--dry-run] [--model <id>] [--force] [--json]",
+  "           [--audit-coverage] [--re-research] [--require-all-accepted]",
   "       tsx src/cli.ts vlm-review <monument> [--dry-run] [--json] [--strict-views] " +
     "[--no-component-audit] [--out <path>]",
   "",
@@ -178,11 +189,15 @@ export interface DetailCliOptions {
   dryRun: boolean;
   force: boolean;
   json: boolean;
+  auditCoverage: boolean;
+  reResearch: boolean;
+  requireAllAccepted: boolean;
   model?: string;
 }
 
 const DETAIL_USAGE =
-  "Usage: tsx src/cli.ts detail <monument> [--dry-run] [--model <id>] [--force] [--json]";
+  "Usage: tsx src/cli.ts detail <monument> [--dry-run] [--model <id>] [--force] [--json] " +
+  "[--audit-coverage] [--re-research] [--require-all-accepted]";
 
 /**
  * Parse the argv that follows the `detail` subcommand token.
@@ -192,7 +207,15 @@ const DETAIL_USAGE =
  * @throws On unknown flags, a missing monument slug or a duplicated slug.
  */
 export function parseDetailCliArgs(argv: string[]): DetailCliOptions {
-  const options: DetailCliOptions = { monument: "", dryRun: false, force: false, json: false };
+  const options: DetailCliOptions = {
+    monument: "",
+    dryRun: false,
+    force: false,
+    json: false,
+    auditCoverage: false,
+    reResearch: false,
+    requireAllAccepted: false,
+  };
   let index = 0;
   while (index < argv.length) {
     const token = argv[index] as string;
@@ -202,6 +225,12 @@ export function parseDetailCliArgs(argv: string[]): DetailCliOptions {
       options.force = true;
     } else if (token === "--json") {
       options.json = true;
+    } else if (token === "--audit-coverage") {
+      options.auditCoverage = true;
+    } else if (token === "--re-research") {
+      options.reResearch = true;
+    } else if (token === "--require-all-accepted") {
+      options.requireAllAccepted = true;
     } else if (token === "--model" || token.startsWith("--model=")) {
       const inline = token.startsWith("--model=") ? token.slice("--model=".length) : undefined;
       const value = inline ?? argv[index + 1];
@@ -395,20 +424,30 @@ async function runDetailCommand(argvAfterDetail: string[]): Promise<number> {
   initSentry();
   const tracer = createSentryTracer();
   try {
+    if (options.auditCoverage || options.reResearch) {
+      return await runCoverageAuditCommand(options, orchestratorDir, tracer);
+    }
+    const repoRoot = path.resolve(orchestratorDir, "..");
     const report = await runDetailStage({
       monument: options.monument,
-      repoRoot: path.resolve(orchestratorDir, ".."),
+      repoRoot,
       dryRun: options.dryRun,
       force: options.force,
       ...(options.model === undefined ? {} : { model: options.model }),
       tracer,
     });
+    const coverage = options.requireAllAccepted
+      ? evaluateMonumentCoverage(repoRoot, options.monument, true)
+      : undefined;
     if (options.json) {
-      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      const payload = coverage === undefined ? report : { ...report, coverage };
+      process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
     } else {
       printDetailReport(report);
+      if (coverage !== undefined) printCoverageReport(coverage);
     }
-    return report.ok ? 0 : 1;
+    const coverageFailed = coverage !== undefined && (!coverage.ok || !coverage.allPartsAccepted);
+    return report.ok && !coverageFailed ? 0 : 1;
   } catch (error) {
     tracer.captureError(error, { monument: options.monument, stage: "component_detail" });
     process.stderr.write(`Detail stage failed: ${errorMessage(error)}\n`);
@@ -416,6 +455,91 @@ async function runDetailCommand(argvAfterDetail: string[]): Promise<number> {
   } finally {
     await tracer.flush(5000);
   }
+}
+
+function evaluateMonumentCoverage(
+  repoRoot: string,
+  monument: string,
+  requireAllAccepted: boolean,
+): MonumentCoverageReport {
+  const expectedPartIds = readMonumentPartIds(repoRoot, monument);
+  const records = readDetailComponentCoverage(repoRoot, monument);
+  return evaluateComponentCoverage(monument, expectedPartIds, records, { requireAllAccepted });
+}
+
+async function runCoverageAuditCommand(
+  options: DetailCliOptions,
+  orchestratorDir: string,
+  tracer: ReturnType<typeof createSentryTracer>,
+): Promise<number> {
+  const repoRoot = path.resolve(orchestratorDir, "..");
+  try {
+    const coverage = evaluateMonumentCoverage(
+      repoRoot,
+      options.monument,
+      options.requireAllAccepted,
+    );
+    const reResearch = options.reResearch
+      ? await runCoverageReResearchLoop(coverage, { repoRoot, dryRun: options.dryRun, tracer })
+      : undefined;
+    if (options.json) {
+      const payload = reResearch === undefined ? coverage : { ...coverage, reResearch };
+      process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+    } else {
+      printCoverageReport(coverage, reResearch);
+    }
+    const requirementFailed = options.requireAllAccepted && !coverage.allPartsAccepted;
+    return coverage.ok && !requirementFailed ? 0 : 1;
+  } catch (error) {
+    tracer.captureError(error, { monument: options.monument, stage: "component_detail" });
+    process.stderr.write(`Coverage audit failed: ${errorMessage(error)}\n`);
+    return 1;
+  } finally {
+    await tracer.flush(5000);
+  }
+}
+
+function printCoverageReport(
+  coverage: MonumentCoverageReport,
+  reResearch?: CoverageReResearchSummary,
+): void {
+  const lines = [
+    `Component coverage ${coverage.monument}: ${coverage.auditedParts}/${coverage.totalParts} parts ` +
+      `(${(coverage.coverageRatio * 100).toFixed(1)}%) -> ${coverage.ok ? "PASS" : "FAIL"}`,
+  ];
+  for (const record of coverage.records) {
+    const gap = record.researchGap === undefined ? "" : `  gap=${record.researchGap.reason}`;
+    lines.push(
+      `  ${record.partId.padEnd(14)} ${record.coverageStatus.padEnd(16)} ` +
+        `score=${record.overallScore.toFixed(1)}${gap}`,
+    );
+  }
+  for (const gate of coverage.gates) {
+    lines.push(`  ${gate.passed ? "PASS" : "FAIL"} ${gate.id}: ${gate.detail}`);
+  }
+  if (coverage.researchGaps.length > 0) {
+    lines.push(`  researchGaps (${coverage.researchGaps.length}):`);
+    for (const gap of coverage.researchGaps) {
+      lines.push(`    - ${gap.partId}: ${gap.reason}`);
+      lines.push(`      vi: ${gap.queriesVi.join(" | ")}`);
+      lines.push(`      en: ${gap.queriesEn.join(" | ")}`);
+    }
+  }
+  if (reResearch !== undefined) {
+    const mode = reResearch.dryRun ? "dry-run" : "live";
+    lines.push(
+      `Re-research (${mode}): ${reResearch.gapsProcessed} gap(s), ` +
+        `acquired=${reResearch.acquiredPhotos.length} cost=$${reResearch.costUsd.toFixed(2)}`,
+    );
+    for (const result of reResearch.results) {
+      lines.push(
+        `  ${result.partId}: ${result.resolved ? "resolved" : "unresolved"} ` +
+          `rounds=${result.roundsUsed} queries=${result.queriesTried.length} ` +
+          `acquired=${result.acquiredPhotos.length}`,
+      );
+    }
+  }
+  process.stdout.write(`${lines.join("\n")}\n`);
 }
 
 function printDetailReport(report: DetailStageReport): void {

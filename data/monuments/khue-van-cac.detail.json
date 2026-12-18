@@ -122,5 +122,531 @@
       "triangles": 320,
       "verifiedAgainstRef": true
     }
+  ],
+  "componentCoverage": [
+    {
+      "partId": "plinth",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "hanoi-temple-of-literature-jpg-261ff3ab",
+        "constellation-of-literature-pavilion-temple-of-literature-ha-47d1c5b7"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Multiple 1280px photos show the full Bát Tràng brick plinth base without occlusion."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Stage 5 low stepped brick platform silhouette matches the reference photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Brick paving and mortar weathering already match the real base; Stage 5 PBR is faithful."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The plinth carries no inscriptions, plaques or carved motifs."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Plinth sits flush on the ground plane with no gaps or clipping."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Structural base mesh within triangle budget, castShadow true as structural geometry."
+        }
+      ],
+      "overallScore": 9.0
+    },
+    {
+      "partId": "pillars",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "khue-van-cac-jpg-b451b8b7",
+        "constellation-of-literature-pavilion-temple-of-literature-ha-a46e0dc2"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Hero 3/4 photos show all four pillar faces and the recessed stucco relief panels."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Square brick pillars with recessed panel cutouts match the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "16 instanced stucco relief panels with baked PBR maps match the carved plaster."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "Pillar reliefs are decorative stucco panels, not inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Panels sit flush inside the 0.61 x 2.31 m CAD cutouts, no Z-fighting."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "modular_relief is InstancedMesh (instanceCount 16), castShadow false, 192 triangles."
+        }
+      ],
+      "overallScore": 9.0
+    },
+    {
+      "partId": "lowerBeams",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "constellation-of-literature-pavilion-temple-of-literature-ha-47d1c5b7",
+        "khue-van-cac-jpg-b451b8b7"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Front elevation and 3/4 photos clearly show the red lower beams and plaster capitals."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Beam depth and capital profiles match the reference photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Red lacquer beams and off-white plaster capitals match the weathered finish."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "No inscriptions or motifs on the lower beams."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Beams meet pillar capitals flush with no floating or piercing."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Structural beams within budget, shadow casting limited to the structural frame."
+        }
+      ],
+      "overallScore": 8.8
+    },
+    {
+      "partId": "galleryFloor",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "constellation-of-literature-pavilion-temple-of-literature-ha-47d1c5b7",
+        "khue-van-cac-jpg-b451b8b7"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Photos show the gallery fascia from front and corner angles."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Gallery deck edge and overhang profile match the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Carved crimson-and-gold frieze with baked albedo/normal/roughness matches the pierced relief."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Frieze motif follows the crimson-gold carved pattern visible in reference photos."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Frieze panels flush on all four fascia faces at +/-2.528 m, no clipping."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "modular_relief instanced 4x, castShadow false, 48 triangles."
+        }
+      ],
+      "overallScore": 9.0
+    },
+    {
+      "partId": "balustrade",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "khue-van-cac-jpg-b451b8b7",
+        "constellation-of-literature-pavilion-temple-of-literature-ha-47d1c5b7"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Hero 3/4 photos show the turned red balusters around the gallery."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Turned baluster profile and handrail height match the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Red lacquer finish matches the gallery balustrade."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The balustrade carries no inscriptions or motifs."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Balusters meet the gallery floor and handrail flush; couplets clear the handrail."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Repeating balusters stay within triangle budget with castShadow false on panels."
+        }
+      ],
+      "overallScore": 8.7
+    },
+    {
+      "partId": "upperWalls",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "constellation-of-literature-pavilion-temple-of-literature-ha-47d1c5b7",
+        "khue-van-cac-jpg-b451b8b7"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 10,
+          "evidence": "Front elevation and 3/4 photos show the gilded plaques and couplet bays clearly."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Upper wall bays and recessed window openings match the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Red lacquer wall finish with gold trim matches the reference patina."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "pass",
+          "score": 10,
+          "evidence": "Gilded 閣 文 奎 hoành phi and real vanmieu.gov.vn câu đối are verified, oriented and legible."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Plaques sit flush at Z = +/-1.815 m; couplets clear the balustrade handrail."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "plaque_decal castShadow false; 72 triangles total across plaques and couplets."
+        }
+      ],
+      "overallScore": 9.4
+    },
+    {
+      "partId": "sunWindows",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "khue-van-cac-jpg-b451b8b7",
+        "constellation-of-literature-pavilion-temple-of-literature-ha-47d1c5b7"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Photos show the four circular sun windows and the hanging interior lantern."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "8-spoke sun window geometry and round frame match the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Window frames and red-lacquered lantern with ivory silk panels match reality."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Sun-wheel motif spokes are complete and unclipped in every window."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Sun windows sit flush in the upper walls; lantern hangs clear of the ceiling."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Lantern hero_sculpt is 320 triangles with castShadow false; within budget."
+        }
+      ],
+      "overallScore": 9.1
+    },
+    {
+      "partId": "lowerRoof",
+      "coverageStatus": "needs_detail",
+      "referencePhotoIds": [
+        "khue-van-cac-jpg-b451b8b7",
+        "constellation-of-literature-pavilion-temple-of-literature-ha-a46e0dc2"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Hero 3/4 and front photos show the lower roof planes and corner tips, though per-corner close-ups are limited."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 5,
+          "evidence": "The four lower-roof corner đầu đao are still smooth CAD tubes rather than sculpted dragon-scroll finials.",
+          "fix": "Replace the smooth corner tubes with sculpted đầu đao dragon-scroll finials derived from close-up roof photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 7,
+          "evidence": "Terracotta tile ribbing and moss patina match the reference roof planes."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The lower roof carries no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Lower roof meets the eaves and corner tubes flush with no gaps."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Lower roof stays within the 25,000 triangle budget with no shadow props."
+        }
+      ],
+      "overallScore": 6.5,
+      "researchGap": {
+        "monument": "khue-van-cac",
+        "partId": "lowerRoof",
+        "reason": "The four lower-roof corner đầu đao are smooth CAD tubes; close-up photos of the sculpted dragon-scroll finials are needed before upgrading the geometry.",
+        "requiredAngles": [
+          "roof_detail",
+          "material_closeup"
+        ],
+        "queriesVi": [
+          "Khuê Văn Các đầu đao mái tầng dưới",
+          "Khuê Văn Các góc mái chạm rồng"
+        ],
+        "queriesEn": [
+          "Khue Van Cac lower roof corner dau dao finial",
+          "Constellation of Literature Pavilion roof corner dragon scroll"
+        ]
+      }
+    },
+    {
+      "partId": "upperRoof",
+      "coverageStatus": "needs_detail",
+      "referencePhotoIds": [
+        "khue-van-cac-jpg-b451b8b7",
+        "constellation-of-literature-pavilion-temple-of-literature-ha-a46e0dc2"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Hero photos show the upper roof silhouette and its four corner tips, but close-ups of each đầu đao are limited."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 5,
+          "evidence": "The four upper corner đầu đao are still smooth CAD tubes instead of sculpted curved finials.",
+          "fix": "Sculpt the four upper đầu đao with curved dragon-scroll profiles from close-up roof photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 7,
+          "evidence": "Upper tile ribbing and patina match the reference photos."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The upper roof carries no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Upper roof corners sit flush on the roof frame with no clipping."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Upper roof stays within the triangle budget."
+        }
+      ],
+      "overallScore": 6.4,
+      "researchGap": {
+        "monument": "khue-van-cac",
+        "partId": "upperRoof",
+        "reason": "The four upper corner đầu đao are smooth CAD tubes; close-up roof photos are needed to sculpt the real curved finials.",
+        "requiredAngles": [
+          "roof_detail"
+        ],
+        "queriesVi": [
+          "Khuê Văn Các đầu đao mái tầng trên",
+          "Khuê Văn Các mái trên góc cong"
+        ],
+        "queriesEn": [
+          "Khue Van Cac upper roof corner finial closeup",
+          "Constellation of Literature Pavilion upper roof dau dao"
+        ]
+      }
+    },
+    {
+      "partId": "roofOrnaments",
+      "coverageStatus": "needs_detail",
+      "referencePhotoIds": [
+        "khue-van-cac-jpg-b451b8b7",
+        "hanoi-temple-of-literature-jpg-261ff3ab"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 7,
+          "evidence": "Existing photos show the bờ nóc ridge and kìm nóc ends at medium distance; true close-ups of the crest and medallion are still missing."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Ridge crest lacks the massive curled kìm nóc dragon ends and the central flame-ringed sun medallion silhouette.",
+          "fix": "Sculpt paired kìm nóc dragon ends and the central flame-ringed sun medallion from close-up roof photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 6,
+          "evidence": "Current ridge crest is too plain compared with the layered ceramic relief and flame patina in real close-ups.",
+          "fix": "Upgrade ridge relief detail and patina once close-up reference photos are acquired."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The roof ornaments carry no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ridge ornaments sit flush along the roof ridge with no floating."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Ornaments stay within the added triangle budget with castShadow false."
+        }
+      ],
+      "overallScore": 5.8,
+      "researchGap": {
+        "monument": "khue-van-cac",
+        "partId": "roofOrnaments",
+        "reason": "Close-up reference photos of the bờ nóc ridge crest, paired kìm nóc dragon ends and central flame-ringed sun medallion are missing.",
+        "requiredAngles": [
+          "roof_detail",
+          "material_closeup"
+        ],
+        "queriesVi": [
+          "Khuê Văn Các bờ nóc kìm nóc",
+          "Khuê Văn Các ngọn lửa mặt trời trên bờ nóc"
+        ],
+        "queriesEn": [
+          "Khue Van Cac roof ridge kim noc dragon",
+          "Constellation of Literature Pavilion ridge crest sun medallion"
+        ]
+      }
+    }
   ]
 }

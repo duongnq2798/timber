@@ -4,13 +4,17 @@
  * asset paths).
  */
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { evaluateComponentCoverage, readMonumentPartIds } from "./checklist.js";
 import {
   DetailPlanSchema,
   DetailManifestSchema,
   type DetailManifest,
   type DetailPlan,
 } from "./types.js";
+
+const DEFAULT_REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 export const DEFAULT_MAX_DETAIL_TRIANGLES = 25_000;
 
@@ -30,6 +34,10 @@ export interface DetailEvalResult {
 export interface DetailEvalOptions {
   baseDir?: string;
   maxTriangles?: number;
+  /** Declared monument partIds; read from data/monuments.json when omitted. */
+  expectedPartIds?: readonly string[];
+  /** Fail D5 when any component is still `needs_detail` or `needs_research`. */
+  requireAllAccepted?: boolean;
 }
 
 /**
@@ -215,6 +223,26 @@ export function evaluateDetailManifest(
         : "skipped (no baseDir)",
     },
   ];
-  const issues = [...budgetIssues, ...instancingIssues, ...groundingIssues, ...pathCheck.issues];
+  const coverageIssues: string[] = [];
+  if (validated.componentCoverage !== undefined || options.expectedPartIds !== undefined) {
+    const expectedPartIds =
+      options.expectedPartIds ??
+      readMonumentPartIds(options.baseDir ?? DEFAULT_REPO_ROOT, validated.monument);
+    const coverage = evaluateComponentCoverage(
+      validated.monument,
+      expectedPartIds,
+      validated.componentCoverage ?? [],
+      { requireAllAccepted: options.requireAllAccepted === true },
+    );
+    gates.push(...coverage.gates);
+    coverageIssues.push(...coverage.issues);
+  }
+  const issues = [
+    ...budgetIssues,
+    ...instancingIssues,
+    ...groundingIssues,
+    ...pathCheck.issues,
+    ...coverageIssues,
+  ];
   return { ok: issues.length === 0, totalTriangles, gates, issues };
 }

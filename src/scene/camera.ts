@@ -555,20 +555,52 @@ function stackFraming(aspect: number, options: FrameOptions): Framing {
 }
 
 /**
+ * Distance multiplier for manifest `fixedPose` cameras on narrow portrait
+ * viewports. Landscape and square frames keep the authored pose exactly (1);
+ * below aspect 1 the horizontal field of view narrows, so the eye backs off
+ * along the target ray to keep the whole building inside the frame.
+ */
+export function responsiveFixedDistanceScale(aspect: number): number {
+  if (!Number.isFinite(aspect) || aspect >= 1) {
+    return 1;
+  }
+  return 1 / Math.max(aspect * 1.15, 0.58);
+}
+
+type FixedPose = {
+  position: readonly [number, number, number];
+  target: readonly [number, number, number];
+  fov?: number;
+};
+
+function fixedPoseFraming(pose: FixedPose, aspect: number): Framing {
+  const scale = responsiveFixedDistanceScale(aspect);
+  const target: Vec3 = [pose.target[0], pose.target[1], pose.target[2]];
+  if (scale === 1) {
+    return {
+      position: [pose.position[0], pose.position[1], pose.position[2]],
+      target,
+      fov: pose.fov ?? FRAME_FOV,
+    };
+  }
+  const position: Vec3 = [
+    target[0] + (pose.position[0] - target[0]) * scale,
+    target[1] + (pose.position[1] - target[1]) * scale,
+    target[2] + (pose.position[2] - target[2]) * scale,
+  ];
+  return { position, target, fov: pose.fov ?? FRAME_FOV };
+}
+
+/**
  * Hero pose for a monument that declares a fixed hero preset in its manifest
  * (Khuê Văn Các). Returns null when the manifest uses a derived framing mode.
  */
-function fixedHeroPose(manifest: MonumentManifest): Framing | null {
+function fixedHeroPose(manifest: MonumentManifest, aspect: number): Framing | null {
   const hero = manifest.cameraPresets.find((preset) => preset.id === "hero");
   if (hero?.framingMode !== "fixed" || hero.fixedPose === undefined) {
     return null;
   }
-  const pose = hero.fixedPose;
-  return {
-    position: [pose.position[0], pose.position[1], pose.position[2]],
-    target: [pose.target[0], pose.target[1], pose.target[2]],
-    fov: pose.fov ?? FRAME_FOV,
-  };
+  return fixedPoseFraming(hero.fixedPose, aspect);
 }
 
 export function frameFor(
@@ -582,7 +614,7 @@ export function frameFor(
       const manifest =
         options.manifest ??
         getMonumentManifestSafe(options.monumentId);
-      const fixed = fixedHeroPose(manifest);
+      const fixed = fixedHeroPose(manifest, aspect);
       if (fixed !== null) {
         return fixed;
       }
@@ -808,11 +840,7 @@ export function presetFraming(
           `Camera preset "${preset}" on monument "${manifest.id}" is missing fixedPose`,
         );
       }
-      return {
-        position: [pose.position[0], pose.position[1], pose.position[2]],
-        target: [pose.target[0], pose.target[1], pose.target[2]],
-        fov: pose.fov ?? FRAME_FOV,
-      };
+      return fixedPoseFraming(pose, aspect);
     }
   }
 }

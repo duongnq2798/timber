@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import { roofSpec } from "@/geometry/roofCurve";
 import { derived } from "@/geometry/derived";
+import { getMonumentManifest } from "@/lib/monumentManifest";
 import {
   BAND_MARGIN,
   FRAME_FOV,
@@ -13,6 +14,8 @@ import {
   SAFE_X_MARGIN,
   frameFor,
   heroPoints,
+  presetFraming,
+  responsiveFixedDistanceScale,
   shotFraming,
   subjectBounds,
   subjectPoints,
@@ -208,6 +211,42 @@ describe("frameFor", () => {
         expect(Math.abs(ndc.y - bandCenter)).toBeLessThanOrEqual(bandHalf + 1e-3);
       }
     }
+  });
+});
+
+describe("responsiveFixedDistanceScale", () => {
+  it("leaves landscape and square viewports untouched", () => {
+    for (const aspect of [1, 1.6, 2.2]) {
+      expect(responsiveFixedDistanceScale(aspect)).toBe(1);
+    }
+  });
+
+  it("backs off on a narrow portrait phone frame", () => {
+    expect(responsiveFixedDistanceScale(0.56)).toBeGreaterThan(1.3);
+    expect(responsiveFixedDistanceScale(0.56)).toBeCloseTo(1 / (0.56 * 1.15), 5);
+    // Very narrow frames clamp the backoff so the eye never leaves the scene.
+    expect(responsiveFixedDistanceScale(0.3)).toBeCloseTo(1 / 0.58, 5);
+  });
+
+  it("scales a manifest fixed pose along the target ray on portrait", () => {
+    const desktop = presetFraming("hero", 1.6, { monumentId: "khue-van-cac" });
+    const portrait = presetFraming("hero", 0.56, { monumentId: "khue-van-cac" });
+    const hero = getMonumentManifest("khue-van-cac").cameraPresets.find(
+      (preset) => preset.id === "hero",
+    );
+    expect(desktop.position).toEqual(hero?.fixedPose?.position);
+    expect(portrait.target).toEqual(desktop.target);
+    const target = new THREE.Vector3(...desktop.target);
+    const desktopDistance = new THREE.Vector3(...desktop.position)
+      .sub(target)
+      .length();
+    const portraitDistance = new THREE.Vector3(...portrait.position)
+      .sub(target)
+      .length();
+    expect(portraitDistance / desktopDistance).toBeCloseTo(
+      responsiveFixedDistanceScale(0.56),
+      5,
+    );
   });
 });
 

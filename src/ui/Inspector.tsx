@@ -79,7 +79,7 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element | null {
       role="dialog"
       aria-modal={false}
       aria-labelledby={headingId}
-      className="paper-grain no-scrollbar fixed inset-x-0 bottom-0 z-30 max-h-[62dvh] overflow-y-auto rounded-t-[2px] border-t border-ke bg-giay p-4 md:inset-y-24 md:left-auto md:right-4 md:w-[22rem] md:max-h-none md:rounded-[2px] md:border"
+      className="paper-grain no-scrollbar fixed inset-x-0 bottom-0 z-40 max-h-[62dvh] overflow-y-auto rounded-t-[2px] border-t border-ke bg-giay p-4 md:inset-y-24 md:left-auto md:right-4 md:w-[22rem] md:max-h-none md:rounded-[2px] md:border"
     >
       <div className="flex items-start justify-between gap-3">
         <div>

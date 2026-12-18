@@ -632,4 +632,88 @@ test.describe("mobile 390x844", () => {
 
     expect(errors).toEqual([]);
   });
+
+  test("About sheet wraps its intro text and sits above the mode bar", async ({
+    page,
+  }) => {
+    await page.goto("/monument/khue-van-cac");
+    await awaitCanvas(page);
+    await page.getByRole("button", { name: "About" }).click();
+
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    const metrics = await page.evaluate(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      const intro = dialog?.querySelector("p");
+      const footer = document.querySelector('[data-viewer-footer="true"]');
+      if (dialog === null || intro == null || footer === null) {
+        return null;
+      }
+      const dialogRect = dialog.getBoundingClientRect();
+      const footerRect = footer.getBoundingClientRect();
+      return {
+        scrollWidth: intro.scrollWidth,
+        clientWidth: intro.clientWidth,
+        sheetAboveFooter: dialogRect.bottom <= footerRect.top + 0.5,
+      };
+    });
+    expect(metrics).not.toBeNull();
+    expect(metrics?.scrollWidth).toBeLessThanOrEqual(
+      (metrics?.clientWidth ?? 0) + 2,
+    );
+    expect(metrics?.sheetAboveFooter).toBe(true);
+  });
+});
+
+test.describe("mobile 375x667 (iPhone SE)", () => {
+  test.use({ viewport: { width: 375, height: 667 } });
+
+  test("About and Parts sheets fit the narrow phone without clipped text", async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+
+    await page.goto("/monument/khue-van-cac");
+    await awaitCanvas(page);
+
+    await page.getByRole("button", { name: "About" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    const about = await page.evaluate(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      const intro = dialog?.querySelector("p");
+      const footer = document.querySelector('[data-viewer-footer="true"]');
+      if (dialog === null || intro == null || footer === null) {
+        return null;
+      }
+      return {
+        scrollWidth: intro.scrollWidth,
+        clientWidth: intro.clientWidth,
+        sheetAboveFooter:
+          dialog.getBoundingClientRect().bottom <=
+          footer.getBoundingClientRect().top + 0.5,
+      };
+    });
+    expect(about).not.toBeNull();
+    expect(about?.scrollWidth).toBeLessThanOrEqual((about?.clientWidth ?? 0) + 2);
+    expect(about?.sheetAboveFooter).toBe(true);
+
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Parts" }).click();
+    const parts = page.getByRole("region", { name: "Parts" });
+    await expect(parts).toBeVisible();
+    const partsAboveFooter = await page.evaluate(() => {
+      const region = document.querySelector('section[aria-label="Parts"]');
+      const footer = document.querySelector('[data-viewer-footer="true"]');
+      if (region === null || footer === null) {
+        return null;
+      }
+      return (
+        region.getBoundingClientRect().bottom <=
+        footer.getBoundingClientRect().top + 0.5
+      );
+    });
+    expect(partsAboveFooter).toBe(true);
+    expect(errors).toEqual([]);
+  });
 });

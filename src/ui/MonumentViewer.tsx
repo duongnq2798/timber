@@ -165,7 +165,7 @@ export function MonumentViewer({
           <div
             ref={controlsRef}
             data-viewer-top-chrome="true"
-            className="pointer-events-none fixed inset-x-0 top-0 z-20 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:px-4 sm:py-3 lg:block lg:p-4"
+            className="pointer-events-none fixed inset-x-0 top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:px-4 sm:py-3 lg:block lg:p-4"
           >
             <div
               data-viewer-nav-row="true"

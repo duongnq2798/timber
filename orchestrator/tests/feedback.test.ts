@@ -180,6 +180,44 @@ describe("formatLintFeedback v3_anchored", () => {
     expect(text).toContain("Lint findings: 1 blocking");
     expect(text).toContain("[error] BAD_CONTACT (gate): gap is too wide");
   });
+
+  it("reminds the CAD agent to keep the entry axis clear when entryClearance fails", () => {
+    const report = cleanReport();
+    report.ok = false;
+    (report as unknown as { entryClearance: unknown }).entryClearance = {
+      ok: false,
+      zones: [
+        {
+          id: "stair-entry",
+          declared: { id: "stair-entry", min: [0, 0, 0], max: [1, 1, 1] },
+          expected: { id: "stair-entry", min: [0, 0, 0], max: [1, 1, 1] },
+          matchesData: true,
+          blockers: ["pillar"],
+          ok: false,
+        },
+      ],
+    };
+    const text = formatLintFeedback(report, "v3_anchored");
+    expect(text).toContain("Entry clearance: FAIL");
+    expect(text).toContain("[FAIL] stair-entry blocked: pillar");
+    expect(text).toContain("Do not place a pillar, wall or prop on the entry axis");
+  });
+
+  it("reminds the CAD agent to trim beams flush inside the gable when parts intersect", () => {
+    const text = formatLintFeedback(failingReport(), "v3_anchored");
+    expect(text).toContain("Trim beams flush inside the gable face");
+  });
+
+  it("omits the CAD guidance when entry clearance passes and nothing intersects", () => {
+    const report = cleanReport();
+    (report as unknown as { entryClearance: unknown }).entryClearance = {
+      ok: true,
+      zones: [{ id: "stair-entry", ok: true, blockers: [] }],
+    };
+    const text = formatLintFeedback(report, "v3_anchored");
+    expect(text).not.toContain("Entry clearance");
+    expect(text).not.toContain("Trim beams flush inside the gable face");
+  });
 });
 
 describe("formatLintFeedback other modes", () => {

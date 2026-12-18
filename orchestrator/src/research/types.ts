@@ -146,6 +146,30 @@ export const TargetParamSchema = z.object({
 
 export type TargetParam = z.infer<typeof TargetParamSchema>;
 
+/**
+ * Spatial layout of the monument: where the entrance axis runs, how columns are
+ * arranged on the plan, which clearance zones must stay empty, and how the roof
+ * gable and beams close. Scalar counts alone cannot prevent a pillar blocking a
+ * doorway (Chùa Một Cột v4.0 review).
+ */
+export const SpatialTopologySchema = z.object({
+  entryAxis: z.string(),
+  columnLayout: z.string(),
+  clearanceNotes: z.string(),
+  gableClosure: z.string().optional(),
+});
+
+export type SpatialTopology = z.infer<typeof SpatialTopologySchema>;
+
+/** WGS-84 geographic coordinate used to place the monument pin on the atlas. */
+export const GeoCoordinateSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  sourceId: z.string().optional(),
+});
+
+export type GeoCoordinate = z.infer<typeof GeoCoordinateSchema>;
+
 export const ResearchPlanSchema = z.object({
   monument: z.string().min(1),
   nameVi: z.string(),
@@ -155,6 +179,8 @@ export const ResearchPlanSchema = z.object({
   subQuestions: z.array(SubQuestionSchema),
   searchQueries: z.array(z.string()),
   targetParams: z.array(TargetParamSchema),
+  spatialTopology: SpatialTopologySchema.optional(),
+  geo: GeoCoordinateSchema.optional(),
 });
 
 export type ResearchPlan = z.infer<typeof ResearchPlanSchema>;
@@ -167,6 +193,7 @@ export const RESEARCH_EVAL_GATE_IDS = [
   "G5_citation_precision",
   "G6_golden_recall",
   "G7_cost_guardrail",
+  "G8_spatial_topology_and_geo",
 ] as const;
 
 export type ResearchEvalGateId = (typeof RESEARCH_EVAL_GATE_IDS)[number];

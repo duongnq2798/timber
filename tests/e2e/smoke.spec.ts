@@ -463,3 +463,68 @@ test("atlas opens Khue Van Cac and switches Mộc bản → Hoàn thiện with n
   ).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("atlas home has the short Mộc Bản title and no finish toggle", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Mộc Bản");
+  await expect(
+    page.getByRole("heading", {
+      name: "Atlat 3D Kiến trúc Di sản Việt Nam",
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Mộc bản" })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "Hoàn thiện" })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Chất liệu" })).toHaveCount(0);
+});
+
+test("switches from Chùa Một Cột through the atlas to Khuê Văn Các cleanly", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto(VIEWER);
+  await expect(
+    page.getByRole("heading", { name: "CHÙA MỘT CỘT" }),
+  ).toBeVisible();
+  await awaitCanvas(page);
+  await expect(page).toHaveTitle("Chùa Một Cột · Mộc Bản");
+  await expect(
+    page.getByRole("group", { name: "Chuyển công trình" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("link", { name: "← Atlat Di sản" }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Atlat 3D Kiến trúc Di sản Việt Nam",
+    }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle("Mộc Bản");
+
+  const card = page.getByRole("article").filter({ hasText: "Khuê Văn Các" });
+  await expect(card).toBeVisible();
+  await card.getByRole("link", { name: "Mở phòng 3D →" }).click();
+
+  await expect(page).toHaveURL(/\/monument\/khue-van-cac$/);
+  await expect(
+    page.getByRole("heading", { name: "KHUÊ VĂN CÁC" }),
+  ).toBeVisible();
+  // Next keeps the previous routes mounted but display:none after a client-side
+  // swap, so wait for the visible WebGL canvas rather than any <canvas>.
+  await expect(page.locator("canvas[data-engine]:visible")).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page).toHaveTitle("Khuê Văn Các · Mộc Bản");
+  await expect(
+    page.getByRole("group", { name: "Chuyển công trình" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "Mộc bản" })).toHaveCount(1);
+  expect(errors).toEqual([]);
+});

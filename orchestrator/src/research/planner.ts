@@ -320,6 +320,16 @@ const PLANNER_SYSTEM_PROMPT = [
     "covering dimensions, history/materials and photo angles",
   "- targetParams: at least 12 entries of { key, unit, description, critical } " +
     "using dotted keys like 'pillar.diameter'",
+  "- spatialTopology: { entryAxis, columnLayout, clearanceNotes, gableClosure? }",
+  "- geo: { lat, lon, sourceId? } in WGS-84 decimal degrees",
+  "",
+  "Mandatory critical sub-questions — scalar counts alone are never enough:",
+  "1. Plan and column spatial topology: which side the entrance faces (entryAxis), " +
+    "how the columns are laid out on the plan (columnLayout) and which zones must stay " +
+    "clear for the stairs and doorway (entryClearance). Never ask only 'how many columns'.",
+  "2. Roof gable and beam junction geometry (gableClosure): how the gable ends close " +
+    "and how beams meet the plaster without piercing it.",
+  "3. Real WGS-84 geographic coordinates (lat, lon) of the monument for the atlas map.",
 ].join("\n");
 
 function buildPlannerPrompt(input: ResearchPlanInput): string {
@@ -329,6 +339,12 @@ function buildPlannerPrompt(input: ResearchPlanInput): string {
     "Identify the building typology, decompose the structure into its main parts,",
     "list sub-questions, produce bilingual search queries and a target-parameter table",
     "that a 3D model would need (dimensions in metres, counts as count).",
+    "Include critical sub-questions on:",
+    "- the plan and column layout plus the entrance/stair clearance zone " +
+      "(entryAxis, columnLayout, entryClearance), never only a scalar column count;",
+    "- the roof gable closure and beam-to-plaster junctions (gableClosure);",
+    "- the monument's real WGS-84 coordinates (lat, lon) for the atlas pin.",
+    "Fill spatialTopology and geo when the monument's location and layout are known.",
   ].join("\n");
 }
 

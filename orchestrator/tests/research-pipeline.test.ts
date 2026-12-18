@@ -441,6 +441,57 @@ describe("Fireworks Nexus LLM client", () => {
 });
 
 describe("generateResearchPlan", () => {
+  it("asks the planner for spatial topology, gable closure and WGS-84 geo", async () => {
+    const requests: ResearchLlmRequest[] = [];
+    const client: ResearchLlmClient = {
+      async complete(request: ResearchLlmRequest) {
+        requests.push(request);
+        return { text: JSON.stringify(PLAN_JSON) };
+      },
+    };
+    await generateResearchPlan(
+      { monument: "chua-mot-cot", nameVi: "Chùa Một Cột", nameEn: "One Pillar Pagoda" },
+      client,
+    );
+    const system = requests[0]?.system ?? "";
+    const user = requests[0]?.messages[0]?.content ?? "";
+    for (const text of [system, user]) {
+      expect(text).toMatch(/entryAxis/);
+      expect(text).toMatch(/columnLayout/);
+      expect(text).toMatch(/entryClearance/);
+      expect(text).toMatch(/gableClosure/);
+      expect(text).toMatch(/WGS-84/);
+      expect(text).toMatch(/\(lat, lon\)|lat, lon/);
+    }
+    expect(system).toContain("spatialTopology");
+    expect(system).toContain("geo");
+    expect(system).toContain("Never ask only 'how many columns'");
+  });
+
+  it("accepts a plan carrying spatialTopology and geo", async () => {
+    const withTopology = {
+      ...PLAN_JSON,
+      spatialTopology: {
+        entryAxis: "east-west",
+        columnLayout: "two rows of four",
+        clearanceNotes: "stair entry clear",
+        gableClosure: "plastered gable",
+      },
+      geo: { lat: 21.0359, lon: 105.8336 },
+    };
+    const client: ResearchLlmClient = {
+      async complete() {
+        return { text: JSON.stringify(withTopology) };
+      },
+    };
+    const plan = await generateResearchPlan(
+      { monument: "chua-mot-cot", nameVi: "Chùa Một Cột", nameEn: "One Pillar Pagoda" },
+      client,
+    );
+    expect(plan.spatialTopology?.entryAxis).toBe("east-west");
+    expect(plan.geo).toEqual({ lat: 21.0359, lon: 105.8336 });
+  });
+
   it("validates the plan and overrides monument identity with caller input", async () => {
     const plan = await generateResearchPlan(
       { monument: "chua-mot-cot", nameVi: "Chùa Một Cột", nameEn: "One Pillar Pagoda" },

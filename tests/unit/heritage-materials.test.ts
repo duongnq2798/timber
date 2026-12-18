@@ -34,10 +34,14 @@ const loadedUrls: string[] = [];
 beforeEach(() => {
   loadedUrls.length = 0;
   vi.spyOn(THREE.TextureLoader.prototype, "load").mockImplementation(
-    (url: string) => {
+    (
+      url: string,
+      onLoad?: (data: THREE.Texture<HTMLImageElement>) => void,
+    ) => {
       loadedUrls.push(String(url));
       const texture = new THREE.Texture<HTMLImageElement>();
       texture.name = String(url);
+      onLoad?.(texture);
       return texture;
     },
   );
@@ -163,6 +167,44 @@ describe("heritage materials", () => {
     const material = heritageMaterial("lacquer_red");
     expect(material.map).toBeNull();
     expect(material.color.getHexString()).toBe("7d261d");
+  });
+
+  it("keeps the flat base colour until each map finishes loading, then swaps it in", () => {
+    disposeHeritageMaterials();
+    const pending: Array<() => void> = [];
+    vi.spyOn(THREE.TextureLoader.prototype, "load").mockImplementation(
+      (
+        url: string,
+        onLoad?: (data: THREE.Texture<HTMLImageElement>) => void,
+      ) => {
+        loadedUrls.push(String(url));
+        const texture = new THREE.Texture<HTMLImageElement>();
+        texture.name = String(url);
+        pending.push(() => onLoad?.(texture));
+        return texture;
+      },
+    );
+
+    const material = heritageMaterial("lime_plaster");
+    // While the WebP maps are still downloading nothing black is shown.
+    expect(material.map).toBeNull();
+    expect(material.normalMap).toBeNull();
+    expect(material.roughnessMap).toBeNull();
+    expect(material.color.getHexString()).toBe("e8e2d5");
+
+    for (const resolve of pending) {
+      resolve();
+    }
+    expect(material.map?.name).toBe(
+      `${HERITAGE_TEXTURE_DIR}/lime_plaster_albedo.webp`,
+    );
+    expect(material.normalMap?.name).toBe(
+      `${HERITAGE_TEXTURE_DIR}/lime_plaster_normal.webp`,
+    );
+    expect(material.roughnessMap?.name).toBe(
+      `${HERITAGE_TEXTURE_DIR}/lime_plaster_orm.webp`,
+    );
+    expect(material.color.getHexString()).toBe("ffffff");
   });
 
   it("gives pond water a softer reflection and low-roughness maps", () => {

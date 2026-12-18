@@ -35,6 +35,22 @@ export type SemanticMaterialId = (typeof SEMANTIC_MATERIAL_IDS)[number];
 /** Safe fallback colour when a lacquer_red map has not been generated yet. */
 export const LACQUER_RED_FALLBACK_COLOR = "#7D261D";
 
+/**
+ * Flat base colours shown while a slot's WebP maps are still downloading, so a
+ * slow network never flashes an untextured black model. Each map replaces its
+ * slot's base colour the moment it decodes.
+ */
+export const HERITAGE_BASE_COLORS: Record<SemanticMaterialId, string> = {
+  lim_wood: "#8A6A4A",
+  lime_plaster: "#E8E2D5",
+  terracotta_tile: "#B4553A",
+  limestone: "#9A968C",
+  glazed_green: "#3A6B4E",
+  brick_tread: "#A65B3C",
+  pond_water: "#3D5A52",
+  lacquer_red: LACQUER_RED_FALLBACK_COLOR,
+};
+
 /** Default heritage texture directory (the active monument). */
 export const HERITAGE_TEXTURE_DIR =
   ACTIVE_MONUMENT.assets.heritageTexturesBase;
@@ -117,8 +133,16 @@ export const HERITAGE_MATERIAL_SPECS: Record<SemanticMaterialId, HeritageMateria
   },
 };
 
+type TextureStatus = "loading" | "loaded" | "failed";
+
+type TextureEntry = {
+  texture: THREE.Texture;
+  status: TextureStatus;
+  listeners: Set<(status: TextureStatus) => void>;
+};
+
 const textureLoader = new THREE.TextureLoader();
-const textureCache = new Map<string, THREE.Texture>();
+const textureCache = new Map<string, TextureEntry>();
 let pendingTextureLoads = 0;
 
 /** Number of heritage WebP maps still decoding; 0 once the set is ready. */
@@ -148,25 +172,31 @@ function loadHeritageTexture(
   url: string,
   colorSpace: THREE.ColorSpace,
   repeat: readonly [number, number],
-  onError?: () => void,
-): THREE.Texture {
+): TextureEntry {
   const key = `${url}|${colorSpace}|${repeat[0]},${repeat[1]}`;
   const cached = textureCache.get(key);
   if (cached !== undefined) {
     return cached;
   }
   pendingTextureLoads += 1;
-  const settle = () => {
+  const entry: TextureEntry = {
+    texture: new THREE.Texture(),
+    status: "loading",
+    listeners: new Set(),
+  };
+  const settle = (status: TextureStatus) => {
     pendingTextureLoads = Math.max(0, pendingTextureLoads - 1);
+    entry.status = status;
+    for (const listener of entry.listeners) {
+      listener(status);
+    }
+    entry.listeners.clear();
   };
   const texture = textureLoader.load(
     url,
-    settle,
+    () => settle("loaded"),
     undefined,
-    () => {
-      settle();
-      onError?.();
-    },
+    () => settle("failed"),
   );
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
@@ -176,8 +206,24 @@ function loadHeritageTexture(
   // three r151+ reads `texture.channel` for the UV set; pin every map
   // (including aoMap) to uv0, matching the merged geometries.
   texture.channel = 0;
-  textureCache.set(key, texture);
-  return texture;
+  entry.texture = texture;
+  textureCache.set(key, entry);
+  return entry;
+}
+
+/**
+ * Run `listener` once the texture settles: immediately when it is already
+ * loaded or failed, otherwise when the network request completes.
+ */
+function whenTextureSettled(
+  entry: TextureEntry,
+  listener: (status: TextureStatus) => void,
+): void {
+  if (entry.status !== "loading") {
+    listener(entry.status);
+    return;
+  }
+  entry.listeners.add(listener);
 }
 
 const preloadedMonuments = new Set<string>();
@@ -265,57 +311,57 @@ function createHeritageMaterial(
 ): THREE.MeshStandardMaterial {
   const spec = HERITAGE_MATERIAL_SPECS[id];
   const base = `${dir}/${id}`;
-  let material: THREE.MeshStandardMaterial | null = null;
-  let albedoFailed = false;
-  const applyFallback = () => {
-    if (material === null) {
-      return;
-    }
-    material.map = null;
-    material.color = new THREE.Color(LACQUER_RED_FALLBACK_COLOR);
-    material.needsUpdate = true;
-  };
-  const fallbackAlbedo = () => {
-    // A lacquer_red map may not exist yet; keep the red lacquer readable
-    // instead of letting a failed texture render black.
-    albedoFailed = true;
-    applyFallback();
-  };
-  const map = loadHeritageTexture(
-    `${base}_albedo.webp`,
-    THREE.SRGBColorSpace,
-    spec.repeat,
-    id === "lacquer_red" ? fallbackAlbedo : undefined,
-  );
-  const normalMap = loadHeritageTexture(
-    `${base}_normal.webp`,
-    THREE.NoColorSpace,
-    spec.repeat,
-  );
-  const orm = loadHeritageTexture(
-    `${base}_orm.webp`,
-    THREE.NoColorSpace,
-    spec.repeat,
-  );
-  material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshStandardMaterial({
     name: `heritage-${id}`,
-    map,
-    normalMap,
+    color: new THREE.Color(HERITAGE_BASE_COLORS[id]),
     normalScale: new THREE.Vector2(spec.normalScale, spec.normalScale),
-    aoMap: orm,
     aoMapIntensity: HERITAGE_AO_INTENSITY,
-    roughnessMap: orm,
     roughness: 1,
-    metalnessMap: orm,
     metalness: 0,
     envMapIntensity: spec.envMapIntensity,
   });
   if (spec.antiTiling) {
     applyAntiTilingShader(material);
   }
-  if (albedoFailed) {
-    applyFallback();
-  }
+  // Assign each map only once it has decoded: until then the material keeps
+  // its flat base colour instead of rendering an empty black texture.
+  const map = loadHeritageTexture(
+    `${base}_albedo.webp`,
+    THREE.SRGBColorSpace,
+    spec.repeat,
+  );
+  whenTextureSettled(map, (status) => {
+    if (status === "loaded") {
+      material.map = map.texture;
+      material.color.set("#ffffff");
+    } else {
+      // A missing map keeps the slot's flat colour instead of rendering black.
+      material.map = null;
+      material.color.set(HERITAGE_BASE_COLORS[id]);
+    }
+    material.needsUpdate = true;
+  });
+  const normalMap = loadHeritageTexture(
+    `${base}_normal.webp`,
+    THREE.NoColorSpace,
+    spec.repeat,
+  );
+  whenTextureSettled(normalMap, (status) => {
+    material.normalMap = status === "loaded" ? normalMap.texture : null;
+    material.needsUpdate = true;
+  });
+  const orm = loadHeritageTexture(
+    `${base}_orm.webp`,
+    THREE.NoColorSpace,
+    spec.repeat,
+  );
+  whenTextureSettled(orm, (status) => {
+    const texture = status === "loaded" ? orm.texture : null;
+    material.aoMap = texture;
+    material.roughnessMap = texture;
+    material.metalnessMap = texture;
+    material.needsUpdate = true;
+  });
   return material;
 }
 
@@ -446,8 +492,8 @@ export function disposeHeritageMaterials(): void {
     }
   }
   materialSets.clear();
-  for (const texture of textureCache.values()) {
-    texture.dispose();
+  for (const entry of textureCache.values()) {
+    entry.texture.dispose();
   }
   textureCache.clear();
   preloadedMonuments.clear();

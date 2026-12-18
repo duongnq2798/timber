@@ -72,6 +72,8 @@ export * from "./research/judge.js";
 export * from "./research/eval.js";
 export * from "./research/stage0-runner.js";
 export * from "./detail/types.js";
+export * from "./detail/checklist.js";
+export * from "./detail/research-loop.js";
 export * from "./detail/audit.js";
 export {
   DEFAULT_NANO_BANANA_MODEL,

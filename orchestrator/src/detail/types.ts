@@ -5,6 +5,7 @@
  * and classifies every missing craft detail into one of three GPU-safe tiers.
  */
 import { z } from "zod";
+import { ComponentAuditRecordSchema } from "./checklist.js";
 
 export const DetailTierSchema = z.enum(["plaque_decal", "modular_relief", "hero_sculpt"]);
 
@@ -51,6 +52,7 @@ export const DetailManifestSchema = z.object({
   finishTab: z.literal("heritage"),
   maxAddedTriangles: z.number().int().positive().default(25000),
   items: z.array(DetailManifestItemSchema),
+  componentCoverage: z.array(ComponentAuditRecordSchema).optional(),
 });
 
 export type DetailManifest = z.infer<typeof DetailManifestSchema>;

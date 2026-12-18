@@ -25,3 +25,9 @@ rules from the v1.4 → v4.0.2 post-mortem.
 ## v4.3.1 Nine-Stage Pipeline
 
 `STAGE_ORDER` now runs 9 stages — `research → init → extract → cad → texture → sculpts → detail → vlm_review → verify` — wiring Stage 6.5 (`detail`, Nano Banana 3 + PBR baker) into `runPipeline` behind HITL Gate 2 (`--approve-detail`, `maxNanoBananaCalls=6` / `maxDetailCostUsd=$0.60`). All 9/9 stages run live: `vlm_review` uses the Fireworks Nexus Vision critic and component detail auditor (`NEXUS_API_KEY`, `make monument/vlm-review`), with no stubbed stage left.
+
+## v4.5 Exhaustive 100% Component Coverage & Targeted Re-Research
+
+1. **6-Criteria Acceptance Schema (`C1..C6`)** — every component gets a `ComponentAuditRecord` grading all six canonical criteria (`C1_photo_sufficiency`, `C2_silhouette_fidelity`, `C3_surface_relief_and_patina`, `C4_inscriptions_and_motifs`, `C5_cad_alignment_and_contacts`, `C6_budget_and_perf`). A failed `C1` forces `coverageStatus: "needs_research"` with a valid `researchGap` (`queriesVi` + `queriesEn`); `accepted` requires zero failing criteria and `overallScore >= 8.0`.
+2. **Exhaustive Gates (`D0`, `D5`)** — `evaluateComponentCoverage` fails `D0_exhaustive_part_coverage` unless every `partIds[]` entry in `data/monuments.json` is audited exactly once, and `D5_criteria_completeness` enforces the criteria/status rules. `evaluateDetailManifest` runs both automatically when `componentCoverage` is present.
+3. **Automatic Stage 6.5 → Stage 0 Re-Research Loop** — `runCoverageReResearchLoop` feeds every `researchGap` into `runTargetedPartResearch`, which re-queries Wikimedia Commons with bilingual part queries, filters open-license photos `>= 800px`, deduplicates against existing photos and downloads with SHA-256 proofs at $0, bounded to `maxRounds = 2` and 3 photos per part. CLI: `detail <monument> --audit-coverage [--re-research] [--dry-run] [--require-all-accepted]`.

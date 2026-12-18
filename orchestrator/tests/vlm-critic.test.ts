@@ -3,7 +3,9 @@ import {
   buildVlmCriticPrompt,
   DEFAULT_MAX_VLM_ROUNDS,
   hasBlockingDefects,
+  missingRequiredVlmViews,
   parseVlmCritiqueResponse,
+  REQUIRED_VLM_VIEWS,
   runVlmCritiqueLoop,
 } from "../src/vlm-critic";
 import type { VlmCritiqueLoopOptions } from "../src/vlm-critic";
@@ -160,6 +162,53 @@ describe("buildVlmCriticPrompt", () => {
   it("handles an empty view list", () => {
     const prompt = buildVlmCriticPrompt("chua-mot-cot", []);
     expect(prompt).toContain("(no views supplied)");
+  });
+
+  it("carries the five-item defect checklist derived from production bugs", () => {
+    const prompt = buildVlmCriticPrompt("chua-mot-cot", [...REQUIRED_VLM_VIEWS]);
+    expect(prompt).toContain("Doorway / walkway clearance");
+    expect(prompt).toContain("Roof gable closure & beam junctions");
+    expect(prompt).toContain("Top-down shadow hygiene");
+    expect(prompt).toContain("exactly one unclipped physical shadow");
+    expect(prompt).toContain("zero ghost shadows");
+    expect(prompt).toContain("Heritage PBR fidelity");
+    expect(prompt).toContain("Clean museum UI");
+    expect(prompt).toContain("no dev badges");
+    expect(prompt).toContain("no marketing or AI explainer cards");
+    expect(prompt).toContain("Required views: " + REQUIRED_VLM_VIEWS.join(", "));
+  });
+});
+
+describe("REQUIRED_VLM_VIEWS and missingRequiredVlmViews", () => {
+  it("requires the five production views in order", () => {
+    expect([...REQUIRED_VLM_VIEWS]).toEqual([
+      "hero_3_4",
+      "front_doorway",
+      "roof_gable_closeup",
+      "topdown_shadow",
+      "heritage_pbr",
+    ]);
+  });
+
+  it("reports every view missing when no view was rendered", () => {
+    expect(missingRequiredVlmViews([])).toEqual([...REQUIRED_VLM_VIEWS]);
+  });
+
+  it("reports only the views that are absent", () => {
+    expect(missingRequiredVlmViews(["hero_3_4", "topdown_shadow"])).toEqual([
+      "front_doorway",
+      "roof_gable_closeup",
+      "heritage_pbr",
+    ]);
+  });
+
+  it("treats labels case- and whitespace-insensitively", () => {
+    const labels = [" Hero_3_4 ", "FRONT_DOORWAY", "roof_gable_closeup", "topdown_shadow", "heritage_pbr"];
+    expect(missingRequiredVlmViews(labels)).toEqual([]);
+  });
+
+  it("ignores extra non-required views", () => {
+    expect(missingRequiredVlmViews([...REQUIRED_VLM_VIEWS, "side_extra"])).toEqual([]);
   });
 });
 

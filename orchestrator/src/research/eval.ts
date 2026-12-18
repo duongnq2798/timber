@@ -1,8 +1,10 @@
 /**
- * 7-Gate Research Eval for the Timber v3.1 Stage 0 research pipeline (Worker C).
+ * 8-Gate Research Eval for the Timber Stage 0 research pipeline.
  *
  * Gates G1..G7 check URL liveness, on-disk proof integrity, quote grounding, photo
  * coverage, clean-context citation precision, golden-parameter recall and cost guardrails.
+ * G8 checks that a bundle carries spatial topology (entry axis, column layout) and a
+ * WGS-84 coordinate inside Vietnam; it is skipped for legacy bundles that carry neither.
  * Every gate result and metric is recorded through the TraceRecorder (`research.eval_gate`).
  */
 import { createHash } from "node:crypto";
@@ -24,6 +26,7 @@ import type {
   DiscoveryTier,
   ExtractedClaim,
   FetchedSourceProof,
+  GeoCoordinate,
   PhotoProof,
   ResearchBudget,
   ResearchEvalGateResult,
@@ -31,6 +34,7 @@ import type {
   ResearchLlmClient,
   ResearchMode,
   ResearchPlan,
+  SpatialTopology,
 } from "./types";
 
 export interface EvalThresholds {
@@ -96,7 +100,31 @@ export interface ResearchEvalInput {
   goldenParams?: readonly GoldenParamSpec[];
   thresholds?: Partial<EvalThresholds>;
   tracer?: TraceRecorder;
+  /** Spatial layout of the monument; falls back to `plan.spatialTopology`. */
+  spatialTopology?: SpatialTopology;
+  /** WGS-84 coordinate of the monument; falls back to `plan.geo`. */
+  geo?: GeoCoordinate;
+  /**
+   * Enforce G8 even when neither `spatialTopology` nor `geo` is supplied. New research
+   * runs pass `true`; legacy bundles without both fields skip the gate.
+   */
+  requireSpatialAndGeo?: boolean;
 }
+
+/** Input accepted by {@link evaluateG8}. */
+export interface G8Input {
+  spatialTopology?: SpatialTopology;
+  geo?: GeoCoordinate;
+  requireSpatialAndGeo?: boolean;
+}
+
+/** Mainland + archipelagos bounding box (WGS-84) used to validate monument pins. */
+export const VIETNAM_GEO_BOUNDS = {
+  minLat: 6,
+  maxLat: 24,
+  minLon: 102,
+  maxLon: 118,
+} as const;
 
 interface SnapshotInfo {
   sha256?: string;
@@ -127,7 +155,7 @@ export function isOpenPhotoLicense(license: string): boolean {
 }
 
 /**
- * Evaluate a research bundle against all 7 gates and return a validated report.
+ * Evaluate a research bundle against all 8 gates and return a validated report.
  *
  * G5 uses `judgeResult` when provided, otherwise calls `runResearchJudge` with
  * `llmClient`. The whole run is recorded as a `research.eval_gate` tool span plus
@@ -186,6 +214,21 @@ async function buildReport(
     evaluateG5(judge.result, judge.error, thresholds),
     evaluateG6(input.claims, input.goldenParams, thresholds),
     evaluateG7(input, budget),
+    evaluateG8({
+      ...(input.spatialTopology !== undefined
+        ? { spatialTopology: input.spatialTopology }
+        : input.plan?.spatialTopology !== undefined
+          ? { spatialTopology: input.plan.spatialTopology }
+          : {}),
+      ...(input.geo !== undefined
+        ? { geo: input.geo }
+        : input.plan?.geo !== undefined
+          ? { geo: input.plan.geo }
+          : {}),
+      ...(input.requireSpatialAndGeo !== undefined
+        ? { requireSpatialAndGeo: input.requireSpatialAndGeo }
+        : {}),
+    }),
   ];
   const judgeError = judge.error;
   return ResearchEvalReportSchema.parse({
@@ -474,6 +517,84 @@ function evaluateG7(
     detail,
     score: totalCostUsd,
     threshold: `tier3Runs <= ${budget.maxTier3Runs} and totalCostUsd <= ${budget.maxCostUsd}`,
+  };
+}
+
+function isNonEmptyText(value: string | undefined): boolean {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isInsideVietnam(geo: GeoCoordinate): boolean {
+  return (
+    geo.lat >= VIETNAM_GEO_BOUNDS.minLat &&
+    geo.lat <= VIETNAM_GEO_BOUNDS.maxLat &&
+    geo.lon >= VIETNAM_GEO_BOUNDS.minLon &&
+    geo.lon <= VIETNAM_GEO_BOUNDS.maxLon
+  );
+}
+
+/**
+ * Evaluate G8: spatial topology (entry axis + column layout) and a WGS-84 coordinate
+ * inside Vietnam.
+ *
+ * When neither `spatialTopology` nor `geo` is supplied and `requireSpatialAndGeo` is not
+ * true (legacy bundles), the gate passes as skipped. Otherwise it passes only when
+ * `entryAxis`, `columnLayout` and a Vietnam-bounded `geo` are all present.
+ *
+ * @param input - Spatial topology, coordinate and the strict-mode flag.
+ * @returns The G8 gate result.
+ */
+export function evaluateG8(input: G8Input): ResearchEvalGateResult {
+  const { spatialTopology, geo, requireSpatialAndGeo = false } = input;
+  const threshold =
+    "entryAxis, columnLayout and geo inside Vietnam " +
+    `(lat ${VIETNAM_GEO_BOUNDS.minLat}..${VIETNAM_GEO_BOUNDS.maxLat}, ` +
+    `lon ${VIETNAM_GEO_BOUNDS.minLon}..${VIETNAM_GEO_BOUNDS.maxLon})`;
+  if (!requireSpatialAndGeo && spatialTopology === undefined && geo === undefined) {
+    return {
+      gate: "G8_spatial_topology_and_geo",
+      ok: true,
+      skipped: true,
+      detail:
+        "spatialTopology and geo not provided (legacy bundle skipped); " +
+        "pass requireSpatialAndGeo: true to enforce",
+      threshold,
+      notes: ["spatialTopology and geo not provided"],
+    };
+  }
+  const failures: string[] = [];
+  if (spatialTopology === undefined) {
+    failures.push("spatialTopology missing");
+  } else {
+    if (!isNonEmptyText(spatialTopology.entryAxis)) {
+      failures.push("spatialTopology.entryAxis is empty");
+    }
+    if (!isNonEmptyText(spatialTopology.columnLayout)) {
+      failures.push("spatialTopology.columnLayout is empty");
+    }
+  }
+  if (geo === undefined) {
+    failures.push("geo missing");
+  } else if (!isInsideVietnam(geo)) {
+    failures.push(
+      `geo (${geo.lat}, ${geo.lon}) is outside Vietnam bounds ` +
+        `(lat ${VIETNAM_GEO_BOUNDS.minLat}..${VIETNAM_GEO_BOUNDS.maxLat}, ` +
+        `lon ${VIETNAM_GEO_BOUNDS.minLon}..${VIETNAM_GEO_BOUNDS.maxLon})`,
+    );
+  }
+  const ok = failures.length === 0;
+  const passed = Math.max(0, 3 - failures.length);
+  return {
+    gate: "G8_spatial_topology_and_geo",
+    ok,
+    detail: ok
+      ? `entryAxis="${spatialTopology?.entryAxis}", ` +
+        `columnLayout="${spatialTopology?.columnLayout}", ` +
+        `geo=(${geo?.lat}, ${geo?.lon})`
+      : `G8 failed: ${failures.join("; ")}`,
+    score: round4(passed / 3),
+    threshold,
+    notes: failures,
   };
 }
 

@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   CHUA_MOT_COT_GOLDEN_PARAMS,
+  evaluateG8,
   evaluateResearchBundle,
   isOpenPhotoLicense,
+  VIETNAM_GEO_BOUNDS,
 } from "../src/research/eval";
-import type { GoldenParamSpec, ResearchEvalInput } from "../src/research/eval";
+import type { G8Input, GoldenParamSpec, ResearchEvalInput } from "../src/research/eval";
 import type { JudgeResult } from "../src/research/judge";
 import {
   ResearchEvalReportSchema,
@@ -260,7 +262,7 @@ describe("golden params and helpers", () => {
 });
 
 describe("evaluateResearchBundle — all gates pass", () => {
-  it("returns a schema-valid passing report with 7 gates", async () => {
+  it("returns a schema-valid passing report with 8 gates", async () => {
     const report = await evaluateResearchBundle(fixture.input);
     expect(() => ResearchEvalReportSchema.parse(report)).not.toThrow();
     expect(report.ok).toBe(true);
@@ -272,6 +274,7 @@ describe("evaluateResearchBundle — all gates pass", () => {
       "G5_citation_precision",
       "G6_golden_recall",
       "G7_cost_guardrail",
+      "G8_spatial_topology_and_geo",
     ]);
     expect(report.gates.every((entry) => entry.ok)).toBe(true);
     expect(report.citationPrecision).toBe(1);
@@ -642,6 +645,117 @@ describe("G7_cost_guardrail", () => {
       totalCostUsd: 2.5,
     });
     expect(gate(report, "G7_cost_guardrail").ok).toBe(true);
+  });
+});
+
+describe("G8_spatial_topology_and_geo", () => {
+  const topology = {
+    entryAxis: "east-west, stairs on the east side",
+    columnLayout: "two rows of four columns around the central pillar",
+    clearanceNotes: "stair entry 1.4 m wide kept clear from floor to eave",
+    gableClosure: "gable ends closed with lime plaster, beams flush",
+  };
+  const geo = { lat: 21.0359, lon: 105.8336 };
+
+  it("passes as skipped for a legacy bundle with neither spatialTopology nor geo", async () => {
+    const report = await evaluateResearchBundle(fixture.input);
+    const g8 = gate(report, "G8_spatial_topology_and_geo");
+    expect(g8.ok).toBe(true);
+    expect(g8.skipped).toBe(true);
+    expect(g8.detail).toContain("legacy bundle skipped");
+  });
+
+  it("fails in strict mode when the bundle omits both fields", async () => {
+    const report = await evaluateResearchBundle({
+      ...fixture.input,
+      requireSpatialAndGeo: true,
+    });
+    const g8 = gate(report, "G8_spatial_topology_and_geo");
+    expect(g8.ok).toBe(false);
+    expect(g8.skipped).toBeUndefined();
+    expect(g8.detail).toMatch(/spatialTopology missing/);
+    expect(g8.detail).toMatch(/geo missing/);
+    expect(report.ok).toBe(false);
+  });
+
+  it("passes when entryAxis, columnLayout and a Vietnam geo are supplied", async () => {
+    const report = await evaluateResearchBundle({
+      ...fixture.input,
+      spatialTopology: topology,
+      geo,
+      requireSpatialAndGeo: true,
+    });
+    const g8 = gate(report, "G8_spatial_topology_and_geo");
+    expect(g8.ok).toBe(true);
+    expect(g8.skipped).toBeUndefined();
+    expect(g8.detail).toContain("21.0359");
+    expect(report.ok).toBe(true);
+  });
+
+  it("reads spatialTopology and geo from the plan when not given directly", async () => {
+    const plan: ResearchPlan = {
+      monument: "chua-mot-cot",
+      nameVi: "Chùa Một Cột",
+      nameEn: "One Pillar Pagoda",
+      buildingTypology: "pavilion_on_pillar",
+      structuralParts: ["pillar"],
+      subQuestions: [],
+      searchQueries: [],
+      targetParams: [],
+      spatialTopology: topology,
+      geo,
+    };
+    const report = await evaluateResearchBundle({
+      ...fixture.input,
+      plan,
+      requireSpatialAndGeo: true,
+    });
+    expect(gate(report, "G8_spatial_topology_and_geo").ok).toBe(true);
+  });
+
+  it("fails when only geo is supplied without spatial topology", async () => {
+    const report = await evaluateResearchBundle({ ...fixture.input, geo });
+    const g8 = gate(report, "G8_spatial_topology_and_geo");
+    expect(g8.ok).toBe(false);
+    expect(g8.detail).toMatch(/spatialTopology missing/);
+  });
+
+  it("fails when entryAxis or columnLayout is blank", () => {
+    const g8 = evaluateG8({
+      spatialTopology: { ...topology, entryAxis: "  ", columnLayout: "" },
+      geo,
+    });
+    expect(g8.ok).toBe(false);
+    expect(g8.detail).toMatch(/entryAxis is empty/);
+    expect(g8.detail).toMatch(/columnLayout is empty/);
+  });
+
+  it("rejects a geo outside Vietnam", () => {
+    const outside = evaluateG8({
+      spatialTopology: topology,
+      geo: { lat: 48.8566, lon: 2.3522 },
+    });
+    expect(outside.ok).toBe(false);
+    expect(outside.detail).toMatch(/outside Vietnam bounds/);
+
+    const edge = evaluateG8({
+      spatialTopology: topology,
+      geo: { lat: VIETNAM_GEO_BOUNDS.maxLat, lon: VIETNAM_GEO_BOUNDS.minLon },
+    });
+    expect(edge.ok).toBe(true);
+  });
+
+  it("fails when geo is missing even with spatial topology", () => {
+    const g8: ReturnType<typeof evaluateG8> = evaluateG8({ spatialTopology: topology });
+    expect(g8.ok).toBe(false);
+    expect(g8.detail).toMatch(/geo missing/);
+  });
+
+  it("skips only when neither field is supplied and strict mode is off", () => {
+    const input: G8Input = {};
+    const g8 = evaluateG8(input);
+    expect(g8.ok).toBe(true);
+    expect(g8.skipped).toBe(true);
   });
 });
 

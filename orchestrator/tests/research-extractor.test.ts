@@ -442,4 +442,64 @@ describe("extractClaimsFromSources", () => {
     expect(result.failedSourceIds).toEqual(["s1"]);
     expect(tracer.errors).toHaveLength(1);
   });
+
+  it("captures spatialTopology and geo when a source states them", async () => {
+    const sources = [sourceEntry("s1", "Chùa ở Hà Nội, tọa độ 21.0359, 105.8336.", "A")];
+    const client = jsonClient(() => ({
+      claims: [],
+      materials: [],
+      sculpts: [],
+      spatialTopology: {
+        entryAxis: "stairs on the east side",
+        columnLayout: "four columns per side around the pillar",
+        clearanceNotes: "stair entry kept clear",
+        gableClosure: "plaster closes both gable ends",
+      },
+      geo: { lat: 21.0359, lon: 105.8336 },
+    }));
+
+    const result = await extractClaimsFromSources(PLAN, sources, client);
+    expect(result.spatialTopology).toEqual({
+      entryAxis: "stairs on the east side",
+      columnLayout: "four columns per side around the pillar",
+      clearanceNotes: "stair entry kept clear",
+      gableClosure: "plaster closes both gable ends",
+    });
+    expect(result.geo).toEqual({ lat: 21.0359, lon: 105.8336, sourceId: "s1" });
+  });
+
+  it("ignores malformed spatialTopology and out-of-range geo without failing the source", async () => {
+    const sources = [sourceEntry("s1", "Cột đá cao 1,25 m.")];
+    const client = jsonClient(() => ({
+      claims: [
+        {
+          paramKey: "pillar.height",
+          value: 1.25,
+          unit: "m",
+          statementVi: "Cột cao 1,25 m",
+          statementEn: "Pillar 1.25 m",
+          status: "sourced",
+          exactQuote: "Cột đá cao 1,25 m",
+        },
+      ],
+      materials: [],
+      sculpts: [],
+      spatialTopology: { entryAxis: "east" },
+      geo: { lat: 120, lon: 105.8336 },
+    }));
+
+    const result = await extractClaimsFromSources(PLAN, sources, client);
+    expect(result.failedSourceIds).toEqual([]);
+    expect(result.claims).toHaveLength(1);
+    expect(result.spatialTopology).toBeUndefined();
+    expect(result.geo).toBeUndefined();
+  });
+
+  it("omits spatialTopology and geo when sources do not state them", async () => {
+    const sources = [sourceEntry("s1", "Cột đá cao 1,25 m.")];
+    const client = jsonClient(() => ({ claims: [], materials: [], sculpts: [] }));
+    const result = await extractClaimsFromSources(PLAN, sources, client);
+    expect("spatialTopology" in result).toBe(false);
+    expect("geo" in result).toBe(false);
+  });
 });

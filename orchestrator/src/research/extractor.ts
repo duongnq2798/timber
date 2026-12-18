@@ -13,11 +13,15 @@ import type { SourceWithText } from "./authority.js";
 import { completeJsonWithRetry, parseLlmJson } from "./planner.js";
 import {
   ClaimStatusSchema,
+  GeoCoordinateSchema,
+  SpatialTopologySchema,
   type ClaimStatus,
   type Contradiction,
   type ExtractedClaim,
+  type GeoCoordinate,
   type ResearchLlmClient,
   type ResearchPlan,
+  type SpatialTopology,
 } from "./types.js";
 
 export const DEFAULT_EXTRACTION_CONCURRENCY = 3;
@@ -81,6 +85,8 @@ export interface ExtractionResult {
   sculpts: SculptDraft[];
   ungroundedClaimIds: string[];
   failedSourceIds: string[];
+  spatialTopology?: SpatialTopology;
+  geo?: GeoCoordinate;
 }
 
 /** Options for {@link extractClaimsFromSources}. */
@@ -124,12 +130,16 @@ const RawExtractionSchema = z.object({
   claims: z.array(z.unknown()).default([]),
   materials: z.array(z.unknown()).default([]),
   sculpts: z.array(z.unknown()).default([]),
+  spatialTopology: z.unknown().optional(),
+  geo: z.unknown().optional(),
 });
 
 interface RawExtraction {
   claims: z.infer<typeof RawClaimSchema>[];
   materials: z.infer<typeof RawMaterialSchema>[];
   sculpts: z.infer<typeof RawSculptSchema>[];
+  spatialTopology?: SpatialTopology;
+  geo?: GeoCoordinate;
 }
 
 const QUOTE_PUNCTUATION = /[.,;:!?"'“”‘’«»„`´()[\]{}\-–—_…/\\|]+/gu;
@@ -238,15 +248,22 @@ function groundDraft<T extends { status?: ClaimStatus; exactQuote?: string; rati
 
 const EXTRACTOR_SYSTEM_PROMPT = [
   "You extract grounded architectural facts from one heritage source snapshot.",
-  "Reply with a single JSON object only: { claims: [], materials: [], sculpts: [] }.",
+  "Reply with a single JSON object only: " +
+    "{ claims: [], materials: [], sculpts: [], spatialTopology?, geo? }.",
   "Each claim: { paramKey?, value?, unit?, statementVi, statementEn, status, exactQuote, " +
     "rationale? }.",
   "status is 'sourced' only when exactQuote is copied verbatim from the snapshot; " +
-    "otherwise 'estimated', 'disputed' or 'unknown'.",
+  "otherwise 'estimated', 'disputed' or 'unknown'.",
   "Use the provided target parameter keys when they fit; keep statements short and " +
     "bilingual (vi + en).",
   "Each material: { part, material, statementVi, statementEn, status, exactQuote }.",
   "Each sculpt: { name, part, descriptionVi, descriptionEn, status, exactQuote }.",
+  "When the snapshot states it, add spatialTopology: " +
+    "{ entryAxis, columnLayout, clearanceNotes, gableClosure? } describing which side " +
+    "the entrance faces, how columns sit on the plan, which zones stay clear for the " +
+    "stairs and doorway, and how the roof gable closes.",
+  "When the snapshot gives the location, add geo: { lat, lon } in WGS-84 decimal degrees.",
+  "Omit spatialTopology or geo when the snapshot does not state them; never guess.",
 ].join("\n");
 
 function buildExtractorPrompt(plan: ResearchPlan, entry: SourceWithText): string {
@@ -261,6 +278,8 @@ function buildExtractorPrompt(plan: ResearchPlan, entry: SourceWithText): string
     `Source id: ${entry.source.id}. Title: ${entry.source.title}.`,
     "Extract every dimension, material, historical note and sculptural detail " +
       "this snapshot states.",
+    "Also capture spatialTopology (entryAxis, columnLayout, clearanceNotes, gableClosure) " +
+      "and the WGS-84 geo coordinates (lat, lon) if this snapshot states them.",
     "--- SNAPSHOT START ---",
     text,
     "--- SNAPSHOT END ---",
@@ -284,7 +303,15 @@ function parseRawExtraction(text: string): RawExtraction {
     const result = RawSculptSchema.safeParse(item);
     if (result.success) sculpts.push(result.data);
   }
-  return { claims, materials, sculpts };
+  const spatialTopology = SpatialTopologySchema.safeParse(parsed.spatialTopology);
+  const geo = GeoCoordinateSchema.safeParse(parsed.geo);
+  return {
+    claims,
+    materials,
+    sculpts,
+    ...(spatialTopology.success ? { spatialTopology: spatialTopology.data } : {}),
+    ...(geo.success ? { geo: geo.data } : {}),
+  };
 }
 
 interface SourceExtraction {
@@ -293,6 +320,8 @@ interface SourceExtraction {
   claims: Array<Grounded<z.infer<typeof RawClaimSchema>>>;
   materials: Array<Grounded<z.infer<typeof RawMaterialSchema>>>;
   sculpts: Array<Grounded<z.infer<typeof RawSculptSchema>>>;
+  spatialTopology?: SpatialTopology;
+  geo?: GeoCoordinate;
 }
 
 async function extractOneSource(
@@ -329,6 +358,10 @@ async function extractOneSource(
       claims: raw.claims.map((claim) => groundClaim(claim, entry.text)),
       materials: raw.materials.map((material) => groundDraft(material, entry.text)),
       sculpts: raw.sculpts.map((sculpt) => groundDraft(sculpt, entry.text)),
+      ...(raw.spatialTopology !== undefined ? { spatialTopology: raw.spatialTopology } : {}),
+      ...(raw.geo !== undefined
+        ? { geo: { ...raw.geo, sourceId: raw.geo.sourceId ?? entry.source.id } }
+        : {}),
     };
   } catch (error) {
     tracer.captureError(error, {
@@ -465,9 +498,13 @@ export async function extractClaimsFromSources(
   const sculpts: SculptDraft[] = [];
   const ungroundedClaimIds: string[] = [];
   const failedSourceIds: string[] = [];
+  let spatialTopology: SpatialTopology | undefined;
+  let geo: GeoCoordinate | undefined;
 
   for (const extraction of perSource) {
     if (extraction.failed) failedSourceIds.push(extraction.sourceId);
+    spatialTopology ??= extraction.spatialTopology;
+    geo ??= extraction.geo;
     for (const grounded of extraction.claims) {
       const id = claimId(claims.length);
       const raw = grounded.item;
@@ -508,5 +545,7 @@ export async function extractClaimsFromSources(
     sculpts,
     ungroundedClaimIds,
     failedSourceIds,
+    ...(spatialTopology !== undefined ? { spatialTopology } : {}),
+    ...(geo !== undefined ? { geo } : {}),
   };
 }

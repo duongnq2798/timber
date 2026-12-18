@@ -358,6 +358,12 @@ test("atlas home shows the clean masthead, map and six monument cards", async ({
   await expect(page.getByRole("radio", { name: "Mộc bản" })).toHaveCount(0);
   await expect(page.getByText(/Có trích dẫn tư liệu gốc/)).toHaveCount(0);
   await expect(page.getByText(/Đồng bộ/)).toHaveCount(0);
+  // No CAD part-count jargon on the museum cards; Giác Lâm copy uses TP. HCM.
+  await expect(page.getByText(/cấu kiện CAD/)).toHaveCount(0);
+  await expect(page.getByText(/Mô hình CAD đang chuẩn bị/)).toHaveCount(0);
+  await expect(
+    page.getByText("Ngôi chùa cổ nhất Thành phố Hồ Chí Minh."),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Trung Bộ" }).click();
   await expect(page.getByRole("article")).toHaveCount(2);

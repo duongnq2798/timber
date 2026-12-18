@@ -295,7 +295,7 @@ test("?shot=lookdev renders the nine-sphere lookdev lab and becomes shot-ready",
   expect(errors).toEqual([]);
 });
 
-test("switches camera presets Roof → Overview with no console errors and passes axe", async ({
+test("switches camera presets Ridge ornament → Overview with no console errors and passes axe", async ({
   page,
 }) => {
   const errors = collectErrors(page);
@@ -306,7 +306,7 @@ test("switches camera presets Roof → Overview with no console errors and passe
   const group = page.getByRole("group", { name: "Camera views" });
   await expect(group).toBeVisible();
   const hero = group.getByRole("button", { name: "Overview" });
-  const roof = group.getByRole("button", { name: "Roof" });
+  const roof = group.getByRole("button", { name: "Ridge ornament" });
   await expect(hero).toHaveAttribute("aria-pressed", "true");
 
   await roof.click();
@@ -475,9 +475,9 @@ test("atlas opens Khue Van Cac and switches Woodblock → Finished with no conso
   // All four Khue Van Cac camera presets exist and switch cleanly.
   const group = page.getByRole("group", { name: "Camera views" });
   await expect(group).toBeVisible();
-  await group.getByRole("button", { name: "3 Sun window" }).click();
+  await group.getByRole("button", { name: "3 Sun windows" }).click();
   await expect(
-    group.getByRole("button", { name: "3 Sun window" }),
+    group.getByRole("button", { name: "3 Sun windows" }),
   ).toHaveAttribute("aria-pressed", "true");
 
   await wooden.click();
@@ -520,7 +520,7 @@ test("switches from Chùa Một Cột through the atlas to Khuê Văn Các clean
     page.getByRole("heading", { name: "CHÙA MỘT CỘT" }),
   ).toBeVisible();
   await awaitCanvas(page);
-  await expect(page).toHaveTitle("Chùa Một Cột · Mộc Bản");
+  await expect(page).toHaveTitle("One Pillar Pagoda · Mộc Bản");
   await expect(
     page.getByRole("group", { name: "Switch monument" }),
   ).toHaveCount(0);
@@ -546,7 +546,7 @@ test("switches from Chùa Một Cột through the atlas to Khuê Văn Các clean
   await expect(page.locator("canvas[data-engine]:visible")).toBeVisible({
     timeout: 60_000,
   });
-  await expect(page).toHaveTitle("Khuê Văn Các · Mộc Bản");
+  await expect(page).toHaveTitle("Constellation of Literature Pavilion · Mộc Bản");
   await expect(
     page.getByRole("group", { name: "Switch monument" }),
   ).toHaveCount(0);

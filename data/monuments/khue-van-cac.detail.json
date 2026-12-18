@@ -47,7 +47,8 @@
       "textures": [
         "public/textures/heritage/khue-van-cac/details/hoanh-phi-albedo.webp",
         "public/textures/heritage/khue-van-cac/details/hoanh-phi-normal.webp",
-        "public/textures/heritage/khue-van-cac/details/hoanh-phi-roughness.webp"
+        "public/textures/heritage/khue-van-cac/details/hoanh-phi-roughness.webp",
+        "public/textures/heritage/khue-van-cac/details/hoanh-phi-emissive.webp"
       ],
       "triangles": 24,
       "verifiedAgainstRef": true
@@ -70,7 +71,9 @@
       "targetFaceNotes": "Flanking the sun windows on front +Z and back -Z upperWalls bays at X = +/-1.26 m, Y = 5.04 m, Z = +/-1.772 m.",
       "textures": [
         "public/textures/heritage/khue-van-cac/details/cau-doi-left-albedo.webp",
-        "public/textures/heritage/khue-van-cac/details/cau-doi-right-albedo.webp"
+        "public/textures/heritage/khue-van-cac/details/cau-doi-right-albedo.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-left-emissive.webp",
+        "public/textures/heritage/khue-van-cac/details/cau-doi-right-emissive.webp"
       ],
       "triangles": 48,
       "verifiedAgainstRef": true

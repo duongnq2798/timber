@@ -463,12 +463,23 @@ test("atlas opens Khue Van Cac and switches Mộc bản → Hoàn thiện with n
   await awaitCanvas(page);
 
   const wooden = page.getByRole("radio", { name: "Mộc bản" });
+  const materials = page.getByRole("radio", { name: "Vật liệu" });
   const heritage = page.getByRole("radio", { name: "Hoàn thiện" });
+  const finishGroup = page.getByRole("radiogroup", { name: "Chất liệu" });
+  await expect(finishGroup).toBeVisible();
+  await expect(finishGroup.getByRole("radio")).toHaveCount(3);
   await expect(wooden).toHaveAttribute("aria-checked", "true");
+  await expect(materials).toHaveAttribute("aria-checked", "false");
+  await expect(heritage).toHaveAttribute("aria-checked", "false");
+
+  await materials.click();
+  await expect(materials).toHaveAttribute("aria-checked", "true");
+  await expect(wooden).toHaveAttribute("aria-checked", "false");
   await expect(heritage).toHaveAttribute("aria-checked", "false");
 
   await heritage.click();
   await expect(heritage).toHaveAttribute("aria-checked", "true");
+  await expect(materials).toHaveAttribute("aria-checked", "false");
   await expect(wooden).toHaveAttribute("aria-checked", "false");
 
   // All four Khue Van Cac camera presets exist and switch cleanly.

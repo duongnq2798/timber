@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +16,8 @@ import {
 } from "../src/detail/types";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const manifestPath = join(here, "..", "..", "data", "monuments", "khue-van-cac.detail.json");
+const repoRoot = join(here, "..", "..");
+const manifestPath = join(repoRoot, "data", "monuments", "khue-van-cac.detail.json");
 
 function baseItem(overrides: Partial<DetailManifestItem> = {}): DetailManifestItem {
   return {
@@ -248,12 +249,32 @@ describe("khue-van-cac.detail.json manifest", () => {
     expect(tiers).toContain("hero_sculpt");
   });
 
-  it("passes the deterministic gates and stays within the 25,000 triangle budget", () => {
+  it("passes the deterministic gates on disk and stays within the 25,000 triangle budget", () => {
     const raw = JSON.parse(readFileSync(manifestPath, "utf8"));
     const manifest = DetailManifestSchema.parse(raw);
-    const result = evaluateDetailManifest(manifest);
+    const result = evaluateDetailManifest(manifest, { baseDir: repoRoot });
     expect(result.ok).toBe(true);
     expect(result.totalTriangles).toBeLessThanOrEqual(DEFAULT_MAX_DETAIL_TRIANGLES);
-    expect(result.gates.find((g) => g.id === "D4_asset_paths")?.detail).toMatch(/skipped/);
+    const assetGate = result.gates.find((g) => g.id === "D4_asset_paths");
+    expect(assetGate?.passed).toBe(true);
+    expect(assetGate?.detail).toBe("all referenced assets exist");
+  });
+
+  it("lists every manifest texture and finds each file on disk", () => {
+    const raw = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const manifest = DetailManifestSchema.parse(raw);
+    const textures = manifest.items.flatMap((item) => item.textures);
+    expect(textures).toContain(
+      "public/textures/heritage/khue-van-cac/details/hoanh-phi-emissive.webp",
+    );
+    expect(textures).toContain(
+      "public/textures/heritage/khue-van-cac/details/cau-doi-left-emissive.webp",
+    );
+    expect(textures).toContain(
+      "public/textures/heritage/khue-van-cac/details/cau-doi-right-emissive.webp",
+    );
+    for (const texture of textures) {
+      expect(existsSync(join(repoRoot, texture)), texture).toBe(true);
+    }
   });
 });

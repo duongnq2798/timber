@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { getTimelineEvents } from "@/lib/data/timeline";
 import { nfc, t } from "@/lib/i18n/strings";
+import { getMonumentInfo } from "@/lib/monumentCopy";
 import { useTimber } from "@/lib/store";
-import { ACTIVE_MONUMENT } from "@/lib/monument";
+import { ACTIVE_MONUMENT, getMonument } from "@/lib/monument";
 
 /**
  * `Thông tin`: a small link, closed by default, opening a short text sheet
@@ -18,7 +19,10 @@ export function InfoSheet(): JSX.Element {
   const open = useTimber((state) => state.infoOpen);
   const setOpen = useTimber((state) => state.setInfoOpen);
   const toggle = useTimber((state) => state.toggleInfo);
-  const events = useMemo(() => getTimelineEvents(), []);
+  const monumentId = useTimber((state) => state.monumentId);
+  const monument = getMonument(monumentId);
+  const copy = getMonumentInfo(monumentId, lang);
+  const events = useMemo(() => getTimelineEvents(monumentId), [monumentId]);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -57,7 +61,7 @@ export function InfoSheet(): JSX.Element {
               id="info-sheet-title"
               className="font-display text-[22px] font-medium tracking-[0.04em] text-muc"
             >
-              {t("info.title", lang)}
+              {copy.title}
             </h2>
             <button
               ref={closeRef}
@@ -70,7 +74,7 @@ export function InfoSheet(): JSX.Element {
           </div>
 
           <p className="mt-3 font-text text-[15px] leading-relaxed text-muc">
-            {t("info.intro", lang)}
+            {copy.intro}
           </p>
 
           <section className="mt-4 border-t border-ke pt-3">
@@ -78,7 +82,7 @@ export function InfoSheet(): JSX.Element {
               {t("info.blueprint", lang)}
             </h3>
             <a
-              href={BLUEPRINT_SVG_PATH}
+              href={monument.assets.blueprintSvg}
               target="_blank"
               rel="noreferrer"
               className="mt-2 block overflow-hidden rounded-[2px] border border-ke bg-giay"
@@ -86,7 +90,7 @@ export function InfoSheet(): JSX.Element {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={BLUEPRINT_SVG_PATH}
+                src={monument.assets.blueprintSvg}
                 alt={t("info.blueprint", lang)}
                 width={320}
                 height={226}
@@ -95,7 +99,7 @@ export function InfoSheet(): JSX.Element {
             </a>
             <div className="mt-2 flex items-center gap-3 font-ui text-[12px]">
               <a
-                href={BLUEPRINT_SVG_PATH}
+                href={monument.assets.blueprintSvg}
                 target="_blank"
                 rel="noreferrer"
                 className="text-muc-nhat underline decoration-[1px] underline-offset-4 hover:text-sen"
@@ -103,8 +107,8 @@ export function InfoSheet(): JSX.Element {
                 {t("info.blueprint.open", lang)}
               </a>
               <a
-                href={BLUEPRINT_SVG_PATH}
-                download={ACTIVE_MONUMENT.assets.blueprintDownloadName}
+                href={monument.assets.blueprintSvg}
+                download={monument.assets.blueprintDownloadName}
                 className="text-muc-nhat underline decoration-[1px] underline-offset-4 hover:text-sen"
               >
                 {t("info.blueprint.download", lang)}

@@ -35,7 +35,7 @@ export const WOOD_TONE_ORDER: readonly WoodToneId[] = [
   "woodDark",
 ];
 
-/** Which raw-wood tone each of the thirteen parts uses. */
+/** Which raw-wood tone each of the thirteen Chùa Một Cột parts uses. */
 export const PART_WOOD_TONE: Record<PartId, WoodToneId> = {
   pond: "woodLight",
   steps: "woodLight",
@@ -50,6 +50,20 @@ export const PART_WOOD_TONE: Record<PartId, WoodToneId> = {
   roofTiles: "woodDark",
   dauDao: "woodDark",
   ridgeOrnament: "woodDark",
+};
+
+/** Tones for other monuments' part ids (Khuê Văn Các and future works). */
+const EXTRA_PART_WOOD_TONE: Readonly<Record<string, WoodToneId>> = {
+  plinth: "woodLight",
+  pillars: "woodLight",
+  lowerBeams: "woodMid",
+  galleryFloor: "woodMid",
+  balustrade: "woodMid",
+  upperWalls: "woodMid",
+  sunWindows: "woodDark",
+  lowerRoof: "woodDark",
+  upperRoof: "woodDark",
+  roofOrnaments: "woodDark",
 };
 
 /** Matte raw-wood roughness range carried by the roughnessMap. */
@@ -81,8 +95,8 @@ function createWoodMaterial(tone: WoodToneId): THREE.MeshStandardMaterial {
 
 /**
  * Shared raw-wood material for a tone. One instance per tone is reused by
- * every mesh of that tone, so the thirteen parts keep a small material set
- * and provenance/highlight swaps stay cheap.
+ * every mesh of that tone, so the parts keep a small material set and
+ * provenance/highlight swaps stay cheap.
  */
 export function woodenMaterial(tone: WoodToneId): THREE.MeshStandardMaterial {
   if (materials === null) {
@@ -95,9 +109,20 @@ export function woodenMaterial(tone: WoodToneId): THREE.MeshStandardMaterial {
   return materials[tone];
 }
 
+/** Wood tone for a part id, with a calm mid-wood fallback for new parts. */
+export function woodToneForPart(partId: PartId | string): WoodToneId {
+  return (
+    PART_WOOD_TONE[partId as PartId] ??
+    EXTRA_PART_WOOD_TONE[partId] ??
+    "woodMid"
+  );
+}
+
 /** Material for a part, chosen by its declared wood tone. */
-export function woodenMaterialForPart(partId: PartId): THREE.MeshStandardMaterial {
-  return woodenMaterial(PART_WOOD_TONE[partId]);
+export function woodenMaterialForPart(
+  partId: PartId | string,
+): THREE.MeshStandardMaterial {
+  return woodenMaterial(woodToneForPart(partId));
 }
 
 /** Dispose the shared wood materials (tests and HMR unmount). */

@@ -8,16 +8,16 @@ vi.mock("@/ui/WebGLNotice", async (importOriginal) => {
   return { ...actual, hasWebGL: () => false };
 });
 
-import Home from "@/app/page";
+import { MonumentViewer } from "@/ui/MonumentViewer";
 
 beforeEach(() => {
   cleanup();
   useTimber.setState({ ...INITIAL_TIMBER_STATE });
 });
 
-describe("page without WebGL", () => {
+describe("viewer without WebGL", () => {
   it("shows the Option C frame, the notice and no canvas", async () => {
-    const { container } = render(<Home />);
+    const { container } = render(<MonumentViewer />);
 
     expect(screen.getByRole("heading", { name: "CHÙA MỘT CỘT" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bộ phận" })).toBeTruthy();
@@ -28,7 +28,7 @@ describe("page without WebGL", () => {
   });
 
   it("opens no panel by default", () => {
-    render(<Home />);
+    render(<MonumentViewer />);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Bộ phận" }).getAttribute("aria-expanded"),

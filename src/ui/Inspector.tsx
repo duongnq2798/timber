@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type JSX } from "react";
-import { PARTS, type PartId } from "@/geometry/parts";
+import { getPartsForMonument, type PartId } from "@/geometry/parts";
 import { citationsForParam } from "@/lib/citations";
 import { getBuilding } from "@/lib/data/load";
 import type { Lang } from "@/lib/data/schema";
@@ -40,15 +40,17 @@ export function Inspector(): JSX.Element | null {
   return <InspectorCard partId={selectedPartId} />;
 }
 
-function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
+function InspectorCard({ partId }: { partId: PartId }): JSX.Element | null {
   const lang = useTimber((state) => state.lang);
   const selectPart = useTimber((state) => state.selectPart);
+  const monumentId = useTimber((state) => state.monumentId);
   const headingId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const part = PARTS[partId];
-  const building = getBuilding();
-  const tier = partProvenance(partId, building);
+  const parts = getPartsForMonument(monumentId);
+  const part = parts[partId];
+  const building = getBuilding(monumentId);
+  const tier = partProvenance(partId, building, parts);
 
   // Move focus into the card on open and restore it to whatever opened it
   // (e.g. the Bộ phận trigger when a part was chosen from the drawer).
@@ -67,6 +69,10 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
   useEffect(() => {
     headingRef.current?.focus();
   }, [partId]);
+
+  if (part === undefined) {
+    return null;
+  }
 
   return (
     <aside
@@ -134,7 +140,7 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element {
           {[...part.paramKeys, ...(part.extraParamKeys ?? [])].map((key) => {
             const param = building.params[key];
             const estimated = param.status === "estimated";
-            const citations = citationsForParam(key);
+            const citations = citationsForParam(key, monumentId);
             return (
               <tr key={key} className="border-b border-ke align-top">
                 <th

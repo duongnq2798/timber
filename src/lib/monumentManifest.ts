@@ -183,6 +183,10 @@ export const MonumentManifestSchema = z
 
 export type MonumentManifest = z.infer<typeof MonumentManifestSchema>;
 
+/**
+ * Raw manifest files keyed by monument id. Wave 2 adds a monument by importing
+ * its `data/monuments/<id>.manifest.json` and listing it here.
+ */
 const RAW_MANIFESTS: Readonly<Record<string, unknown>> = {
   "chua-mot-cot": chuaMotCotManifestJson,
 };

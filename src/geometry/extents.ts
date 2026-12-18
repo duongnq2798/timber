@@ -59,8 +59,9 @@ export function buildingBounds(
   let bottom = 0;
   if (exploded) {
     for (const id of Object.keys(tops) as PartId[]) {
-      top = Math.max(top, tops[id] + PARTS[id].explodeOffset[1]);
-      bottom = Math.min(bottom, PARTS[id].explodeOffset[1]);
+      const offsetY = PARTS[id]?.explodeOffset[1] ?? 0;
+      top = Math.max(top, tops[id] + offsetY);
+      bottom = Math.min(bottom, offsetY);
     }
   }
 

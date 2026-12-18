@@ -130,12 +130,18 @@ export function pavilionBounds(
 }
 
 /** The whole complex: pond square, railings, stairs and pagoda (or the full exploded stack). */
-export function complexBounds(exploded: boolean): THREE.Box3 {
-  return buildingBounds(exploded);
+export function complexBounds(
+  exploded: boolean,
+  building: Building = getBuilding(),
+): THREE.Box3 {
+  return buildingBounds(exploded, building);
 }
 
-export function subjectBounds(exploded: boolean): THREE.Box3 {
-  return complexBounds(exploded);
+export function subjectBounds(
+  exploded: boolean,
+  building: Building = getBuilding(),
+): THREE.Box3 {
+  return complexBounds(exploded, building);
 }
 
 export function boxCorners(box: THREE.Box3): THREE.Vector3[] {
@@ -358,11 +364,11 @@ function heroFraming(aspect: number, options: FrameOptions): Framing {
   const elevationTan = Math.tan(
     THREE.MathUtils.degToRad(options.elevationDeg ?? HERO_ELEVATION_DEG),
   );
-  const building = getBuilding();
+  const building = getBuilding(options.monumentId);
   const d = derived(building);
   const pagodaTop = new THREE.Vector3(0, d.ornamentTopY, 0);
   const pagodaBase = new THREE.Vector3(0, d.pillarBaseY, 0);
-  const points = heroPoints();
+  const points = heroPoints(building);
 
   const eyeRiseAt = (distance: number) =>
     options.eyeRise ?? distance * elevationTan;
@@ -471,7 +477,8 @@ function stackFraming(aspect: number, options: FrameOptions): Framing {
   const band = bandFor(options);
   const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
   const tanH = tanV * safeAspect;
-  const box = complexBounds(true);
+  const building = getBuilding(options.monumentId);
+  const box = complexBounds(true, building);
   const center = box.getCenter(new THREE.Vector3());
   const height = box.max.y - box.min.y;
   const width = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
@@ -479,7 +486,7 @@ function stackFraming(aspect: number, options: FrameOptions): Framing {
   const elevationTan = Math.tan(
     THREE.MathUtils.degToRad(options.elevationDeg ?? HERO_ELEVATION_DEG),
   );
-  const corners = subjectPoints(true);
+  const corners = subjectPoints(true, building);
 
   const framingAt = (distance: number, shiftY: number): Framing => {
     const eyeRise = options.eyeRise ?? distance * elevationTan;
@@ -653,7 +660,7 @@ export function lerpFraming(
  * ridge ornament and the four upturned dau dao corners, kept below the header.
  */
 export function roofFraming(aspect: number, options: FrameOptions = {}): Framing {
-  const building = getBuilding();
+  const building = getBuilding(options.monumentId);
   const band = bandFor(options);
   const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
   const elevationTan = Math.tan(
@@ -682,7 +689,7 @@ export function roofFraming(aspect: number, options: FrameOptions = {}): Framing
  * seen from below the slim lower ring so the load path reads clearly.
  */
 export function strutsFraming(aspect: number, options: FrameOptions = {}): Framing {
-  const building = getBuilding();
+  const building = getBuilding(options.monumentId);
   const d = derived(building);
   const band = bandFor(options);
   const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
@@ -709,7 +716,7 @@ export function strutsFraming(aspect: number, options: FrameOptions = {}): Frami
  * Linh Chieu pond surface and the stair approach in front of it.
  */
 export function pillarFraming(aspect: number, options: FrameOptions = {}): Framing {
-  const building = getBuilding();
+  const building = getBuilding(options.monumentId);
   const d = derived(building);
   const band = bandFor(options);
   const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
@@ -810,7 +817,7 @@ export function shotFraming(
     shot = "roof";
   }
 
-  const building = getBuilding();
+  const building = getBuilding(options.monumentId);
   if (shot === "heritage-lotus") {
     // Low pond framing: the lotus clusters fill the foreground with the
     // pagoda rising behind them.

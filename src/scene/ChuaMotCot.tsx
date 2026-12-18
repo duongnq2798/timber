@@ -16,13 +16,18 @@ import {
 } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
-import { PARTS, type PartId } from "@/geometry/parts";
+import {
+  PARTS,
+  getPartOrderForMonument,
+  getPartsForMonument,
+  type PartId,
+} from "@/geometry/parts";
 import { disposeHeritageMaterials } from "@/geometry/heritageMaterials";
 
 type Vec3 = [number, number, number];
 import { useTimber } from "@/lib/store";
 import { partProvenance } from "@/lib/provenance";
-import { ACTIVE_MONUMENT } from "@/lib/monument";
+import { getBuilding } from "@/lib/data/load";
 import { AssembledPart, AssemblyScope } from "./AssemblyDriver";
 import { mergeStaticSubtree } from "./mergeStatic";
 import { ScultaPart } from "./ScultaPart";
@@ -37,8 +42,13 @@ import {
 } from "./partMaterials";
 
 /** Base position [0,0,0] plus the part's explode offset scaled by `explodeT`. */
-export function partPosition(id: PartId, explodeT: number): Vec3 {
-  const [x, y, z] = PARTS[id].explodeOffset;
+export function partPosition(
+  id: PartId,
+  explodeT: number,
+  parts: Readonly<Record<string, { explodeOffset: [number, number, number] }>> = PARTS,
+): Vec3 {
+  const offset = parts[id]?.explodeOffset ?? [0, 0, 0];
+  const [x, y, z] = offset;
   return [x * explodeT, y * explodeT, z * explodeT];
 }
 
@@ -52,8 +62,6 @@ export function easeInOutCubic(t: number): number {
     ? 4 * clamped ** 3
     : 1 - (-2 * clamped + 2) ** 3 / 2;
 }
-
-const PART_IDS = Object.keys(PARTS) as PartId[];
 
 declare global {
   interface Window {
@@ -72,7 +80,11 @@ export function ChuaMotCot(): JSX.Element {
   const shading = useTimber((state) => state.shading);
   const finish = useTimber((state) => state.finish);
   const selectPart = useTimber((state) => state.selectPart);
+  const monumentId = useTimber((state) => state.monumentId);
   const gl = useThree((state) => state.gl);
+  const parts = getPartsForMonument(monumentId);
+  const partIds = getPartOrderForMonument(monumentId);
+  const building = getBuilding(monumentId);
 
   const groups = useRef(new Map<PartId, Group>());
   const partGroups = useRef(new Map<PartId, Group>());
@@ -109,9 +121,9 @@ export function ChuaMotCot(): JSX.Element {
       gl.shadowMap.needsUpdate = true;
     }
     partGroups.current.forEach((group, id) => {
-      applyFinish(group, id, finish);
+      applyFinish(group, id, finish, monumentId);
       if (shading === "provenance") {
-        applyProvenance(group, partProvenance(id));
+        applyProvenance(group, partProvenance(id, building, parts));
       } else {
         clearProvenance(group);
       }
@@ -121,7 +133,7 @@ export function ChuaMotCot(): JSX.Element {
         restorePart(group);
       }
     });
-  }, [gl, selectedPartId, shading, finish]);
+  }, [gl, selectedPartId, shading, finish, monumentId, building, parts]);
 
   // Restore the cursor and dispose cached highlight and heritage materials on
   // unmount.
@@ -138,7 +150,7 @@ export function ChuaMotCot(): JSX.Element {
     const explodeT = useTimber.getState().explodeT;
     const eased = easeInOutCubic(explodeT);
     groups.current.forEach((group, id) => {
-      const [x, y, z] = partPosition(id, eased);
+      const [x, y, z] = partPosition(id, eased, parts);
       group.position.set(x, y, z);
     });
   });
@@ -159,9 +171,9 @@ export function ChuaMotCot(): JSX.Element {
   };
 
   return (
-    <group name={ACTIVE_MONUMENT.id}>
-      <AssemblyScope>
-        {PART_IDS.map((id) => (
+    <group name={monumentId}>
+      <AssemblyScope monumentId={monumentId}>
+        {partIds.map((id) => (
           <group
             key={id}
             name={id}

@@ -20,6 +20,11 @@ import {
   lotusClusterCentroid,
 } from "@/geometry/heritageDecor";
 import type { CameraPresetId } from "@/lib/store";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
+import {
+  getMonumentManifest,
+  type MonumentManifest,
+} from "@/lib/monumentManifest";
 
 export type Vec3 = [number, number, number];
 
@@ -267,6 +272,10 @@ export type FrameOptions = {
   eyeRise?: number;
   /** Override the camera elevation in degrees. */
   elevationDeg?: number;
+  /** Monument whose manifest supplies the camera preset. Defaults to active. */
+  monumentId?: string;
+  /** Explicit manifest override, used by multi-monument callers and tests. */
+  manifest?: MonumentManifest;
 };
 
 type Band = {
@@ -723,13 +732,24 @@ export function pillarFraming(aspect: number, options: FrameOptions = {}): Frami
   };
 }
 
-/** The guided camera pose for a preset id. */
+/** The guided camera pose for a preset id, read from the monument manifest. */
 export function presetFraming(
   preset: CameraPresetId,
   aspect: number,
   options: FrameOptions = {},
 ): Framing {
-  switch (preset) {
+  const manifest =
+    options.manifest ??
+    getMonumentManifest(options.monumentId ?? ACTIVE_MONUMENT.id);
+  const entry = manifest.cameraPresets.find(
+    (candidate) => candidate.id === preset,
+  );
+  if (entry === undefined) {
+    throw new Error(
+      `Unknown camera preset "${preset}" for monument "${manifest.id}"`,
+    );
+  }
+  switch (entry.framingMode) {
     case "hero":
       return frameFor(aspect, false, options);
     case "roof":
@@ -738,6 +758,19 @@ export function presetFraming(
       return strutsFraming(aspect, options);
     case "pillar":
       return pillarFraming(aspect, options);
+    case "fixed": {
+      const pose = entry.fixedPose;
+      if (pose === undefined) {
+        throw new Error(
+          `Camera preset "${preset}" on monument "${manifest.id}" is missing fixedPose`,
+        );
+      }
+      return {
+        position: [pose.position[0], pose.position[1], pose.position[2]],
+        target: [pose.target[0], pose.target[1], pose.target[2]],
+        fov: pose.fov ?? FRAME_FOV,
+      };
+    }
   }
 }
 

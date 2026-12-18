@@ -5,12 +5,17 @@
  * a node environment. `Assembly.tsx` turns these numbers into motion, and
  * `BuildControls` turns them into a scrubber and a piece counter.
  *
- * The whole build takes `BUILD_DURATION_S` at 1x. Every stage owns a window of
- * normalised progress [start, start + duration); the windows are contiguous
- * and cover 0..1, so a given progress maps to exactly one stage.
+ * Every number and label comes from the monument manifest
+ * (`data/monuments/<id>.manifest.json`). The whole build takes
+ * `BUILD_DURATION_S` at 1x. Every stage owns a window of normalised progress
+ * [start, start + duration); the windows are contiguous and cover 0..1, so a
+ * given progress maps to exactly one stage.
  */
 
+import type { Bilingual } from "@/lib/data/schema";
 import type { PartId } from "@/geometry/parts";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
+import { getMonumentManifest } from "@/lib/monumentManifest";
 
 export type StageId =
   | "bank"
@@ -36,80 +41,77 @@ export type Stage = {
   duration: number;
   /** Parts whose drop-in this stage drives. Empty for finale-only stages. */
   parts: readonly PartId[];
+  /** Stage name in both languages, from the manifest. */
+  label: Bilingual;
+  /** One-line structural caption in both languages, from the manifest. */
+  caption: Bilingual;
 };
 
-/** Seconds for the whole build at 1x, as agreed in the V5c brief. */
-export const BUILD_DURATION_S = 20;
+export type Assembly = {
+  durationS: number;
+  dropHeightM: number;
+  dropFraction: number;
+  stages: readonly Stage[];
+  partStage: Record<PartId, StageId>;
+};
 
-/** Height in metres each part starts above its final position. */
-export const DROP_HEIGHT_M = 1.5;
-
-/** Share of a stage window used by the part's drop; the rest is settle/hold. */
-export const DROP_FRACTION = 0.4;
-
-const STAGE_SPEC: readonly {
-  id: StageId;
-  seconds: number;
-  parts: readonly PartId[];
-}[] = [
-  { id: "bank", seconds: 1.4, parts: ["pond"] },
-  // The water surface lives inside V5a's `Pond`; V5b owns the floor slab
-  // inside `FloorFrame`. Those windows drive their tagged sub-meshes, so no
-  // whole part drops in them.
-  { id: "water", seconds: 1.0, parts: [] },
-  { id: "pillar", seconds: 1.3, parts: ["pillar"] },
-  { id: "struts", seconds: 1.2, parts: ["struts"] },
-  { id: "floorFrame", seconds: 1.0, parts: ["floorFrame"] },
-  { id: "floor", seconds: 0.8, parts: [] },
-  // The stairs belong to the platform, so they land right after the floor.
-  { id: "steps", seconds: 0.8, parts: ["steps", "gate"] },
-  { id: "columns", seconds: 1.3, parts: ["columns"] },
-  { id: "beams", seconds: 1.0, parts: ["beams"] },
-  { id: "walls", seconds: 1.3, parts: ["walls"] },
-  { id: "roofFrame", seconds: 1.5, parts: ["roofFrame"] },
-  { id: "roofTiles", seconds: 4.0, parts: ["roofTiles"] },
-  { id: "dauDao", seconds: 1.0, parts: ["dauDao"] },
-  { id: "ridge", seconds: 1.0, parts: ["ridgeOrnament"] },
-];
-
-/** Stages in build order, with contiguous windows over 0..1. */
-export const STAGES: readonly Stage[] = (() => {
-  const total = STAGE_SPEC.reduce((sum, spec) => sum + spec.seconds, 0);
+function buildAssembly(id: string): Assembly {
+  const manifest = getMonumentManifest(id);
+  const specs = manifest.assembly.stages;
+  const total = specs.reduce((sum, spec) => sum + spec.seconds, 0);
   let elapsed = 0;
-  return STAGE_SPEC.map((spec) => {
+  const stages: Stage[] = specs.map((spec) => {
     const stage: Stage = {
-      id: spec.id,
+      id: spec.id as StageId,
       start: elapsed / total,
       duration: spec.seconds / total,
-      parts: spec.parts,
+      parts: spec.parts as PartId[],
+      label: spec.label,
+      caption: spec.caption,
     };
     elapsed += spec.seconds;
     return stage;
   });
-})();
+  const partStage = {} as Record<PartId, StageId>;
+  for (const part of manifest.parts) {
+    partStage[part.id as PartId] = part.stageId as StageId;
+  }
+  return {
+    durationS: manifest.assembly.durationS,
+    dropHeightM: manifest.assembly.dropHeightM,
+    dropFraction: manifest.assembly.dropFraction,
+    stages,
+    partStage,
+  };
+}
+
+const ACTIVE_ASSEMBLY = buildAssembly(ACTIVE_MONUMENT.id);
+
+/** Seconds for the whole build at 1x, as agreed in the V5c brief. */
+export const BUILD_DURATION_S = ACTIVE_ASSEMBLY.durationS;
+
+/** Height in metres each part starts above its final position. */
+export const DROP_HEIGHT_M = ACTIVE_ASSEMBLY.dropHeightM;
+
+/** Share of a stage window used by the part's drop; the rest is settle/hold. */
+export const DROP_FRACTION = ACTIVE_ASSEMBLY.dropFraction;
+
+/** Stages in build order, with contiguous windows over 0..1. */
+export const STAGES: readonly Stage[] = ACTIVE_ASSEMBLY.stages;
 
 const STAGE_BY_ID = new Map<StageId, Stage>(
   STAGES.map((stage) => [stage.id, stage]),
 );
 
 /** Which stage drops a part in. Every part belongs to exactly one stage. */
-export const PART_STAGE: Record<PartId, StageId> = {
-  pond: "bank",
-  steps: "steps",
-  gate: "steps",
-  pillar: "pillar",
-  struts: "struts",
-  floorFrame: "floorFrame",
-  columns: "columns",
-  beams: "beams",
-  walls: "walls",
-  roofFrame: "roofFrame",
-  roofTiles: "roofTiles",
-  dauDao: "dauDao",
-  ridgeOrnament: "ridge",
-};
+export const PART_STAGE: Record<PartId, StageId> = ACTIVE_ASSEMBLY.partStage;
 
 const STAGE_IDS = new Set<string>(STAGES.map((stage) => stage.id));
+
+/** Build the assembly record for one monument from its manifest. */
+export function getAssemblyForMonument(id: string): Assembly {
+  return buildAssembly(id);
+}
 
 /** Type guard for the `userData.assembly.stage` tag written by the geometry. */
 export function isStageId(value: unknown): value is StageId {

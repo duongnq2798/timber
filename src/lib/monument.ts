@@ -19,6 +19,7 @@ export const MonumentEntrySchema = z
     modelRotationY: z.number(),
     partIds: z.array(z.string().min(1)).min(1),
     heritageSculptPartIds: z.array(z.string().min(1)),
+    manifest: z.string().min(1),
   })
   .superRefine((entry, ctx) => {
     const parts = new Set(entry.partIds);

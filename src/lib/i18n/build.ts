@@ -1,19 +1,24 @@
 /**
  * Strings for the "Dựng" build controls, kept apart from the general UI
- * strings so the assembly owns its own vocabulary. Every entry is bilingual.
+ * strings so the assembly owns its own vocabulary. Every entry is bilingual;
+ * stage labels and captions come from the active monument manifest.
  */
 
 import type { Bilingual, Lang } from "@/lib/data/schema";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
+import { getMonumentManifest } from "@/lib/monumentManifest";
 import type { StageId } from "@/scene/assembly";
 
-export type BuildStringKey =
+export type BuildControlStringKey =
   | "build.title"
   | "build.play"
   | "build.pause"
   | "build.reset"
   | "build.replay"
   | "build.speed"
-  | "build.scrub"
+  | "build.scrub";
+
+export type StageStringKey =
   | "stage.bank"
   | "stage.water"
   | "stage.pillar"
@@ -29,7 +34,9 @@ export type BuildStringKey =
   | "stage.dauDao"
   | "stage.ridge";
 
-export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
+export type BuildStringKey = BuildControlStringKey | StageStringKey;
+
+const BUILD_BASE_STRINGS: Record<BuildControlStringKey, Bilingual> = {
   "build.title": { vi: "Dựng", en: "Build" },
   "build.play": { vi: "Chạy", en: "Play" },
   "build.pause": { vi: "Tạm dừng", en: "Pause" },
@@ -37,110 +44,44 @@ export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
   "build.replay": { vi: "Dựng lại", en: "Replay" },
   "build.speed": { vi: "Tốc độ", en: "Speed" },
   "build.scrub": { vi: "Tiến trình dựng", en: "Build progress" },
-  "stage.bank": { vi: "Bờ hồ", en: "Pond bank" },
-  "stage.water": { vi: "Nước dâng", en: "Water fills" },
-  "stage.pillar": { vi: "Dựng cột đá", en: "Raising the pillar" },
-  "stage.struts": { vi: "Cánh gỗ đỡ", en: "Wooden struts" },
-  "stage.floorFrame": { vi: "Khung sàn", en: "Floor frame" },
-  "stage.floor": { vi: "Lát sàn", en: "Laying the floor" },
-  "stage.steps": { vi: "Xây bậc thang", en: "Laying the stairs" },
-  "stage.columns": { vi: "Dựng cột gỗ", en: "Raising the columns" },
-  "stage.beams": { vi: "Lên dầm", en: "Setting the beams" },
-  "stage.walls": { vi: "Vách và lan can", en: "Walls and railing" },
-  "stage.roofFrame": { vi: "Khung mái", en: "Roof frame" },
-  "stage.roofTiles": { vi: "Lợp ngói", en: "Laying tiles" },
-  "stage.dauDao": { vi: "Uốn đầu đao", en: "Turning the roof corners" },
-  "stage.ridge": { vi: "Đặt lưỡng long", en: "Setting the ridge" },
 };
 
-const STAGE_KEY: Record<StageId, BuildStringKey> = {
-  bank: "stage.bank",
-  water: "stage.water",
-  pillar: "stage.pillar",
-  struts: "stage.struts",
-  floorFrame: "stage.floorFrame",
-  floor: "stage.floor",
-  steps: "stage.steps",
-  columns: "stage.columns",
-  beams: "stage.beams",
-  walls: "stage.walls",
-  roofFrame: "stage.roofFrame",
-  roofTiles: "stage.roofTiles",
-  dauDao: "stage.dauDao",
-  ridge: "stage.ridge",
+const activeManifest = getMonumentManifest(ACTIVE_MONUMENT.id);
+
+const STAGE_STRINGS: Record<StageStringKey, Bilingual> = Object.fromEntries(
+  activeManifest.assembly.stages.map((stage) => [
+    `stage.${stage.id}`,
+    stage.label,
+  ]),
+) as Record<StageStringKey, Bilingual>;
+
+export const BUILD_STRINGS: Record<BuildStringKey, Bilingual> = {
+  ...BUILD_BASE_STRINGS,
+  ...STAGE_STRINGS,
 };
 
 export function buildString(key: BuildStringKey, lang: Lang): string {
   return BUILD_STRINGS[key][lang].normalize("NFC");
 }
 
-/** The current stage's name in the active language. */
-export function stageString(stage: StageId, lang: Lang): string {
-  return buildString(STAGE_KEY[stage], lang);
+function stageCopy(stage: StageId): { label: Bilingual; caption: Bilingual } {
+  const spec = activeManifest.assembly.stages.find(
+    (candidate) => candidate.id === stage,
+  );
+  if (spec === undefined) {
+    throw new Error(`Unknown assembly stage: ${stage}`);
+  }
+  return spec;
 }
 
-const STAGE_CAPTIONS: Record<StageId, Bilingual> = {
-  bank: {
-    vi: "Hồ Linh Chiểu vuông cạnh 16 m bao quanh đài chùa, định vị móng trụ.",
-    en: "Square Linh Chiểu pond, 16 m a side, framing the pagoda and anchoring its base.",
-  },
-  water: {
-    vi: "Mặt nước Linh Chiểu nâng đóa sen Liên Hoa Đài vươn lên.",
-    en: "Linh Chiểu's water surface lifts the lotus pavilion above it.",
-  },
-  pillar: {
-    vi: "Trụ đá đường kính 1,2 m cao 4 m đỡ toàn bộ Liên Hoa Đài.",
-    en: "Stone pillar (1.2 m wide, 4 m tall) supporting the entire pavilion.",
-  },
-  struts: {
-    vi: "Tám cánh gỗ đỡ vươn chéo tỏa tải từ sàn xuống đầu trụ.",
-    en: "Eight diagonal timber struts spreading the pavilion load onto the pillar.",
-  },
-  floorFrame: {
-    vi: "Khung dầm gỗ đỡ sàn Liên Hoa Đài vuông 3 m mỗi cạnh.",
-    en: "Timber beam frame carrying the 3 m square pavilion floor.",
-  },
-  floor: {
-    vi: "Sàn gỗ Liên Hoa Đài rộng 3 m mỗi cạnh, cách diềm mái 2,2 m.",
-    en: "Wooden pavilion floor, 3 m per side, 2.2 m below the eaves.",
-  },
-  steps: {
-    vi: "Mười ba bậc gạch rộng 1,4 m có tường gạch hai bên.",
-    en: "Thirteen brick steps, 1.4 m wide, with brick walls on both sides.",
-  },
-  columns: {
-    vi: "Tám cột gỗ: bốn cột lớn, bốn cột phụ đỡ dầm mái.",
-    en: "Eight timber columns, four large and four secondary, carrying roof beams.",
-  },
-  beams: {
-    vi: "Dầm mái ngang liên kết tám cột bằng mộng khít, không cần chêm.",
-    en: "Horizontal roof beams tie the eight columns with tight mortise-and-tenon joints.",
-  },
-  walls: {
-    vi: "Vách gỗ và lan can bao sàn, bên trong đặt tượng Quan Âm.",
-    en: "Timber walls and railing enclose the floor around the Quan Âm statue.",
-  },
-  roofFrame: {
-    vi: "Khung mái hồi bốn dốc với hai tam giác đầu hồi lộ hồi.",
-    en: "Hip-and-gable roof frame with four slopes and two open gables.",
-  },
-  roofTiles: {
-    vi: "Mái lợp ngói ta phẳng xếp lớp như vảy cá theo hàng ngang.",
-    en: "Flat traditional tiles laid in overlapping horizontal courses like fish scales.",
-  },
-  dauDao: {
-    vi: "Bốn góc đao uốn cong đắp hình đầu rồng.",
-    en: "Four upturned corners (đầu đao) moulded as dragon heads.",
-  },
-  ridge: {
-    vi: "Lưỡng long chầu nguyệt: hai đầu rồng hướng vào mặt nguyệt bốc lửa.",
-    en: "Lưỡng long chầu nguyệt: two dragon heads facing a flaming moon disc.",
-  },
-};
+/** The current stage's name in the active language. */
+export function stageString(stage: StageId, lang: Lang): string {
+  return stageCopy(stage).label[lang].normalize("NFC");
+}
 
 /** One-line structural caption for the build stage, bilingual and NFC. */
 export function stageCaption(stage: StageId, lang: Lang): string {
-  return STAGE_CAPTIONS[stage][lang].normalize("NFC");
+  return stageCopy(stage).caption[lang].normalize("NFC");
 }
 
 /**

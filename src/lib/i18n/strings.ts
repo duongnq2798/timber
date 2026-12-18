@@ -46,7 +46,8 @@ export type StringKey =
   | "camera.preset.hero"
   | "camera.preset.roof"
   | "camera.preset.struts"
-  | "camera.preset.pillar";
+  | "camera.preset.pillar"
+  | "monument.switcher";
 
 export const STRINGS: Record<StringKey, Bilingual> = {
   "app.subtitle": {
@@ -232,6 +233,10 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "camera.preset.pillar": {
     vi: "4 Cột đá",
     en: "4 Pillar",
+  },
+  "monument.switcher": {
+    vi: "Chuyển công trình",
+    en: "Switch monument",
   },
 };
 

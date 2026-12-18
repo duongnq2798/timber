@@ -21,6 +21,8 @@ import * as THREE from "three";
 import type { Group } from "three";
 import { derived } from "@/geometry/derived";
 import { getBuilding } from "@/lib/data/load";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
+import { getMonumentManifest } from "@/lib/monumentManifest";
 import { useTimber } from "@/lib/store";
 import {
   ALTAR_BRONZE_COLOR,
@@ -39,6 +41,8 @@ import {
   shrineDecorVisible,
   shrineLayout,
 } from "@/geometry/heritageDecor";
+
+const ACTIVE_DECOR = getMonumentManifest(ACTIVE_MONUMENT.id).decor;
 
 declare global {
   interface Window {
@@ -241,6 +245,9 @@ export function HeritageDecor(): JSX.Element | null {
     gl.shadowMap.needsUpdate = true;
   }, [gl, finish, shading]);
 
+  if (!ACTIVE_DECOR.enabled || ACTIVE_DECOR.kind === "none") {
+    return null;
+  }
   if (!heritageDecorRendered(finish, shading)) {
     return null;
   }

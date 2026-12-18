@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { PartId } from "@/geometry/parts";
 import { easeOutCubic, stepForProgress } from "@/scene/assembly";
 import { emitCameraReset } from "@/scene/camera";
+import { ACTIVE_MONUMENT, MONUMENT_REGISTRY } from "@/lib/monument";
 import type { Lang } from "./data/schema";
 
 export type ViewMode = "overview" | "build" | "explode";
@@ -9,9 +10,10 @@ export type ShadingMode = "material" | "provenance";
 export type FinishMode = "wooden" | "heritage";
 export type PartProvenance = "sourced" | "partial" | "estimated";
 export type BuildSpeed = 0.5 | 1 | 2 | 4;
-export type CameraPresetId = "hero" | "roof" | "struts" | "pillar";
+export type CameraPresetId = string;
 
 export interface TimberStore {
+  monumentId: string;
   mode: ViewMode;
   shading: ShadingMode;
   selectedPartId: PartId | null;
@@ -32,6 +34,7 @@ export interface TimberStore {
 }
 
 type TimberActions = {
+  setMonumentId(id: string): void;
   setMode(mode: ViewMode): void;
   setShading(shading: ShadingMode): void;
   selectPart(id: PartId | null): void;
@@ -125,6 +128,7 @@ function startExplodeAnimation(
 }
 
 export const INITIAL_TIMBER_STATE: TimberStore = {
+  monumentId: ACTIVE_MONUMENT.id,
   mode: "overview",
   shading: "material",
   selectedPartId: null,
@@ -147,6 +151,23 @@ export const INITIAL_TIMBER_STATE: TimberStore = {
 
 export const useTimber = create<TimberState>((set, get) => ({
   ...INITIAL_TIMBER_STATE,
+
+  setMonumentId: (id) => {
+    if (!MONUMENT_REGISTRY.monuments.some((monument) => monument.id === id)) {
+      return;
+    }
+    cancelExplodeAnimation();
+    set((state) => ({
+      monumentId: id,
+      selectedPartId: null,
+      buildProgress: INITIAL_TIMBER_STATE.buildProgress,
+      buildStep: 0,
+      buildPlaying: false,
+      explodeT: 0,
+      cameraPreset: "hero",
+      cameraPresetTick: state.cameraPresetTick + 1,
+    }));
+  },
 
   setMode: (mode) => {
     if (get().mode === mode) {

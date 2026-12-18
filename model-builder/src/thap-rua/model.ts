@@ -119,8 +119,8 @@ const check = dimensionCheck;
 
 const PART_CHECKS: Record<ThapRuaPartName, PartCheck> = {
   lakeWater: (m, d) => [
-    check("lakeWater.width (lake.side)", d.lakeSide, m.sx),
-    check("lakeWater.depth (lake.side)", d.lakeSide, m.sy),
+    check("lakeWater.length (lake.side)", d.lakeLength, m.sx),
+    check("lakeWater.width (islet + water margin)", d.lakeWidth, m.sy),
     check("lakeWater.top at waterZ", d.waterZ, m.zMax),
     check("lakeWater.bottom", d.waterBottomZ, m.zMin),
   ],

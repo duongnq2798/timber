@@ -116,7 +116,7 @@ export const PARAM_LABELS: Record<ParamKey, Bilingual> = {
   },
   "roof.upperHeight": { vi: "Cao mái thượng", en: "Upper roof height" },
   "overall.height": { vi: "Chiều cao toàn gác", en: "Overall height" },
-  "lake.side": { vi: "Cạnh mặt hồ", en: "Lake sheet side" },
+  "lake.side": { vi: "Dài mặt hồ", en: "Lake basin length" },
   "islet.length": { vi: "Dài Gò Rùa", en: "Islet length" },
   "islet.width": { vi: "Rộng Gò Rùa", en: "Islet width" },
   "islet.height": { vi: "Cao Gò Rùa", en: "Islet height" },

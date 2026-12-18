@@ -59,7 +59,10 @@ export const FINIAL_PEDESTAL_RISE = 0.16;
 
 /** Every height and plan size the ten parts need, derived from the data. */
 export type ThapRuaDimensions = {
-  lakeSide: number;
+  /** Long axis of the concentric oval water basin along X (metres). */
+  lakeLength: number;
+  /** Short axis of the concentric oval water basin along Y (metres). */
+  lakeWidth: number;
   waterZ: number;
   waterBottomZ: number;
   isletLength: number;
@@ -135,6 +138,10 @@ function assertLayout(d: ThapRuaDimensions): void {
       "overall.height leaves more than 0.25 m of apex above the ridge cap",
     d.tier3.oculusDiameter >= d.tier3.width - 0.4 &&
       "tier3.oculusDiameter leaves no wall around the oculus",
+    d.lakeLength <= d.isletLength &&
+      "the oval lake basin must extend past the islet along X",
+    d.lakeWidth <= d.isletWidth &&
+      "the oval lake basin must extend past the islet along Y",
   ].filter((entry): entry is string => typeof entry === "string");
   if (problems.length > 0) {
     throw new Error(`Inconsistent data/thap-rua.json: ${problems.join("; ")}`);
@@ -166,12 +173,19 @@ export function thapRuaDimensions(data: ThapRuaData): ThapRuaDimensions {
   const ridgeCapTopZ = eaveZ + p("roof.height");
   const surfaceTopZ = ridgeCapTopZ - RIDGE_CAP_HEIGHT;
   const overallHeight = p("overall.height");
+  const isletLength = p("islet.length");
+  const isletWidth = p("islet.width");
+  // One uniform water margin wraps the oval islet on every side, so the basin
+  // stays concentric with Gò Rùa (22.0 m × 17.5 m for a 1.5 m margin).
+  const lakeLength = p("lake.side");
+  const lakeWidth = isletWidth + (lakeLength - isletLength);
   const d: ThapRuaDimensions = {
-    lakeSide: p("lake.side"),
+    lakeLength,
+    lakeWidth,
     waterZ,
     waterBottomZ,
-    isletLength: p("islet.length"),
-    isletWidth: p("islet.width"),
+    isletLength,
+    isletWidth,
     isletHeight: p("islet.height"),
     isletTopZ,
     plinthHeight,

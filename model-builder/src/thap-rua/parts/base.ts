@@ -4,7 +4,7 @@ import {
   WATER_THICKNESS,
   type ThapRuaDimensions,
 } from "../data";
-import { slab, type ThapRuaPart } from "../script";
+import { polygonLiteral, slab, type ThapRuaPart } from "../script";
 
 /** Overlap that welds stacked members into one watertight shell (metres). */
 export const WELD = 0.01;
@@ -22,18 +22,27 @@ function ellipseProfile(
   return `(${fmt(z)}, [${points.join(", ")}])`;
 }
 
-/** Hoàn Kiếm Lake: a 24 m × 24 m jade water sheet around Turtle Islet. */
+/** Segments around the oval water basin rim. */
+export const LAKE_SEGMENTS = 48;
+
+/** Hoàn Kiếm Lake: a 48-segment concentric oval water sheet around Turtle Islet. */
 export function lakeWaterPart(d: ThapRuaDimensions): ThapRuaPart {
-  const half = d.lakeSide / 2;
+  const halfX = d.lakeLength / 2;
+  const halfY = d.lakeWidth / 2;
   const bottom = d.waterZ - WATER_THICKNESS;
+  const rim = Array.from({ length: LAKE_SEGMENTS }, (_, index) => {
+    const angle = (2 * Math.PI * index) / LAKE_SEGMENTS;
+    return [halfX * Math.cos(angle), halfY * Math.sin(angle)] as [number, number];
+  });
+  const sheet = `extrude2d(${polygonLiteral(rim)}, ${fmt(bottom)}, ${fmt(d.waterZ)})`;
   return {
     name: "lakeWater",
     tone: WOOD_LIGHT,
     pieces: [
       {
         material: "pond_water",
-        comment: "Calm jade-green water sheet of Hoàn Kiếm Lake framing Turtle Islet.",
-        members: [slab(d.lakeSide, d.lakeSide, 0, 0, bottom, d.waterZ)],
+        comment: "Calm jade-green oval sheet of Hoàn Kiếm Lake framing Turtle Islet.",
+        members: [sheet],
       },
     ],
   };

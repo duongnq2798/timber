@@ -125,21 +125,21 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 8,
-        "tris": 12,
+        "verts": 96,
+        "tris": 188,
         "size": [
-          24,
-          24,
+          22,
+          17.5,
           0.19999999999999996
         ],
         "bboxMin": [
-          -12,
-          -12,
+          -11,
+          -8.75,
           -0.75
         ],
         "bboxMax": [
-          12,
-          12,
+          11,
+          8.75,
           -0.55
         ]
       },
@@ -556,16 +556,16 @@
   },
   "dimensions": [
     {
-      "name": "lakeWater.width (lake.side)",
-      "expected": 24,
-      "actual": 24,
+      "name": "lakeWater.length (lake.side)",
+      "expected": 22,
+      "actual": 22,
       "tolerance": 0.000001,
       "ok": true
     },
     {
-      "name": "lakeWater.depth (lake.side)",
-      "expected": 24,
-      "actual": 24,
+      "name": "lakeWater.width (islet + water margin)",
+      "expected": 17.5,
+      "actual": 17.5,
       "tolerance": 0.000001,
       "ok": true
     },
@@ -832,7 +832,7 @@
   "files": [
     {
       "path": "out/thap-rua/parts/lakeWater.glb",
-      "bytes": 2728
+      "bytes": 12440
     },
     {
       "path": "out/thap-rua/parts/turtleIslet.glb",
@@ -872,7 +872,7 @@
     },
     {
       "path": "out/thap-rua/previews/assembly-quad.png",
-      "bytes": 120632
+      "bytes": 176198
     },
     {
       "path": "out/thap-rua/previews/closeup-pavilion.png",
@@ -880,10 +880,10 @@
     },
     {
       "path": "out/thap-rua/blueprints/assembly.svg",
-      "bytes": 1147459
+      "bytes": 1205370
     }
   ],
-  "totalGlbBytes": 764480,
+  "totalGlbBytes": 774192,
   "maxGlbBytes": 2621440,
   "ok": true
 }

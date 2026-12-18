@@ -219,7 +219,7 @@
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "The 24 m × 24 m water sheet matches the calm lake framing in tr-3."
+          "evidence": "The concentric 22 m × 17.5 m oval water basin matches the calm lake framing in tr-3."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
@@ -291,7 +291,7 @@
           "criterion": "C3_surface_relief_and_patina",
           "status": "pass",
           "score": 8,
-          "evidence": "limestone PBR adds mossy turf and stone crag patina."
+          "evidence": "Weathered grey limestone PBR adds stone crag patina."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
@@ -356,7 +356,7 @@
           "criterion": "C3_surface_relief_and_patina",
           "status": "pass",
           "score": 8,
-          "evidence": "Weathered limestone PBR with mossy patina."
+          "evidence": "Weathered grey limestone PBR with stone patina."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",

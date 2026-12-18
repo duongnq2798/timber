@@ -6,7 +6,7 @@
   },
   "params": {
     "lake.side": {
-      "value": 24.0,
+      "value": 22.0,
       "unit": "m",
       "sourceIds": [
         "commons-tr-hoankiem-2012",
@@ -14,8 +14,8 @@
       ],
       "status": "estimated",
       "note": {
-        "vi": "Khung cảnh studio 24 m × 24 m khoanh mặt nước xanh ngọc quanh Gò Rùa; chưa đo thực địa. Sai số ±4 m.",
-        "en": "A 24 m × 24 m studio framing sheet of jade Hoàn Kiếm water around Turtle Islet; not surveyed. Uncertainty ±4 m."
+        "vi": "Mặt nước bầu dục đồng tâm 22,0 m × 17,5 m quanh Gò Rùa (chừa đều 1,5 m mép nước mỗi phía); chưa đo thực địa. Sai số ±4 m.",
+        "en": "A concentric oval water basin 22.0 m × 17.5 m around Turtle Islet (a uniform 1.5 m water margin on every side); not surveyed. Uncertainty ±4 m."
       }
     },
     "islet.length": {

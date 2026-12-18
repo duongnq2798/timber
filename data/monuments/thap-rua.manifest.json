@@ -8,8 +8,8 @@
         "en": "Hoàn Kiếm Lake"
       },
       "description": {
-        "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc tĩnh lặng, khung 24 m × 24 m quanh Gò Rùa.",
-        "en": "The calm jade-green water sheet of Hoàn Kiếm Lake, framed 24 m × 24 m around Turtle Islet."
+        "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc tĩnh lặng, mặt nước bầu dục đồng tâm 22 m × 17,5 m quanh Gò Rùa.",
+        "en": "The calm jade-green water of Hoàn Kiếm Lake in a concentric 22 m × 17.5 m oval around Turtle Islet."
       },
       "paramKeys": [
         "lake.side"
@@ -335,8 +335,8 @@
           "en": "Lake water"
         },
         "caption": {
-          "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc trải rộng quanh Gò Rùa.",
-          "en": "The jade-green sheet of Hoàn Kiếm Lake spreads around Turtle Islet."
+          "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc trải thành mặt bầu dục quanh Gò Rùa.",
+          "en": "The jade-green sheet of Hoàn Kiếm Lake spreads as an oval around Turtle Islet."
         }
       },
       {
@@ -487,16 +487,16 @@
       "framingMode": "fixed",
       "fixedPose": {
         "position": [
-          -16.3,
-          13.3,
-          -30.6
+          -12.57,
+          6.56,
+          -23.6
         ],
         "target": [
           0,
-          3.4,
+          2.8,
           0
         ],
-        "fov": 40
+        "fov": 38
       }
     },
     {

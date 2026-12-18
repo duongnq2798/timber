@@ -57,7 +57,7 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element | null {
   const tier = partProvenance(partId, building, parts);
 
   // Move focus into the card on open and restore it to whatever opened it
-  // (e.g. the Bộ phận trigger when a part was chosen from the drawer).
+  // (e.g. a part clicked in the 3D scene).
   useEffect(() => {
     const active = document.activeElement;
     triggerRef.current =

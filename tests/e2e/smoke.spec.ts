@@ -37,10 +37,9 @@ test("loads with no panel open, renders the canvas and logs no console errors", 
 
   // No panel opens by itself on load.
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Parts" })).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
+  // The Parts / Bộ phận menu is gone; parts are selected directly in 3D.
+  await expect(page.getByRole("button", { name: "Parts" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Parts" })).toHaveCount(0);
   // v5.0 HUD: no explode button; the Material / Provenance toggle stays out of
   // the viewer header.
   await expect(page.getByRole("button", { name: "Explode" })).toHaveCount(0);
@@ -130,14 +129,38 @@ test("?shot=exploded still explodes the parts to 100% without an explode button"
   expect(after as number).toBeGreaterThan(before as number);
 });
 
-test("opens the inspector from the parts drawer and closes it with Esc", async ({
+test("opens the inspector from a 3D part click and closes it with Esc", async ({
   page,
 }) => {
   await page.goto(VIEWER);
   await awaitCanvas(page);
+  await expect(page.getByRole("button", { name: "Parts" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Parts" }).click();
-  await page.getByRole("button", { name: "Stone pillar", exact: true }).click();
+  // Frame the stone pillar with the camera preset, then click it directly in
+  // the 3D canvas at the centre of the clear band between the chrome insets.
+  const views = page.getByRole("group", { name: "Camera views" });
+  const pillarView = views.getByRole("button", { name: "Stone pillar" });
+  await pillarView.click();
+  await expect(pillarView).toHaveAttribute("aria-pressed", "true");
+  // The preset glides for 1100 ms; let the camera settle before clicking.
+  await page.waitForTimeout(1400);
+
+  const point = await page.evaluate(() => {
+    const top = document.querySelector('[data-viewer-top-chrome="true"]');
+    const footer = document.querySelector('[data-viewer-footer="true"]');
+    if (top === null || footer === null) {
+      return null;
+    }
+    return {
+      x: window.innerWidth / 2,
+      y: (top.getBoundingClientRect().bottom + footer.getBoundingClientRect().top) / 2,
+    };
+  });
+  expect(point).not.toBeNull();
+  if (point === null) {
+    throw new Error("viewer chrome insets are not measurable");
+  }
+  await page.mouse.click(point.x, point.y);
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -147,12 +170,11 @@ test("opens the inspector from the parts drawer and closes it with Esc", async (
   await expect(dialog.getByText("Cột đá")).toBeVisible();
   await expect(dialog.getByText("4 m", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "[F15]" }).first()).toBeVisible();
-  // Selecting from the drawer moves focus to the inspector heading.
+  // Selecting a part moves focus to the inspector heading.
   await expect(dialog.getByRole("heading", { name: "Stone pillar" })).toBeFocused();
 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Parts" })).toBeFocused();
 });
 
 test("omits the provenance toggle from the viewer and keeps ?shot=provenance working", async ({
@@ -194,7 +216,7 @@ test("opens in English by default and switches language between English and Viet
     page.getByRole("button", { name: "View", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Build" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Parts" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Parts" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "About" })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "CHÙA MỘT CỘT" }),
@@ -205,7 +227,7 @@ test("opens in English by default and switches language between English and Viet
     page.getByRole("button", { name: "Xem", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Dựng" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Bộ phận" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bộ phận" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Thông tin" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Explode" })).toHaveCount(0);
 
@@ -675,13 +697,14 @@ test.describe("mobile 390x844", () => {
 test.describe("mobile 375x667 (iPhone SE)", () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
-  test("About and Parts sheets fit the narrow phone without clipped text", async ({
+  test("About sheet fits the narrow phone without clipped text", async ({
     page,
   }) => {
     const errors = collectErrors(page);
 
     await page.goto("/monument/khue-van-cac");
     await awaitCanvas(page);
+    await expect(page.getByRole("button", { name: "Parts" })).toHaveCount(0);
 
     await page.getByRole("button", { name: "About" }).click();
     const sheet = page.getByRole("dialog");
@@ -706,21 +729,7 @@ test.describe("mobile 375x667 (iPhone SE)", () => {
     expect(about?.sheetAboveFooter).toBe(true);
 
     await sheet.getByRole("button", { name: "Close" }).click();
-    await page.getByRole("button", { name: "Parts" }).click();
-    const parts = page.getByRole("region", { name: "Parts" });
-    await expect(parts).toBeVisible();
-    const partsAboveFooter = await page.evaluate(() => {
-      const region = document.querySelector('section[aria-label="Parts"]');
-      const footer = document.querySelector('[data-viewer-footer="true"]');
-      if (region === null || footer === null) {
-        return null;
-      }
-      return (
-        region.getBoundingClientRect().bottom <=
-        footer.getBoundingClientRect().top + 0.5
-      );
-    });
-    expect(partsAboveFooter).toBe(true);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });

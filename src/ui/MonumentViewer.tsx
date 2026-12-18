@@ -17,7 +17,6 @@ import { InfoSheet } from "@/ui/InfoSheet";
 import { Inspector } from "@/ui/Inspector";
 import { LangToggle } from "@/ui/LangToggle";
 import { ModeBar } from "@/ui/ModeBar";
-import { PartsDrawer } from "@/ui/PartsDrawer";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { useShortcuts } from "@/ui/useShortcuts";
 
@@ -184,7 +183,6 @@ export function MonumentViewer({
                   </span>
                 </Link>
               ) : null}
-              <PartsDrawer />
               <InfoSheet />
             </div>
 

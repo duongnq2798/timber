@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
-/** The seven semantic material slots shared with the Sculta GLBs. */
+/** The seven semantic material slots shared with the Chùa Một Cột Sculta GLBs. */
 export const SEMANTIC_MATERIAL_IDS = [
   "lim_wood",
   "lime_plaster",
@@ -13,8 +13,40 @@ export const SEMANTIC_MATERIAL_IDS = [
   "pond_water",
 ] as const;
 
-export const SemanticMaterialIdSchema = z.enum(SEMANTIC_MATERIAL_IDS);
+/** Additional heritage slot: deep aged red lacquer timber (Khuê Văn Các). */
+export const LACQUER_RED_ID = "lacquer_red" as const;
+
+/** Every semantic material slot any monument may declare. */
+export const ALL_SEMANTIC_MATERIAL_IDS = [
+  ...SEMANTIC_MATERIAL_IDS,
+  LACQUER_RED_ID,
+] as const;
+
+export const SemanticMaterialIdSchema = z.enum(ALL_SEMANTIC_MATERIAL_IDS);
 export type SemanticMaterialId = z.infer<typeof SemanticMaterialIdSchema>;
+
+/** Semantic slots each known monument must declare in its materials.yaml. */
+export const MONUMENT_REQUIRED_MATERIAL_IDS: Record<
+  string,
+  readonly SemanticMaterialId[]
+> = {
+  "chua-mot-cot": SEMANTIC_MATERIAL_IDS,
+  "khue-van-cac": [
+    "lacquer_red",
+    "lime_plaster",
+    "terracotta_tile",
+    "limestone",
+    "brick_tread",
+    "lim_wood",
+  ],
+};
+
+/** Required semantic slots of one monument (all slots for unknown monuments). */
+export function requiredMaterialIds(
+  monument: string,
+): readonly SemanticMaterialId[] {
+  return MONUMENT_REQUIRED_MATERIAL_IDS[monument] ?? ALL_SEMANTIC_MATERIAL_IDS;
+}
 
 /** CIE Lab (D65): L in [0, 100], a and b in [-128, 127]. */
 export const LabSchema = z.tuple([
@@ -78,33 +110,44 @@ export const MaterialSpecSchema = z
 
 export type MaterialSpec = z.infer<typeof MaterialSpecSchema>;
 
+function validateMaterialIds(
+  ids: readonly string[],
+  required: readonly string[],
+  ctx: z.RefinementCtx,
+): void {
+  for (const id of required) {
+    if (!ids.includes(id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["materials"],
+        message: `missing semantic material "${id}"`,
+      });
+    }
+  }
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["materials"],
+        message: `duplicate semantic material "${id}"`,
+      });
+    }
+    seen.add(id);
+  }
+}
+
 export const MaterialsManifestSchema = z
   .strictObject({
     monument: z.string().min(1),
-    materials: z.array(MaterialSpecSchema).length(SEMANTIC_MATERIAL_IDS.length),
+    materials: z.array(MaterialSpecSchema).min(1),
   })
   .superRefine((manifest, ctx) => {
-    const ids = manifest.materials.map((material) => material.id);
-    for (const id of SEMANTIC_MATERIAL_IDS) {
-      if (!ids.includes(id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["materials"],
-          message: `missing semantic material "${id}"`,
-        });
-      }
-    }
-    const seen = new Set<string>();
-    for (const id of ids) {
-      if (seen.has(id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["materials"],
-          message: `duplicate semantic material "${id}"`,
-        });
-      }
-      seen.add(id);
-    }
+    validateMaterialIds(
+      manifest.materials.map((material) => material.id),
+      requiredMaterialIds(manifest.monument),
+      ctx,
+    );
   });
 
 export type MaterialsManifest = z.infer<typeof MaterialsManifestSchema>;
@@ -144,14 +187,22 @@ export const MaterialEvalSchema = z.strictObject({
 
 export type MaterialEval = z.infer<typeof MaterialEvalSchema>;
 
-export const EvalReportSchema = z.strictObject({
-  monument: z.string().min(1),
-  generatedAt: z.string().min(1),
-  ok: z.boolean(),
-  totalMapBytes: z.number().int().nonnegative(),
-  maxBudgetBytes: z.number().int().positive(),
-  materials: z.array(MaterialEvalSchema).length(SEMANTIC_MATERIAL_IDS.length),
-});
+export const EvalReportSchema = z
+  .strictObject({
+    monument: z.string().min(1),
+    generatedAt: z.string().min(1),
+    ok: z.boolean(),
+    totalMapBytes: z.number().int().nonnegative(),
+    maxBudgetBytes: z.number().int().positive(),
+    materials: z.array(MaterialEvalSchema).min(1),
+  })
+  .superRefine((report, ctx) => {
+    validateMaterialIds(
+      report.materials.map((material) => material.id),
+      [],
+      ctx,
+    );
+  });
 
 export type EvalReport = z.infer<typeof EvalReportSchema>;
 
@@ -173,13 +224,19 @@ export const TextureManifestEntrySchema = z.strictObject({
 
 export type TextureManifestEntry = z.infer<typeof TextureManifestEntrySchema>;
 
-export const TextureManifestSchema = z.strictObject({
-  monument: z.string().min(1),
-  generatedAt: z.string().min(1),
-  materials: z.array(TextureManifestEntrySchema).length(
-    SEMANTIC_MATERIAL_IDS.length,
-  ),
-});
+export const TextureManifestSchema = z
+  .strictObject({
+    monument: z.string().min(1),
+    generatedAt: z.string().min(1),
+    materials: z.array(TextureManifestEntrySchema).min(1),
+  })
+  .superRefine((manifest, ctx) => {
+    validateMaterialIds(
+      manifest.materials.map((material) => material.id),
+      [],
+      ctx,
+    );
+  });
 
 export type TextureManifest = z.infer<typeof TextureManifestSchema>;
 

@@ -28,6 +28,9 @@ export const BRACKET_UPPER_LENGTH = 0.28;
 export const BRACKET_LOWER_DROP = 0.24;
 export const BRACKET_UPPER_DROP = 0.12;
 
+/** Margin kept between a main column surface and the stair-wide entry corridor. */
+export const COLUMN_ENTRY_MARGIN = 0.04;
+
 export type ColumnPlacement = {
   x: number;
   y: number;
@@ -36,30 +39,48 @@ export type ColumnPlacement = {
   outwardX: number;
   outwardY: number;
   planAngleDeg: number;
+  large: boolean;
 };
 
-/** The corner columns first, then the mid-side columns (pavilion.columns). */
+/**
+ * Half-span of the inner square of main columns (cột cái): far enough apart
+ * that the stair-wide corridor between them stays clear, never past the outer
+ * corner columns.
+ */
+export function innerColumnHalf(d: AssemblyDimensions): number {
+  const clearHalf = d.stepsWidth / 2;
+  const inner = clearHalf + COLUMN_RADIUS_LARGE + COLUMN_ENTRY_MARGIN;
+  const limit = d.columnHalf - COLUMN_RADIUS_LARGE - COLUMN_RADIUS_SECONDARY;
+  if (inner > limit) {
+    throw new Error(
+      `steps.width ${d.stepsWidth} m leaves no room for the inner columns inside ` +
+        `the ${2 * d.columnHalf} m column square; widen pavilion.side or narrow the stair`,
+    );
+  }
+  return inner;
+}
+
+function corners(half: number): [number, number][] {
+  return [
+    [-half, -half],
+    [half, -half],
+    [half, half],
+    [-half, half],
+  ];
+}
+
+/**
+ * The four main columns (cột cái) on the inner square first, then the four
+ * secondary columns (cột quân) on the outer corners under the eave
+ * (pavilion.columns). No column stands on the -y stair axis.
+ */
 export function columnPlacements(d: AssemblyDimensions): ColumnPlacement[] {
-  const h = d.columnHalf;
-  const corners: [number, number][] = [
-    [-h, -h],
-    [h, -h],
-    [h, h],
-    [-h, h],
-  ];
-  const mids: [number, number][] = [
-    [-h, 0],
-    [h, 0],
-    [0, -h],
-    [0, h],
-  ];
   const count = Math.max(4, d.columnCount);
   const all: { pos: [number, number]; large: boolean }[] = [
-    ...corners.map((pos) => ({ pos, large: true })),
-    ...mids.slice(0, Math.max(0, count - corners.length)).map((pos) => ({
-      pos,
-      large: false,
-    })),
+    ...corners(innerColumnHalf(d)).map((pos) => ({ pos, large: true })),
+    ...corners(d.columnHalf)
+      .slice(0, Math.max(0, count - 4))
+      .map((pos) => ({ pos, large: false })),
   ];
   return all.map(({ pos, large }) => {
     const [x, y] = pos;
@@ -72,6 +93,7 @@ export function columnPlacements(d: AssemblyDimensions): ColumnPlacement[] {
       outwardX: x / len,
       outwardY: y / len,
       planAngleDeg: (Math.atan2(y, x) * 180) / Math.PI,
+      large,
     };
   });
 }
@@ -89,6 +111,33 @@ function bracketLine(
   );
 }
 
+/** Outer sill on the +y, +x and -x sides and the four diagonal corner sills. */
+function sillLines(d: AssemblyDimensions): string[] {
+  const h = d.columnHalf;
+  const span = 2 * h;
+  const z = d.floorTopY + COLUMN_SILL_HEIGHT / 2;
+  const w = COLUMN_SILL_WIDTH;
+  const bevel = `bevel(vertical, ${fmt(COLUMN_SILL_BEVEL)})`;
+  const sill = (sx: number, sy: number, x: number, y: number): string =>
+    `  box(${fmt(sx)}, ${fmt(sy)}, ${fmt(COLUMN_SILL_HEIGHT)},` +
+    ` at=(${fmt(x)}, ${fmt(y)}, ${fmt(z)})) | ${bevel}`;
+  const inner = innerColumnHalf(d);
+  const diagonal = Math.SQRT2 * (h - inner);
+  const mid = (h + inner) / 2;
+  const diagonals = corners(1).map(
+    ([sx, sy]) =>
+      `  box(${fmt(diagonal)}, ${fmt(w)}, ${fmt(COLUMN_SILL_HEIGHT)}) | ${bevel}` +
+      ` | rot(0, 0, ${fmt((Math.atan2(sy, sx) * 180) / Math.PI)})` +
+      ` | move(${fmt(sx * mid)}, ${fmt(sy * mid)}, ${fmt(z)})`,
+  );
+  return [
+    sill(span, w, 0, h),
+    sill(w, span, h, 0),
+    sill(w, span, -h, 0),
+    ...diagonals,
+  ];
+}
+
 /** Sculta-Pipe source for the eight columns, base blocks and eave brackets. */
 export function columnsScript(
   data: BuildingData,
@@ -96,9 +145,6 @@ export function columnsScript(
 ): string {
   const d = assemblyDimensions(data);
   const cols = columnPlacements(d);
-  const h = d.columnHalf;
-  const span = 2 * h;
-  const sillZ = d.floorTopY + COLUMN_SILL_HEIGHT / 2;
   const shafts: string[] = [];
   const bases: string[] = [];
   const brackets: string[] = [];
@@ -121,7 +167,7 @@ export function columnsScript(
     `column_h = ${fmt(d.floorToEave)}`,
     `column_base_z = ${fmt(d.floorTopY)}`,
     "",
-    "# Eight columns standing on the floor deck up to the eave line.",
+    "# Four main columns on the inner square and four corner columns, floor to eave.",
     "_columns_shafts = [",
     ...shafts,
     "]",
@@ -131,13 +177,9 @@ export function columnsScript(
     ...bases,
     "]",
     "",
-    "# Sill frame on the deck linking the column bases into one timber shell.",
-    `_columns_sill = [\n${[
-      `  box(${fmt(span)}, ${fmt(COLUMN_SILL_WIDTH)}, ${fmt(COLUMN_SILL_HEIGHT)}, at=(0, ${fmt(h)}, ${fmt(sillZ)})) | bevel(vertical, ${fmt(COLUMN_SILL_BEVEL)})`,
-      `  box(${fmt(span)}, ${fmt(COLUMN_SILL_WIDTH)}, ${fmt(COLUMN_SILL_HEIGHT)}, at=(0, ${fmt(-h)}, ${fmt(sillZ)})) | bevel(vertical, ${fmt(COLUMN_SILL_BEVEL)})`,
-      `  box(${fmt(COLUMN_SILL_WIDTH)}, ${fmt(span)}, ${fmt(COLUMN_SILL_HEIGHT)}, at=(${fmt(h)}, 0, ${fmt(sillZ)})) | bevel(vertical, ${fmt(COLUMN_SILL_BEVEL)})`,
-      `  box(${fmt(COLUMN_SILL_WIDTH)}, ${fmt(span)}, ${fmt(COLUMN_SILL_HEIGHT)}, at=(${fmt(-h)}, 0, ${fmt(sillZ)})) | bevel(vertical, ${fmt(COLUMN_SILL_BEVEL)})`,
-    ].join(",\n")}\n]`,
+    "# Sill on the deck: three sides of the outer square (the -y stair side stays",
+    "# open) plus diagonal sills tying each main column base to its corner column.",
+    `_columns_sill = [\n${sillLines(d).join(",\n")}\n]`,
     "",
     "# Two-tier bẩy/kẻ brackets at every column head, reaching out under the eave.",
     ...brackets,

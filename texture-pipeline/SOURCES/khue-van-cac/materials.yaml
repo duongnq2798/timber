@@ -1,0 +1,102 @@
+# Timber · Mộc Bản — Semantic material slots for Khuê Văn Các (v4.0 spec §2 Worker C).
+# Each id maps to a semantic material slot of the Khuê Văn Các Sculta GLBs.
+# Colours are CIE Lab (D65) targets used by calibration and the ground-truth
+# colour gate; ref-crops/*.jpg are cut from the real front-elevation photo
+# SOURCES/khue-van-cac/ref-photos/constellation-of-literature-pavilion-temple-of-literature-ha-47d1c5b7.jpg
+monument: khue-van-cac
+materials:
+  - id: lacquer_red
+    label: Gỗ sơn son đỏ trầm cổ kính
+    source:
+      kind: polyhaven
+      assetId: dark_wooden_planks
+      refCrop: lacquer_red.jpg
+      note: Aged red lacquer timber (pavilion gallery walls and four sun windows); wood grain kept under a deep warm son red.
+    tileSizeM: 1.0
+    resolution: 512
+    tileable: true
+    antiTiling: false
+    roughnessRange: [0.55, 0.72]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [34, 24, 16]
+
+  - id: lime_plaster
+    label: Vữa trắng rêu cổ trụ gạch
+    source:
+      kind: polyhaven
+      assetId: worn_mossy_plasterwall
+      refCrop: lime_plaster.jpg
+      note: Weathered ivory lime plaster of the four square brick pillars, carved relief and rain stains.
+    tileSizeM: 1.5
+    resolution: 512
+    tileable: true
+    antiTiling: true
+    roughnessRange: [0.86, 0.96]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [78, 1, 6]
+
+  - id: terracotta_tile
+    label: Ngói mũi hài đỏ nâu hai tầng mái
+    source:
+      kind: polyhaven
+      assetId: clay_roof_tiles_02
+      refCrop: terracotta_tile.jpg
+      note: Old red-brown terracotta roof tiles of the two-tier roof, light moss and dust.
+    tileSizeM: 1.0
+    resolution: 512
+    tileable: true
+    antiTiling: false
+    roughnessRange: [0.78, 0.94]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [43, 9, 14]
+
+  - id: limestone
+    label: Đá xanh chân tảng bốn trụ
+    source:
+      kind: polyhaven
+      assetId: stone_tiles_02
+      refCrop: limestone.jpg
+      note: Weathered blue-grey limestone base and plinth blocks of the four pillars.
+    tileSizeM: 1.2
+    resolution: 512
+    tileable: true
+    antiTiling: true
+    roughnessRange: [0.78, 0.92]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [47, 2, 4]
+
+  - id: brick_tread
+    label: Gạch cổ Bát Tràng nền và tường bao
+    source:
+      kind: polyhaven
+      assetId: brick_floor_04
+      refCrop: brick_tread.jpg
+      note: Old red-orange Bat Trang brick with grey lime mortar joints, plinth paving and low walls.
+    tileSizeM: 0.8
+    resolution: 512
+    tileable: true
+    antiTiling: false
+    roughnessRange: [0.80, 0.92]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [52, 10, 20]
+
+  - id: lim_wood
+    label: Kết cấu sàn khung gỗ lim tối
+    source:
+      kind: polyhaven
+      assetId: dark_wooden_planks
+      refCrop: lim_wood.jpg
+      note: Dark weathered lim timber of the gallery floor frame, beams and brackets.
+    tileSizeM: 1.0
+    resolution: 512
+    tileable: true
+    antiTiling: false
+    roughnessRange: [0.68, 0.88]
+    metalness: 0
+    maxDeltaE: 18
+    targetLab: [31, 3, 8]

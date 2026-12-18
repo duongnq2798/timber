@@ -21,7 +21,6 @@ import * as THREE from "three";
 import type { Group } from "three";
 import { derived } from "@/geometry/derived";
 import { getBuilding } from "@/lib/data/load";
-import { ACTIVE_MONUMENT } from "@/lib/monument";
 import { getMonumentManifest } from "@/lib/monumentManifest";
 import { useTimber } from "@/lib/store";
 import {
@@ -41,8 +40,6 @@ import {
   shrineDecorVisible,
   shrineLayout,
 } from "@/geometry/heritageDecor";
-
-const ACTIVE_DECOR = getMonumentManifest(ACTIVE_MONUMENT.id).decor;
 
 declare global {
   interface Window {
@@ -97,11 +94,13 @@ function firstMeshGeometry(scene: THREE.Object3D): THREE.BufferGeometry | null {
  */
 function LotusClusters({
   groupRef,
+  monumentId,
 }: {
   groupRef: RefObject<Group | null>;
+  monumentId: string;
 }): JSX.Element {
   const gltf = useGLTF(LOTUS_CLUSTER_MODEL_URL);
-  const waterY = derived(getBuilding()).waterY;
+  const waterY = derived(getBuilding(monumentId)).waterY;
   const material = useMemo(() => lotusGlazeMaterial(), []);
   const geometry = useMemo(() => firstMeshGeometry(gltf.scene), [gltf]);
   const meshRef = useRef<THREE.InstancedMesh>(null);
@@ -227,6 +226,7 @@ function Shrine({
 export function HeritageDecor(): JSX.Element | null {
   const finish = useTimber((state) => state.finish);
   const shading = useTimber((state) => state.shading);
+  const monumentId = useTimber((state) => state.monumentId);
   const gl = useThree((state) => state.gl);
   const lotusRef = useRef<Group>(null);
   const shrineRef = useRef<Group>(null);
@@ -245,7 +245,8 @@ export function HeritageDecor(): JSX.Element | null {
     gl.shadowMap.needsUpdate = true;
   }, [gl, finish, shading]);
 
-  if (!ACTIVE_DECOR.enabled || ACTIVE_DECOR.kind === "none") {
+  const decor = getMonumentManifest(monumentId).decor;
+  if (!decor.enabled || decor.kind === "none") {
     return null;
   }
   if (!heritageDecorRendered(finish, shading)) {
@@ -255,7 +256,7 @@ export function HeritageDecor(): JSX.Element | null {
   return (
     <group name="heritage-decor">
       <DecorReady />
-      <LotusClusters groupRef={lotusRef} />
+      <LotusClusters groupRef={lotusRef} monumentId={monumentId} />
       <Shrine groupRef={shrineRef} />
     </group>
   );

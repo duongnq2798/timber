@@ -1,7 +1,10 @@
 import type { PartName } from "./generate";
 import type { WoodTone } from "./load-data";
 
-/** Semantic material slot IDs shared with texture-pipeline (v1.2 spec §2.1). */
+/**
+ * Semantic material slot IDs shared with texture-pipeline (v1.2 spec §2.1);
+ * lacquer_red (v4.0) is the sơn son of Khuê Văn Các, Lab [34, 24, 16].
+ */
 export const SEMANTIC_MATERIAL_IDS = [
   "lim_wood",
   "lime_plaster",
@@ -10,6 +13,7 @@ export const SEMANTIC_MATERIAL_IDS = [
   "glazed_green",
   "brick_tread",
   "pond_water",
+  "lacquer_red",
 ] as const;
 
 export type SemanticMaterialId = (typeof SEMANTIC_MATERIAL_IDS)[number];
@@ -27,6 +31,7 @@ export const SEMANTIC_MATERIALS: Record<SemanticMaterialId, WoodTone> = {
   glazed_green: { material: "glazed_green", color: [0.3, 0.52, 0.42], roughness: 0.46 },
   brick_tread: { material: "brick_tread", color: [0.58, 0.34, 0.26], roughness: 0.86 },
   pond_water: { material: "pond_water", color: [0.19, 0.3, 0.26], roughness: 0.17 },
+  lacquer_red: { material: "lacquer_red", color: [0.475, 0.25, 0.219], roughness: 0.64 },
 };
 
 /** Semantic slots expected inside each exported part GLB, in draw order. */

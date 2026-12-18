@@ -1,13 +1,14 @@
 import { getFact, type Fact } from "@/lib/facts";
 import { getSource } from "@/lib/data/load";
-import type { ParamKey, Source } from "@/lib/data/schema";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
+import { PARAM_KEYS, type ParamKey, type Source } from "@/lib/data/schema";
 
 /**
  * Editorial map from each cited parameter to the fact lines that state it.
  * The fact lines live in data/facts.chua-mot-cot.md; each fact's source ids
  * resolve through data/sources.json.
  */
-export const PARAM_FACTS: Record<ParamKey, readonly string[]> = {
+export const PARAM_FACTS: Record<(typeof PARAM_KEYS)[number], readonly string[]> = {
   "pillar.diameter": ["F14"],
   "pillar.height": ["F15"],
   "pillar.blocks": ["F16"],
@@ -57,6 +58,53 @@ export const PARAM_FACTS: Record<ParamKey, readonly string[]> = {
   "pond.bankHeight": ["F07", "F28"],
 };
 
+/** Editorial fact map for Khuê Văn Các (`data/facts.khue-van-cac.md`). */
+export const KHUE_VAN_CAC_PARAM_FACTS: Partial<
+  Record<ParamKey, readonly string[]>
+> = {
+  "plan.side": ["F01", "F02", "F03", "F04", "F06"],
+  "plinth.height": ["F06", "F07"],
+  "steps.count": ["F07"],
+  "steps.width": ["F07"],
+  "steps.tread": ["F07"],
+  "pillar.count": ["F08"],
+  "pillar.width": ["F09", "F10", "F19"],
+  "pillar.height": ["F08"],
+  "pillar.span": ["F08"],
+  "lowerBeams.height": ["F11"],
+  "gallery.side": ["F12"],
+  "gallery.deckThickness": ["F12"],
+  "walls.railingHeight": ["F13"],
+  "pavilion.side": ["F05", "F06"],
+  "pavilion.floorToEave": ["F05", "F11"],
+  "storey.count": ["F05"],
+  "sunWindow.count": ["F14"],
+  "sunWindow.ringDiameter": ["F14", "F15"],
+  "sunWindow.openingSide": ["F14"],
+  "sunWindow.centreHeight": ["F14"],
+  "sunWindow.spokes": ["F14"],
+  "roof.tierCount": ["F16"],
+  "roof.slopes": ["F16"],
+  "roof.cornerCount": ["F16"],
+  "roof.eaveSide": ["F11", "F16"],
+  "roof.lowerHeight": ["F16"],
+  "roof.neckSide": ["F11"],
+  "roof.neckHeight": ["F11"],
+  "roof.upperEaveSide": ["F16"],
+  "roof.upperHeight": ["F16"],
+  "roof.ridgeLength": ["F16", "F18"],
+  "ridge.ornamentHeight": ["F11", "F16"],
+  "overall.height": ["F17", "F20"],
+};
+
+/** Per-monument fact mapping; Wave 2 adds an entry for each new monument. */
+export const PARAM_FACTS_BY_MONUMENT: Readonly<
+  Record<string, Partial<Record<ParamKey, readonly string[]>>>
+> = {
+  "chua-mot-cot": PARAM_FACTS,
+  "khue-van-cac": KHUE_VAN_CAC_PARAM_FACTS,
+};
+
 export type ResolvedCitation = {
   factId: string;
   fact: Fact;
@@ -67,10 +115,17 @@ export type ResolvedCitation = {
  * Resolve a parameter's `[Fxx]` citations through the bibliography. Unknown
  * fact or source ids are dropped rather than crashing the inspector.
  */
-export function citationsForParam(key: ParamKey): ResolvedCitation[] {
+export function citationsForParam(
+  key: ParamKey,
+  monumentId: string = ACTIVE_MONUMENT.id,
+): ResolvedCitation[] {
+  const factMap = PARAM_FACTS_BY_MONUMENT[monumentId];
+  if (factMap === undefined) {
+    return [];
+  }
   const result: ResolvedCitation[] = [];
-  for (const factId of PARAM_FACTS[key]) {
-    const fact = getFact(factId);
+  for (const factId of factMap[key] ?? []) {
+    const fact = getFact(factId, monumentId);
     if (fact === undefined) {
       continue;
     }

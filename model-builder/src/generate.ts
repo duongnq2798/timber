@@ -1,12 +1,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { loadBuildingData, type BuildingData } from "./load-data";
+import { type BuildingData } from "./load-data";
+import { type MonumentModel } from "./monument";
+import { loadMonumentModel } from "./monuments";
 import {
   isMainModule,
   parseMonumentArg,
   scriptPath,
   semanticScriptPath,
   semanticScriptsDir,
-  workMonumentDir,
 } from "./paths";
 import { beamsScript } from "./parts/beams";
 import { columnsScript } from "./parts/columns";
@@ -89,19 +90,6 @@ export function generateSemanticScripts(
   return scripts;
 }
 
-/** Write the semantic export scripts into work/<monument>/semantic. */
-export function writeSemanticScripts(
-  monument: string,
-  data: BuildingData,
-): Record<PartName, string> {
-  const scripts = generateSemanticScripts(data);
-  mkdirSync(semanticScriptsDir(monument), { recursive: true });
-  for (const [name, source] of Object.entries(scripts)) {
-    writeFileSync(semanticScriptPath(monument, name), source);
-  }
-  return scripts;
-}
-
 /** Sculta-Pipe source for every part plus the combined assembly scene. */
 export function generateScripts(data: BuildingData): Record<ScriptName, string> {
   const scripts = {} as Record<PartName, string>;
@@ -112,23 +100,27 @@ export function generateScripts(data: BuildingData): Record<ScriptName, string> 
   return { ...scripts, assembly };
 }
 
-export function writeScripts(
-  monument: string,
-  data: BuildingData,
-): Record<ScriptName, string> {
-  const scripts = generateScripts(data);
-  mkdirSync(workMonumentDir(monument), { recursive: true });
+/** Write a monument's part, assembly and semantic scripts into work/<monument>. */
+export function writeModelScripts(model: MonumentModel): {
+  scripts: Record<string, string>;
+  semanticScripts: Record<string, string>;
+} {
+  const scripts = model.scripts();
+  const semanticScripts = model.semanticScripts();
+  mkdirSync(semanticScriptsDir(model.id), { recursive: true });
   for (const [name, source] of Object.entries(scripts)) {
-    writeFileSync(scriptPath(monument, name), source);
+    writeFileSync(scriptPath(model.id, name), source);
   }
-  return scripts;
+  for (const [name, source] of Object.entries(semanticScripts)) {
+    writeFileSync(semanticScriptPath(model.id, name), source);
+  }
+  return { scripts, semanticScripts };
 }
 
 function main(): void {
-  const monument = parseMonumentArg();
-  const data = loadBuildingData();
-  writeScripts(monument, data);
-  console.log(`generated ${PART_NAMES.length} parts + assembly in work/${monument}`);
+  const model = loadMonumentModel(parseMonumentArg());
+  writeModelScripts(model);
+  console.log(`generated ${model.partNames.length} parts + assembly in work/${model.id}`);
 }
 
 if (isMainModule(import.meta.url)) {

@@ -85,7 +85,20 @@ function buildAssembly(id: string): Assembly {
   };
 }
 
-const ACTIVE_ASSEMBLY = buildAssembly(ACTIVE_MONUMENT.id);
+const assemblyCache = new Map<string, Assembly>();
+
+/** Build the assembly record for one monument from its manifest (cached). */
+export function getAssemblyForMonument(id: string): Assembly {
+  const cached = assemblyCache.get(id);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const assembly = buildAssembly(id);
+  assemblyCache.set(id, assembly);
+  return assembly;
+}
+
+const ACTIVE_ASSEMBLY = getAssemblyForMonument(ACTIVE_MONUMENT.id);
 
 /** Seconds for the whole build at 1x, as agreed in the V5c brief. */
 export const BUILD_DURATION_S = ACTIVE_ASSEMBLY.durationS;
@@ -106,16 +119,15 @@ const STAGE_BY_ID = new Map<StageId, Stage>(
 /** Which stage drops a part in. Every part belongs to exactly one stage. */
 export const PART_STAGE: Record<PartId, StageId> = ACTIVE_ASSEMBLY.partStage;
 
-const STAGE_IDS = new Set<string>(STAGES.map((stage) => stage.id));
-
-/** Build the assembly record for one monument from its manifest. */
-export function getAssemblyForMonument(id: string): Assembly {
-  return buildAssembly(id);
-}
-
 /** Type guard for the `userData.assembly.stage` tag written by the geometry. */
-export function isStageId(value: unknown): value is StageId {
-  return typeof value === "string" && STAGE_IDS.has(value);
+export function isStageId(
+  value: unknown,
+  assembly: Assembly = ACTIVE_ASSEMBLY,
+): value is StageId {
+  return (
+    typeof value === "string" &&
+    assembly.stages.some((stage) => stage.id === value)
+  );
 }
 
 export function clamp01(value: number): number {
@@ -132,19 +144,25 @@ export function easeOutCubic(t: number): number {
 }
 
 /** The stage covering a normalised progress. Progress 1 stays on the finale. */
-export function stageAt(progress: number): Stage {
+export function stageAt(
+  progress: number,
+  assembly: Assembly = ACTIVE_ASSEMBLY,
+): Stage {
   const p = clamp01(progress);
-  for (const stage of STAGES) {
+  for (const stage of assembly.stages) {
     if (p < stage.start + stage.duration) {
       return stage;
     }
   }
-  return STAGES[STAGES.length - 1];
+  return assembly.stages[assembly.stages.length - 1];
 }
 
 /** Index of the stage covering a normalised progress. */
-export function stageIndexAt(progress: number): number {
-  return STAGES.indexOf(stageAt(progress));
+export function stageIndexAt(
+  progress: number,
+  assembly: Assembly = ACTIVE_ASSEMBLY,
+): number {
+  return assembly.stages.indexOf(stageAt(progress, assembly));
 }
 
 /** Progress within a stage's own window, 0..1. */
@@ -156,8 +174,12 @@ export function stageLocal(progress: number, stage: Stage): number {
 }
 
 /** 0..1 through the part's drop, reaching 1 once it has landed. */
-export function dropT(progress: number, stage: Stage): number {
-  return clamp01(stageLocal(progress, stage) / DROP_FRACTION);
+export function dropT(
+  progress: number,
+  stage: Stage,
+  assembly: Pick<Assembly, "dropHeightM" | "dropFraction"> = ACTIVE_ASSEMBLY,
+): number {
+  return clamp01(stageLocal(progress, stage) / assembly.dropFraction);
 }
 
 /**
@@ -165,9 +187,13 @@ export function dropT(progress: number, stage: Stage): number {
  * Starts at `DROP_HEIGHT_M`, eases to zero, then dips a few millimetres and
  * returns — the tiny settle when the piece lands.
  */
-export function dropOffset(progress: number, stage: Stage): number {
-  const t = dropT(progress, stage);
-  const fall = DROP_HEIGHT_M * (1 - easeOutCubic(t));
+export function dropOffset(
+  progress: number,
+  stage: Stage,
+  assembly: Pick<Assembly, "dropHeightM" | "dropFraction"> = ACTIVE_ASSEMBLY,
+): number {
+  const t = dropT(progress, stage, assembly);
+  const fall = assembly.dropHeightM * (1 - easeOutCubic(t));
   const settleStart = 0.7;
   const settle =
     t >= settleStart
@@ -178,9 +204,13 @@ export function dropOffset(progress: number, stage: Stage): number {
 }
 
 /** True once the part has finished its drop and sits in place. */
-export function partLanded(progress: number, stage: Stage): boolean {
+export function partLanded(
+  progress: number,
+  stage: Stage,
+  assembly: Pick<Assembly, "dropHeightM" | "dropFraction"> = ACTIVE_ASSEMBLY,
+): boolean {
   // Tolerate the float error at the exact end of the drop window.
-  return dropT(progress, stage) >= 1 - 1e-9;
+  return dropT(progress, stage, assembly) >= 1 - 1e-9;
 }
 
 /**
@@ -215,8 +245,17 @@ export function stepForProgress(progress: number, total: number): number {
   return Math.min(total, Math.max(0, Math.round(clamp01(progress) * total)));
 }
 
-export function getStage(id: StageId): Stage {
-  const stage = STAGE_BY_ID.get(id);
+export function getStage(
+  id: StageId,
+  assembly: Assembly = ACTIVE_ASSEMBLY,
+): Stage {
+  if (assembly === ACTIVE_ASSEMBLY) {
+    const stage = STAGE_BY_ID.get(id);
+    if (stage !== undefined) {
+      return stage;
+    }
+  }
+  const stage = assembly.stages.find((candidate) => candidate.id === id);
   if (stage === undefined) {
     throw new Error(`Unknown assembly stage: ${id}`);
   }

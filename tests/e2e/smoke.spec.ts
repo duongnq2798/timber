@@ -10,6 +10,9 @@ async function awaitCanvas(page: Page) {
   await expect(page.locator("canvas")).toBeVisible({ timeout: 60_000 });
 }
 
+/** The 3D room for Chùa Một Cột; `/` is the heritage atlas. */
+const VIEWER = "/monument/chua-mot-cot";
+
 test("loads with no panel open, renders the canvas and logs no console errors", async ({
   page,
 }) => {
@@ -21,7 +24,7 @@ test("loads with no panel open, renders the canvas and logs no console errors", 
   });
   page.on("pageerror", (error) => errors.push(error.message));
 
-  await page.goto("/");
+  await page.goto(VIEWER);
   await expect(
     page.getByRole("heading", { name: "CHÙA MỘT CỘT" }),
   ).toBeVisible();
@@ -50,7 +53,7 @@ test("loads with no panel open, renders the canvas and logs no console errors", 
 test("switches between Xem and Dựng, auto-playing the build and hiding explode", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
 
   await expect(page.getByRole("button", { name: "Tách kết cấu" })).toHaveCount(0);
@@ -79,7 +82,7 @@ test("switches between Xem and Dựng, auto-playing the build and hiding explode
 test("?shot=exploded still explodes the parts to 100% without an explode button", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
   await expect
     .poll(
@@ -116,7 +119,7 @@ test("?shot=exploded still explodes the parts to 100% without an explode button"
 test("opens the inspector from the parts drawer and closes it with Esc", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
 
   await page.getByRole("button", { name: "Bộ phận" }).click();
@@ -149,7 +152,7 @@ test("hides the provenance toggle by default while ?shot=provenance still works"
   });
   page.on("pageerror", (error) => errors.push(error.message));
 
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
   await expect(page.getByRole("button", { name: "Nguồn dữ liệu" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Chất liệu" })).toHaveCount(0);
@@ -169,7 +172,7 @@ test("hides the provenance toggle by default while ?shot=provenance still works"
 });
 
 test("switches language between Vietnamese and English", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
 
   await page.getByRole("button", { name: "Việt / English" }).click();
@@ -185,7 +188,7 @@ test("switches language between Vietnamese and English", async ({ page }) => {
 });
 
 test("hides and shows the UI with H", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
 
   await page.keyboard.press("h");
@@ -204,7 +207,7 @@ test("hides and shows the UI with H", async ({ page }) => {
 test("has no serious or critical accessibility violations", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
   await page.waitForTimeout(500);
 
@@ -230,7 +233,7 @@ test("opens in Mộc bản and switches to Hoàn thiện without console errors"
   });
   page.on("pageerror", (error) => errors.push(error.message));
 
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
 
   const wooden = page.getByRole("radio", { name: "Mộc bản" });
@@ -294,7 +297,7 @@ test("switches camera presets Nóc rồng → Toàn cảnh with no console error
   });
   page.on("pageerror", (error) => errors.push(error.message));
 
-  await page.goto("/");
+  await page.goto(VIEWER);
   await awaitCanvas(page);
 
   const group = page.getByRole("group", { name: "Góc nhìn camera" });
@@ -310,6 +313,140 @@ test("switches camera presets Nóc rồng → Toàn cảnh with no console error
   await hero.click();
   await expect(hero).toHaveAttribute("aria-pressed", "true");
   await expect(roof).toHaveAttribute("aria-pressed", "false");
+
+  await page.waitForTimeout(500);
+  const results = await new AxeBuilder({ page }).analyze();
+  const blocking = results.violations.filter(
+    (violation) =>
+      violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(
+    blocking.map((violation) => `${violation.id}: ${violation.help}`),
+  ).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+
+test("atlas home shows the clean masthead, map and six monument cards", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", {
+      name: "Atlat 3D Kiến trúc Di sản Việt Nam",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("TIMBER · MỘC BẢN")).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(6);
+
+  // No finish toggle, no citation tagline and no feature cards on `/`.
+  await expect(page.getByRole("radiogroup", { name: "Chất liệu" })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "Mộc bản" })).toHaveCount(0);
+  await expect(page.getByText(/Có trích dẫn tư liệu gốc/)).toHaveCount(0);
+  await expect(page.getByText(/Đồng bộ/)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Trung Bộ" }).click();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await page.getByRole("button", { name: "Tất cả" }).click();
+  await expect(page.getByRole("article")).toHaveCount(6);
+
+  await page.waitForTimeout(300);
+  const results = await new AxeBuilder({ page }).analyze();
+  const blocking = results.violations.filter(
+    (violation) =>
+      violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(
+    blocking.map((violation) => `${violation.id}: ${violation.help}`),
+  ).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("atlas opens a live 3D room and the back link returns to the atlas", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Mở phòng 3D →" }).first().click();
+  await expect(page).toHaveURL(/\/monument\/chua-mot-cot$/);
+  await expect(
+    page.getByRole("heading", { name: "CHÙA MỘT CỘT" }),
+  ).toBeVisible();
+  await awaitCanvas(page);
+
+  const back = page.getByRole("link", { name: "← Atlat Di sản" });
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Atlat 3D Kiến trúc Di sản Việt Nam",
+    }),
+  ).toBeVisible();
+});
+
+test("?shot= on / still opens the 3D viewer directly", async ({ page }) => {
+  await page.goto("/?shot=hero");
+  await awaitCanvas(page);
+  await expect(
+    page.getByRole("heading", { name: "CHÙA MỘT CỘT" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Atlat 3D Kiến trúc Di sản Việt Nam",
+    }),
+  ).toHaveCount(0);
+});
+
+test("atlas opens Khue Van Cac and switches Mộc bản → Hoàn thiện with no console errors and passes axe", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  const card = page
+    .getByRole("article")
+    .filter({ hasText: "Khuê Văn Các" });
+  await expect(card).toBeVisible();
+  await card.getByRole("link", { name: "Mở phòng 3D →" }).click();
+
+  await expect(page).toHaveURL(/\/monument\/khue-van-cac$/);
+  await expect(
+    page.getByRole("heading", { name: "KHUÊ VĂN CÁC" }),
+  ).toBeVisible();
+  await awaitCanvas(page);
+
+  const wooden = page.getByRole("radio", { name: "Mộc bản" });
+  const heritage = page.getByRole("radio", { name: "Hoàn thiện" });
+  await expect(wooden).toHaveAttribute("aria-checked", "true");
+  await expect(heritage).toHaveAttribute("aria-checked", "false");
+
+  await heritage.click();
+  await expect(heritage).toHaveAttribute("aria-checked", "true");
+  await expect(wooden).toHaveAttribute("aria-checked", "false");
+
+  // All four Khue Van Cac camera presets exist and switch cleanly.
+  const group = page.getByRole("group", { name: "Góc nhìn camera" });
+  await expect(group).toBeVisible();
+  await group.getByRole("button", { name: "3 Cửa mặt trời" }).click();
+  await expect(
+    group.getByRole("button", { name: "3 Cửa mặt trời" }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  await wooden.click();
+  await expect(wooden).toHaveAttribute("aria-checked", "true");
 
   await page.waitForTimeout(500);
   const results = await new AxeBuilder({ page }).analyze();

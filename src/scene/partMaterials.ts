@@ -239,12 +239,13 @@ export function applyFinish(
   group: THREE.Object3D,
   partId: PartId,
   finish: FinishMode,
+  monumentId?: string,
 ): void {
   eachMesh(group, (mesh) => {
     const nextBase =
       finish === "wooden"
         ? woodenMaterialForPart(partId)
-        : heritageMaterialForMesh(mesh, partId);
+        : heritageMaterialForMesh(mesh, partId, monumentId);
     mesh.userData[ORIGINAL_KEY] = nextBase;
     if (mesh.userData[SHADING_KEY] === "provenance") {
       const tier = mesh.userData[TIER_KEY] as PartProvenance | undefined;

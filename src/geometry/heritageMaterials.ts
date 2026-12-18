@@ -1,18 +1,23 @@
 import * as THREE from "three";
 import type { PartId } from "@/geometry/parts";
-import { ACTIVE_MONUMENT } from "@/lib/monument";
+import {
+  ACTIVE_MONUMENT,
+  getMonument,
+  getMonumentHeritageMaterials,
+} from "@/lib/monument";
 
 /**
- * Heritage PBR material slots (v1.4). Seven shared MeshStandardMaterials keyed
- * by semantic slot, each backed by the calibrated WebP maps produced by
- * `texture-pipeline/` and synced to `public/textures/heritage/chua-mot-cot/`:
+ * Heritage PBR material slots (v1.4, extended with `lacquer_red` for Khuê Văn
+ * Các). Shared MeshStandardMaterials keyed by semantic slot, each backed by the
+ * calibrated WebP maps produced by `texture-pipeline/` and synced to
+ * `public/textures/heritage/<monumentId>/`:
  *
  *   - `<id>_albedo.webp`  sRGB colour
  *   - `<id>_normal.webp`  linear tangent-space normal (+Y OpenGL)
  *   - `<id>_orm.webp`     linear R = AO, G = roughness, B = metalness
  *
- * One instance per slot is cached so every mesh that shares a semantic slot
- * also shares its material, textures and shader program.
+ * One instance per slot is cached per monument so every mesh that shares a
+ * semantic slot also shares its material, textures and shader program.
  */
 export const SEMANTIC_MATERIAL_IDS = [
   "lim_wood",
@@ -22,10 +27,15 @@ export const SEMANTIC_MATERIAL_IDS = [
   "glazed_green",
   "brick_tread",
   "pond_water",
+  "lacquer_red",
 ] as const;
 
 export type SemanticMaterialId = (typeof SEMANTIC_MATERIAL_IDS)[number];
 
+/** Safe fallback colour when a lacquer_red map has not been generated yet. */
+export const LACQUER_RED_FALLBACK_COLOR = "#7D261D";
+
+/** Default heritage texture directory (the active monument). */
 export const HERITAGE_TEXTURE_DIR =
   ACTIVE_MONUMENT.assets.heritageTexturesBase;
 
@@ -98,6 +108,13 @@ export const HERITAGE_MATERIAL_SPECS: Record<SemanticMaterialId, HeritageMateria
     antiTiling: false,
     envMapIntensity: POND_WATER_ENV_INTENSITY,
   },
+  lacquer_red: {
+    tileSizeM: 1.0,
+    repeat: [2, 2],
+    normalScale: 0.5,
+    antiTiling: false,
+    envMapIntensity: 1,
+  },
 };
 
 const textureLoader = new THREE.TextureLoader();
@@ -108,13 +125,30 @@ let pendingTextureLoads = 0;
 export function heritageTexturesPending(): number {
   return pendingTextureLoads;
 }
-let materials: Record<SemanticMaterialId, THREE.MeshStandardMaterial> | null =
-  null;
+
+type HeritageMaterialSet = {
+  materials: Record<SemanticMaterialId, THREE.MeshStandardMaterial>;
+  created: Map<SemanticMaterialId, THREE.MeshStandardMaterial>;
+};
+
+const materialSets = new Map<string, HeritageMaterialSet>();
+
+/** Public directory holding one monument's heritage PBR maps. */
+export function heritageTextureDir(
+  monumentId: string = ACTIVE_MONUMENT.id,
+): string {
+  try {
+    return getMonument(monumentId).assets.heritageTexturesBase;
+  } catch {
+    return `/textures/heritage/${monumentId}`;
+  }
+}
 
 function loadHeritageTexture(
   url: string,
   colorSpace: THREE.ColorSpace,
   repeat: readonly [number, number],
+  onError?: () => void,
 ): THREE.Texture {
   const key = `${url}|${colorSpace}|${repeat[0]},${repeat[1]}`;
   const cached = textureCache.get(key);
@@ -125,7 +159,15 @@ function loadHeritageTexture(
   const settle = () => {
     pendingTextureLoads = Math.max(0, pendingTextureLoads - 1);
   };
-  const texture = textureLoader.load(url, settle, undefined, settle);
+  const texture = textureLoader.load(
+    url,
+    settle,
+    undefined,
+    () => {
+      settle();
+      onError?.();
+    },
+  );
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = colorSpace;
@@ -138,22 +180,24 @@ function loadHeritageTexture(
   return texture;
 }
 
-let heritagePreloadStarted = false;
+const preloadedMonuments = new Set<string>();
 
 /**
- * Warm the 21 heritage WebP maps (7 slots x albedo/normal/orm) in the
+ * Warm one monument's heritage WebP maps (8 slots x albedo/normal/orm) in the
  * background so the first switch from `Mộc bản` to `Hoàn thiện` never stalls
- * the frame. Idempotent: repeated calls are no-ops until the materials are
- * disposed.
+ * the frame. Idempotent per monument until the materials are disposed.
  */
-export function preloadHeritageMaterials(): void {
-  if (heritagePreloadStarted) {
+export function preloadHeritageMaterials(
+  monumentId: string = ACTIVE_MONUMENT.id,
+): void {
+  if (preloadedMonuments.has(monumentId)) {
     return;
   }
-  heritagePreloadStarted = true;
+  preloadedMonuments.add(monumentId);
+  const dir = heritageTextureDir(monumentId);
   for (const id of SEMANTIC_MATERIAL_IDS) {
     const spec = HERITAGE_MATERIAL_SPECS[id];
-    const base = `${HERITAGE_TEXTURE_DIR}/${id}`;
+    const base = `${dir}/${id}`;
     loadHeritageTexture(`${base}_albedo.webp`, THREE.SRGBColorSpace, spec.repeat);
     loadHeritageTexture(`${base}_normal.webp`, THREE.NoColorSpace, spec.repeat);
     loadHeritageTexture(`${base}_orm.webp`, THREE.NoColorSpace, spec.repeat);
@@ -217,13 +261,31 @@ export function applyAntiTilingShader(material: THREE.MeshStandardMaterial): voi
 
 function createHeritageMaterial(
   id: SemanticMaterialId,
+  dir: string,
 ): THREE.MeshStandardMaterial {
   const spec = HERITAGE_MATERIAL_SPECS[id];
-  const base = `${HERITAGE_TEXTURE_DIR}/${id}`;
+  const base = `${dir}/${id}`;
+  let material: THREE.MeshStandardMaterial | null = null;
+  let albedoFailed = false;
+  const applyFallback = () => {
+    if (material === null) {
+      return;
+    }
+    material.map = null;
+    material.color = new THREE.Color(LACQUER_RED_FALLBACK_COLOR);
+    material.needsUpdate = true;
+  };
+  const fallbackAlbedo = () => {
+    // A lacquer_red map may not exist yet; keep the red lacquer readable
+    // instead of letting a failed texture render black.
+    albedoFailed = true;
+    applyFallback();
+  };
   const map = loadHeritageTexture(
     `${base}_albedo.webp`,
     THREE.SRGBColorSpace,
     spec.repeat,
+    id === "lacquer_red" ? fallbackAlbedo : undefined,
   );
   const normalMap = loadHeritageTexture(
     `${base}_normal.webp`,
@@ -235,7 +297,7 @@ function createHeritageMaterial(
     THREE.NoColorSpace,
     spec.repeat,
   );
-  const material = new THREE.MeshStandardMaterial({
+  material = new THREE.MeshStandardMaterial({
     name: `heritage-${id}`,
     map,
     normalMap,
@@ -251,23 +313,78 @@ function createHeritageMaterial(
   if (spec.antiTiling) {
     applyAntiTilingShader(material);
   }
+  if (albedoFailed) {
+    applyFallback();
+  }
   return material;
 }
 
-/** Shared heritage material for a semantic slot (one instance per slot). */
+/**
+ * Heritage slots a monument actually ships, from the registry. A monument
+ * without a declared list uses every slot; missing slots share the `lim_wood`
+ * material so no request is sent for a map that does not exist.
+ */
+function heritageSlotIds(monumentId: string): readonly SemanticMaterialId[] {
+  let listed: readonly string[] | undefined;
+  try {
+    listed = getMonumentHeritageMaterials(getMonument(monumentId));
+  } catch {
+    listed = undefined;
+  }
+  if (listed === undefined) {
+    return SEMANTIC_MATERIAL_IDS;
+  }
+  return SEMANTIC_MATERIAL_IDS.filter((id) => listed.includes(id));
+}
+
+/**
+ * Shared heritage materials for one monument, one instance per slot. Slots
+ * the monument ships are created eagerly; the others stay lazy so a monument
+ * never requests a map its directory does not hold (e.g. Chùa Một Cột has no
+ * lacquer_red maps, Khuê Văn Các has no glazed_green or pond_water).
+ */
+export function getHeritageMaterials(
+  monumentId: string = ACTIVE_MONUMENT.id,
+): Record<SemanticMaterialId, THREE.MeshStandardMaterial> {
+  let entry = materialSets.get(monumentId);
+  if (entry === undefined) {
+    const dir = heritageTextureDir(monumentId);
+    const created = new Map<SemanticMaterialId, THREE.MeshStandardMaterial>();
+    for (const slot of heritageSlotIds(monumentId)) {
+      created.set(slot, createHeritageMaterial(slot, dir));
+    }
+    const materials = {} as Record<SemanticMaterialId, THREE.MeshStandardMaterial>;
+    for (const slot of SEMANTIC_MATERIAL_IDS) {
+      const existing = created.get(slot);
+      if (existing !== undefined) {
+        materials[slot] = existing;
+        continue;
+      }
+      Object.defineProperty(materials, slot, {
+        enumerable: true,
+        configurable: true,
+        get() {
+          let material = created.get(slot);
+          if (material === undefined) {
+            material = createHeritageMaterial(slot, dir);
+            created.set(slot, material);
+          }
+          return material;
+        },
+      });
+    }
+    entry = { materials, created };
+    materialSets.set(monumentId, entry);
+  }
+  return entry.materials;
+}
+
+/** Shared heritage material for a semantic slot of one monument. */
 export function heritageMaterial(
   id: SemanticMaterialId,
+  monumentId: string = ACTIVE_MONUMENT.id,
 ): THREE.MeshStandardMaterial {
-  if (materials === null) {
-    const entries = SEMANTIC_MATERIAL_IDS.map(
-      (slot) => [slot, createHeritageMaterial(slot)] as const,
-    );
-    materials = Object.fromEntries(entries) as Record<
-      SemanticMaterialId,
-      THREE.MeshStandardMaterial
-    >;
-  }
-  return materials[id];
+  return getHeritageMaterials(monumentId)[id];
 }
 
 function isSemanticMaterialId(value: unknown): value is SemanticMaterialId {
@@ -280,16 +397,17 @@ function isSemanticMaterialId(value: unknown): value is SemanticMaterialId {
 /** Heritage material for a mesh by its semantic slot, else the part fallback. */
 export function heritageMaterialForMesh(
   mesh: THREE.Mesh,
-  fallbackPartId: PartId,
+  fallbackPartId: PartId | string,
+  monumentId: string = ACTIVE_MONUMENT.id,
 ): THREE.MeshStandardMaterial {
   const slot = mesh.userData.semanticMaterial;
   if (isSemanticMaterialId(slot)) {
-    return heritageMaterial(slot);
+    return heritageMaterial(slot, monumentId);
   }
-  return heritageMaterial(FALLBACK_BY_PART[fallbackPartId]);
+  return heritageMaterial(fallbackSlotForPart(fallbackPartId), monumentId);
 }
 
-const FALLBACK_BY_PART: Record<PartId, SemanticMaterialId> = {
+const FALLBACK_BY_PART: Readonly<Record<string, SemanticMaterialId>> = {
   pond: "lime_plaster",
   steps: "lime_plaster",
   pillar: "limestone",
@@ -303,19 +421,34 @@ const FALLBACK_BY_PART: Record<PartId, SemanticMaterialId> = {
   roofTiles: "terracotta_tile",
   dauDao: "lime_plaster",
   ridgeOrnament: "lime_plaster",
-} as Record<PartId, SemanticMaterialId>;
+  plinth: "brick_tread",
+  pillars: "lime_plaster",
+  lowerBeams: "lim_wood",
+  galleryFloor: "lim_wood",
+  balustrade: "lim_wood",
+  upperWalls: "lim_wood",
+  sunWindows: "lacquer_red",
+  lowerRoof: "terracotta_tile",
+  upperRoof: "terracotta_tile",
+  roofOrnaments: "lacquer_red",
+};
 
-/** Dispose the shared heritage materials and their textures. */
+/** Default heritage slot for a part with no explicit semantic slot. */
+export function fallbackSlotForPart(partId: PartId | string): SemanticMaterialId {
+  return FALLBACK_BY_PART[partId] ?? "lim_wood";
+}
+
+/** Dispose every shared heritage material and texture. */
 export function disposeHeritageMaterials(): void {
-  if (materials !== null) {
-    for (const material of Object.values(materials)) {
+  for (const entry of materialSets.values()) {
+    for (const material of entry.created.values()) {
       material.dispose();
     }
-    materials = null;
   }
+  materialSets.clear();
   for (const texture of textureCache.values()) {
     texture.dispose();
   }
   textureCache.clear();
-  heritagePreloadStarted = false;
+  preloadedMonuments.clear();
 }

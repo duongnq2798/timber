@@ -1,0 +1,36 @@
+{
+  "id": "khue-van-cac",
+  "slug": "khue-van-cac",
+  "name": {
+    "vi": "Khuê Văn Các",
+    "en": "Constellation of Literature Pavilion"
+  },
+  "location": {
+    "vi": "Hà Nội",
+    "en": "Hà Nội"
+  },
+  "assets": {
+    "modelsBase": "/models/khue-van-cac",
+    "heritageModelsBase": "/models/khue-van-cac/heritage",
+    "heritageTexturesBase": "/textures/heritage/khue-van-cac",
+    "blueprintSvg": "/models/khue-van-cac/blueprint.svg",
+    "blueprintDownloadName": "khue-van-cac-blueprint.svg"
+  },
+  "modelRotationY": 3.141592653589793,
+  "partIds": [
+    "plinth",
+    "pillars",
+    "lowerBeams",
+    "galleryFloor",
+    "balustrade",
+    "upperWalls",
+    "sunWindows",
+    "lowerRoof",
+    "upperRoof",
+    "roofOrnaments"
+  ],
+  "heritageSculptPartIds": [
+    "roofOrnaments"
+  ],
+  "manifest": "monuments/khue-van-cac.manifest.json"
+}

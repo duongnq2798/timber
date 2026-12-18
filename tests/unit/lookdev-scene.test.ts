@@ -44,10 +44,11 @@ describe("LookdevScene layout", () => {
     ]);
   });
 
-  it("shows each of the seven heritage slots exactly once", () => {
+  it("shows each of the seven calibration heritage slots exactly once", () => {
     const heritage = LOOKDEV_SPHERES.filter((sphere) => sphere.kind === "heritage");
+    const labSlots = SEMANTIC_MATERIAL_IDS.filter((id) => id !== "lacquer_red");
     expect(heritage.map((sphere) => sphere.id).sort()).toEqual(
-      [...SEMANTIC_MATERIAL_IDS].sort(),
+      [...labSlots].sort(),
     );
   });
 

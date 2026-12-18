@@ -2,11 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises"
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  createDefaultExecutors,
-  loadEnvFile,
-  parseCliArgs,
-} from "../src/cli.js";
+import { parseCliArgs } from "../src/cli.js";
 import {
   runPipeline,
   type MeshyPlanSummary,
@@ -568,20 +564,6 @@ describe("runner", () => {
     expect(tracer.metrics[0]?.["timber.stage"]).toBe("init");
     expect(tracer.flushes).toBe(1);
   });
-
-  it("default fallback executors mark every stage skipped without claiming real work", async () => {
-    const state = await runPipeline(
-      baseOptions({
-        runId: "run-fallback",
-        stageExecutors: createDefaultExecutors(),
-      }),
-    );
-    expect(state.status).toBe("passed");
-    for (const stage of STAGE_ORDER) {
-      expect(state.stages[stage].status).toBe("skipped");
-      expect(state.stages[stage].summary).toMatch(/Wave 1 fallback/);
-    }
-  });
 });
 
 describe("cli parsing", () => {
@@ -645,36 +627,6 @@ describe("cli parsing", () => {
 
   it("allows zero max meshy credits", () => {
     expect(parseCliArgs(["--monument", "m", "--max-meshy-credits", "0"]).maxMeshyCredits).toBe(0);
-  });
-
-  it("loadEnvFile loads keys, keeps existing env and never exposes values", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "timber-v3-env-"));
-    try {
-      const file = path.join(dir, ".env");
-      await writeFile(
-        file,
-        [
-          "# comment",
-          "SENTRY_DSN=https://abc@example.invalid/1",
-          "export MESHY_API_KEY='msy_test_value'",
-          "NEXUS_API_KEY=\"fw_quoted\"",
-          "EXISTING=from-file",
-          "not a valid line",
-        ].join("\n"),
-        "utf8",
-      );
-      const env: NodeJS.ProcessEnv = { EXISTING: "from-env" };
-      const keys = loadEnvFile(file, env);
-      expect(keys).toEqual(["SENTRY_DSN", "MESHY_API_KEY", "NEXUS_API_KEY"]);
-      expect(keys.join(",")).not.toContain("msy_");
-      expect(env.SENTRY_DSN).toBe("https://abc@example.invalid/1");
-      expect(env.MESHY_API_KEY).toBe("msy_test_value");
-      expect(env.NEXUS_API_KEY).toBe("fw_quoted");
-      expect(env.EXISTING).toBe("from-env");
-      expect(loadEnvFile(path.join(dir, "missing.env"), env)).toEqual([]);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
   });
 });
 

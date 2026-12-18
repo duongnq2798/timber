@@ -92,17 +92,21 @@ describe("loadOrchestratorEnv", () => {
         "# comment",
         "TIMBER_TEST_LOADED=\"quoted-value\"",
         "TIMBER_TEST_EXISTING=from-file",
+        "export TIMBER_TEST_EXPORTED='single-quoted'",
         "not a valid line",
       ].join("\n"),
     );
     process.env.TIMBER_TEST_EXISTING = "from-process";
     delete process.env.TIMBER_TEST_LOADED;
+    delete process.env.TIMBER_TEST_EXPORTED;
     try {
       loadOrchestratorEnv(envPath);
       expect(process.env.TIMBER_TEST_LOADED).toBe("quoted-value");
       expect(process.env.TIMBER_TEST_EXISTING).toBe("from-process");
+      expect(process.env.TIMBER_TEST_EXPORTED).toBe("single-quoted");
     } finally {
       delete process.env.TIMBER_TEST_LOADED;
+      delete process.env.TIMBER_TEST_EXPORTED;
       delete process.env.TIMBER_TEST_EXISTING;
       rmSync(dir, { recursive: true, force: true });
     }
@@ -137,13 +141,20 @@ describe("initSentry", () => {
     expect(options.integrations).toEqual([{ name: "Anthropic_AI" }]);
 
     const beforeSend = options.beforeSend as (event: unknown) => unknown;
-    const beforeSendTransaction = options.beforeSendTransaction as (event: unknown) => unknown;
+    const beforeSendSpan = options.beforeSendSpan as (span: unknown) => unknown;
     expect(beforeSend({ message: "key msy_abcdefgh12345678" })).toEqual({
       message: `key ${REDACTED}`,
     });
-    expect(beforeSendTransaction({ transaction: "sk-abcdefgh12345678" })).toEqual({
-      transaction: REDACTED,
+    expect(
+      beforeSendSpan({
+        name: "execute_tool make",
+        attributes: { "gen_ai.tool.input": "token sk-abcdefgh12345678" },
+      }),
+    ).toEqual({
+      name: "execute_tool make",
+      attributes: { "gen_ai.tool.input": `token ${REDACTED}` },
     });
+    expect(options.beforeSendTransaction).toBeUndefined();
   });
 
   it("defaults environment to timber-v3", () => {

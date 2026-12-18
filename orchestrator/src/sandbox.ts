@@ -7,7 +7,19 @@
  * never deletes the sibling `run-state.json`.
  */
 import { execFile } from "node:child_process";
-import { cp, lstat, mkdir, readFile, rm, stat, unlink, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  readlink,
+  rm,
+  stat,
+  symlink,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -206,11 +218,40 @@ export async function rollbackSandbox(
   };
 }
 
+/**
+ * Copy the source tree entry by entry. `fs.cp` of the whole root refuses a destination
+ * inside the source (the default `orchestrator/runs`), so the walk copies each file itself
+ * and skips excluded paths, which include the runs root.
+ */
 async function createCopySandbox(sourceRoot: string, sandboxPath: string): Promise<void> {
-  await cp(sourceRoot, sandboxPath, {
-    recursive: true,
-    filter: (source) => !isExcluded(source, sourceRoot),
-  });
+  await mkdir(sandboxPath, { recursive: true });
+  await copyDirectory(sourceRoot, sandboxPath, sourceRoot, path.resolve(sandboxPath));
+}
+
+async function copyDirectory(
+  sourceDir: string,
+  targetDir: string,
+  sourceRoot: string,
+  sandboxPath: string,
+): Promise<void> {
+  for (const entry of await readdir(sourceDir, { withFileTypes: true })) {
+    const source = path.join(sourceDir, entry.name);
+    const target = path.join(targetDir, entry.name);
+    if (isExcluded(source, sourceRoot) || isInside(sandboxPath, source)) continue;
+    if (entry.isDirectory()) {
+      await mkdir(target, { recursive: true });
+      await copyDirectory(source, target, sourceRoot, sandboxPath);
+    } else if (entry.isSymbolicLink()) {
+      await symlink(await readlink(source), target);
+    } else {
+      await copyFile(source, target);
+    }
+  }
+}
+
+function isInside(sandboxPath: string, source: string): boolean {
+  const relative = path.relative(sandboxPath, path.resolve(source));
+  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
 }
 
 async function createWorktreeSandbox(

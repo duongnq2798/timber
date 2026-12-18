@@ -1,21 +1,17 @@
 /**
  * Command-line entry point for the Timber v3.0 orchestrator.
  *
- * Parses flags, loads `orchestrator/.env` without ever logging values, runs the
- * pipeline, and exits 0 (passed), 2 (awaiting approval) or 1 (failed/rolled back).
+ * Parses flags, loads `orchestrator/.env` without ever logging values, starts Sentry tracing
+ * when a DSN is set, runs the pipeline with the `make`-backed stage executors, and exits
+ * 0 (passed), 2 (awaiting approval) or 1 (failed/rolled back).
  */
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runPipeline, type StageExecutor, type StageExecutors } from "./runner.js";
-import {
-  NOOP_TRACER,
-  STAGE_ORDER,
-  type BudgetConfig,
-  type RunState,
-  type StageName,
-  type TraceRecorder,
-} from "./types.js";
+import { createDefaultExecutors } from "./executors.js";
+import { initSentry, loadOrchestratorEnv } from "./instrument.js";
+import { runPipeline } from "./runner.js";
+import { createSentryTracer, verifySentryPipeline } from "./tracing.js";
+import { STAGE_ORDER, type BudgetConfig, type RunState, type StageName } from "./types.js";
 
 /** Parsed CLI options. */
 export interface CliOptions {
@@ -129,57 +125,6 @@ export function parseCliArgs(argv: string[]): CliOptions {
 }
 
 /**
- * Load KEY=VALUE pairs from a `.env` file into an environment object.
- *
- * Existing environment variables win. Only key names are returned; values are never
- * logged or exposed.
- *
- * @param filePath - Path to the `.env` file; missing files are a silent no-op.
- * @param env - Target environment object (defaults to `process.env`).
- * @returns The list of keys that were loaded.
- */
-export function loadEnvFile(
-  filePath: string,
-  env: NodeJS.ProcessEnv = process.env,
-): string[] {
-  if (!existsSync(filePath)) return [];
-  const loaded: string[] = [];
-  for (const rawLine of readFileSync(filePath, "utf8").split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (line === "" || line.startsWith("#")) continue;
-    const assignment = line.startsWith("export ") ? line.slice(7) : line;
-    const equals = assignment.indexOf("=");
-    if (equals <= 0) continue;
-    const key = assignment.slice(0, equals).trim();
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
-    if (env[key] !== undefined) continue;
-    env[key] = stripQuotes(assignment.slice(equals + 1).trim());
-    loaded.push(key);
-  }
-  return loaded;
-}
-
-/**
- * Build the Wave 1 fallback executors.
- *
- * Worker B/C modules are not wired in Wave 1; each stage reports `skipped` with a clear
- * note so no stage claims work it did not do. Wave 2 replaces this with real executors.
- *
- * @returns One fallback executor per stage in `STAGE_ORDER`.
- */
-export function createDefaultExecutors(): StageExecutors {
-  const executors: StageExecutors = {};
-  for (const stage of STAGE_ORDER) {
-    const fallback: StageExecutor = async () => ({
-      status: "skipped",
-      summary: `Wave 1 fallback: "${stage}" executor not wired yet (Wave 2 connects real tools).`,
-    });
-    executors[stage] = fallback;
-  }
-  return executors;
-}
-
-/**
  * CLI entry point.
  *
  * @param argv - Arguments after the script path.
@@ -198,11 +143,12 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     return 0;
   }
   const orchestratorDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  loadEnvFile(path.join(orchestratorDir, ".env"));
+  loadOrchestratorEnv(path.join(orchestratorDir, ".env"));
   if (options.verifySentry) {
     return await runVerifySentry();
   }
-  const tracer = await loadTracer();
+  initSentry();
+  const tracer = createSentryTracer();
   const state = await runPipeline({
     monument: options.monument as string,
     runsRoot: path.join(orchestratorDir, "runs"),
@@ -253,47 +199,22 @@ function printSummary(state: RunState): void {
   process.stdout.write(`${lines.join("\n")}\n`);
 }
 
-async function loadTracer(): Promise<TraceRecorder> {
-  const mod = await importSiblingModule("./tracing.ts");
-  if (mod === null || typeof mod.createSentryTracer !== "function") {
-    return NOOP_TRACER;
-  }
-  const tracer = (mod.createSentryTracer as () => TraceRecorder)();
-  return tracer ?? NOOP_TRACER;
-}
-
 async function runVerifySentry(): Promise<number> {
-  const mod = await importSiblingModule("./tracing.ts");
-  if (mod === null || typeof mod.verifySentryPipeline !== "function") {
+  const result = await verifySentryPipeline();
+  if (!result.enabled) {
     process.stderr.write(
-      "--verify-sentry needs tracing.ts from Worker C (not present in this Wave 1 build).\n",
+      "--verify-sentry needs SENTRY_DSN (set it in orchestrator/.env or the environment).\n",
     );
     return 1;
   }
-  const ok = await (mod.verifySentryPipeline as () => Promise<boolean | undefined>)();
-  return ok === false ? 1 : 0;
-}
-
-async function importSiblingModule(fileName: string): Promise<Record<string, unknown> | null> {
-  const url = new URL(fileName, import.meta.url);
-  try {
-    return (await import(url.href)) as Record<string, unknown>;
-  } catch (error) {
-    if (isMissingModule(error, url, fileName)) return null;
-    throw error;
+  if (result.eventId === undefined) {
+    process.stderr.write(`Sentry verification sent no error event (runId=${result.runId}).\n`);
+    return 1;
   }
-}
-
-function isMissingModule(error: unknown, url: URL, fileName: string): boolean {
-  if (error === null || typeof error !== "object") return false;
-  const code = (error as NodeJS.ErrnoException).code;
-  const message = error instanceof Error ? error.message : "";
-  if (code !== "ERR_MODULE_NOT_FOUND") return false;
-  return (
-    message.includes(url.href) ||
-    message.includes(fileURLToPath(url)) ||
-    message.includes(fileName)
+  process.stdout.write(
+    `Sentry verification sent: eventId=${result.eventId} runId=${result.runId}\n`,
   );
+  return 0;
 }
 
 function splitFlag(token: string): [string, string | undefined] {
@@ -327,17 +248,6 @@ function requireInt(flag: string, value: string, minimum: number): number {
     throw new Error(`Option ${flag} must be >= ${minimum}, got ${parsed}`);
   }
   return parsed;
-}
-
-function stripQuotes(value: string): string {
-  if (
-    value.length >= 2 &&
-    ((value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'")))
-  ) {
-    return value.slice(1, -1);
-  }
-  return value;
 }
 
 function errorMessage(error: unknown): string {

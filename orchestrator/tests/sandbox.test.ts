@@ -1,12 +1,5 @@
 import { execFile } from "node:child_process";
-import {
-  mkdir,
-  mkdtemp,
-  readFile,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -77,6 +70,29 @@ describe("sandbox", () => {
       expect(await exists(path.join(sandbox.path, ".env"))).toBe(false);
       expect(await exists(path.join(sandbox.path, "node_modules"))).toBe(false);
       expect(await exists(path.join(sandbox.path, ".git"))).toBe(false);
+      expect(await exists(path.join(sandbox.path, "orchestrator", "runs"))).toBe(false);
+    });
+
+    it("copies the source when the sandbox root sits inside it (orchestrator/runs)", async () => {
+      const source = path.join(tmp, "source");
+      await mkdir(path.join(source, "orchestrator", "src"), { recursive: true });
+      await writeFile(path.join(source, "orchestrator", "src", "cli.ts"), "cli\n");
+      await writeFile(path.join(source, "Makefile"), "all:\n");
+      await symlink("Makefile", path.join(source, "Makefile.link"));
+      const sandboxRoot = path.join(source, "orchestrator", "runs");
+
+      const sandbox = await createSandbox({
+        monument: "chua-mot-cot",
+        runId: "run-nested",
+        sourceRoot: source,
+        sandboxRoot,
+      });
+
+      expect(await readFile(path.join(sandbox.path, "orchestrator", "src", "cli.ts"), "utf8")).toBe(
+        "cli\n",
+      );
+      expect(await readFile(path.join(sandbox.path, "Makefile"), "utf8")).toBe("all:\n");
+      expect((await lstat(path.join(sandbox.path, "Makefile.link"))).isSymbolicLink()).toBe(true);
       expect(await exists(path.join(sandbox.path, "orchestrator", "runs"))).toBe(false);
     });
 

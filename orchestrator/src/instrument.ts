@@ -49,15 +49,16 @@ export function loadOrchestratorEnv(envPath?: string): void {
     if (line.length === 0 || line.startsWith("#")) {
       continue;
     }
-    const separator = line.indexOf("=");
+    const assignment = line.startsWith("export ") ? line.slice("export ".length) : line;
+    const separator = assignment.indexOf("=");
     if (separator <= 0) {
       continue;
     }
-    const key = line.slice(0, separator).trim();
+    const key = assignment.slice(0, separator).trim();
     if (!ENV_KEY_PATTERN.test(key) || process.env[key] !== undefined) {
       continue;
     }
-    process.env[key] = stripQuotes(line.slice(separator + 1).trim());
+    process.env[key] = stripQuotes(assignment.slice(separator + 1).trim());
   }
 }
 
@@ -90,7 +91,9 @@ export function initSentry(options: InitSentryOptions = {}): { enabled: boolean 
     },
     integrations: buildIntegrations(),
     beforeSend: (event) => scrubSecrets(event),
-    beforeSendTransaction: (event) => scrubSecrets(event),
+    // v11 streams spans by default, so spans are scrubbed one by one (beforeSendTransaction
+    // is ignored in that lifecycle).
+    beforeSendSpan: (span) => scrubSecrets(span),
   });
   sentryEnabled = true;
   return { enabled: true };

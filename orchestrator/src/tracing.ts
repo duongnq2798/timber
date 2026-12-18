@@ -2,7 +2,7 @@
  * OpenTelemetry gen_ai.* TraceRecorder backed by Sentry, plus an end-to-end verification probe.
  */
 import * as Sentry from "@sentry/node";
-import { initSentry, isSentryEnabled, loadOrchestratorEnv } from "./instrument";
+import { initSentry, isSentryEnabled } from "./instrument";
 import { scrubSecrets, scrubString } from "./scrub";
 import {
   NOOP_TRACER,
@@ -151,13 +151,12 @@ export function createSentryTracer(options: CreateSentryTracerOptions = {}): Tra
 }
 
 /**
- * Initialize Sentry from the environment, emit one sample agent trace and one tagged error,
+ * Initialize Sentry from `process.env` (the caller loads `orchestrator/.env` first), emit one sample agent trace and one tagged error,
  * then flush so the event reaches the Sentry dashboard.
  *
  * @returns Whether Sentry was enabled, the verification error event id and the sample run id.
  */
 export async function verifySentryPipeline(): Promise<VerifySentryResult> {
-  loadOrchestratorEnv();
   const { enabled } = initSentry();
   const runId = `verify-${new Date().toISOString()}`;
   if (!enabled) {

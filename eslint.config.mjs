@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "source-scraper/**",
     "model-builder/**",
     "texture-pipeline/**",
+    "orchestrator/**",
   ]),
 ]);
 

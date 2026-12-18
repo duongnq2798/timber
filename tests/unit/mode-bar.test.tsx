@@ -12,33 +12,40 @@ afterEach(() => {
 });
 
 describe("ModeBar", () => {
-  it("shows only Xem | Dựng and switches between them", () => {
+  it("shows only View | Build and switches between them", () => {
     render(<ModeBar />);
     expect(
-      screen.getByRole("button", { name: "Xem" }).getAttribute("aria-pressed"),
+      screen.getByRole("button", { name: "View" }).getAttribute("aria-pressed"),
     ).toBe("true");
-    expect(screen.queryByRole("button", { name: "Tách kết cấu" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Explode" })).toBeNull();
     expect(screen.queryByRole("slider")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Dựng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build" }));
     expect(useTimber.getState().mode).toBe("build");
     expect(useTimber.getState().buildPlaying).toBe(true);
     expect(useTimber.getState().buildProgress).toBe(0);
     expect(
-      screen.getByRole("slider", { name: "Tiến trình dựng" }),
+      screen.getByRole("slider", { name: "Build progress" }),
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Xem" }));
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
     expect(useTimber.getState().mode).toBe("overview");
     expect(useTimber.getState().buildPlaying).toBe(false);
     expect(screen.queryByRole("slider")).toBeNull();
+  });
+
+  it("switches to the Vietnamese labels", () => {
+    useTimber.setState({ lang: "vi" });
+    render(<ModeBar />);
+    expect(screen.getByRole("button", { name: "Xem" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Dựng" })).toBeTruthy();
   });
 
   it("keeps the explode controls reachable when explode state is set directly", () => {
     useTimber.setState({ mode: "explode" });
     render(<ModeBar />);
     const slider = screen.getByRole("slider", {
-      name: "Mức tách kết cấu",
+      name: "Explode amount",
     }) as HTMLInputElement;
     expect(slider.value).toBe("0");
     fireEvent.change(slider, { target: { value: "75" } });

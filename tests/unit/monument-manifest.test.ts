@@ -38,9 +38,19 @@ const manifestPath = path.join(
   "monuments",
   "chua-mot-cot.manifest.json",
 );
+const khueManifestPath = path.join(
+  root,
+  "data",
+  "monuments",
+  "khue-van-cac.manifest.json",
+);
 
 function rawManifest(): unknown {
   return JSON.parse(readFileSync(manifestPath, "utf8"));
+}
+
+function rawKhueManifest(): unknown {
+  return JSON.parse(readFileSync(khueManifestPath, "utf8"));
 }
 
 const KHUE_MANIFEST_RAW = {
@@ -94,7 +104,7 @@ const KHUE_ENTRY: MonumentEntry = {
 };
 
 beforeEach(() => {
-  useTimber.setState({ ...INITIAL_TIMBER_STATE });
+  useTimber.setState({ ...INITIAL_TIMBER_STATE, lang: "vi" });
   registerMonumentManifest(KHUE_MANIFEST_RAW);
 });
 
@@ -122,6 +132,97 @@ describe("monument manifest schema", () => {
       kind: "chua-mot-cot-lotus-shrine",
     });
     expect(getMonumentManifest("chua-mot-cot")).toEqual(parsed);
+  });
+
+  it("validates data/monuments/khue-van-cac.manifest.json", () => {
+    const parsed = MonumentManifestSchema.parse(rawKhueManifest());
+    expect(parsed.id).toBe("khue-van-cac");
+    expect(parsed.cameraPresets.map((preset) => preset.id)).toEqual([
+      "hero",
+      "roof",
+      "sunWindow",
+      "pillars",
+    ]);
+  });
+
+  it("binds every non-hero preset to its part with the exact part labels", () => {
+    const chua = MonumentManifestSchema.parse(rawManifest());
+    const roof = chua.cameraPresets.find((preset) => preset.id === "roof");
+    expect(roof?.partId).toBe("ridgeOrnament");
+    expect(roof?.label).toEqual({ vi: "Lưỡng long chầu nguyệt", en: "Ridge ornament" });
+
+    const khue = MonumentManifestSchema.parse(rawKhueManifest());
+    for (const manifest of [chua, khue]) {
+      for (const preset of manifest.cameraPresets) {
+        if (preset.id === "hero") {
+          expect(preset.label).toEqual({ vi: "Toàn cảnh", en: "Overview" });
+          continue;
+        }
+        const part = manifest.parts.find((candidate) => candidate.id === preset.partId);
+        expect(part, `${manifest.id}/${preset.id}`).toBeDefined();
+        expect(preset.label).toEqual(part?.label);
+      }
+    }
+  });
+
+  it("rejects invented preset labels and presets without a partId", () => {
+    const base = rawManifest() as Record<string, unknown>;
+    const presets = base.cameraPresets as Record<string, unknown>[];
+    const roof = presets.find((preset) => preset.id === "roof");
+    expect(roof).toBeDefined();
+
+    expect(() =>
+      MonumentManifestSchema.parse({
+        ...base,
+        cameraPresets: [
+          ...presets.filter((preset) => preset.id !== "roof"),
+          { ...roof, label: { vi: "Nóc rồng", en: "Roof" } },
+        ],
+      }),
+    ).toThrow(/label must match part .*ridgeOrnament/);
+
+    expect(() =>
+      MonumentManifestSchema.parse({
+        ...base,
+        cameraPresets: [
+          ...presets.filter((preset) => preset.id !== "roof"),
+          { ...roof, partId: "notAPart" },
+        ],
+      }),
+    ).toThrow(/refers to unknown part/);
+
+    const roofWithoutPartId = Object.fromEntries(
+      Object.entries(roof as Record<string, unknown>).filter(([key]) => key !== "partId"),
+    );
+    expect(() =>
+      MonumentManifestSchema.parse({
+        ...base,
+        cameraPresets: [
+          ...presets.filter((preset) => preset.id !== "roof"),
+          roofWithoutPartId,
+        ],
+      }),
+    ).toThrow(/needs a partId/);
+
+    const hero = presets.find((preset) => preset.id === "hero");
+    expect(() =>
+      MonumentManifestSchema.parse({
+        ...base,
+        cameraPresets: [{ ...hero, label: { vi: "Tổng quan", en: "Overview" } }, ...presets.slice(1)],
+      }),
+    ).toThrow(/must be labelled/);
+
+    const khue = rawKhueManifest() as Record<string, unknown>;
+    const khuePresets = khue.cameraPresets as Record<string, unknown>[];
+    const khueRoof = khuePresets.find((preset) => preset.id === "roof");
+    expect(() =>
+      MonumentManifestSchema.parse({
+        ...khue,
+        cameraPresets: khuePresets.map((preset) =>
+          preset.id === "roof" ? { ...khueRoof, label: { vi: "Mái chồng diêm", en: "Two-tier roof" } } : preset,
+        ),
+      }),
+    ).toThrow(/label must match part .*upperRoof/);
   });
 
   it("links the manifest from the monument registry", () => {
@@ -241,7 +342,7 @@ describe("CameraPresets from the manifest", () => {
         preset.id === "hero" ? "true" : "false",
       );
     }
-    fireEvent.click(screen.getByRole("button", { name: "2 Nóc rồng" }));
+    fireEvent.click(screen.getByRole("button", { name: "2 Lưỡng long chầu nguyệt" }));
     expect(useTimber.getState().cameraPreset).toBe("roof");
   });
 

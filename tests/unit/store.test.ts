@@ -48,7 +48,7 @@ describe("TimberStore defaults", () => {
       buildStep: 0,
       buildTotal: 0,
       explodeT: 0,
-      lang: "vi",
+      lang: "en",
       uiHidden: false,
       finish: "wooden",
     });
@@ -219,6 +219,8 @@ describe("UI state actions", () => {
   it("switches shading, language and UI visibility", () => {
     useTimber.getState().setShading("provenance");
     expect(useTimber.getState().shading).toBe("provenance");
+    useTimber.getState().setLang("vi");
+    expect(useTimber.getState().lang).toBe("vi");
     useTimber.getState().setLang("en");
     expect(useTimber.getState().lang).toBe("en");
     useTimber.getState().toggleUiHidden();

@@ -228,16 +228,16 @@ export const STRINGS: Record<StringKey, Bilingual> = {
     en: "1 Overview",
   },
   "camera.preset.roof": {
-    vi: "2 Nóc rồng",
-    en: "2 Roof",
+    vi: "2 Lưỡng long chầu nguyệt",
+    en: "2 Ridge ornament",
   },
   "camera.preset.struts": {
     vi: "3 Cánh gỗ đỡ",
-    en: "3 Struts",
+    en: "3 Wooden struts",
   },
   "camera.preset.pillar": {
     vi: "4 Cột đá",
-    en: "4 Pillar",
+    en: "4 Stone pillar",
   },
   "monument.switcher": {
     vi: "Chuyển công trình",

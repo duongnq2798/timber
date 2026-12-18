@@ -31,8 +31,8 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 const TITLE = "Mộc Bản";
 const DESCRIPTION =
-  "Atlat 3D Kiến trúc Di sản Việt Nam — Chùa Một Cột, Khuê Văn Các.";
-const OG_IMAGE = "/og-moc-ban-v4.png";
+  "Interactive 3D atlas of Vietnamese heritage architecture — source-cited reconstructions across Woodblock, Materials, and Finished craft stages.";
+const OG_IMAGE = "/og-moc-ban-v5.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: "/",
     siteName: "Mộc Bản",
-    locale: "vi_VN",
+    locale: "en_US",
     type: "website",
     images: [
       {
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Mộc Bản — Atlat 3D Kiến trúc Di sản Việt Nam",
+        alt: "Mộc Bản — 3D Atlas of Vietnamese Heritage Architecture",
       },
     ],
   },
@@ -73,7 +73,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="vi"
+      lang="en"
       className={`${cormorant.variable} ${ebGaramond.variable} ${beVietnamPro.variable} h-full antialiased`}
     >
       <body className="min-h-full font-text">{children}</body>

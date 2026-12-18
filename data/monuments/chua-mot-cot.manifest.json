@@ -334,19 +334,22 @@
     {
       "id": "roof",
       "shortcut": "2",
-      "label": { "vi": "Nóc rồng", "en": "Roof" },
+      "partId": "ridgeOrnament",
+      "label": { "vi": "Lưỡng long chầu nguyệt", "en": "Ridge ornament" },
       "framingMode": "roof"
     },
     {
       "id": "struts",
       "shortcut": "3",
-      "label": { "vi": "Cánh gỗ đỡ", "en": "Struts" },
+      "partId": "struts",
+      "label": { "vi": "Cánh gỗ đỡ", "en": "Wooden struts" },
       "framingMode": "struts"
     },
     {
       "id": "pillar",
       "shortcut": "4",
-      "label": { "vi": "Cột đá", "en": "Pillar" },
+      "partId": "pillar",
+      "label": { "vi": "Cột đá", "en": "Stone pillar" },
       "framingMode": "pillar"
     }
   ],

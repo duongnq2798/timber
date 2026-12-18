@@ -16,22 +16,22 @@ describe("BuildControls", () => {
   it("shows one dynamic button: Replay when finished, Play when paused, Pause when playing", () => {
     useTimber.setState({ buildProgress: 1, buildPlaying: false });
     const { rerender } = render(<BuildControls />);
-    expect(screen.getByRole("button", { name: "Dựng lại" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Chạy" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Replay" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
 
     act(() => {
       useTimber.setState({ buildProgress: 0.4, buildPlaying: false });
     });
     rerender(<BuildControls />);
-    expect(screen.getByRole("button", { name: "Chạy" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Dựng lại" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Replay" })).toBeNull();
 
     act(() => {
       useTimber.setState({ buildPlaying: true });
     });
     rerender(<BuildControls />);
-    expect(screen.getByRole("button", { name: "Tạm dừng" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Chạy" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
   });
 
   it("plays, pauses and replays with the single button", () => {
@@ -39,16 +39,16 @@ describe("BuildControls", () => {
     useTimber.getState().setBuildProgress(0.4);
     render(<BuildControls />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
     expect(useTimber.getState().buildPlaying).toBe(true);
     expect(useTimber.getState().buildProgress).toBeCloseTo(0.4, 10);
-    fireEvent.click(screen.getByRole("button", { name: "Tạm dừng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     expect(useTimber.getState().buildPlaying).toBe(false);
 
     act(() => {
       useTimber.setState({ buildProgress: 1, buildPlaying: false });
     });
-    fireEvent.click(screen.getByRole("button", { name: "Dựng lại" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replay" }));
     expect(useTimber.getState().buildProgress).toBe(0);
     expect(useTimber.getState().buildPlaying).toBe(true);
   });
@@ -57,13 +57,13 @@ describe("BuildControls", () => {
     useTimber.getState().setBuildTotal(1000);
     useTimber.getState().setBuildProgress(0.7);
     const { rerender } = render(<BuildControls />);
-    expect(screen.getByText("Lợp ngói · 700 / 1 000 cấu kiện")).toBeTruthy();
+    expect(screen.getByText("Laying tiles · 700 / 1,000 pieces")).toBeTruthy();
 
     act(() => {
-      useTimber.getState().setLang("en");
+      useTimber.getState().setLang("vi");
     });
     rerender(<BuildControls />);
-    expect(screen.getByText("Laying tiles · 700 / 1,000 pieces")).toBeTruthy();
+    expect(screen.getByText("Lợp ngói · 700 / 1 000 cấu kiện")).toBeTruthy();
   });
 
   it("has a bilingual string for every control and stage", () => {
@@ -79,7 +79,7 @@ describe("BuildControls", () => {
     render(<BuildControls />);
 
     const slider = screen.getByRole("slider", {
-      name: "Tiến trình dựng",
+      name: "Build progress",
     }) as HTMLInputElement;
     fireEvent.change(slider, { target: { value: "0.412" } });
     const state = useTimber.getState();
@@ -92,13 +92,13 @@ describe("BuildControls", () => {
   it("offers the four speeds 0.5x, 1x, 2x and 4x", () => {
     render(<BuildControls />);
     for (const speed of [0.5, 1, 2, 4]) {
-      const label = formatSpeed(speed, "vi");
-      expect(screen.getByRole("button", { name: `Tốc độ ${label}` })).toBeTruthy();
+      const label = formatSpeed(speed, "en");
+      expect(screen.getByRole("button", { name: `Speed ${label}` })).toBeTruthy();
     }
-    fireEvent.click(screen.getByRole("button", { name: "Tốc độ 4×" }));
+    fireEvent.click(screen.getByRole("button", { name: "Speed 4×" }));
     expect(useTimber.getState().buildSpeed).toBe(4);
     expect(
-      screen.getByRole("button", { name: "Tốc độ 4×" }).getAttribute("aria-pressed"),
+      screen.getByRole("button", { name: "Speed 4×" }).getAttribute("aria-pressed"),
     ).toBe("true");
   });
 });

@@ -13,21 +13,21 @@ afterEach(() => {
 });
 
 describe("Inspector card", () => {
-  it("shows the part name in VI and EN, tier, role, parameters and [Fxx] links", () => {
+  it("shows the part name in EN and VI, tier, role, parameters and [Fxx] links", () => {
     render(<Inspector />);
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Cột đá" })).toBeTruthy();
-    expect(screen.getByText("Stone pillar")).toBeTruthy();
-    expect(screen.getAllByText("Có nguồn").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "Stone pillar" })).toBeTruthy();
+    expect(screen.getByText("Cột đá")).toBeTruthy();
+    expect(screen.getAllByText("Sourced").length).toBeGreaterThan(0);
     expect(
-      screen.getByText(/Hai khối đá tròn ghép lại/),
+      screen.getByText(/Two round stone blocks joined as one/),
     ).toBeTruthy();
 
     // Parameter rows marked sourced.
     expect(screen.getByText("4 m")).toBeTruthy();
-    expect(screen.getAllByText("Có nguồn").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("Sourced").length).toBeGreaterThan(1);
 
     // [Fxx] citation link resolves through data/sources.json.
     const citations = screen.getAllByRole("link", { name: "[F15]" });
@@ -37,25 +37,27 @@ describe("Inspector card", () => {
   it("shows a single-source note on a sourced parameter", () => {
     useTimber.setState({ selectedPartId: "pond" });
     render(<Inspector />);
-    expect(screen.getByText(/Một nguồn/)).toBeTruthy();
-    expect(screen.getAllByText("Có nguồn").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Single source/)).toBeTruthy();
+    expect(screen.getAllByText("Sourced").length).toBeGreaterThan(0);
   });
 
   it("marks estimated parameters as estimated with their note", () => {
     useTimber.setState({ selectedPartId: "floorFrame" });
     render(<Inspector />);
-    expect(screen.getAllByText("Ước lượng").length).toBeGreaterThan(1);
-    expect(screen.getAllByText(/Ước tính từ ảnh năm 1896/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Estimated").length).toBeGreaterThan(1);
+    expect(
+      screen.getAllByText(/Visual estimate from the 1896/).length,
+    ).toBeGreaterThan(0);
   });
 
-  it("switches to English and closes via the close button", () => {
-    useTimber.setState({ lang: "en" });
+  it("switches to Vietnamese and closes via the close button", () => {
+    useTimber.setState({ lang: "vi" });
     render(<Inspector />);
-    expect(screen.getByRole("heading", { name: "Stone pillar" })).toBeTruthy();
-    expect(screen.getByText("Cột đá")).toBeTruthy();
-    expect(screen.getAllByText("Sourced").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "Cột đá" })).toBeTruthy();
+    expect(screen.getByText("Stone pillar")).toBeTruthy();
+    expect(screen.getAllByText("Có nguồn").length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
     expect(useTimber.getState().selectedPartId).toBeNull();
   });
 
@@ -78,11 +80,11 @@ describe("Inspector card", () => {
 
     await waitFor(() => {
       expect(document.activeElement).toBe(
-        screen.getByRole("heading", { name: "Cột đá" }),
+        screen.getByRole("heading", { name: "Stone pillar" }),
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => {
       expect(document.activeElement).toBe(trigger);
     });

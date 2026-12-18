@@ -54,7 +54,7 @@ export function InfoSheet(): JSX.Element {
           role="dialog"
           aria-modal={false}
           aria-labelledby="info-sheet-title"
-          className="paper-grain no-scrollbar fixed left-3 top-16 z-30 max-h-[70dvh] w-[min(26rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[2px] border border-ke bg-giay p-4 sm:left-4"
+          className="paper-grain no-scrollbar fixed left-3 top-[124px] z-30 max-h-[70dvh] w-[min(26rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[2px] border border-ke bg-giay p-4 sm:left-4 sm:top-[128px] lg:top-16"
         >
           <div className="flex items-start justify-between gap-3 border-b border-ke pb-2">
             <h2

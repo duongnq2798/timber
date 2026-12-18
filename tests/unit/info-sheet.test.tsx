@@ -15,49 +15,49 @@ afterEach(() => {
 describe("InfoSheet", () => {
   it("is closed by default", () => {
     render(<InfoSheet />);
-    const trigger = screen.getByRole("button", { name: "Thông tin" });
+    const trigger = screen.getByRole("button", { name: "About" });
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("opens a text sheet with the intro and the 1049 -> today events", () => {
     render(<InfoSheet />);
-    fireEvent.click(screen.getByRole("button", { name: "Thông tin" }));
+    fireEvent.click(screen.getByRole("button", { name: "About" }));
     expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(screen.getByText(/Chùa Một Cột \(Liên Hoa Đài\)/)).toBeTruthy();
+    expect(screen.getByText(/One Pillar Pagoda \(Liên Hoa Đài\)/)).toBeTruthy();
 
     const events = getTimelineEvents();
     expect(events[0].year).toBe(1049);
     expect(events[events.length - 1].year).toBe(2026);
-    expect(screen.getByText(/1049 · Khởi dựng/)).toBeTruthy();
-    expect(screen.getByText(/2026 · Hiện nay/)).toBeTruthy();
+    expect(screen.getByText(/1049 · Founded/)).toBeTruthy();
+    expect(screen.getByText(/2026 · Today/)).toBeTruthy();
   });
 
   it("shows the CAD blueprint with open and download links", () => {
     render(<InfoSheet />);
-    fireEvent.click(screen.getByRole("button", { name: "Thông tin" }));
+    fireEvent.click(screen.getByRole("button", { name: "About" }));
     expect(
-      screen.getByRole("heading", { name: "Bản vẽ kỹ thuật (CAD Blueprint)" }),
+      screen.getByRole("heading", { name: "Technical drawing (CAD Blueprint)" }),
     ).toBeTruthy();
-    const preview = screen.getByAltText("Bản vẽ kỹ thuật (CAD Blueprint)");
+    const preview = screen.getByAltText("Technical drawing (CAD Blueprint)");
     expect(preview.getAttribute("src")).toBe(BLUEPRINT_SVG_PATH);
     const links = screen
       .getAllByRole("link")
       .filter((link) => link.getAttribute("href") === BLUEPRINT_SVG_PATH);
     expect(links.length).toBeGreaterThanOrEqual(2);
-    const download = screen.getByRole("link", { name: "Tải .svg" });
+    const download = screen.getByRole("link", { name: "Download .svg" });
     expect(download.getAttribute("download")).toBe("chua-mot-cot-blueprint.svg");
-    const openLinks = screen.getAllByRole("link", { name: "Mở .svg" });
+    const openLinks = screen.getAllByRole("link", { name: "Open .svg" });
     expect(openLinks.length).toBeGreaterThanOrEqual(2);
     expect(openLinks.every((link) => link.getAttribute("target") === "_blank")).toBe(true);
   });
 
   it("moves focus to the close button on open and restores it on close", async () => {
     render(<InfoSheet />);
-    const trigger = screen.getByRole("button", { name: "Thông tin" });
+    const trigger = screen.getByRole("button", { name: "About" });
     trigger.focus();
     fireEvent.click(trigger);
-    const close = screen.getByRole("button", { name: "Đóng" });
+    const close = screen.getByRole("button", { name: "Close" });
     await waitFor(() => {
       expect(document.activeElement).toBe(close);
     });
@@ -67,12 +67,13 @@ describe("InfoSheet", () => {
     });
   });
 
-  it("translates to English and closes from the close button", () => {
-    useTimber.setState({ lang: "en" });
+  it("translates to Vietnamese and closes from the close button", () => {
+    useTimber.setState({ lang: "vi" });
     render(<InfoSheet />);
-    fireEvent.click(screen.getByRole("button", { name: "About" }));
-    expect(screen.getByText(/1049 · Founded/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Thông tin" }));
+    expect(screen.getByText(/Chùa Một Cột \(Liên Hoa Đài\)/)).toBeTruthy();
+    expect(screen.getByText(/1049 · Khởi dựng/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
     expect(useTimber.getState().infoOpen).toBe(false);
   });
 });

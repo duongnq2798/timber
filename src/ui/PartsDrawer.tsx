@@ -45,7 +45,7 @@ export function PartsDrawer(): JSX.Element {
       {open ? (
         <section
           aria-label={t("parts.label", lang)}
-          className="paper-grain no-scrollbar fixed left-3 top-16 z-30 max-h-[60dvh] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[2px] border border-ke bg-giay p-3 sm:left-4"
+          className="paper-grain no-scrollbar fixed left-3 top-[124px] z-30 max-h-[60dvh] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[2px] border border-ke bg-giay p-3 sm:left-4 sm:top-[128px] lg:top-16"
         >
           <div className="flex items-center justify-between gap-2 border-b border-ke pb-2">
             <h2 className="font-ui text-[12px] font-medium uppercase tracking-[0.06em] text-muc-nhat">

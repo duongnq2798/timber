@@ -26,6 +26,9 @@ const Scene = dynamic(() => import("@/scene/Scene").then((mod) => mod.Scene), {
   loading: () => null,
 });
 
+/** Minimum clear height the 3D stage keeps between the chrome insets. */
+const MIN_STAGE_HEIGHT_PX = 160;
+
 // The WebGL probe is an external, browser-only value: read it once through
 // useSyncExternalStore so the server and the first client render agree (null),
 // then the real answer arrives without a setState-in-effect cascade.
@@ -97,15 +100,21 @@ export function MonumentViewer({
     }
     const measure = () => {
       const height = window.innerHeight;
-      const top = Math.max(
+      const rawTop = Math.max(
         controlsRef.current?.getBoundingClientRect().bottom ?? 0,
         headerRef.current?.getBoundingClientRect().bottom ?? 0,
       );
       const footerTop = footerRef.current?.getBoundingClientRect().top ?? height;
-      const next = {
-        top: Math.max(0, Math.round(top)),
-        bottom: Math.max(0, Math.round(height - footerTop)),
-      };
+      let top = Math.max(0, Math.round(rawTop));
+      let bottom = Math.max(0, Math.round(height - footerTop));
+      // Never let the chrome squeeze the 3D stage below a usable clear band.
+      const maxChrome = Math.max(0, height - MIN_STAGE_HEIGHT_PX);
+      if (top + bottom > maxChrome) {
+        const scale = maxChrome / (top + bottom);
+        top = Math.round(top * scale);
+        bottom = Math.round(bottom * scale);
+      }
+      const next = { top, bottom };
       setInsets((current) =>
         current !== null &&
         current.top === next.top &&
@@ -155,47 +164,65 @@ export function MonumentViewer({
         <>
           <div
             ref={controlsRef}
-            className="fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4"
+            data-viewer-top-chrome="true"
+            className="pointer-events-none fixed inset-x-0 top-0 z-20 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:px-4 sm:py-3 lg:block lg:p-4"
           >
-            <div className="flex items-center gap-4">
+            <div
+              data-viewer-nav-row="true"
+              className="pointer-events-auto col-start-1 row-start-1 flex items-center gap-2.5 whitespace-nowrap sm:gap-4 lg:col-auto lg:row-auto"
+            >
               {showBackToAtlas ? (
                 <Link
                   href="/"
                   className="ui-transition rounded-[2px] font-ui text-[12px] font-medium text-muc-nhat underline decoration-[1px] underline-offset-4 hover:text-sen"
                 >
-                  {lang === "vi" ? "← Atlat Di sản" : "← Heritage Atlas"}
+                  <span className="sm:hidden">
+                    {lang === "vi" ? "← Atlat" : "← Atlas"}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {lang === "vi" ? "← Atlat Di sản" : "← Heritage Atlas"}
+                  </span>
                 </Link>
               ) : null}
               <PartsDrawer />
               <InfoSheet />
             </div>
-            <div className="flex flex-col items-end gap-1.5 lg:flex-row lg:items-center lg:gap-4">
-              <FinishToggle />
-              <LangToggle />
-            </div>
-          </div>
 
-          <header
-            ref={headerRef}
-            className="pointer-events-none fixed inset-x-0 top-[92px] z-10 px-3 text-center lg:top-4"
-          >
-            <span className="inline-grid h-11 w-11 place-items-center rounded-[2px] bg-son font-display text-[13px] font-medium leading-[1.05] tracking-[0.02em] text-[#F3E2D0]">
-              Mộc
-              <br />
-              Bản
-            </span>
-            <h1 className="mt-3 font-display text-[22px] font-normal leading-none tracking-[0.14em] text-muc sm:text-[30px]">
-              {monument.name.vi.toUpperCase()}
-            </h1>
-            <p className="mt-2 font-text text-[14px] italic leading-none text-muc-nhat sm:text-[15px]">
-              {monument.name.en}, {monument.location[lang]}
-            </p>
-          </header>
+            <div className="contents lg:absolute lg:right-4 lg:top-4 lg:flex lg:items-center lg:gap-4">
+              <div className="pointer-events-auto col-span-2 row-start-3 justify-self-center lg:col-auto lg:row-auto">
+                <FinishToggle />
+              </div>
+              <div className="pointer-events-auto col-start-2 row-start-1 justify-self-end lg:col-auto lg:row-auto">
+                <LangToggle />
+              </div>
+            </div>
+
+            <header
+              ref={headerRef}
+              data-viewer-header="true"
+              className="pointer-events-none col-span-2 row-start-2 px-1 text-center lg:absolute lg:inset-x-0 lg:top-4 lg:px-3"
+            >
+              <div className="flex items-center justify-center gap-2.5 lg:flex-col lg:gap-0">
+                <span className="inline-grid h-8 w-8 shrink-0 place-items-center rounded-[2px] bg-son font-display text-[10px] font-medium leading-[1.05] tracking-[0.02em] text-[#F3E2D0] lg:h-11 lg:w-11 lg:text-[13px]">
+                  Mộc
+                  <br />
+                  Bản
+                </span>
+                <h1 className="font-display text-[16px] font-normal leading-none tracking-[0.1em] text-muc sm:text-[20px] lg:mt-3 lg:text-[30px] lg:tracking-[0.14em]">
+                  {monument.name.vi.toUpperCase()}
+                </h1>
+              </div>
+              <p className="mt-2 hidden font-text text-[15px] italic leading-none text-muc-nhat lg:block">
+                {monument.name.en}, {monument.location[lang]}
+              </p>
+            </header>
+          </div>
 
           <Inspector />
 
           <footer
             ref={footerRef}
+            data-viewer-footer="true"
             className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-4"
           >
             <ModeBar />

@@ -20,9 +20,9 @@ describe("viewer without WebGL", () => {
     const { container } = render(<MonumentViewer />);
 
     expect(screen.getByRole("heading", { name: "CHÙA MỘT CỘT" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Bộ phận" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Parts" })).toBeTruthy();
     expect(
-      await screen.findByText(STRINGS["webgl.unavailable"].vi),
+      await screen.findByText(STRINGS["webgl.unavailable"].en),
     ).toBeTruthy();
     expect(container.querySelector("canvas")).toBeNull();
   });
@@ -31,7 +31,7 @@ describe("viewer without WebGL", () => {
     render(<MonumentViewer />);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Bộ phận" }).getAttribute("aria-expanded"),
+      screen.getByRole("button", { name: "Parts" }).getAttribute("aria-expanded"),
     ).toBe("false");
   });
 });

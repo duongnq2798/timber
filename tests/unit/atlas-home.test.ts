@@ -119,61 +119,61 @@ describe("atlas catalogue", () => {
 });
 
 describe("AtlasHome", () => {
-  it("renders the clean masthead, the map and six monument cards", () => {
+  it("renders the clean masthead, the map and six monument cards in English by default", () => {
     render(createElement(AtlasHome));
 
     expect(
       screen.getByRole("heading", {
-        name: "Atlat 3D Kiến trúc Di sản Việt Nam",
+        name: "3D Atlas of Vietnamese Heritage Architecture",
       }),
     ).toBeTruthy();
     expect(screen.getByText("TIMBER · MỘC BẢN")).toBeTruthy();
     expect(
       screen.getByRole("img", {
-        name: "Bản đồ chữ S Việt Nam với các công trình di sản",
+        name: "S-shaped map of Vietnam with its heritage monuments",
       }),
     ).toBeTruthy();
     expect(screen.getAllByRole("article")).toHaveLength(6);
 
     // No finish toggle, no citation tagline and no AI feature cards on `/`.
-    expect(screen.queryByRole("radiogroup", { name: "Chất liệu" })).toBeNull();
-    expect(screen.queryByRole("radio", { name: "Mộc bản" })).toBeNull();
-    expect(screen.queryByRole("radio", { name: "Hoàn thiện" })).toBeNull();
+    expect(screen.queryByRole("radiogroup", { name: "Finish" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Woodblock" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Finished" })).toBeNull();
     expect(screen.queryByText(/Có trích dẫn tư liệu gốc/)).toBeNull();
     expect(screen.queryByText(/Đồng bộ/)).toBeNull();
     expect(screen.queryByText(/Data-Driven/)).toBeNull();
 
     // No CAD technical jargon on the museum cards.
-    expect(screen.queryByText(/cấu kiện CAD/)).toBeNull();
-    expect(screen.queryByText(/Mô hình CAD đang chuẩn bị/)).toBeNull();
+    expect(screen.queryByText(/CAD parts/)).toBeNull();
+    expect(screen.queryByText(/CAD model in preparation/)).toBeNull();
     expect(
-      screen.getByText("Ngôi chùa cổ nhất Thành phố Hồ Chí Minh."),
+      screen.getByText("The oldest pagoda in Ho Chi Minh City."),
     ).toBeTruthy();
   });
 
   it("opens live monuments from their card and from their map dot", () => {
     render(createElement(AtlasHome));
     const openLinks = screen.getAllByRole("link", {
-      name: "Mở phòng 3D →",
+      name: "Open 3D room →",
     });
     expect(openLinks[0].getAttribute("href")).toBe(
       "/monument/chua-mot-cot",
     );
     const dot = screen.getByRole("link", {
-      name: /Chùa Một Cột.*Live 3D/,
+      name: /One Pillar Pagoda.*Live 3D/,
     });
     expect(dot.getAttribute("href")).toBe("/monument/chua-mot-cot");
 
     const khue = getAtlasMonuments()[1];
     if (khue.status === "live") {
       expect(
-        screen.getByRole("link", { name: /Khuê Văn Các.*Live 3D/ }).getAttribute(
+        screen.getByRole("link", { name: /Khue Van Cac.*Live 3D/ }).getAttribute(
           "href",
         ),
       ).toBe("/monument/khue-van-cac");
     } else {
       expect(
-        screen.getByRole("button", { name: /Khuê Văn Các.*Trong lộ trình/ }),
+        screen.getByRole("button", { name: /Khue Van Cac.*In progress/ }),
       ).toBeTruthy();
     }
   });
@@ -184,7 +184,7 @@ describe("AtlasHome", () => {
       .getAllByRole("article")
       .find((node) => node.getAttribute("data-monument") === "thap-rua");
     expect(card?.getAttribute("data-active")).toBe("false");
-    const dot = screen.getByRole("button", { name: /Tháp Rùa/ });
+    const dot = screen.getByRole("button", { name: /Turtle Tower/ });
     expect(dot.getAttribute("data-active")).toBe("false");
 
     if (card !== undefined) {
@@ -203,34 +203,34 @@ describe("AtlasHome", () => {
 
   it("filters cards and map dots by region", () => {
     render(createElement(AtlasHome));
-    fireEvent.click(screen.getByRole("button", { name: "Trung Bộ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Central" }));
     expect(screen.getAllByRole("article")).toHaveLength(2);
     expect(screen.getByText("Ngọ Môn")).toBeTruthy();
     expect(screen.getByText("Chùa Cầu")).toBeTruthy();
     expect(screen.queryByText("Tháp Rùa")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Nam Bộ" }));
+    fireEvent.click(screen.getByRole("button", { name: "South" }));
     expect(screen.getAllByRole("article")).toHaveLength(1);
     expect(screen.getByText("Chùa Giác Lâm")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Tất cả" }));
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
     expect(screen.getAllByRole("article")).toHaveLength(6);
   });
 
-  it("switches the whole atlas to English", () => {
+  it("switches the whole atlas to Vietnamese", () => {
     render(createElement(AtlasHome));
-    fireEvent.click(screen.getByText("English"));
+    fireEvent.click(screen.getByText("Việt"));
     expect(
       screen.getByRole("heading", {
-        name: "3D Atlas of Vietnamese Heritage Architecture",
+        name: "Atlat 3D Kiến trúc Di sản Việt Nam",
       }),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Central" })).toBeTruthy();
-    expect(screen.getAllByText("In progress").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Trung Bộ" })).toBeTruthy();
+    expect(screen.getAllByText("Trong lộ trình").length).toBeGreaterThan(0);
     expect(
-      screen.getByText("The oldest pagoda in Ho Chi Minh City."),
+      screen.getByText("Ngôi chùa cổ nhất Thành phố Hồ Chí Minh."),
     ).toBeTruthy();
-    expect(screen.queryByText(/CAD parts/)).toBeNull();
-    expect(screen.queryByText(/CAD model in preparation/)).toBeNull();
+    expect(screen.queryByText(/cấu kiện CAD/)).toBeNull();
+    expect(screen.queryByText(/Mô hình CAD đang chuẩn bị/)).toBeNull();
   });
 });

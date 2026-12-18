@@ -21,7 +21,7 @@ export function CameraPresets(): JSX.Element {
     <div
       role="group"
       aria-label={t("camera.presets", lang)}
-      className="paper-grain pointer-events-auto flex max-w-[min(46rem,calc(100vw-1.5rem))] flex-wrap items-center justify-center gap-0.5 rounded-[2px] border border-ke bg-giay p-0.5"
+      className="paper-grain no-scrollbar pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-nowrap items-center justify-start gap-0.5 overflow-x-auto whitespace-nowrap rounded-[2px] border border-ke bg-giay p-0.5 sm:max-w-[min(46rem,calc(100vw-1.5rem))] sm:flex-wrap sm:justify-center"
     >
       {presets.map((preset) => {
         const active = activePreset === preset.id;
@@ -31,7 +31,7 @@ export function CameraPresets(): JSX.Element {
             type="button"
             aria-pressed={active}
             onClick={() => selectCameraPreset(preset.id)}
-            className={`ui-transition rounded-[2px] px-2.5 py-1 font-ui text-[12px] font-medium ${
+            className={`ui-transition shrink-0 rounded-[2px] px-2 py-1 font-ui text-[11px] font-medium sm:px-2.5 sm:text-[12px] ${
               active ? "bg-then text-giay" : "text-muc hover:text-sen"
             }`}
           >

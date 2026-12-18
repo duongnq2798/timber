@@ -1,0 +1,582 @@
+{
+  "monument": "chua-mot-cot",
+  "version": "1.0.0",
+  "finishTab": "heritage",
+  "modelRotationY": 3.141592653589793,
+  "coordinateSpace": "viewer-world-y-up-metres",
+  "coordinateNote": "World-space coordinates after the modelRotationY = PI turn of the Sculta GLBs: world = (-x_sculta, z_sculta, y_sculta). Rotation is Euler XYZ in radians; normal is the outward panel normal. The front stair entrance faces world -Z.",
+  "overlays": [
+    {
+      "id": "pond-hoa-chanh-panels",
+      "detailId": "pond-hoa-chanh-panels",
+      "hostPartId": "pond",
+      "hostPartIds": [
+        "pond"
+      ],
+      "kind": "planar_panels",
+      "epistemicTier": "observed_geometry",
+      "titleVi": "Lan can gạch hoa chanh men xanh quanh hồ Linh Chiểu",
+      "titleEn": "Green-glazed hoa chanh ceramic lattice panels around Linh Chiểu pond",
+      "textures": {
+        "albedo": "/textures/heritage/chua-mot-cot/details/hoa-chanh-albedo.webp",
+        "normal": "/textures/heritage/chua-mot-cot/details/hoa-chanh-normal.webp",
+        "orm": "/textures/heritage/chua-mot-cot/details/hoa-chanh-orm.webp"
+      },
+      "geometry": {
+        "width": 1.5,
+        "height": 0.42,
+        "thickness": 0.004
+      },
+      "instanced": true,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "pond-hoa-chanh-posx-1",
+          "position": [
+            8.002,
+            0.5,
+            -5.4
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer east (+X) pond wall face at X = +8.000 m, 2 mm proud. 4-tile hoa chanh band centred at Z = -5.4 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-2",
+          "position": [
+            8.002,
+            0.5,
+            -2.7
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer east (+X) pond wall face at X = +8.000 m, 2 mm proud. 4-tile hoa chanh band centred at Z = -2.7 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-3",
+          "position": [
+            8.002,
+            0.5,
+            2.7
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer east (+X) pond wall face at X = +8.000 m, 2 mm proud. 4-tile hoa chanh band centred at Z = 2.7 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-4",
+          "position": [
+            8.002,
+            0.5,
+            5.4
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer east (+X) pond wall face at X = +8.000 m, 2 mm proud. 4-tile hoa chanh band centred at Z = 5.4 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-1",
+          "position": [
+            -8.002,
+            0.5,
+            -5.4
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer west (-X) pond wall face at X = -8.000 m, 2 mm proud. 4-tile hoa chanh band centred at Z = -5.4 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-2",
+          "position": [
+            -8.002,
+            0.5,
+            -2.7
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer west (-X) pond wall face at X = -8.000 m, 2 mm proud. 4-tile hoa chanh band centred at Z = -2.7 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-3",
+          "position": [
+            -8.002,
+            0.5,
+            2.7
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer west (-X) pond wall face at X = -8.000 m, 2 mm proud. 4-tile hoa chanh band centred at Z = 2.7 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-4",
+          "position": [
+            -8.002,
+            0.5,
+            5.4
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer west (-X) pond wall face at X = -8.000 m, 2 mm proud. 4-tile hoa chanh band centred at Z = 5.4 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-1",
+          "position": [
+            -5.4,
+            0.5,
+            8.002
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer back (+Z) pond wall face at Z = +8.000 m, 2 mm proud. 4-tile hoa chanh band centred at X = -5.4 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-2",
+          "position": [
+            -2.7,
+            0.5,
+            8.002
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer back (+Z) pond wall face at Z = +8.000 m, 2 mm proud. 4-tile hoa chanh band centred at X = -2.7 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-3",
+          "position": [
+            2.7,
+            0.5,
+            8.002
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer back (+Z) pond wall face at Z = +8.000 m, 2 mm proud. 4-tile hoa chanh band centred at X = 2.7 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-4",
+          "position": [
+            5.4,
+            0.5,
+            8.002
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer back (+Z) pond wall face at Z = +8.000 m, 2 mm proud. 4-tile hoa chanh band centred at X = 5.4 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-1",
+          "position": [
+            -5.4,
+            0.5,
+            -8.002
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer front (-Z) pond wall face at Z = -8.000 m, clear of the central stair opening |X| <= 0.86 m, 2 mm proud. 4-tile hoa chanh band centred at X = -5.4 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-2",
+          "position": [
+            -2.7,
+            0.5,
+            -8.002
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer front (-Z) pond wall face at Z = -8.000 m, clear of the central stair opening |X| <= 0.86 m, 2 mm proud. 4-tile hoa chanh band centred at X = -2.7 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-3",
+          "position": [
+            2.7,
+            0.5,
+            -8.002
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer front (-Z) pond wall face at Z = -8.000 m, clear of the central stair opening |X| <= 0.86 m, 2 mm proud. 4-tile hoa chanh band centred at X = 2.7 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-4",
+          "position": [
+            5.4,
+            0.5,
+            -8.002
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.5,
+          "height": 0.42,
+          "note": "Outer front (-Z) pond wall face at Z = -8.000 m, clear of the central stair opening |X| <= 0.86 m, 2 mm proud. 4-tile hoa chanh band centred at X = 5.4 m, Y = 0.50 m.",
+          "hostPartId": "pond"
+        }
+      ]
+    },
+    {
+      "id": "stair-cheek-reliefs",
+      "detailId": "stair-cheek-reliefs",
+      "hostPartId": "steps",
+      "hostPartIds": [
+        "steps"
+      ],
+      "kind": "planar_panels",
+      "epistemicTier": "observed_geometry",
+      "titleVi": "Phù điêu mây sen vôi vữa trên hai vách bậc thang",
+      "titleEn": "Weathered lime-stucco cloud-and-lotus scroll reliefs on the two stair cheek walls",
+      "textures": {
+        "albedo": "/textures/heritage/chua-mot-cot/details/stair-relief-albedo.webp",
+        "normal": "/textures/heritage/chua-mot-cot/details/stair-relief-normal.webp",
+        "orm": "/textures/heritage/chua-mot-cot/details/stair-relief-orm.webp"
+      },
+      "geometry": {
+        "width": 0.4,
+        "height": 0.6,
+        "thickness": 0.004
+      },
+      "instanced": true,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "stair-cheek-relief-east",
+          "position": [
+            0.862,
+            3.55,
+            -2.05
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 0.4,
+          "height": 0.6,
+          "note": "Outer east (+X) face of the right stair cheek wall at X = +0.860 m, upper landing over steps 11-12, 2 mm proud.",
+          "hostPartId": "steps"
+        },
+        {
+          "id": "stair-cheek-relief-west",
+          "position": [
+            -0.862,
+            3.55,
+            -2.05
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 0.4,
+          "height": 0.6,
+          "note": "Outer west (-X) face of the left stair cheek wall at X = -0.860 m, upper landing over steps 11-12, 2 mm proud.",
+          "hostPartId": "steps"
+        }
+      ]
+    },
+    {
+      "id": "hoanh-phi-lien-hoa-dai",
+      "detailId": "hoanh-phi-lien-hoa-dai",
+      "hostPartId": "beams",
+      "hostPartIds": [
+        "beams"
+      ],
+      "kind": "framed_plaques",
+      "epistemicTier": "ai_detail",
+      "titleVi": "Hoành phi \"蓮花臺\" thếp vàng trên dầm cửa chính",
+      "titleEn": "Gilded \"蓮花臺\" (Liên Hoa Đài) plaque on the front entrance beam",
+      "textures": {
+        "albedo": "/textures/heritage/chua-mot-cot/details/hoanh-phi-albedo.webp",
+        "normal": "/textures/heritage/chua-mot-cot/details/hoanh-phi-normal.webp",
+        "orm": "/textures/heritage/chua-mot-cot/details/hoanh-phi-orm.webp"
+      },
+      "geometry": {
+        "width": 1.2,
+        "height": 0.375,
+        "thickness": 0.04
+      },
+      "frame": {
+        "width": 1.28,
+        "height": 0.435,
+        "depth": 0.03,
+        "offsetZ": -0.025
+      },
+      "instanced": false,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "hoanh-phi-lien-hoa-dai-front",
+          "position": [
+            0,
+            6.5,
+            -1.282
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2,
+          "height": 0.375,
+          "note": "Centred on the front (-Z) outer ring beam at Z = -1.260 m (beam Y 6.40..6.56 m), 2 mm proud of the beam face, between the two front main columns at X = ±0.85 m.",
+          "hostPartId": "beams"
+        }
+      ]
+    },
+    {
+      "id": "cau-doi-front-columns",
+      "detailId": "cau-doi-front-columns",
+      "hostPartId": "columns",
+      "hostPartIds": [
+        "columns"
+      ],
+      "kind": "couplets_atlas",
+      "epistemicTier": "ai_detail",
+      "titleVi": "Câu đối thếp vàng trên hai cột cửa chính",
+      "titleEn": "Gilded vertical couplet boards on the two front entrance columns",
+      "textures": {
+        "albedo": "/textures/heritage/chua-mot-cot/details/cau-doi-atlas-albedo.webp",
+        "normal": "/textures/heritage/chua-mot-cot/details/cau-doi-atlas-normal.webp",
+        "orm": "/textures/heritage/chua-mot-cot/details/cau-doi-atlas-orm.webp"
+      },
+      "geometry": {
+        "width": 0.16,
+        "height": 1.02,
+        "thickness": 0.018
+      },
+      "instanced": false,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "cau-doi-front-column-right",
+          "position": [
+            -0.85,
+            5.55,
+            -0.971
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.16,
+          "height": 1.02,
+          "note": "Viewer-right (world -X) front main column at X = -0.85 m, Z = -0.85 m, Ø 0.22 m; board atlas column 0, first line, 2 mm proud of the column front face at Z = -0.960 m.",
+          "hostPartId": "columns"
+        },
+        {
+          "id": "cau-doi-front-column-left",
+          "position": [
+            0.85,
+            5.55,
+            -0.971
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.16,
+          "height": 1.02,
+          "note": "Viewer-left (world +X) front main column at X = +0.85 m, Z = -0.85 m, Ø 0.22 m; board atlas column 1, second line, 2 mm proud of the column front face at Z = -0.960 m.",
+          "hostPartId": "columns"
+        }
+      ]
+    }
+  ]
+}

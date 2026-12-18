@@ -2,7 +2,12 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -15,16 +20,28 @@ jobs:
           node-version: 24
           cache: npm
 
+      # Root `npm ci` installs every npm workspace (source-scraper, model-builder,
+      # texture-pipeline, orchestrator) in one pass.
       - run: npm ci
-      - run: cd source-scraper && npm ci && npm run lint && npm test
-      - run: cd model-builder && npm ci && npm run lint && npm test
-      - run: cd texture-pipeline && npm ci && npm run lint && npm test
-      - run: cd orchestrator && npm ci && npm run lint && npm test
+      - run: npm --workspace source-scraper run lint && npm --workspace source-scraper test
+      - run: npm --workspace model-builder run lint && npm --workspace model-builder test
+      - run: npm --workspace texture-pipeline run lint && npm --workspace texture-pipeline test
+      - run: npm --workspace orchestrator run lint && npm --workspace orchestrator test
       - run: npm run lint
       - run: npm run typecheck
 
       - run: npm run build
       - run: npm test
 
-      - run: npx playwright install --with-deps chromium
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - run: npm run test:e2e

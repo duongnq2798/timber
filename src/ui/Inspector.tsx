@@ -5,7 +5,7 @@ import { getPartsForMonument, type PartId } from "@/geometry/parts";
 import { citationsForParam } from "@/lib/citations";
 import { getBuilding } from "@/lib/data/load";
 import type { Lang } from "@/lib/data/schema";
-import { partEpistemicDetails } from "@/lib/epistemicProvenance";
+import { detailItemTitle, partEpistemicDetails } from "@/lib/epistemicProvenance";
 import type { EpistemicSourceTier } from "@/lib/monumentManifest";
 import { PARAM_LABELS, formatParamValue } from "@/lib/paramLabels";
 import { getPhotoProofsForPart } from "@/lib/photoProofs";
@@ -273,51 +273,28 @@ function EpistemicParadata({ partId }: { partId: PartId }): JSX.Element | null {
   if (provenance === undefined && details.length === 0) {
     return null;
   }
-  const rows: { label: string; value: string }[] = [];
-  if (provenance !== undefined) {
-    rows.push(
-      {
-        label: t("inspector.epistemic.matrix", lang),
-        value: `${provenance.extendedMatrix} · ${provenance.crmDig}`,
-      },
-      {
-        label: t("inspector.epistemic.confidence", lang),
-        value: `${Math.round(provenance.confidence * 100)}%`,
-      },
-    );
-  }
   return (
     <div className="mt-3 border-t border-ke pt-2">
       <h3 className="font-ui text-[11px] font-medium uppercase tracking-[0.06em] text-muc-nhat">
         {t("inspector.epistemic", lang)}
       </h3>
       {provenance !== undefined ? (
-        <p className="mt-1 flex items-center gap-2 font-ui text-[12px] font-medium text-muc">
-          <span
-            aria-hidden="true"
-            className="inline-block h-2.5 w-2.5 rounded-[2px]"
-            style={{ backgroundColor: EPISTEMIC_COLORS[provenance.tier] }}
-          />
-          {t(EPISTEMIC_TIER_KEY[provenance.tier], lang)}
-        </p>
-      ) : null}
-      {rows.length > 0 ? (
-        <dl className="mt-1 space-y-0.5 font-text text-[13px] text-muc">
-          {rows.map((row) => (
-            <div key={row.label} className="flex justify-between gap-3">
-              <dt className="text-muc-nhat">{row.label}</dt>
-              <dd className="font-ui text-[12px] tabular-nums">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {provenance !== undefined && provenance.evidencePhotoIds.length > 0 ? (
-        <p className="mt-1 font-text text-[12px] leading-snug text-muc-nhat">
-          {t("inspector.epistemic.evidence", lang)}:{" "}
-          <span className="font-ui text-[11px] text-muc">
-            {provenance.evidencePhotoIds.join(", ")}
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="flex items-center gap-1.5 font-ui text-[12px] font-medium text-muc">
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-2.5 rounded-[2px]"
+              style={{ backgroundColor: EPISTEMIC_COLORS[provenance.tier] }}
+            />
+            {t(EPISTEMIC_TIER_KEY[provenance.tier], lang)}
           </span>
-        </p>
+          <span className="whitespace-nowrap rounded-[2px] border border-ke px-1.5 py-0.5 font-ui text-[10px] tabular-nums text-muc-nhat">
+            {provenance.extendedMatrix} · {provenance.crmDig}
+          </span>
+          <span className="whitespace-nowrap font-ui text-[10px] tabular-nums text-muc-nhat">
+            {Math.round(provenance.confidence * 100)}%
+          </span>
+        </div>
       ) : null}
       {details.length > 0 ? (
         <ul className="mt-1.5 space-y-1 font-text text-[12px] text-muc">
@@ -328,11 +305,11 @@ function EpistemicParadata({ partId }: { partId: PartId }): JSX.Element | null {
               <li key={detail.id} className="flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="inline-block h-2 w-2 rounded-[2px]"
+                  className="inline-block h-2 w-2 shrink-0 rounded-[2px]"
                   style={{ backgroundColor: EPISTEMIC_COLORS[tier] }}
                 />
                 <span>
-                  {t(EPISTEMIC_TIER_KEY[tier], lang)} · {nfc(detail.titleVi ?? detail.id)}
+                  {t(EPISTEMIC_TIER_KEY[tier], lang)} · {nfc(detailItemTitle(detail, lang))}
                 </span>
               </li>
             );

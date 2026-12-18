@@ -185,8 +185,8 @@ export const STRINGS: Record<StringKey, Bilingual> = {
     en: "AI-Synthesized Detail",
   },
   "inspector.epistemic": {
-    vi: "Paradata nhận thức",
-    en: "Epistemic paradata",
+    vi: "Cơ sở phục dựng",
+    en: "Reconstruction basis",
   },
   "inspector.epistemic.confidence": {
     vi: "Độ tin cậy",

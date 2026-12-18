@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { z } from "zod";
+import chuaMotCotOverlaysJson from "../../data/monuments/chua-mot-cot.overlays.json";
+import thapRuaOverlaysJson from "../../data/monuments/thap-rua.overlays.json";
 import type { SemanticMaterialId } from "@/geometry/heritageMaterials";
+import { scultaModelRotationY } from "@/geometry/scultaAssets";
 import { detailManifestRaw } from "@/lib/epistemicProvenance";
 import {
   EPISTEMIC_TIER_ORDER,
@@ -366,6 +369,190 @@ export function parseSceneOverlays(
   );
 }
 
+// ── Declarative `.overlays.json` files (world-space placements) ────────────
+
+const OverlayVec3Schema = z.tuple([z.number(), z.number(), z.number()]);
+
+/** One world-space placement inside `data/monuments/<slug>.overlays.json`. */
+export const MonumentOverlayPlacementSchema = z.object({
+  id: z.string().min(1).optional(),
+  position: OverlayVec3Schema,
+  rotation: OverlayVec3Schema.optional(),
+  normal: OverlayVec3Schema.optional(),
+  width: z.number().positive().optional(),
+  height: z.number().positive().optional(),
+  note: z.string().optional(),
+  hostPartId: z.string().min(1).optional(),
+});
+
+/** One overlay entry inside `data/monuments/<slug>.overlays.json`. */
+export const MonumentOverlayEntrySchema = z.object({
+  id: z.string().min(1),
+  detailId: z.string().min(1).optional(),
+  hostPartId: z.string().min(1),
+  hostPartIds: z.array(z.string().min(1)).optional(),
+  kind: z.enum(["planar_panels", "framed_plaques", "couplets_atlas"]),
+  epistemicTier: EpistemicSourceTierSchema.optional(),
+  titleVi: z.string().optional(),
+  titleEn: z.string().optional(),
+  textures: z.object({
+    albedo: z.string().min(1),
+    normal: z.string().min(1),
+    orm: z.string().min(1),
+  }),
+  geometry: z.object({
+    width: z.number().positive(),
+    height: z.number().positive(),
+    thickness: z.number().positive(),
+  }),
+  frame: z
+    .object({
+      width: z.number().positive(),
+      height: z.number().positive(),
+      depth: z.number().positive(),
+      offsetZ: z.number().optional(),
+    })
+    .optional(),
+  normalScale: z.number().optional(),
+  roughness: z.number().optional(),
+  metalness: z.number().optional(),
+  emissive: z.string().optional(),
+  emissiveIntensity: z.number().optional(),
+  repeatU: z.number().positive().optional(),
+  instanced: z.boolean().optional(),
+  castShadow: z.boolean().optional(),
+  placements: z.array(MonumentOverlayPlacementSchema).min(1),
+});
+
+/** Full `data/monuments/<slug>.overlays.json` file. */
+export const MonumentOverlaysFileSchema = z.object({
+  monument: z.string().min(1),
+  version: z.string().optional(),
+  finishTab: z.string().optional(),
+  modelRotationY: z.number().optional(),
+  coordinateSpace: z.string().optional(),
+  coordinateNote: z.string().optional(),
+  overlays: z.array(MonumentOverlayEntrySchema),
+});
+
+export type MonumentOverlayEntry = z.infer<typeof MonumentOverlayEntrySchema>;
+export type MonumentOverlayPlacement = z.infer<typeof MonumentOverlayPlacementSchema>;
+export type MonumentOverlaysFile = z.infer<typeof MonumentOverlaysFileSchema>;
+
+/**
+ * Convert one world-space overlay placement into the Sculta part frame that
+ * `ManifestDetailLayer` rotates by `modelRotationY` (local = R_y(-θ) · world).
+ */
+export function worldToScultaPlacement(
+  placement: Pick<MonumentOverlayPlacement, "position" | "rotation">,
+  modelRotationY: number,
+): { position: [number, number, number]; rotation: [number, number, number] } {
+  const inv = new THREE.Quaternion().setFromAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    -modelRotationY,
+  );
+  const position = new THREE.Vector3(...placement.position).applyQuaternion(inv);
+  const world = new THREE.Quaternion().setFromEuler(
+    new THREE.Euler(...(placement.rotation ?? [0, 0, 0]), "XYZ"),
+  );
+  const local = inv.clone().multiply(world);
+  const euler = new THREE.Euler().setFromQuaternion(local, "XYZ");
+  const clean = (value: number): number => (Math.abs(value) < 1e-12 ? 0 : value);
+  return {
+    position: [clean(position.x), clean(position.y), clean(position.z)],
+    rotation: [clean(euler.x), clean(euler.y), clean(euler.z)],
+  };
+}
+
+/** Convert one `.overlays.json` entry into a runtime overlay group. */
+export function monumentOverlayEntryToGroup(
+  entry: MonumentOverlayEntry,
+  modelRotationY: number,
+): DetailOverlayGroup {
+  const placements: SceneOverlayPlacementJson[] = entry.placements.map(
+    (placement) => {
+      const local = worldToScultaPlacement(placement, modelRotationY);
+      const width = placement.width ?? entry.geometry.width;
+      const height = placement.height ?? entry.geometry.height;
+      const size: [number, number, number] =
+        entry.kind === "planar_panels"
+          ? [width, height, 1]
+          : [entry.geometry.width, entry.geometry.height, entry.geometry.thickness];
+      return { position: local.position, rotation: local.rotation, size };
+    },
+  );
+  const frame =
+    entry.frame !== undefined
+      ? {
+          width: entry.frame.width,
+          height: entry.frame.height,
+          depth: entry.frame.depth,
+          offsetZ:
+            entry.frame.offsetZ ??
+            -(entry.geometry.thickness + entry.frame.depth) / 2 + 0.01,
+        }
+      : entry.kind === "framed_plaques"
+        ? {
+            // Unframed plaque: a thin flush backing slab behind the board.
+            width: entry.geometry.width,
+            height: entry.geometry.height,
+            depth: 0.006,
+            offsetZ: -(entry.geometry.thickness + 0.006) / 2 + 0.002,
+          }
+        : undefined;
+  const overlay: SceneOverlayJson = {
+    kind: entry.kind,
+    id: entry.id,
+    hostPartId: entry.hostPartId,
+    ...(entry.epistemicTier === undefined
+      ? {}
+      : { epistemicTier: entry.epistemicTier }),
+    textures: entry.textures,
+    ...(entry.normalScale === undefined ? {} : { normalScale: entry.normalScale }),
+    ...(entry.roughness === undefined ? {} : { roughness: entry.roughness }),
+    ...(entry.metalness === undefined ? {} : { metalness: entry.metalness }),
+    ...(entry.emissive === undefined ? {} : { emissive: entry.emissive }),
+    ...(entry.emissiveIntensity === undefined
+      ? {}
+      : { emissiveIntensity: entry.emissiveIntensity }),
+    ...(entry.repeatU === undefined ? {} : { repeatU: entry.repeatU }),
+    ...(frame === undefined ? {} : { frame }),
+    placements,
+  };
+  return sceneOverlayToGroup(SceneOverlaySchema.parse(overlay), 0);
+}
+
+/** Raw declarative overlay files keyed by monument id. */
+const RAW_MONUMENT_OVERLAYS: Readonly<Record<string, unknown>> = {
+  "chua-mot-cot": chuaMotCotOverlaysJson,
+  "thap-rua": thapRuaOverlaysJson,
+};
+
+const overlayFileCache = new WeakMap<object, DetailOverlayGroup[]>();
+
+/**
+ * Runtime overlay groups of a monument's `data/monuments/<slug>.overlays.json`
+ * file (empty when it has none). World-space placements are converted into
+ * the Sculta part frame that `ManifestDetailLayer` rotates by `modelRotationY`.
+ */
+export function monumentOverlayGroups(monumentId: string): DetailOverlayGroup[] {
+  const raw = RAW_MONUMENT_OVERLAYS[monumentId];
+  if (raw === null || typeof raw !== "object") {
+    return EMPTY_OVERLAYS;
+  }
+  const cached = overlayFileCache.get(raw);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const parsed = MonumentOverlaysFileSchema.parse(raw);
+  const rotationY = scultaModelRotationY(monumentId);
+  const groups = parsed.overlays.map((entry) =>
+    monumentOverlayEntryToGroup(entry, rotationY),
+  );
+  overlayFileCache.set(raw, groups);
+  return groups;
+}
+
 const jsonOverlayCache = new WeakMap<object, DetailOverlayGroup[]>();
 const EMPTY_OVERLAYS: DetailOverlayGroup[] = [];
 
@@ -425,7 +612,10 @@ export function getMonumentDetailSpec(
   ) {
     return cached.spec;
   }
-  const fromJson = detailSceneOverlays(monumentId);
+  const fromJson = [
+    ...detailSceneOverlays(monumentId),
+    ...monumentOverlayGroups(monumentId),
+  ];
   let spec: MonumentDetailSceneSpec | null;
   if (registered === undefined && fromJson.length === 0) {
     spec = null;

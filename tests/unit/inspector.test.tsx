@@ -96,3 +96,55 @@ describe("Inspector card", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
+
+describe("Inspector reconstruction basis", () => {
+  it("uses clear museum language for the heading in both languages", () => {
+    useTimber.setState({ ...INITIAL_TIMBER_STATE, selectedPartId: "pillar", lang: "en" });
+    render(<Inspector />);
+    expect(screen.getByText("Reconstruction basis")).toBeTruthy();
+    expect(screen.queryByText("Epistemic paradata")).toBeNull();
+    cleanup();
+
+    useTimber.setState({ ...INITIAL_TIMBER_STATE, selectedPartId: "pillar", lang: "vi" });
+    render(<Inspector />);
+    expect(screen.getByText("Cơ sở phục dựng")).toBeTruthy();
+    expect(screen.queryByText("Paradata nhận thức")).toBeNull();
+  });
+
+  it("shows Stage 6.5 detail titles in the active language, never a mismatch", () => {
+    useTimber.setState({
+      ...INITIAL_TIMBER_STATE,
+      monumentId: "khue-van-cac",
+      selectedPartId: "pillars" as never,
+      lang: "en",
+    });
+    render(<Inspector />);
+    expect(screen.getByText(/Carved stucco pillar relief panels/)).toBeTruthy();
+    expect(screen.queryByText(/Phù điêu chạm nổi/)).toBeNull();
+    cleanup();
+
+    useTimber.setState({
+      ...INITIAL_TIMBER_STATE,
+      monumentId: "khue-van-cac",
+      selectedPartId: "pillars" as never,
+      lang: "vi",
+    });
+    render(<Inspector />);
+    expect(screen.getByText(/Phù điêu chạm nổi/)).toBeTruthy();
+    expect(screen.queryByText(/Carved stucco pillar relief panels/)).toBeNull();
+  });
+
+  it("never prints raw internal evidence photo slugs", () => {
+    useTimber.setState({
+      ...INITIAL_TIMBER_STATE,
+      monumentId: "khue-van-cac",
+      selectedPartId: "pillars" as never,
+      lang: "en",
+    });
+    render(<Inspector />);
+    expect(screen.queryByText(/kvc-photo-pillar-relief-front/)).toBeNull();
+    expect(screen.queryByText(/Evidence photos/)).toBeNull();
+    // The compact Extended Matrix / confidence badge stays visible.
+    expect(screen.getByText(/US · D11/)).toBeTruthy();
+  });
+});

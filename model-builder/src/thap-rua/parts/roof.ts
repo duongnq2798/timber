@@ -57,7 +57,10 @@ export const HIP_BAND_DROP = 0.03;
 export const HIP_BAND_RAISE = 0.06;
 export const HIP_BAND_THICKNESS = 0.045;
 export const HIP_RIDGE_POINTS = 7;
-export const HIP_NOSE = 0.05;
+/** Trimmed hip-band nose so the dark ridge tip tucks under the corner pedestal. */
+export const HIP_NOSE = 0.01;
+/** Outward seating of each corner pedestal past the roof corner (metres). */
+export const FINIAL_PEDESTAL_OUTSET = 0.075;
 
 /** Parametric roof surface of the Tháp Rùa summit roof. */
 export function thapRuaRoofSurface(d: ThapRuaDimensions): RoofSurfaceParams {
@@ -111,8 +114,8 @@ export function finialPedestal(surface: RoofSurfaceParams): {
 } {
   const corner = roofCornerPlan(surface);
   return {
-    x: corner.x - FINIAL_PEDESTAL_SIZE / 2,
-    y: corner.y - FINIAL_PEDESTAL_SIZE / 2,
+    x: corner.x - FINIAL_PEDESTAL_SIZE / 2 + FINIAL_PEDESTAL_OUTSET,
+    y: corner.y - FINIAL_PEDESTAL_SIZE / 2 + FINIAL_PEDESTAL_OUTSET,
     topZ: corner.z + FINIAL_PEDESTAL_RISE,
   };
 }
@@ -239,7 +242,7 @@ function cornerFinial(
   const top = pedestal.topZ;
   const ox = sx / Math.SQRT2;
   const oy = sy / Math.SQRT2;
-  const plate = slab(0.22, 0.22, cx, cy, top, top + 0.08);
+  const plate = slab(0.26, 0.26, cx, cy, top, top + 0.08);
   const path: Vec3[] = [
     [cx, cy, top + 0.06],
     [cx + ox * 0.06, cy + oy * 0.06, top + 0.18],

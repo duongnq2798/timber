@@ -556,13 +556,13 @@
       "framingMode": "fixed",
       "fixedPose": {
         "position": [
-          3.4,
-          7.8,
-          -6.6
+          -5.5,
+          7.65,
+          -2.15
         ],
         "target": [
           0,
-          7.0,
+          7.25,
           0
         ],
         "fov": 34

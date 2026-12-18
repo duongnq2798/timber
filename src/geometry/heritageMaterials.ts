@@ -477,6 +477,16 @@ const FALLBACK_BY_PART: Readonly<Record<string, SemanticMaterialId>> = {
   lowerRoof: "terracotta_tile",
   upperRoof: "terracotta_tile",
   roofOrnaments: "lacquer_red",
+  lakeWater: "pond_water",
+  turtleIslet: "glazed_green",
+  basePlinth: "limestone",
+  tier1Arcade: "lime_plaster",
+  tier1Balustrade: "brick_tread",
+  tier2Arcade: "lime_plaster",
+  tier2Balustrade: "lime_plaster",
+  tier3Chamber: "lime_plaster",
+  curvedRoof: "terracotta_tile",
+  roofFinials: "limestone",
 };
 
 /** Default heritage slot for a part with no explicit semantic slot. */

@@ -102,21 +102,21 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 2689,
-        "tris": 5374,
+        "verts": 2421,
+        "tris": 4838,
         "size": [
-          3.32411330942821,
-          2.9254907600722806,
+          3.28,
+          2.88,
           1.0500000000000007
         ],
         "bboxMin": [
-          -1.662056654714105,
-          -1.4627453800361403,
+          -1.64,
+          -1.44,
           7.699999999999999
         ],
         "bboxMax": [
-          1.662056654714105,
-          1.4627453800361403,
+          1.64,
+          1.44,
           8.75
         ]
       },
@@ -151,18 +151,18 @@
         "verts": 620,
         "tris": 1220,
         "size": [
-          3.4088403515349657,
-          3.00772406654717,
+          3.4788403515349655,
+          3.0777240665471703,
           0.7200000000000006
         ],
         "bboxMin": [
-          -1.7044201757674828,
-          -1.503862033273585,
+          -1.7394201757674828,
+          -1.5388620332735852,
           8.08
         ],
         "bboxMax": [
-          1.7044201757674828,
-          1.503862033273585,
+          1.7394201757674828,
+          1.5388620332735852,
           8.8
         ]
       },
@@ -781,15 +781,15 @@
     },
     {
       "name": "curvedRoof.length (eave + flare + band)",
-      "expected": 3.331525432638166,
-      "actual": 3.324113,
+      "expected": 3.274956890143242,
+      "actual": 3.28,
       "tolerance": 0.08,
       "ok": true
     },
     {
       "name": "curvedRoof.width (eave + flare + band)",
-      "expected": 2.931525432638166,
-      "actual": 2.925491,
+      "expected": 2.8749568901432423,
+      "actual": 2.88,
       "tolerance": 0.08,
       "ok": true
     },
@@ -823,8 +823,8 @@
     },
     {
       "name": "roofFinials.span (corner scrolls)",
-      "expected": 3.3984062043356595,
-      "actual": 3.40884,
+      "expected": 3.4684062043356594,
+      "actual": 3.47884,
       "tolerance": 0.02,
       "ok": true
     }
@@ -836,7 +836,7 @@
     },
     {
       "path": "out/thap-rua/parts/turtleIslet.glb",
-      "bytes": 24132
+      "bytes": 24148
     },
     {
       "path": "out/thap-rua/parts/basePlinth.glb",
@@ -864,26 +864,26 @@
     },
     {
       "path": "out/thap-rua/parts/curvedRoof.glb",
-      "bytes": 269492
+      "bytes": 256264
     },
     {
       "path": "out/thap-rua/parts/roofFinials.glb",
-      "bytes": 89100
+      "bytes": 90352
     },
     {
       "path": "out/thap-rua/previews/assembly-quad.png",
-      "bytes": 176198
+      "bytes": 176151
     },
     {
       "path": "out/thap-rua/previews/closeup-pavilion.png",
-      "bytes": 230463
+      "bytes": 229712
     },
     {
       "path": "out/thap-rua/blueprints/assembly.svg",
-      "bytes": 1205370
+      "bytes": 1148225
     }
   ],
-  "totalGlbBytes": 774192,
+  "totalGlbBytes": 762232,
   "maxGlbBytes": 2621440,
   "ok": true
 }

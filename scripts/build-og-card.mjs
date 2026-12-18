@@ -52,6 +52,7 @@ const MONUMENT_CARDS = [
     title: "Khuê Văn Các",
     subtitle: "Constellation of Literature Pavilion · 1805 · Hà Nội",
     shots: [
+      { file: "docs/shots/v6.0/khue-van-cac-hero.png", studio: true },
       { file: "docs/shots/v6.0/khue-van-cac-heritage-hero.png", studio: true },
       KVC,
     ],
@@ -61,7 +62,6 @@ const MONUMENT_CARDS = [
     title: "One Pillar Pagoda",
     subtitle: "Chùa Một Cột · 1049 · Hà Nội",
     shots: [
-      { file: "docs/shots/v6.0/cmc-heritage-hero.png", studio: true },
       { file: "docs/shots/v6.0/chua-mot-cot-hero.png", studio: true },
       { file: "docs/shots/v4.6/01-cmc-heritage-hero.png", studio: true },
       {
@@ -78,6 +78,7 @@ const MONUMENT_CARDS = [
     title: "Turtle Tower",
     subtitle: "Tháp Rùa · Hoàn Kiếm Lake · 1886 · Hà Nội",
     shots: [
+      { file: "docs/shots/v6.0/thap-rua-hero.png", studio: true },
       { file: "docs/shots/v6.0/thap-rua-heritage-hero.png", studio: true },
     ],
     skipIfMissing: true,
@@ -139,11 +140,31 @@ function plinthBottom(src, srcW, srcH, padRows) {
   return out;
 }
 
+/** Top-right UI overlay band of studio captures (fractions of the frame). */
+const STUDIO_UI_BAND = { left: 0.7, bottom: 0.07 };
+
+/** Paint the faint top-right UI overlay band of a studio capture to `SHOT_BG`. */
+function cleanStudioUiArtifacts(data, width, height) {
+  const x0 = Math.floor(width * STUDIO_UI_BAND.left);
+  const y1 = Math.floor(height * STUDIO_UI_BAND.bottom);
+  for (let y = 0; y < y1; y += 1) {
+    for (let x = x0; x < width; x += 1) {
+      const i = (y * width + x) * 3;
+      data[i] = SHOT_BG.r;
+      data[i + 1] = SHOT_BG.g;
+      data[i + 2] = SHOT_BG.b;
+    }
+  }
+}
+
 async function loadShot(shot) {
   const raw = await sharp(path.join(ROOT, shot.file))
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
+  if (shot.studio === true) {
+    cleanStudioUiArtifacts(raw.data, raw.info.width, raw.info.height);
+  }
   if (!shot.padBottom) return sharp(raw.data, { raw: raw.info });
   const extended = plinthBottom(
     raw.data,

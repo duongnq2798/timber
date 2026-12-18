@@ -67,8 +67,8 @@ export function turtleIsletPart(d: ThapRuaDimensions): ThapRuaPart {
     tone: WOOD_LIGHT,
     pieces: [
       {
-        material: "limestone",
-        comment: "Oval Gò Rùa islet with a rounded stone-revetted grassy bank.",
+        material: "glazed_green",
+        comment: "Oval Gò Rùa islet with a rounded mossy grass-and-stone turf bank.",
         members: [loft],
       },
     ],

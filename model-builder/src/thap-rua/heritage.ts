@@ -30,7 +30,7 @@ export function roofFinialsHeritageScript(data: ThapRuaData): string {
       cy + oy * out,
       top + rise,
     ];
-    const plate = slab(0.24, 0.24, cx, cy, top, top + 0.08);
+    const plate = slab(0.28, 0.28, cx, cy, top, top + 0.08);
     const path: Vec3[] = [
       at(0, 0.06),
       at(0.04, 0.14),

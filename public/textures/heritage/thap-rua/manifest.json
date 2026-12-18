@@ -54,6 +54,23 @@
       }
     },
     {
+      "id": "glazed_green",
+      "tileSizeM": 2,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.84,
+        0.94
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "glazed_green_albedo.webp",
+        "normal": "glazed_green_normal.webp",
+        "orm": "glazed_green_orm.webp"
+      }
+    },
+    {
       "id": "brick_tread",
       "tileSizeM": 0.8,
       "resolution": 512,

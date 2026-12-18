@@ -119,7 +119,7 @@ describe("Tháp Rùa integration", () => {
     const builderOut = path.join(root, "model-builder", "out", "thap-rua");
     const expected: Record<string, string[]> = {
       lakeWater: ["pond_water"],
-      turtleIslet: ["limestone"],
+      turtleIslet: ["glazed_green"],
       basePlinth: ["limestone"],
       tier1Arcade: ["lime_plaster"],
       tier1Balustrade: ["brick_tread"],

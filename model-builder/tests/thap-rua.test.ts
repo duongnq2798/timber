@@ -103,7 +103,7 @@ describe("Tháp Rùa scripts", () => {
     const materials = thapRuaPartMaterials(d);
     expect(materials).toEqual({
       lakeWater: ["pond_water"],
-      turtleIslet: ["limestone"],
+      turtleIslet: ["glazed_green"],
       basePlinth: ["limestone"],
       tier1Arcade: ["lime_plaster"],
       tier1Balustrade: ["brick_tread"],

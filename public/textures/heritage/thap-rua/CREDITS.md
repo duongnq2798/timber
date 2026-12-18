@@ -1,7 +1,7 @@
 # Texture credits — thap-rua
 
-All five heritage PBR sets are deterministic procedural maps synthesized for
-Timber v5.0 Tháp Rùa, calibrated to CIE Lab patina targets sampled from the
+All six heritage PBR sets are deterministic procedural maps synthesized for
+Timber v6.0 Tháp Rùa, calibrated to CIE Lab patina targets sampled from the
 CC-licensed Wikimedia Commons reference photographs. No external texture
 archive is redistributed.
 
@@ -9,7 +9,8 @@ archive is redistributed.
 |---|---|---|---|
 | lime_plaster | aged warm ivory-ochre Hanoi lime stucco with mossy weathering | tr-4 | Dennis G. Jarvis, CC BY-SA 2.0 |
 | terracotta_tile | aged dark clay roof tiles in overlapping curved rows | tr-4 | Dennis G. Jarvis, CC BY-SA 2.0 |
-| limestone | weathered grey stone and stucco patina (islet bank, plinth, roof finials) | tr-4, tr-1 | Dennis G. Jarvis, CC BY-SA 2.0; calflier001 (CC BY-SA 2.0) |
+| limestone | weathered grey stone and stucco patina (plinth, roof finials) | tr-4, tr-1 | Dennis G. Jarvis, CC BY-SA 2.0; calflier001 (CC BY-SA 2.0) |
+| glazed_green | mossy Hanoi Gò Rùa grass-and-stone turf (islet bank), matte roughness 0.88, dielectric | tr-3, tr-1 | calflier001 (CC BY-SA 2.0), Alexis Lê-Quôc (CC BY 2.0) |
 | brick_tread | weathered terracotta parapet brick with lime mortar | tr-4 | Dennis G. Jarvis, CC BY-SA 2.0 |
 | pond_water | calm jade-green Hoàn Kiếm Lake water | tr-3, tr-1 | calflier001 (CC BY-SA 2.0), Alexis Lê-Quôc (CC BY 2.0) |
 

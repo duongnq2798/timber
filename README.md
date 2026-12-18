@@ -1,4 +1,4 @@
-# Timber · Mộc Bản — v5.0.0
+# Timber · Mộc Bản — v6.0.0
 
 A bilingual, source-cited heritage reconstruction platform for Vietnamese
 monuments. Timber combines a deterministic procedural CAD kernel, a
@@ -11,22 +11,36 @@ inspectable finishes.
 ## The Heritage Atlas
 
 The home page (`/`) is an interactive **VN-2000 Lambert Conformal Conic** map of
-Việt Nam projected from real WGS-84 `(lat, lon)` coordinates. Two monuments are
-live with full 3D models, textures and manifests; four more are in the roadmap
-as planned atlas entries.
+Việt Nam projected from real WGS-84 `(lat, lon)` coordinates. Three monuments
+are live with full 3D models, textures and manifests; three more are in the
+roadmap as planned atlas entries.
 
 | Status | Monument | Location | Notes |
 | --- | --- | --- | --- |
 | **Live** | **Chùa Một Cột** — One Pillar Pagoda (1049) | Hà Nội | 13-part timber shrine on its stone pillar in Linh Chiểu Pond |
 | **Live** | **Khuê Văn Các** — Constellation of Literature Pavilion (1805) | Hà Nội | 10-part square eight-roof pavilion at Văn Miếu – Quốc Tử Giám |
-| Planned | Tháp Rùa — Turtle Tower | Hà Nội | Roadmap |
+| **Live** | **Tháp Rùa** — Turtle Tower (1886) | Hà Nội | 10-part tower on Gò Rùa in Hoàn Kiếm Lake, Gothic arcades under a double-curved roof |
 | Planned | Ngọ Môn — Ngo Mon Gate | Huế | Roadmap |
 | Planned | Chùa Cầu — Japanese Covered Bridge | Hội An | Roadmap |
 | Planned | Chùa Giác Lâm — Giac Lam Pagoda | TP. HCM | Roadmap |
 
 Switching monuments happens through the atlas — there is no tab bar or toggle
-clutter in the viewer. Every page ships its own SEO/OG metadata with an
-`openGraph.images` asset in `public/` and a `summary_large_image` Twitter card.
+clutter in the viewer. Every page ships its own SEO/OG metadata with a
+`summary_large_image` Twitter card and a per-monument `public/og-<slug>.png`
+card (1200×630, built by `scripts/build-og-card.mjs`); atlas thumbnails
+`public/thumbs/<slug>.png` are keyed onto `#EFE6D3` paper by
+`scripts/build-atlas-thumbs.mjs`.
+
+### Declarative Stage 6.5 detail layer
+
+Stage 6.5 craft details (plaques, relief panels, pierced friezes, instanced
+sculpts, couplet atlases) are rendered by one data-driven component,
+`src/scene/ManifestDetailLayer.tsx`, from `data/monuments/<slug>.overlays.json`.
+Adding a detail to a monument is a data change, not new React or three.js code.
+The Inspector shows each selected part's clean **Reconstruction Basis** (its
+epistemic tier and cited sources) alongside **Wikimedia Archival Visual
+Proofs** — verified CC-licensed photographs with author, license and a link to
+the source file.
 
 ## Three-Tab Finish Architecture
 
@@ -235,8 +249,10 @@ cd orchestrator && npm run lint && npm test
 
 `make verify/all` runs viewer lint, typecheck, unit tests, production build and
 Playwright e2e, plus lint and tests for `source-scraper`, `model-builder`,
-`texture-pipeline` and `orchestrator`. CI runs the same checks on every push
-and pull request with no GPU and no paid API calls.
+`texture-pipeline` and `orchestrator`. CI installs every workspace in one root
+`npm ci`, runs the workspace lint and test suites, then caches Playwright
+Chromium so the e2e job skips re-downloading the browser on repeat runs. CI
+runs on every push and pull request with no GPU and no paid API calls.
 
 ## Deployment
 

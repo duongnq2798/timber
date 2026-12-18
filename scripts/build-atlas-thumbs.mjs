@@ -2,14 +2,18 @@
  * Build the atlas card thumbnails (480x300 PNG) from clean studio hero shots.
  *
  * Sources, in priority order:
- *   - `docs/shots/v6.0/<slug>-hero.png` when present (future re-captures),
+ *   - `docs/shots/v6.0/<slug>-hero.png` when present (`chua-mot-cot-hero.png`
+ *     ships in v6.0; `thap-rua-hero.png` is picked up once captured),
  *   - the clean studio hero shots under `docs/shots/` for Khuê Văn Các,
  *   - the legacy `public/thumbs/chua-mot-cot.png`, cleaned in place: its
  *     letterbox stripes are removed, its background is unified to pure
  *     `#EFE6D3` paper, and the 2px top/bottom UI artifacts are cropped out.
  *
- * Tháp Rùa is only written once `docs/shots/v6.0/thap-rua-hero.png` exists.
- * Re-running the script is idempotent and takes about a second.
+ * Studio hero captures carry a faint top-right UI overlay; the script paints
+ * that band back to the sampled background before keying so the card shows
+ * only the monument on `#EFE6D3` paper. Tháp Rùa is only written once
+ * `docs/shots/v6.0/thap-rua-hero.png` exists. Re-running the script is
+ * idempotent and takes about a second.
  */
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -34,6 +38,9 @@ const CONTENT_THRESHOLD = 22;
 const PAPER_SNAP_DISTANCE = 12;
 /** Crop the legacy thumbnail's top/bottom UI artifact rows. */
 const LEGACY_ARTIFACT_ROWS = 2;
+
+/** Top-right UI overlay band of studio hero captures (fractions of the frame). */
+const STUDIO_UI_BAND = { left: 0.7, bottom: 0.07 };
 
 function rgbDistance(r, g, b, bg) {
   return Math.hypot(r - bg.r, g - bg.g, b - bg.b);
@@ -144,6 +151,20 @@ async function encodeThumb(sharpImage) {
     .toBuffer();
 }
 
+/** Paint the faint top-right UI overlay band of a studio capture to `bg`. */
+function cleanStudioUiArtifacts(data, width, height, bg) {
+  const x0 = Math.floor(width * STUDIO_UI_BAND.left);
+  const y1 = Math.floor(height * STUDIO_UI_BAND.bottom);
+  for (let y = 0; y < y1; y += 1) {
+    for (let x = x0; x < width; x += 1) {
+      const i = (y * width + x) * 3;
+      data[i] = Math.round(bg.r);
+      data[i + 1] = Math.round(bg.g);
+      data[i + 2] = Math.round(bg.b);
+    }
+  }
+}
+
 /** Build a 480x300 thumb from a clean studio hero shot. */
 async function buildFromStudioShot(file) {
   const raw = await sharp(path.join(ROOT, file))
@@ -153,6 +174,7 @@ async function buildFromStudioShot(file) {
   const { width, height } = raw.info;
   const data = Buffer.from(raw.data);
   const bg = cornerBackground(data, width, height);
+  cleanStudioUiArtifacts(data, width, height, bg);
   const box = contentBox(data, width, height, bg);
   const margin = Math.round(Math.max(box.width, box.height) * 0.05);
   const crop = fitAspect(box, width, height, margin);

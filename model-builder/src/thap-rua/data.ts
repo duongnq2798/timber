@@ -54,7 +54,7 @@ export const RIDGE_CAP_HEIGHT = 0.09;
 export const RIDGE_CAP_HALF_X = 0.32;
 export const RIDGE_CAP_HALF_Y = 0.15;
 /** Corner pedestals that seat the four roofFinials flush on the roof (metres). */
-export const FINIAL_PEDESTAL_SIZE = 0.26;
+export const FINIAL_PEDESTAL_SIZE = 0.34;
 export const FINIAL_PEDESTAL_RISE = 0.16;
 
 /** Every height and plan size the ten parts need, derived from the data. */

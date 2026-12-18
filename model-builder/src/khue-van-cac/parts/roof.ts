@@ -21,17 +21,38 @@ export const RIDGE_CAP_HALF_WIDTH = 0.13;
 /** Plaster hip ridges (bờ chảy) stop short of the tier above. */
 export const HIP_RADIUS = 0.05;
 export const HIP_REACH = 0.9;
-/** Upturned corner (đầu đao) centreline: (along the diagonal, rise) in metres. */
+/** Points sampled along each curved hip ridge. */
+export const HIP_RIDGE_POINTS = 6;
+/**
+ * Concave sag of the Vietnamese roof (võng mái): at parameter t the slope
+ * sits at t - sag * t * (1 - t), flaring out at the eave and steepening at
+ * the ridge while the eave and top datums stay exact.
+ */
+export const ROOF_SAG = 0.16;
+/** Cross-section stations from the eave fascia to the roof top. */
+export const ROOF_LOFT_STATIONS = 6;
+/** Eave drip tile row (ngói ống câu đầu): spacing, protrusion, radius, facets. */
+export const EAVE_TILE_STEP = 0.16;
+export const EAVE_TILE_PROTRUSION = 0.035;
+export const EAVE_TILE_EMBED = 0.02;
+export const EAVE_TILE_RADIUS = 0.045;
+export const EAVE_TILE_SEGS = 8;
+/** Corner margin keeping the drip row clear of the hip ridges and đầu đao. */
+export const EAVE_TILE_CORNER_MARGIN = 0.14;
+/**
+ * Compact upturned corner (đầu đao) centreline: (along the diagonal, rise) in
+ * metres. Kept slim so the sculpted heritage dauDao.glb sheathes it cleanly.
+ */
 export const DAU_DAO_PATH: [number, number][] = [
-  [-0.35, 0.06],
-  [-0.05, 0.1],
-  [0.15, 0.18],
-  [0.3, 0.34],
-  [0.36, 0.52],
-  [0.3, 0.62],
+  [-0.217, 0.037],
+  [-0.031, 0.062],
+  [0.093, 0.112],
+  [0.186, 0.211],
+  [0.2232, 0.322],
+  [0.186, 0.384],
 ];
-export const DAU_DAO_RADIUS = 0.06;
-export const DAU_DAO_HEAD_RADIUS = 0.08;
+export const DAU_DAO_RADIUS = 0.042;
+export const DAU_DAO_HEAD_RADIUS = 0.058;
 export const UPPER_DAU_DAO_SCALE = 0.85;
 
 /** How far a đầu đao head reaches past its eave corner along each plan axis. */
@@ -50,29 +71,77 @@ type Tier = {
   fascia: number;
   eaveHalf: number;
   topZ: number;
-  top: string;
-  hipTop: (sx: number, sy: number) => Vec3;
+  topHalfX: number;
+  topHalfY: number;
 };
 
-function lerp(a: Vec3, b: Vec3, t: number): Vec3 {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/** Half-width of the concave slope at t (0 = eave top, 1 = roof top). */
+function curvedHalf(eaveHalf: number, topHalf: number, t: number): number {
+  const tCurved = t - ROOF_SAG * t * (1 - t);
+  return eaveHalf + (topHalf - eaveHalf) * tCurved;
 }
 
 function tileMass(tier: Tier): string {
   const z1 = tier.eaveZ + tier.fascia;
-  return (
-    `loft([(${fmt(tier.eaveZ)}, ${squareProfile(tier.eaveHalf)}), ` +
-    `(${fmt(z1)}, ${squareProfile(tier.eaveHalf)}), (${fmt(tier.topZ)}, ${tier.top})])`
-  );
+  const profiles: string[] = [
+    `(${fmt(tier.eaveZ)}, ${squareProfile(tier.eaveHalf)})`,
+    `(${fmt(z1)}, ${squareProfile(tier.eaveHalf)})`,
+  ];
+  for (let station = 1; station < ROOF_LOFT_STATIONS; station += 1) {
+    const t = station / (ROOF_LOFT_STATIONS - 1);
+    const z = z1 + (tier.topZ - z1) * t;
+    const halfX = curvedHalf(tier.eaveHalf, tier.topHalfX, t);
+    const halfY = curvedHalf(tier.eaveHalf, tier.topHalfY, t);
+    profiles.push(`(${fmt(z)}, ${rectProfile(halfX, halfY)})`);
+  }
+  return `loft([${profiles.join(", ")}])`;
 }
 
 function hipRidges(tier: Tier): string[] {
   const z1 = tier.eaveZ + tier.fascia;
   return CORNER_SIGNS.map(([sx, sy]) => {
-    const from: Vec3 = [sx * tier.eaveHalf, sy * tier.eaveHalf, z1];
-    const to = lerp(from, tier.hipTop(sx, sy), HIP_REACH);
-    return `tube([${pt(from)}, ${pt(to)}], r=${fmt(HIP_RADIUS)})`;
+    const points: Vec3[] = [];
+    for (let i = 0; i < HIP_RIDGE_POINTS; i += 1) {
+      const t = (HIP_REACH * i) / (HIP_RIDGE_POINTS - 1);
+      const halfX = curvedHalf(tier.eaveHalf, tier.topHalfX, t);
+      const halfY = curvedHalf(tier.eaveHalf, tier.topHalfY, t);
+      const z = z1 + (tier.topZ - z1) * t;
+      points.push([sx * halfX, sy * halfY, z]);
+    }
+    return `tube([${points.map(pt).join(", ")}], r=${fmt(HIP_RADIUS)})`;
   });
+}
+
+/** Evenly spaced offsets along one eave edge, clear of the corner finials. */
+function eaveTileOffsets(eaveHalf: number): number[] {
+  const half = eaveHalf - EAVE_TILE_CORNER_MARGIN;
+  const span = 2 * half;
+  const intervals = Math.max(1, Math.floor(span / EAVE_TILE_STEP));
+  const step = span / intervals;
+  return Array.from({ length: intervals + 1 }, (_, i) => -half + step * i);
+}
+
+/** Semicircular tubular tile ends (ngói ống câu đầu) along all four eaves. */
+function eaveDripTiles(tier: Tier): string[] {
+  const zc = tier.eaveZ + tier.fascia / 2;
+  const length = EAVE_TILE_PROTRUSION + EAVE_TILE_EMBED;
+  const centreOffset = (EAVE_TILE_PROTRUSION - EAVE_TILE_EMBED) / 2;
+  const offsets = eaveTileOffsets(tier.eaveHalf);
+  const alongX = [1, -1].flatMap((sy) =>
+    offsets.map(
+      (x) =>
+        `cyl(${fmt(EAVE_TILE_RADIUS)}, ${fmt(length)}, segs=${EAVE_TILE_SEGS}, axis=y, ` +
+        `at=(${fmt(x)}, ${fmt(sy * (tier.eaveHalf + centreOffset))}, ${fmt(zc)}))`,
+    ),
+  );
+  const alongY = [1, -1].flatMap((sx) =>
+    offsets.map(
+      (y) =>
+        `cyl(${fmt(EAVE_TILE_RADIUS)}, ${fmt(length)}, segs=${EAVE_TILE_SEGS}, axis=x, ` +
+        `at=(${fmt(sx * (tier.eaveHalf + centreOffset))}, ${fmt(y)}, ${fmt(zc)}))`,
+    ),
+  );
+  return [...alongX, ...alongY];
 }
 
 /** Upturned corner finials (đầu đao) sweeping out and up from the eave corners. */
@@ -97,8 +166,8 @@ function lowerTier(d: KvcDimensions): Tier {
     fascia: LOWER_FASCIA,
     eaveHalf: d.lowerEaveHalf,
     topZ: d.lowerRoofTop,
-    top: squareProfile(d.neckHalf),
-    hipTop: (sx, sy) => [sx * d.neckHalf, sy * d.neckHalf, d.lowerRoofTop],
+    topHalfX: d.neckHalf,
+    topHalfY: d.neckHalf,
   };
 }
 
@@ -109,8 +178,8 @@ function upperTier(d: KvcDimensions): Tier {
     fascia: UPPER_FASCIA,
     eaveHalf: d.upperEaveHalf,
     topZ: ridgeBase,
-    top: rectProfile(d.ridgeHalf, RIDGE_HALF_WIDTH),
-    hipTop: (sx, sy) => [sx * d.ridgeHalf, sy * RIDGE_HALF_WIDTH, ridgeBase],
+    topHalfX: d.ridgeHalf,
+    topHalfY: RIDGE_HALF_WIDTH,
   };
 }
 
@@ -123,8 +192,9 @@ export function lowerRoofPart(d: KvcDimensions): KvcPart {
     pieces: [
       {
         material: "terracotta_tile",
-        comment: "Four slopes of mũi hài tiles from the lower eave to the clerestory neck.",
-        members: [tileMass(tier)],
+        comment:
+          "Four concave slopes of mũi hài tiles with the eave drip tile row (ngói ống câu đầu).",
+        members: [tileMass(tier), ...eaveDripTiles(tier)],
       },
       {
         material: "lime_plaster",
@@ -155,8 +225,9 @@ export function upperRoofPart(d: KvcDimensions): KvcPart {
       },
       {
         material: "terracotta_tile",
-        comment: "Four slopes of mũi hài tiles from the upper eave to the ridge.",
-        members: [tileMass(tier)],
+        comment:
+          "Four concave slopes of mũi hài tiles with the eave drip tile row (ngói ống câu đầu).",
+        members: [tileMass(tier), ...eaveDripTiles(tier)],
       },
       {
         material: "lime_plaster",

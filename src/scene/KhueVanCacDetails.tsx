@@ -8,7 +8,7 @@
  */
 /* eslint-disable react-hooks/immutability */
 
-import { useTexture } from "@react-three/drei";
+import { useGLTF, useTexture } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   useEffect,
@@ -21,10 +21,12 @@ import {
 import * as THREE from "three";
 import type { Group } from "three";
 import { heritageDecorRendered } from "@/geometry/heritageDecor";
+import { heritageMaterial } from "@/geometry/heritageMaterials";
 import {
   CAU_DOI,
   GALLERY_FRIEZE,
   HOANH_PHI,
+  KVC_DAU_DAO_MODEL_URL,
   KVC_DETAIL_HOSTS,
   KVC_DETAILS_MONUMENT_ID,
   LANTERN,
@@ -32,6 +34,7 @@ import {
   cauDoiPlacements,
   galleryFriezeMatrices,
   hoanhPhiPlacements,
+  kvcDauDaoMatrices,
   kvcDetailTextureUrl,
   lanternLayout,
   pillarReliefMatrices,
@@ -118,7 +121,13 @@ type DetailMaps = Record<
   | "leftEmissive"
   | "rightAlbedo"
   | "rightNormal"
-  | "rightEmissive",
+  | "rightEmissive"
+  | "sideLeftAlbedo"
+  | "sideLeftNormal"
+  | "sideLeftEmissive"
+  | "sideRightAlbedo"
+  | "sideRightNormal"
+  | "sideRightEmissive",
   THREE.Texture
 >;
 
@@ -139,6 +148,12 @@ const DETAIL_MAP_URLS: Record<keyof DetailMaps, string> = {
   rightAlbedo: kvcDetailTextureUrl("cauDoiRight", "albedo"),
   rightNormal: kvcDetailTextureUrl("cauDoiRight", "normal"),
   rightEmissive: kvcDetailTextureUrl("cauDoiRight", "emissive"),
+  sideLeftAlbedo: kvcDetailTextureUrl("cauDoiSideLeft", "albedo"),
+  sideLeftNormal: kvcDetailTextureUrl("cauDoiSideLeft", "normal"),
+  sideLeftEmissive: kvcDetailTextureUrl("cauDoiSideLeft", "emissive"),
+  sideRightAlbedo: kvcDetailTextureUrl("cauDoiSideRight", "albedo"),
+  sideRightNormal: kvcDetailTextureUrl("cauDoiSideRight", "normal"),
+  sideRightEmissive: kvcDetailTextureUrl("cauDoiSideRight", "emissive"),
 };
 
 const ALBEDO_KEYS = new Set<keyof DetailMaps>([
@@ -150,6 +165,10 @@ const ALBEDO_KEYS = new Set<keyof DetailMaps>([
   "leftEmissive",
   "rightAlbedo",
   "rightEmissive",
+  "sideLeftAlbedo",
+  "sideLeftEmissive",
+  "sideRightAlbedo",
+  "sideRightEmissive",
 ]);
 
 const FRIEZE_KEYS = new Set<keyof DetailMaps>([
@@ -291,6 +310,34 @@ function HoanhPhi({
   );
 }
 
+type CoupletMaps = {
+  albedo: THREE.Texture;
+  normal: THREE.Texture;
+  emissive: THREE.Texture;
+};
+
+/** One gold-on-lacquer couplet material from a map set. */
+function useCoupletMaterial(
+  name: string,
+  maps: CoupletMaps,
+  key: unknown,
+): THREE.MeshStandardMaterial {
+  return useDisposable(
+    () =>
+      new THREE.MeshStandardMaterial({
+        name,
+        map: maps.albedo,
+        normalMap: maps.normal,
+        emissiveMap: maps.emissive,
+        emissive: GOLD_GLOW,
+        emissiveIntensity: GOLD_GLOW_INTENSITY,
+        roughness: 0.38,
+        metalness: 0.2,
+      }),
+    key,
+  );
+}
+
 function CauDoi({
   maps,
   lacquer,
@@ -300,36 +347,36 @@ function CauDoi({
   lacquer: THREE.MeshStandardMaterial;
   groupRef: RefObject<Group | null>;
 }): JSX.Element {
-  const left = useDisposable(
-    () =>
-      new THREE.MeshStandardMaterial({
-        name: "kvc-cau-doi-left",
-        map: maps.leftAlbedo,
-        normalMap: maps.leftNormal,
-        emissiveMap: maps.leftEmissive,
-        emissive: GOLD_GLOW,
-        emissiveIntensity: GOLD_GLOW_INTENSITY,
-        roughness: 0.38,
-        metalness: 0.2,
-      }),
+  const left = useCoupletMaterial(
+    "kvc-cau-doi-left",
+    { albedo: maps.leftAlbedo, normal: maps.leftNormal, emissive: maps.leftEmissive },
     maps,
   );
-  const right = useDisposable(
-    () =>
-      new THREE.MeshStandardMaterial({
-        name: "kvc-cau-doi-right",
-        map: maps.rightAlbedo,
-        normalMap: maps.rightNormal,
-        emissiveMap: maps.rightEmissive,
-        emissive: GOLD_GLOW,
-        emissiveIntensity: GOLD_GLOW_INTENSITY,
-        roughness: 0.38,
-        metalness: 0.2,
-      }),
+  const right = useCoupletMaterial(
+    "kvc-cau-doi-right",
+    { albedo: maps.rightAlbedo, normal: maps.rightNormal, emissive: maps.rightEmissive },
     maps,
   );
-  const leftFaces = useBoardMaterials(left, lacquer);
-  const rightFaces = useBoardMaterials(right, lacquer);
+  const sideLeft = useCoupletMaterial(
+    "kvc-cau-doi-side-left",
+    { albedo: maps.sideLeftAlbedo, normal: maps.sideLeftNormal, emissive: maps.sideLeftEmissive },
+    maps,
+  );
+  const sideRight = useCoupletMaterial(
+    "kvc-cau-doi-side-right",
+    {
+      albedo: maps.sideRightAlbedo,
+      normal: maps.sideRightNormal,
+      emissive: maps.sideRightEmissive,
+    },
+    maps,
+  );
+  const faces: Record<string, THREE.Material[]> = {
+    left: useBoardMaterials(left, lacquer),
+    right: useBoardMaterials(right, lacquer),
+    sideLeft: useBoardMaterials(sideLeft, lacquer),
+    sideRight: useBoardMaterials(sideRight, lacquer),
+  };
   return (
     <group ref={groupRef} name="kvc-cau-doi">
       {cauDoiPlacements().map((placement, index) => (
@@ -337,7 +384,7 @@ function CauDoi({
           key={index}
           position={placement.position}
           rotation={[0, placement.yaw, 0]}
-          material={placement.line === "left" ? leftFaces : rightFaces}
+          material={faces[placement.line]}
           castShadow={false}
           receiveShadow
           userData={{ noMerge: true }}
@@ -438,6 +485,90 @@ function Lantern({
   );
 }
 
+/**
+ * One InstancedMesh of the sculpted đầu đao finial on all 8 roof corners.
+ * In build mode each corner waits for its own roof tier (lowerRoof/upperRoof)
+ * by zeroing the matrix of the instances whose tier has not landed yet.
+ */
+function DauDaoFinials({
+  groupRef,
+}: {
+  groupRef: RefObject<Group | null>;
+}): JSX.Element {
+  const gltf = useGLTF(KVC_DAU_DAO_MODEL_URL);
+  const material = heritageMaterial("lime_plaster", KVC_DETAILS_MONUMENT_ID);
+  const geometry = useMemo(() => {
+    const meshes: THREE.Mesh[] = [];
+    gltf.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (meshes.length === 0 && mesh.isMesh) {
+        meshes.push(mesh);
+      }
+    });
+    const mesh = meshes[0];
+    if (mesh === undefined) {
+      throw new Error("dauDao.glb contains no mesh");
+    }
+    // The quantized GLB stores normalized positions under a node transform,
+    // so bake the node's world matrix into the instanced geometry.
+    mesh.updateWorldMatrix(true, false);
+    return mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+  }, [gltf]);
+  const matrices = useMemo(() => kvcDauDaoMatrices(), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const maskRef = useRef(-1);
+  const zeroRef = useRef(new THREE.Matrix4().makeScale(0, 0, 0));
+
+  useLayoutEffect(() => {
+    const mesh = meshRef.current;
+    if (mesh === null) {
+      return;
+    }
+    matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingBox();
+    mesh.computeBoundingSphere();
+  }, [matrices]);
+
+  useFrame(() => {
+    const mesh = meshRef.current;
+    const group = groupRef.current;
+    if (mesh === null || group === null) {
+      return;
+    }
+    const { mode, buildProgress } = useTimber.getState();
+    const lower = kvcDetailVisible("dauDaoLower", mode, buildProgress);
+    const upper = kvcDetailVisible("dauDaoUpper", mode, buildProgress);
+    group.visible = lower || upper;
+    let mask = 0;
+    if (lower) mask |= 0b00001111;
+    if (upper) mask |= 0b11110000;
+    if (mask === maskRef.current) {
+      return;
+    }
+    maskRef.current = mask;
+    const zero = zeroRef.current;
+    matrices.forEach((matrix, index) => {
+      mesh.setMatrixAt(index, mask & (1 << index) ? matrix : zero);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <group ref={groupRef} name="kvc-dau-dao">
+      <instancedMesh
+        ref={meshRef}
+        name="kvc-dau-dao-finials"
+        args={[geometry, material, matrices.length]}
+        castShadow={false}
+        receiveShadow
+        userData={{ noMerge: true }}
+      />
+    </group>
+  );
+}
+
 /** The five Stage 6.5 details, once their maps have loaded. */
 function KvcDetailsScene(): JSX.Element {
   const maps = useDetailMaps();
@@ -446,6 +577,7 @@ function KvcDetailsScene(): JSX.Element {
   const hoanhPhiRef = useRef<Group>(null);
   const cauDoiRef = useRef<Group>(null);
   const lanternRef = useRef<Group>(null);
+  const dauDaoRef = useRef<Group>(null);
 
   useFrame(() => {
     const { mode, buildProgress } = useTimber.getState();
@@ -526,6 +658,7 @@ function KvcDetailsScene(): JSX.Element {
       <HoanhPhi maps={maps} lacquer={lacquer} groupRef={hoanhPhiRef} />
       <CauDoi maps={maps} lacquer={lacquer} groupRef={cauDoiRef} />
       <Lantern lacquer={lacquer} groupRef={lanternRef} />
+      <DauDaoFinials groupRef={dauDaoRef} />
     </>
   );
 }

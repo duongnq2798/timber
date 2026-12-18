@@ -17,12 +17,17 @@ export const KVC_DETAILS_MONUMENT_ID = "khue-van-cac";
 /** Public directory of the maps written by `scripts/build-kvc-detail-textures.mjs`. */
 export const KVC_DETAIL_TEXTURE_BASE = "/textures/heritage/khue-van-cac/details";
 
+/** Heritage sculpt GLB of the corner đầu đao finial (instanced 8× on the roofs). */
+export const KVC_DAU_DAO_MODEL_URL = "/models/khue-van-cac/heritage/dauDao.glb";
+
 export const KVC_DETAIL_TEXTURES = {
   pillarRelief: ["albedo", "normal", "roughness"],
   galleryFrieze: ["albedo", "normal", "roughness"],
   hoanhPhi: ["albedo", "normal", "roughness", "emissive"],
   cauDoiLeft: ["albedo", "normal", "emissive"],
   cauDoiRight: ["albedo", "normal", "emissive"],
+  cauDoiSideLeft: ["albedo", "normal", "emissive"],
+  cauDoiSideRight: ["albedo", "normal", "emissive"],
 } as const;
 
 export type KvcDetailTexture = keyof typeof KVC_DETAIL_TEXTURES;
@@ -33,6 +38,8 @@ const TEXTURE_FILE_PREFIX: Record<KvcDetailTexture, string> = {
   hoanhPhi: "hoanh-phi",
   cauDoiLeft: "cau-doi-left",
   cauDoiRight: "cau-doi-right",
+  cauDoiSideLeft: "cau-doi-side-left",
+  cauDoiSideRight: "cau-doi-side-right",
 };
 
 /** Public URL of one detail map, e.g. `.../pillar-relief-normal.webp`. */
@@ -72,6 +79,9 @@ export type KvcDatums = {
   wallHalf: number;
   lowerEaveY: number;
   lowerRoofTopY: number;
+  lowerEaveHalf: number;
+  upperEaveY: number;
+  upperEaveHalf: number;
   windowOpening: number;
   windowCentreY: number;
 };
@@ -96,6 +106,7 @@ export function kvcDatums(): KvcDatums {
   const beamsTop = pillarTop + param("lowerBeams.height");
   const galleryTop = beamsTop + param("gallery.deckThickness");
   const lowerEaveY = galleryTop + param("pavilion.floorToEave");
+  const lowerRoofTopY = lowerEaveY + param("roof.lowerHeight");
   const shaftBottom = plinthTop + PILLAR_BASE_HEIGHT - WELD;
   return {
     pillarCentre: (param("pillar.span") - pillarWidth) / 2,
@@ -109,7 +120,10 @@ export function kvcDatums(): KvcDatums {
     galleryHalf: param("gallery.side") / 2,
     wallHalf: param("pavilion.side") / 2,
     lowerEaveY,
-    lowerRoofTopY: lowerEaveY + param("roof.lowerHeight"),
+    lowerRoofTopY,
+    lowerEaveHalf: param("roof.eaveSide") / 2,
+    upperEaveY: lowerRoofTopY + param("roof.neckHeight"),
+    upperEaveHalf: param("roof.upperEaveSide") / 2,
     windowOpening: param("sunWindow.openingSide"),
     windowCentreY: galleryTop + param("sunWindow.centreHeight"),
   };
@@ -231,25 +245,36 @@ export function hoanhPhiPlacements(): PlaquePlacement[] {
   }));
 }
 
+export type CauDoiLine = "left" | "right" | "sideLeft" | "sideRight";
+
 export type CauDoiPlacement = BoardPlacement & {
   /** Which couplet line: `right` is the first line, on the viewer's right. */
-  line: "left" | "right";
+  line: CauDoiLine;
 };
 
 /**
- * The four couplet boards on the wall bays beside the front and back sun
- * windows, back face flush on the wall. Facing the front, the viewer's right
- * is local +X; facing the back it is local -X.
+ * The eight couplet boards on the wall bays beside the sun windows: four on
+ * the front and back faces (±Z) and four on the two side faces (±X), back
+ * face flush on the wall. Facing any face from outside, the viewer's right is
+ * local +X on +Z, -X on -Z, -Z on +X and +Z on -X.
  */
 export function cauDoiPlacements(datums: KvcDatums = kvcDatums()): CauDoiPlacement[] {
-  const z = datums.wallHalf + CAU_DOI.depth / 2 + 0.001;
-  return [1, -1].flatMap((side) =>
+  const offset = datums.wallHalf + CAU_DOI.depth / 2 + 0.001;
+  const frontBack = [1, -1].flatMap((side) =>
     [1, -1].map((sx) => ({
-      position: [sx * CAU_DOI.centreX, CAU_DOI.centreY, side * z] as [number, number, number],
+      position: [sx * CAU_DOI.centreX, CAU_DOI.centreY, side * offset] as [number, number, number],
       yaw: side > 0 ? 0 : Math.PI,
-      line: sx * side > 0 ? ("right" as const) : ("left" as const),
+      line: (sx * side > 0 ? "right" : "left") as CauDoiLine,
     })),
   );
+  const sides = [1, -1].flatMap((side) =>
+    [1, -1].map((sz) => ({
+      position: [side * offset, CAU_DOI.centreY, sz * CAU_DOI.centreX] as [number, number, number],
+      yaw: side > 0 ? Math.PI / 2 : -Math.PI / 2,
+      line: (sz * side < 0 ? "sideRight" : "sideLeft") as CauDoiLine,
+    })),
+  );
+  return [...frontBack, ...sides];
 }
 
 export type LanternLayout = {
@@ -286,6 +311,76 @@ export function lanternLayout(datums: KvcDatums = kvcDatums()): LanternLayout {
   };
 }
 
+/**
+ * Corner đầu đao finials: per-tier instance scale, lift above the eave line
+ * (the fascia tops sit at eaveY + 0.12 lower and eaveY + 0.10 upper) and the
+ * pull-back along the corner diagonal that seats the triangular base on the
+ * roof corner instead of hanging past it.
+ */
+export const KVC_DAU_DAO = {
+  lowerScale: 0.64,
+  upperScale: 0.52,
+  lowerLift: 0.15,
+  upperLift: 0.12,
+  lowerInset: 0.34,
+  upperInset: 0.26,
+} as const;
+
+/** Host CAD part of each of the 8 finial instances (4 lower, then 4 upper). */
+export const KVC_DAU_DAO_HOSTS = [
+  "lowerRoof",
+  "lowerRoof",
+  "lowerRoof",
+  "lowerRoof",
+  "upperRoof",
+  "upperRoof",
+  "upperRoof",
+  "upperRoof",
+] as const;
+
+/**
+ * Yaw around +Y that points the finial's +X curl out along the corner diagonal
+ * (sx, sz): rotating +X by theta gives (cos theta, 0, -sin theta).
+ */
+function dauDaoYaw(sx: number, sz: number): number {
+  return Math.atan2(-sz, sx);
+}
+
+/**
+ * 8 matrices placing the sculpted đầu đao finial on every roof corner: four at
+ * the lower eave and four at the upper eave, each swept out along its diagonal
+ * with its base pulled back inside the corner so it sits on the roof.
+ */
+export function kvcDauDaoMatrices(datums: KvcDatums = kvcDatums()): THREE.Matrix4[] {
+  const tiers = [
+    {
+      eaveHalf: datums.lowerEaveHalf,
+      y: datums.lowerEaveY + KVC_DAU_DAO.lowerLift,
+      scale: KVC_DAU_DAO.lowerScale,
+      inset: KVC_DAU_DAO.lowerInset,
+    },
+    {
+      eaveHalf: datums.upperEaveHalf,
+      y: datums.upperEaveY + KVC_DAU_DAO.upperLift,
+      scale: KVC_DAU_DAO.upperScale,
+      inset: KVC_DAU_DAO.upperInset,
+    },
+  ];
+  return tiers.flatMap((tier) => {
+    const plan = tier.eaveHalf - tier.inset / Math.SQRT2;
+    return CORNER_SIGNS.map(([sx, sz]) =>
+      new THREE.Matrix4().compose(
+        new THREE.Vector3(sx * plan, tier.y, sz * plan),
+        new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(0, 1, 0),
+          dauDaoYaw(sx, sz),
+        ),
+        new THREE.Vector3(tier.scale, tier.scale, tier.scale),
+      ),
+    );
+  });
+}
+
 /** Host CAD part (Khuê Văn Các part id) each detail group reveals with during the build. */
 export const KVC_DETAIL_HOSTS = {
   pillarReliefs: "pillars",
@@ -293,6 +388,8 @@ export const KVC_DETAIL_HOSTS = {
   hoanhPhi: "upperWalls",
   cauDoi: "upperWalls",
   lantern: "sunWindows",
+  dauDaoLower: "lowerRoof",
+  dauDaoUpper: "upperRoof",
 } as const;
 
 export type KvcDetailGroup = keyof typeof KVC_DETAIL_HOSTS;

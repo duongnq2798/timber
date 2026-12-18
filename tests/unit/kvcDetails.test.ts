@@ -6,6 +6,9 @@ import {
   CAU_DOI,
   GALLERY_FRIEZE,
   HOANH_PHI,
+  KVC_DAU_DAO,
+  KVC_DAU_DAO_HOSTS,
+  KVC_DAU_DAO_MODEL_URL,
   KVC_DETAIL_HOSTS,
   LANTERN,
   PILLAR_RELIEF,
@@ -13,6 +16,7 @@ import {
   galleryFriezeMatrices,
   hoanhPhiPlacements,
   kvcDatums,
+  kvcDauDaoMatrices,
   kvcDetailTextureUrls,
   lanternLayout,
   pillarReliefMatrices,
@@ -112,29 +116,56 @@ describe("hoành phi and câu đối", () => {
     expect(HOANH_PHI.offset - HOANH_PHI.depth / 2).toBeGreaterThan(d.wallHalf);
   });
 
-  it("mounts 4 câu đối flush on the wall bays beside the sun windows", () => {
+  it("mounts 8 câu đối flush on all four wall faces beside the sun windows", () => {
     const placements = cauDoiPlacements();
-    expect(placements).toHaveLength(4);
+    expect(placements).toHaveLength(8);
+    const offset = d.wallHalf + CAU_DOI.depth / 2 + 0.001;
     for (const placement of placements) {
       const [x, y, z] = placement.position;
-      expect(Math.abs(x)).toBeCloseTo(1.26, 6);
       expect(y).toBeCloseTo(5.3, 6);
-      expect(Math.abs(z) - CAU_DOI.depth / 2).toBeCloseTo(d.wallHalf + 0.001, 6);
-      expect(Math.abs(x) - CAU_DOI.width / 2).toBeGreaterThan(d.windowOpening / 2);
+      const onZ = Math.abs(z) === offset;
+      expect(Math.abs(x) === offset).toBe(!onZ);
+      if (onZ) {
+        expect(Math.abs(x)).toBeCloseTo(CAU_DOI.centreX, 6);
+        expect(Math.abs(z)).toBeCloseTo(offset, 6);
+        expect(Math.abs(x) - CAU_DOI.width / 2).toBeGreaterThan(d.windowOpening / 2);
+        // +Z faces +Z, -Z faces -Z.
+        expect(THREE.MathUtils.radToDeg(placement.yaw)).toBeCloseTo(
+          placement.position[2] > 0 ? 0 : 180,
+          6,
+        );
+      } else {
+        expect(Math.abs(z)).toBeCloseTo(CAU_DOI.centreX, 6);
+        expect(Math.abs(x)).toBeCloseTo(offset, 6);
+        expect(Math.abs(z) - CAU_DOI.width / 2).toBeGreaterThan(d.windowOpening / 2);
+        // +X faces +X (yaw +90°), -X faces -X (yaw -90°).
+        expect(THREE.MathUtils.radToDeg(placement.yaw)).toBeCloseTo(
+          placement.position[0] > 0 ? 90 : -90,
+          6,
+        );
+      }
     }
     expect(CAU_DOI.width).toBeCloseTo(0.24, 6);
     expect(CAU_DOI.height).toBeCloseTo(1.12, 6);
     expect(CAU_DOI.centreY - CAU_DOI.height / 2).toBeGreaterThan(4.65);
-    // Each face has one first (right) line and one second (left) line.
-    for (const side of [1, -1]) {
-      const lines = placements
-        .filter((p) => Math.sign(p.position[2]) === side)
-        .map((p) => p.line)
-        .sort();
-      expect(lines).toEqual(["left", "right"]);
+    // Every face carries one first (right) line and one second (left) line,
+    // with the right line on the viewer's right when facing that face.
+    const faces: [string, (p: (typeof placements)[number]) => boolean, string[]][] = [
+      ["+Z", (p) => p.position[2] > 0 && Math.abs(p.position[0]) === CAU_DOI.centreX, ["left", "right"]],
+      ["-Z", (p) => p.position[2] < 0 && Math.abs(p.position[0]) === CAU_DOI.centreX, ["left", "right"]],
+      ["+X", (p) => p.position[0] > 0 && Math.abs(p.position[2]) === CAU_DOI.centreX, ["sideLeft", "sideRight"]],
+      ["-X", (p) => p.position[0] < 0 && Math.abs(p.position[2]) === CAU_DOI.centreX, ["sideLeft", "sideRight"]],
+    ];
+    for (const [, matches, expected] of faces) {
+      const onFace = placements.filter(matches);
+      expect(onFace.map((p) => p.line).sort()).toEqual(expected);
     }
     const front = placements.find((p) => p.position[2] > 0 && p.line === "right");
     expect(front?.position[0]).toBeGreaterThan(0);
+    const rightFace = placements.find((p) => p.position[0] > 0 && p.line === "sideRight");
+    expect(rightFace?.position[2]).toBeLessThan(0);
+    const leftFace = placements.find((p) => p.position[0] < 0 && p.line === "sideRight");
+    expect(leftFace?.position[2]).toBeGreaterThan(0);
   });
 });
 
@@ -184,9 +215,9 @@ describe("build visibility", () => {
 });
 
 describe("detail texture files", () => {
-  it("ships every WebP map on disk within the 700 KB budget", () => {
+  it("ships every WebP map on disk within the 900 KB budget", () => {
     const urls = kvcDetailTextureUrls();
-    expect(urls).toHaveLength(16);
+    expect(urls).toHaveLength(22);
     let total = 0;
     for (const url of urls) {
       const file = path.join(ROOT, "public", url);
@@ -196,6 +227,108 @@ describe("detail texture files", () => {
       expect(header.slice(8, 12), url).toBe("WEBP");
       total += statSync(file).size;
     }
-    expect(total).toBeLessThan(700 * 1024);
+    expect(total).toBeLessThan(900 * 1024);
+  });
+});
+
+describe("corner đầu đao finials", () => {
+  const d = kvcDatums();
+
+  it("places 8 finials on the 4 lower and 4 upper roof corners", () => {
+    const matrices = kvcDauDaoMatrices();
+    expect(matrices).toHaveLength(8);
+    expect(KVC_DAU_DAO_HOSTS).toHaveLength(8);
+    const lower = matrices.slice(0, 4);
+    const upper = matrices.slice(4);
+    const lowerPlan = d.lowerEaveHalf - KVC_DAU_DAO.lowerInset / Math.SQRT2;
+    const upperPlan = d.upperEaveHalf - KVC_DAU_DAO.upperInset / Math.SQRT2;
+    for (const [index, matrix] of lower.entries()) {
+      const { position, normal } = decompose(matrix);
+      expect(position.y).toBeCloseTo(d.lowerEaveY + KVC_DAU_DAO.lowerLift, 6);
+      expect(Math.abs(position.x)).toBeCloseTo(lowerPlan, 6);
+      expect(Math.abs(position.z)).toBeCloseTo(lowerPlan, 6);
+      expect(KVC_DAU_DAO_HOSTS[index]).toBe("lowerRoof");
+      expect(normal.length()).toBeCloseTo(1, 6);
+    }
+    for (const [index, matrix] of upper.entries()) {
+      const { position, normal } = decompose(matrix);
+      expect(position.y).toBeCloseTo(d.upperEaveY + KVC_DAU_DAO.upperLift, 6);
+      expect(Math.abs(position.x)).toBeCloseTo(upperPlan, 6);
+      expect(Math.abs(position.z)).toBeCloseTo(upperPlan, 6);
+      expect(KVC_DAU_DAO_HOSTS[index + 4]).toBe("upperRoof");
+      expect(normal.length()).toBeCloseTo(1, 6);
+    }
+  });
+
+  it("seats every finial base on the eave top, never below the drip tiles", () => {
+    // Fascia heights in model-builder/src/khue-van-cac/parts/roof.ts.
+    const [lowerFascia, upperFascia] = [0.12, 0.1];
+    // The GLB base lip dips 0.048 below its origin.
+    const baseLip = 0.048;
+    expect(KVC_DAU_DAO.lowerLift).toBeGreaterThanOrEqual(lowerFascia);
+    expect(KVC_DAU_DAO.upperLift).toBeGreaterThanOrEqual(upperFascia);
+    expect(KVC_DAU_DAO.lowerLift - baseLip * KVC_DAU_DAO.lowerScale).toBeGreaterThanOrEqual(
+      lowerFascia - 0.01,
+    );
+    expect(KVC_DAU_DAO.upperLift - baseLip * KVC_DAU_DAO.upperScale).toBeGreaterThanOrEqual(
+      upperFascia - 0.01,
+    );
+    expect(KVC_DAU_DAO.lowerInset).toBeGreaterThanOrEqual(0.32);
+    expect(KVC_DAU_DAO.lowerInset).toBeLessThanOrEqual(0.38);
+    expect(KVC_DAU_DAO.upperInset).toBeGreaterThanOrEqual(0.25);
+    expect(KVC_DAU_DAO.upperInset).toBeLessThanOrEqual(0.3);
+    // The sculpt sheathes the CAD corner tube head: its outer tip (1 m long
+    // model) must reach past the head sphere at 0.2232 + 0.058 m (0.85x on the
+    // upper tier) beyond the eave corner.
+    expect(KVC_DAU_DAO.lowerScale - KVC_DAU_DAO.lowerInset).toBeGreaterThan(0.2232 + 0.058);
+    expect(KVC_DAU_DAO.upperScale - KVC_DAU_DAO.upperInset).toBeGreaterThan(
+      (0.2232 + 0.058) * 0.85,
+    );
+  });
+
+  it("sweeps every finial's +X tip out along its roof corner diagonal", () => {
+    const matrices = kvcDauDaoMatrices();
+    for (const matrix of matrices) {
+      const position = new THREE.Vector3();
+      const quaternion = new THREE.Quaternion();
+      const scale = new THREE.Vector3();
+      matrix.decompose(position, quaternion, scale);
+      const tip = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
+      const diagonal = new THREE.Vector3(
+        Math.sign(position.x),
+        0,
+        Math.sign(position.z),
+      ).normalize();
+      expect(tip.x).toBeCloseTo(diagonal.x, 6);
+      expect(tip.z).toBeCloseTo(diagonal.z, 6);
+      expect(tip.y).toBeCloseTo(0, 6);
+      expect(scale.x).toBeCloseTo(scale.z, 6);
+      const expected =
+        position.y < d.upperEaveY ? KVC_DAU_DAO.lowerScale : KVC_DAU_DAO.upperScale;
+      expect(scale.x).toBeCloseTo(expected, 6);
+    }
+  });
+
+  it("ships the normalized heritage roof sculpts on disk within their budgets", () => {
+    expect(KVC_DAU_DAO_MODEL_URL).toBe("/models/khue-van-cac/heritage/dauDao.glb");
+    const dauDao = path.join(ROOT, "public", KVC_DAU_DAO_MODEL_URL);
+    const roofOrnaments = path.join(
+      ROOT,
+      "public",
+      "models",
+      "khue-van-cac",
+      "heritage",
+      "roofOrnaments.glb",
+    );
+    for (const [file, maxBytes] of [
+      [dauDao, 150 * 1024],
+      [roofOrnaments, 450 * 1024],
+    ] as const) {
+      expect(existsSync(file), file).toBe(true);
+      expect(statSync(file).size, file).toBeGreaterThan(0);
+      expect(statSync(file).size, file).toBeLessThanOrEqual(maxBytes);
+      const header = readFileSync(file).subarray(0, 4).toString("latin1");
+      expect(header, file).toBe("glTF");
+    }
   });
 });

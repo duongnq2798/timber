@@ -242,6 +242,7 @@ describe("khue-van-cac.detail.json manifest", () => {
       "cau-doi-couplets",
       "gallery-carved-frieze",
       "sun-window-lantern",
+      "dau-dao-corner-finials",
     ]);
     const tiers = manifest.items.map((i) => i.tier);
     expect(tiers).toContain("modular_relief");
@@ -273,8 +274,24 @@ describe("khue-van-cac.detail.json manifest", () => {
     expect(textures).toContain(
       "public/textures/heritage/khue-van-cac/details/cau-doi-right-emissive.webp",
     );
+    for (const side of ["side-left", "side-right"]) {
+      for (const map of ["albedo", "normal", "emissive"]) {
+        expect(textures).toContain(
+          `public/textures/heritage/khue-van-cac/details/cau-doi-${side}-${map}.webp`,
+        );
+      }
+    }
     for (const texture of textures) {
       expect(existsSync(join(repoRoot, texture)), texture).toBe(true);
     }
+  });
+
+  it("records 8 câu đối boards (96 triangles) across all four faces", () => {
+    const raw = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const manifest = DetailManifestSchema.parse(raw);
+    const couplets = manifest.items.find((item) => item.id === "cau-doi-couplets");
+    expect(couplets?.instanceCount).toBe(8);
+    expect(couplets?.triangles).toBe(96);
+    expect(couplets?.textures).toHaveLength(12);
   });
 });

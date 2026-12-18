@@ -329,16 +329,16 @@ describe("khue-van-cac detail manifest coverage", () => {
     expect(report.auditedParts).toBe(10);
     expect(report.coverageRatio).toBe(1);
     expect(report.allPartsScanned).toBe(true);
-    expect(report.allPartsAccepted).toBe(false);
+    expect(report.allPartsAccepted).toBe(true);
     expect(report.noDetailNeededParts).toBe(1);
-    expect(report.acceptedParts).toBe(6);
-    expect(report.needsDetailParts).toBe(3);
+    expect(report.acceptedParts).toBe(9);
+    expect(report.needsDetailParts).toBe(0);
     expect(report.needsResearchParts).toBe(0);
     const needsDetail = report.records
       .filter((r) => r.coverageStatus === "needs_detail")
       .map((r) => r.partId)
       .sort();
-    expect(needsDetail).toEqual(["lowerRoof", "roofOrnaments", "upperRoof"]);
+    expect(needsDetail).toEqual([]);
     for (const r of report.records) {
       expect(r.criteria).toHaveLength(6);
     }

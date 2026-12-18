@@ -15,6 +15,7 @@ const DetailEpistemicItemSchema = z.object({
   id: z.string().min(1),
   partId: z.string().min(1),
   titleVi: z.string().optional(),
+  titleEn: z.string().optional(),
   tier: z.enum(["plaque_decal", "modular_relief", "hero_sculpt"]),
   epistemicProvenance: EpistemicProvenanceSchema.optional(),
   instances: z.array(DetailInstanceSchema).optional(),

@@ -260,8 +260,7 @@ const EPISTEMIC_TIER_KEY: Record<EpistemicSourceTier, StringKey> = {
 };
 
 /**
- * Extended Matrix paradata of the selected part: its epistemic tier, the
- * US/USVs/USVn + CRMdig codes, confidence, bound evidence photos, and the
+ * Reconstruction basis of the selected part: its epistemic tier and the
  * epistemic tiers of the Stage 6.5 details hosted on this part.
  */
 function EpistemicParadata({ partId }: { partId: PartId }): JSX.Element | null {
@@ -272,19 +271,6 @@ function EpistemicParadata({ partId }: { partId: PartId }): JSX.Element | null {
   const provenance = part?.epistemicProvenance;
   if (provenance === undefined && details.length === 0) {
     return null;
-  }
-  const rows: { label: string; value: string }[] = [];
-  if (provenance !== undefined) {
-    rows.push(
-      {
-        label: t("inspector.epistemic.matrix", lang),
-        value: `${provenance.extendedMatrix} · ${provenance.crmDig}`,
-      },
-      {
-        label: t("inspector.epistemic.confidence", lang),
-        value: `${Math.round(provenance.confidence * 100)}%`,
-      },
-    );
   }
   return (
     <div className="mt-3 border-t border-ke pt-2">
@@ -301,29 +287,15 @@ function EpistemicParadata({ partId }: { partId: PartId }): JSX.Element | null {
           {t(EPISTEMIC_TIER_KEY[provenance.tier], lang)}
         </p>
       ) : null}
-      {rows.length > 0 ? (
-        <dl className="mt-1 space-y-0.5 font-text text-[13px] text-muc">
-          {rows.map((row) => (
-            <div key={row.label} className="flex justify-between gap-3">
-              <dt className="text-muc-nhat">{row.label}</dt>
-              <dd className="font-ui text-[12px] tabular-nums">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {provenance !== undefined && provenance.evidencePhotoIds.length > 0 ? (
-        <p className="mt-1 font-text text-[12px] leading-snug text-muc-nhat">
-          {t("inspector.epistemic.evidence", lang)}:{" "}
-          <span className="font-ui text-[11px] text-muc">
-            {provenance.evidencePhotoIds.join(", ")}
-          </span>
-        </p>
-      ) : null}
       {details.length > 0 ? (
         <ul className="mt-1.5 space-y-1 font-text text-[12px] text-muc">
           {details.map((detail) => {
             const tier = detail.epistemicProvenance?.tier;
             if (tier === undefined) return null;
+            const title =
+              lang === "en"
+                ? (detail.titleEn ?? detail.titleVi ?? detail.id)
+                : (detail.titleVi ?? detail.titleEn ?? detail.id);
             return (
               <li key={detail.id} className="flex items-center gap-1.5">
                 <span
@@ -332,7 +304,7 @@ function EpistemicParadata({ partId }: { partId: PartId }): JSX.Element | null {
                   style={{ backgroundColor: EPISTEMIC_COLORS[tier] }}
                 />
                 <span>
-                  {t(EPISTEMIC_TIER_KEY[tier], lang)} · {nfc(detail.titleVi ?? detail.id)}
+                  {t(EPISTEMIC_TIER_KEY[tier], lang)} · {nfc(title)}
                 </span>
               </li>
             );

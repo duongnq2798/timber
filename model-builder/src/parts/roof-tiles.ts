@@ -7,8 +7,10 @@ import {
   type BuildingData,
 } from "../load-data";
 import {
+  juzheBump,
   mainSlopeAtX,
   mainSlopePoint,
+  roofSagLower,
   skirtPoint,
   type Vec3,
 } from "../roof-curve";
@@ -17,26 +19,35 @@ import { semanticMaterialOp } from "../semantic";
 /** Roof tile sheet, ridge cap and trim sizes (metres). */
 export const ROOF_TILE_THICKNESS = 0.05;
 export const ROOF_TILE_SURFACE_DROP = ROOF_TILE_THICKNESS / 2;
-export const ROOF_MAIN_GRID_U = 8;
+/** Dense grid resolution for silky double-curved tile sheets. */
+export const ROOF_MAIN_GRID_U = 14;
 /** Main-slope depth rows per half (the ridge-to-gable and gable-to-eave spans). */
-export const ROOF_MAIN_GRID_HALF = 4;
-export const ROOF_SKIRT_GRID_U = 8;
-export const ROOF_SKIRT_GRID_T = 5;
+export const ROOF_MAIN_GRID_HALF = 7;
+export const ROOF_SKIRT_GRID_U = 12;
+export const ROOF_SKIRT_GRID_T = 8;
 export const ROOF_RIDGE_CAP_WIDTH = 0.18;
 export const ROOF_RIDGE_CAP_HEIGHT = 0.12;
 export const ROOF_RIDGE_CAP_INSET = 0.02;
 export const ROOF_RIDGE_CAP_BEVEL = 0.02;
+/** Half-length of the level central ridge cap crest (metres). */
+export const ROOF_RIDGE_CAP_CENTER_HALF = 0.35;
+/** Gentle camber drop of the ridge cap ends (metres), keeping the crest at the centre. */
+export const ROOF_RIDGE_CAP_END_DROP = 0.02;
 export const ROOF_HIP_BAND_HALF = 0.06;
-export const ROOF_HIP_BAND_RAISE = 0.07;
-export const ROOF_HIP_BAND_EDGE_RAISE = 0.02;
+export const ROOF_HIP_BAND_RAISE = 0.1;
+export const ROOF_HIP_BAND_EDGE_RAISE = 0.03;
 export const ROOF_HIP_BAND_THICKNESS = 0.06;
-export const ROOF_HIP_BAND_STEPS = 7;
+export const ROOF_HIP_BAND_STEPS = 11;
 export const ROOF_HIP_BAND_EXTEND = 0;
 export const ROOF_RIB_FRACTIONS = [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
 export const ROOF_RIB_HALF_WIDTH = 0.022;
 export const ROOF_RIB_RAISE = 0.02;
 export const ROOF_RIB_THICKNESS = 0.04;
-export const ROOF_RIB_ROWS = 7;
+export const ROOF_RIB_ROWS = 8;
+/** Raised eave drip-edge trim along all four eaves (metres). */
+export const ROOF_DRIP_WIDTH = 0.06;
+export const ROOF_DRIP_RAISE = 0.03;
+export const ROOF_DRIP_THICKNESS = 0.05;
 export const ROOF_CORNER_CAP_SIZE = 0.24;
 export const ROOF_CORNER_CAP_HEIGHT = 0.08;
 export const ROOF_CORNER_CAP_INSET = 0.04;
@@ -101,6 +112,43 @@ export function skirtGrid(signX: 1 | -1, d: AssemblyDimensions): Vec3[][] {
   return rows;
 }
 
+/**
+ * Raised drip-edge strip along one main eave: two depth rows at the eave edge
+ * following the smooth qǐqiào eave curve, thickened into a crisp lip.
+ */
+function mainDripGrid(signY: 1 | -1, d: AssemblyDimensions): Vec3[][] {
+  const h = d.roofEaveHalf;
+  const rows: Vec3[][] = [];
+  for (const depth of [h - ROOF_DRIP_WIDTH, h]) {
+    const row: Vec3[] = [];
+    for (let i = 0; i <= ROOF_MAIN_GRID_U; i += 1) {
+      const u = -1 + (2 * i) / ROOF_MAIN_GRID_U;
+      const p = mainSlopePoint(u, depth, signY, d);
+      row.push([p[0], p[1], p[2] - ROOF_TILE_SURFACE_DROP + ROOF_DRIP_RAISE]);
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** Raised drip-edge strip along one skirt eave (facing signX * X). */
+function skirtDripGrid(signX: 1 | -1, d: AssemblyDimensions): Vec3[][] {
+  const h = d.roofEaveHalf;
+  const r = d.roofRidgeHalf;
+  const tMax = ROOF_DRIP_WIDTH / (h - r);
+  const rows: Vec3[][] = [];
+  for (const t of [0, tMax]) {
+    const row: Vec3[] = [];
+    for (let i = 0; i <= ROOF_SKIRT_GRID_U; i += 1) {
+      const u = -1 + (2 * i) / ROOF_SKIRT_GRID_U;
+      const p = skirtPoint(u, t, signX, d);
+      row.push([p[0], p[1], p[2] - ROOF_TILE_SURFACE_DROP + ROOF_DRIP_RAISE]);
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
 /** Three-column peaked hip band running from the gable base to the eave corner. */
 export function hipBandGrid(
   sx: 1 | -1,
@@ -111,6 +159,7 @@ export function hipBandGrid(
   const h = d.roofEaveHalf;
   const a: Vec3 = [sx * r, sy * r, d.roofGableBaseZ];
   const b: Vec3 = [sx * h, sy * h, d.eaveZ + d.roofCornerLift];
+  const sag = roofSagLower(d);
   const perp: [number, number] = [(-sy * Math.SQRT1_2), sx * Math.SQRT1_2];
   const left: Vec3[] = [];
   const centre: Vec3[] = [];
@@ -121,7 +170,11 @@ export function hipBandGrid(
       ((1 + 2 * ROOF_HIP_BAND_EXTEND) * i) / (ROOF_HIP_BAND_STEPS - 1);
     const cx = a[0] + (b[0] - a[0]) * t;
     const cy = a[1] + (b[1] - a[1]) * t;
-    const cz = a[2] + (b[2] - a[2]) * t - ROOF_TILE_SURFACE_DROP;
+    const cz =
+      a[2] +
+      (b[2] - a[2]) * t -
+      sag * juzheBump(t) -
+      ROOF_TILE_SURFACE_DROP;
     const ox = perp[0] * ROOF_HIP_BAND_HALF;
     const oy = perp[1] * ROOF_HIP_BAND_HALF;
     left.push([cx + ox, cy + oy, cz + ROOF_HIP_BAND_EDGE_RAISE]);
@@ -236,14 +289,38 @@ function roofTilesParts(data: BuildingData): RoofTilesParts {
       terracotta.push(name);
     }
   });
-  const capLen = 2 * (d.roofRidgeHalf - ROOF_RIDGE_CAP_INSET);
+  const dripLines = [
+    "",
+    "# Raised eave drip-edge trim following all four upturned eaves.",
+    `_tiles_drip_mp = sheet(${gridLiteral(mainDripGrid(1, d))}, t=${fmt(ROOF_DRIP_THICKNESS)})`,
+    `_tiles_drip_mn = sheet(${gridLiteral(mainDripGrid(-1, d))}, t=${fmt(ROOF_DRIP_THICKNESS)})`,
+    `_tiles_drip_sp = sheet(${gridLiteral(skirtDripGrid(1, d))}, t=${fmt(ROOF_DRIP_THICKNESS)})`,
+    `_tiles_drip_sn = sheet(${gridLiteral(skirtDripGrid(-1, d))}, t=${fmt(ROOF_DRIP_THICKNESS)})`,
+  ];
+  terracotta.push(
+    "_tiles_drip_mp",
+    "_tiles_drip_mn",
+    "_tiles_drip_sp",
+    "_tiles_drip_sn",
+  );
+  const capHalf = d.roofRidgeHalf - ROOF_RIDGE_CAP_INSET;
+  const capLen = 2 * capHalf;
   const capZ = d.roofRidgeZ - ROOF_RIDGE_CAP_HEIGHT / 2;
+  const sideStart = ROOF_RIDGE_CAP_CENTER_HALF - 0.02;
+  const sideLen = capHalf - sideStart;
+  const sideAngle = (Math.atan2(ROOF_RIDGE_CAP_END_DROP, sideLen) * 180) / Math.PI;
+  const sideMidX = (sideStart + capHalf) / 2;
+  const sideMidZ = capZ - ROOF_RIDGE_CAP_END_DROP / 2;
   const cornerCapZ = d.eaveZ + d.roofCornerLift + ROOF_CORNER_CAP_RISE - ROOF_CORNER_CAP_HEIGHT / 2;
   const cornerX = d.roofEaveHalf - ROOF_CORNER_CAP_INSET;
   const trimLines = [
     "",
-    "# Beveled ridge cap closing the ridge seam (top at ridgeZ).",
-    `_tiles_cap = box(${fmt(capLen)}, ${fmt(ROOF_RIDGE_CAP_WIDTH)}, ${fmt(ROOF_RIDGE_CAP_HEIGHT)}, at=(0, 0, ${fmt(capZ)})) | bevel(vertical, ${fmt(ROOF_RIDGE_CAP_BEVEL)})`,
+    "# Beveled ridge cap closing the ridge seam: a level central crest (top at",
+    "# ridgeZ) with gently cambered ends, keeping the ornament contact flat.",
+    `_tiles_cap = box(${fmt(2 * ROOF_RIDGE_CAP_CENTER_HALF)}, ${fmt(ROOF_RIDGE_CAP_WIDTH)}, ${fmt(ROOF_RIDGE_CAP_HEIGHT)}, at=(0, 0, ${fmt(capZ)})) | bevel(vertical, ${fmt(ROOF_RIDGE_CAP_BEVEL)})`,
+    `  | add(box(${fmt(sideLen)}, ${fmt(ROOF_RIDGE_CAP_WIDTH)}, ${fmt(ROOF_RIDGE_CAP_HEIGHT)}) | bevel(vertical, ${fmt(ROOF_RIDGE_CAP_BEVEL)}) | rot(0, ${fmt(sideAngle)}, 0) | move(${fmt(sideMidX)}, 0, ${fmt(sideMidZ)}))`,
+    `  | add(box(${fmt(sideLen)}, ${fmt(ROOF_RIDGE_CAP_WIDTH)}, ${fmt(ROOF_RIDGE_CAP_HEIGHT)}) | bevel(vertical, ${fmt(ROOF_RIDGE_CAP_BEVEL)}) | rot(0, ${fmt(-sideAngle)}, 0) | move(${fmt(-sideMidX)}, 0, ${fmt(sideMidZ)}))`,
+    `_tiles_cap_len = ${fmt(capLen)}`,
     "",
     "# Four flat-topped corner blocks where the đầu đao finials seat.",
     "_tiles_corners = [",
@@ -255,7 +332,7 @@ function roofTilesParts(data: BuildingData): RoofTilesParts {
   ];
   plaster.push("_tiles_cap", "_tiles_corners");
   return {
-    header: [...header, ...hipLines, ...ribLines, ...trimLines],
+    header: [...header, ...hipLines, ...ribLines, ...dripLines, ...trimLines],
     terracotta,
     plaster,
   };
@@ -282,9 +359,9 @@ export function roofTilesScript(data: BuildingData): string {
 }
 
 /**
- * Semantic export source: the four curved tile slopes and their ribs are
- * terracotta, while the hip bands, ridge cap and corner blocks are lime
- * plaster. The union of the sub-meshes is the same solid as
+ * Semantic export source: the four curved tile slopes, their ribs and the
+ * drip-edge trim are terracotta, while the hip bands, ridge cap and corner
+ * blocks are lime plaster. The union of the sub-meshes is the same solid as
  * {@link roofTilesScript}.
  */
 export function roofTilesSemanticScript(data: BuildingData): string {

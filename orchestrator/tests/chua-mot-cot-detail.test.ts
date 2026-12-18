@@ -50,11 +50,12 @@ describe("Chùa Một Cột Stage 6.5 detail manifest", () => {
     ]);
     const pond = overlays.overlays[0];
     expect(pond?.kind).toBe("planar_panels");
-    expect(pond?.placements).toHaveLength(16);
-    // Pond outer wall faces sit at ±8.000 m, panels 2 mm proud.
+    // One textured panel per recessed parapet bay pocket: 9 + 9 + 9 + 8 = 35.
+    expect(pond?.placements).toHaveLength(35);
+    // Bay pocket glazed plates sit at ±7.765 m; panels 2 mm proud at ±7.767 m.
     for (const placement of pond?.placements ?? []) {
       const axis = placement.normal.findIndex((value) => Math.abs(value) > 0.5);
-      expect(Math.abs(placement.position[axis] ?? 0)).toBeCloseTo(8.002, 3);
+      expect(Math.abs(placement.position[axis] ?? 0)).toBeCloseTo(7.767, 3);
     }
     const plaque = overlays.overlays.find((overlay) => overlay.id === "hoanh-phi-lien-hoa-dai");
     expect(plaque?.placements).toHaveLength(1);

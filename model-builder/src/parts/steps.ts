@@ -36,6 +36,19 @@ function budLine(name: string, x: number, y: number, z: number): string {
 
 /** Thickness of the brick tread slab split off the top of each step (metres). */
 export const BRICK_TREAD_THICKNESS = 0.03;
+/** Stepped plinth molding along both cheek walls (metres). */
+export const STEP_PLINTH_LOWER_WIDTH = 0.07;
+export const STEP_PLINTH_LOWER_HEIGHT = 0.14;
+export const STEP_PLINTH_UPPER_WIDTH = 0.05;
+export const STEP_PLINTH_UPPER_HEIGHT = 0.06;
+export const STEP_PLINTH_LOWER_PROUD = 0.01;
+export const STEP_PLINTH_UPPER_PROUD = 0.002;
+/** Recessed rectangular relief pocket on the upper landing cheek wall. */
+export const STEP_CHEEK_POCKET_DEPTH = 0.012;
+export const STEP_CHEEK_POCKET_Y0 = -2.3;
+export const STEP_CHEEK_POCKET_Y1 = -1.72;
+export const STEP_CHEEK_POCKET_Z0 = 3.15;
+export const STEP_CHEEK_POCKET_Z1 = 3.85;
 
 type StepsLayout = {
   count: number;
@@ -108,10 +121,28 @@ function stepsScalarLines(l: StepsLayout): string[] {
 }
 
 function stepsSideLines(l: StepsLayout): string[] {
+  const outer = l.sideX + l.wall / 2;
+  const lowerX = outer + STEP_PLINTH_LOWER_PROUD - STEP_PLINTH_LOWER_WIDTH / 2;
+  const upperX = outer + STEP_PLINTH_UPPER_PROUD - STEP_PLINTH_UPPER_WIDTH / 2;
+  const pocketLen = STEP_CHEEK_POCKET_Y1 - STEP_CHEEK_POCKET_Y0;
+  const pocketH = STEP_CHEEK_POCKET_Z1 - STEP_CHEEK_POCKET_Z0;
+  const pocketY = (STEP_CHEEK_POCKET_Y0 + STEP_CHEEK_POCKET_Y1) / 2;
+  const pocketZ = (STEP_CHEEK_POCKET_Z0 + STEP_CHEEK_POCKET_Z1) / 2;
+  const pocketX = outer - STEP_CHEEK_POCKET_DEPTH + (STEP_CHEEK_POCKET_DEPTH + 0.05) / 2;
+  const pocketW = STEP_CHEEK_POCKET_DEPTH + 0.05;
   return [
     "# Stepped side walls on both sides, one riser-plus-wall tall per tread.",
     "_steps_wall_l = [box(steps_wall, steps_tread, steps_bank + (i + 1) * steps_riser + steps_wall_h, z0=0, at=(-steps_side_x, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]",
     "_steps_wall_r = [box(steps_wall, steps_tread, steps_bank + (i + 1) * steps_riser + steps_wall_h, z0=0, at=(steps_side_x, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]",
+    "",
+    "# Crisp two-tier stepped plinth molding along the base of both cheek walls.",
+    `_steps_plinth_l = [box(${fmt(STEP_PLINTH_LOWER_WIDTH)}, steps_tread, ${fmt(STEP_PLINTH_LOWER_HEIGHT)}, z0=0, at=(${fmt(-lowerX)}, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]`,
+    `_steps_plinth_r = [box(${fmt(STEP_PLINTH_LOWER_WIDTH)}, steps_tread, ${fmt(STEP_PLINTH_LOWER_HEIGHT)}, z0=0, at=(${fmt(lowerX)}, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]`,
+    `_steps_plinth_top_l = [box(${fmt(STEP_PLINTH_UPPER_WIDTH)}, steps_tread, ${fmt(STEP_PLINTH_UPPER_HEIGHT)}, z0=${fmt(STEP_PLINTH_LOWER_HEIGHT)}, at=(${fmt(-upperX)}, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]`,
+    `_steps_plinth_top_r = [box(${fmt(STEP_PLINTH_UPPER_WIDTH)}, steps_tread, ${fmt(STEP_PLINTH_UPPER_HEIGHT)}, z0=${fmt(STEP_PLINTH_LOWER_HEIGHT)}, at=(${fmt(upperX)}, steps_start_y + (i + 0.5) * steps_tread, 0)) for i in range(steps_count)]`,
+    "",
+    "# Recessed rectangular relief pockets on the upper landing cheek walls.",
+    `_steps_pockets = [box(${fmt(pocketW)}, ${fmt(pocketLen)}, ${fmt(pocketH)}, at=(${fmt(-pocketX)}, ${fmt(pocketY)}, ${fmt(pocketZ)})), box(${fmt(pocketW)}, ${fmt(pocketLen)}, ${fmt(pocketH)}, at=(${fmt(pocketX)}, ${fmt(pocketY)}, ${fmt(pocketZ)}))]`,
     "",
     "# Square newel posts at the stair foot and head, with lotus-bud finials.",
     "_steps_posts = [",
@@ -140,8 +171,13 @@ export function stepsScript(data: BuildingData): string {
     "steps = _steps_mass",
     "  | add(_steps_wall_l)",
     "  | add(_steps_wall_r)",
+    "  | add(_steps_plinth_l)",
+    "  | add(_steps_plinth_r)",
+    "  | add(_steps_plinth_top_l)",
+    "  | add(_steps_plinth_top_r)",
     "  | add(_steps_posts)",
     "  | add([_steps_bud_foot_l, _steps_bud_foot_r, _steps_bud_head_l, _steps_bud_head_r])",
+    "  | cut(_steps_pockets)",
     "  | unwrap()",
     materialOp(WOOD_LIGHT),
     "",
@@ -168,8 +204,13 @@ export function stepsSemanticScript(data: BuildingData): string {
     "steps__lime_plaster = _steps_body",
     "  | add(_steps_wall_l)",
     "  | add(_steps_wall_r)",
+    "  | add(_steps_plinth_l)",
+    "  | add(_steps_plinth_r)",
+    "  | add(_steps_plinth_top_l)",
+    "  | add(_steps_plinth_top_r)",
     "  | add(_steps_posts)",
     "  | add([_steps_bud_foot_l, _steps_bud_foot_r, _steps_bud_head_l, _steps_bud_head_r])",
+    "  | cut(_steps_pockets)",
     "  | unwrap()",
     semanticMaterialOp("lime_plaster"),
     "",

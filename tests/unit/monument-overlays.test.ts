@@ -67,14 +67,19 @@ describe("declarative overlays for all three live monuments", () => {
     const groups = monumentOverlayGroups("chua-mot-cot");
     const pond = groups[0] as PlanarPanelsGroup;
     const pondMatrices = pond.matrices();
-    expect(pondMatrices).toHaveLength(16);
+    // One textured panel per recessed parapet bay pocket: 9 + 9 + 9 + 8 = 35.
+    expect(pondMatrices).toHaveLength(35);
     const position = new THREE.Vector3();
     const quaternion = new THREE.Quaternion();
     const scale = new THREE.Vector3();
     const world = toWorldMatrix("chua-mot-cot", pondMatrices[0]);
     world.decompose(position, quaternion, scale);
-    expect(position.toArray()).toEqual([8.002, 0.5, -5.4]);
-    expect(scale.toArray()).toEqual([1.5, 0.42, 1]);
+    expect(position.toArray()).toEqual([7.767, 1.3, -6.8889]);
+    expect(scale.toArray().map((value) => Math.round(value * 1e6) / 1e6)).toEqual([
+      1.2622,
+      0.3,
+      1,
+    ]);
     const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion);
     expect(normal.x).toBeCloseTo(1, 9);
 

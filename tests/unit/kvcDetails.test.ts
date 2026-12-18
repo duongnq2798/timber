@@ -118,10 +118,13 @@ describe("hoành phi and câu đối", () => {
     for (const placement of placements) {
       const [x, y, z] = placement.position;
       expect(Math.abs(x)).toBeCloseTo(1.26, 6);
-      expect(y).toBeCloseTo(5.04, 6);
+      expect(y).toBeCloseTo(5.3, 6);
       expect(Math.abs(z) - CAU_DOI.depth / 2).toBeCloseTo(d.wallHalf + 0.001, 6);
       expect(Math.abs(x) - CAU_DOI.width / 2).toBeGreaterThan(d.windowOpening / 2);
     }
+    expect(CAU_DOI.width).toBeCloseTo(0.24, 6);
+    expect(CAU_DOI.height).toBeCloseTo(1.12, 6);
+    expect(CAU_DOI.centreY - CAU_DOI.height / 2).toBeGreaterThan(4.65);
     // Each face has one first (right) line and one second (left) line.
     for (const side of [1, -1]) {
       const lines = placements
@@ -183,7 +186,7 @@ describe("build visibility", () => {
 describe("detail texture files", () => {
   it("ships every WebP map on disk within the 700 KB budget", () => {
     const urls = kvcDetailTextureUrls();
-    expect(urls).toHaveLength(13);
+    expect(urls).toHaveLength(16);
     let total = 0;
     for (const url of urls) {
       const file = path.join(ROOT, "public", url);

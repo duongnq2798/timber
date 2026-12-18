@@ -20,9 +20,9 @@ export const KVC_DETAIL_TEXTURE_BASE = "/textures/heritage/khue-van-cac/details"
 export const KVC_DETAIL_TEXTURES = {
   pillarRelief: ["albedo", "normal", "roughness"],
   galleryFrieze: ["albedo", "normal", "roughness"],
-  hoanhPhi: ["albedo", "normal", "roughness"],
-  cauDoiLeft: ["albedo", "normal"],
-  cauDoiRight: ["albedo", "normal"],
+  hoanhPhi: ["albedo", "normal", "roughness", "emissive"],
+  cauDoiLeft: ["albedo", "normal", "emissive"],
+  cauDoiRight: ["albedo", "normal", "emissive"],
 } as const;
 
 export type KvcDetailTexture = keyof typeof KVC_DETAIL_TEXTURES;
@@ -142,11 +142,12 @@ export const HOANH_PHI = {
 } as const;
 
 export const CAU_DOI = {
-  width: 0.26,
-  height: 1.38,
+  width: 0.24,
+  height: 1.12,
   depth: 0.022,
   centreX: 1.26,
-  centreY: 5.04,
+  /** Bottom edge clears the gallery railing at 4.65 m. */
+  centreY: 5.3,
 } as const;
 
 export const LANTERN = {

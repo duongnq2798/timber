@@ -6,8 +6,8 @@
  * `public/textures/heritage/khue-van-cac/details/`:
  *   - pillar-relief-{albedo,normal,roughness}  512x1024, from the approved relief photo
  *   - gallery-frieze-{albedo,normal,roughness} 1024x256, RGBA albedo with pierced holes
- *   - hoanh-phi-{albedo,normal,roughness}      1024x320, plaque "閣 文 奎" rendered from SVG
- *   - cau-doi-{left,right}-{albedo,normal}     256x1024, vertical couplet boards from SVG
+ *   - hoanh-phi-{albedo,normal,roughness,emissive} 1024x320, plaque "閣 文 奎" rendered from SVG
+ *   - cau-doi-{left,right}-{albedo,normal,emissive} 256x1024, vertical couplet boards from SVG
  *
  * Calligraphy is typeset with a system serif CJK font (Songti TC); the script
  * fails when the glyphs come out as tofu boxes. Run: node scripts/build-kvc-detail-textures.mjs
@@ -30,18 +30,19 @@ const OUT_DIR = path.join(ROOT, "public", "textures", "heritage", "khue-van-cac"
 
 const BUDGET_BYTES = 700 * 1024;
 const LACQUER = "#5A1614";
-const GOLD = "#D9B04A";
+const GOLD = "#ECC860";
 const STUCCO = [0xb5, 0xb1, 0xa6];
 const CJK_FONT = "'Songti TC', 'Songti SC', STSong, 'Noto Serif CJK TC', serif";
 
 /** Plaque text left to right; it reads right to left as 奎文閣. */
 export const HOANH_PHI_GLYPHS = ["閣", "文", "奎"];
 /**
- * Illustrative seven-character scholarly couplet (Hàn Dũ); the boards on
- * the real pavilion still need a verified transcription.
+ * Official Khuê Văn Các couplet (vanmieu.gov.vn). The first line, read
+ * first by the old right-to-left rule, sits on the viewer's right when
+ * facing the front of the pavilion.
  */
-export const CAU_DOI_RIGHT = "書山有路勤為徑";
-export const CAU_DOI_LEFT = "學海無涯苦作舟";
+export const CAU_DOI_RIGHT = "皇朝粉飾隆文治";
+export const CAU_DOI_LEFT = "傑閣珍藏集大觀";
 
 function clamp(value, lo, hi) {
   return Math.min(hi, Math.max(lo, value));
@@ -213,6 +214,7 @@ async function buildGalleryFrieze() {
   );
   const albedo = Buffer.alloc(width * height * 4);
   const roughness = new Array(width * height);
+  const solidRows = Math.round(height * 0.22);
   for (let i = 0; i < width * height; i += 1) {
     const r = data[i * 3];
     const g = data[i * 3 + 1];
@@ -221,7 +223,9 @@ async function buildGalleryFrieze() {
     albedo[i * 4] = r;
     albedo[i * 4 + 1] = g;
     albedo[i * 4 + 2] = b;
-    albedo[i * 4 + 3] = Math.round(smoothstep(18, 30, y) * 255);
+    // The top beam is solid timber; only the band below it is pierced.
+    albedo[i * 4 + 3] =
+      Math.floor(i / width) < solidRows ? 255 : Math.round(smoothstep(18, 30, y) * 255);
     const gold = smoothstep(0.45, 0.7, g / Math.max(r, 1)) * smoothstep(60, 110, y);
     roughness[i] = 0.48 - 0.16 * gold;
   }
@@ -258,13 +262,13 @@ function grainDefs(seed) {
 /**
  * Plaque SVG. `mode` "albedo" paints lacquer and gold leaf; "height" paints
  * the raised gold (glyphs and frame) white on black for the normal and
- * roughness maps.
+ * roughness maps; "emissive" paints only the gold on black for the glow map.
  */
 function hoanhPhiSvg(mode) {
   const W = 1024;
   const H = 320;
   const albedo = mode === "albedo";
-  const gold = albedo ? GOLD : "#ffffff";
+  const gold = mode === "height" ? "#ffffff" : GOLD;
   const base = albedo ? LACQUER : "#000000";
   const fretY0 = 22;
   const fretY1 = 46;
@@ -295,7 +299,7 @@ function cauDoiSvg(text, mode) {
   const W = 256;
   const H = 1024;
   const albedo = mode === "albedo";
-  const gold = albedo ? GOLD : "#ffffff";
+  const gold = mode === "height" ? "#ffffff" : GOLD;
   const base = albedo ? LACQUER : "#000000";
   const glyphs = Array.from(text)
     .map(
@@ -355,6 +359,7 @@ function assertRealGlyphs(label, data, width, boxes) {
 async function buildPlaqueMaps(prefix, svgFor, boxes, withRoughness, roughness) {
   const albedo = await svgRgb(svgFor("albedo"));
   const heightRender = await svgRgb(svgFor("height"));
+  const emissive = await svgRgb(svgFor("emissive"));
   const { width, height } = albedo;
   assertRealGlyphs(prefix, heightRender.data, width, boxes);
   const field = await heightField(heightRender.data, width, height, 1.6);
@@ -363,6 +368,7 @@ async function buildPlaqueMaps(prefix, svgFor, boxes, withRoughness, roughness) 
   const sizes = [
     await writeWebp(`${prefix}-albedo`, albedo.data, raw, 86),
     await writeWebp(`${prefix}-normal`, normal, raw, 85),
+    await writeWebp(`${prefix}-emissive`, emissive.data, raw, 62),
   ];
   if (withRoughness) {
     const values = Array.from(field, (h) => roughness.base + (roughness.gold - roughness.base) * h);

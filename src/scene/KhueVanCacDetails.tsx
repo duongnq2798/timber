@@ -52,6 +52,8 @@ const BRASS = "#9C7A3C";
 const SILK = "#F2D79A";
 const SILK_GLOW = "#E2AE52";
 const SILK_GLOW_INTENSITY = 0.28;
+const GOLD_GLOW = "#C89B32";
+const GOLD_GLOW_INTENSITY = 0.28;
 
 /** Index of the +Z face in a BoxGeometry's material groups. */
 const BOX_FRONT_FACE = 4;
@@ -110,10 +112,13 @@ type DetailMaps = Record<
   | "plaqueAlbedo"
   | "plaqueNormal"
   | "plaqueRoughness"
+  | "plaqueEmissive"
   | "leftAlbedo"
   | "leftNormal"
+  | "leftEmissive"
   | "rightAlbedo"
-  | "rightNormal",
+  | "rightNormal"
+  | "rightEmissive",
   THREE.Texture
 >;
 
@@ -127,18 +132,24 @@ const DETAIL_MAP_URLS: Record<keyof DetailMaps, string> = {
   plaqueAlbedo: kvcDetailTextureUrl("hoanhPhi", "albedo"),
   plaqueNormal: kvcDetailTextureUrl("hoanhPhi", "normal"),
   plaqueRoughness: kvcDetailTextureUrl("hoanhPhi", "roughness"),
+  plaqueEmissive: kvcDetailTextureUrl("hoanhPhi", "emissive"),
   leftAlbedo: kvcDetailTextureUrl("cauDoiLeft", "albedo"),
   leftNormal: kvcDetailTextureUrl("cauDoiLeft", "normal"),
+  leftEmissive: kvcDetailTextureUrl("cauDoiLeft", "emissive"),
   rightAlbedo: kvcDetailTextureUrl("cauDoiRight", "albedo"),
   rightNormal: kvcDetailTextureUrl("cauDoiRight", "normal"),
+  rightEmissive: kvcDetailTextureUrl("cauDoiRight", "emissive"),
 };
 
 const ALBEDO_KEYS = new Set<keyof DetailMaps>([
   "reliefAlbedo",
   "friezeAlbedo",
   "plaqueAlbedo",
+  "plaqueEmissive",
   "leftAlbedo",
+  "leftEmissive",
   "rightAlbedo",
+  "rightEmissive",
 ]);
 
 const FRIEZE_KEYS = new Set<keyof DetailMaps>([
@@ -245,6 +256,9 @@ function HoanhPhi({
         map: maps.plaqueAlbedo,
         normalMap: maps.plaqueNormal,
         roughnessMap: maps.plaqueRoughness,
+        emissiveMap: maps.plaqueEmissive,
+        emissive: GOLD_GLOW,
+        emissiveIntensity: GOLD_GLOW_INTENSITY,
         roughness: 1,
         metalness: 0.25,
       }),
@@ -292,6 +306,9 @@ function CauDoi({
         name: "kvc-cau-doi-left",
         map: maps.leftAlbedo,
         normalMap: maps.leftNormal,
+        emissiveMap: maps.leftEmissive,
+        emissive: GOLD_GLOW,
+        emissiveIntensity: GOLD_GLOW_INTENSITY,
         roughness: 0.38,
         metalness: 0.2,
       }),
@@ -303,6 +320,9 @@ function CauDoi({
         name: "kvc-cau-doi-right",
         map: maps.rightAlbedo,
         normalMap: maps.rightNormal,
+        emissiveMap: maps.rightEmissive,
+        emissive: GOLD_GLOW,
+        emissiveIntensity: GOLD_GLOW_INTENSITY,
         roughness: 0.38,
         metalness: 0.2,
       }),

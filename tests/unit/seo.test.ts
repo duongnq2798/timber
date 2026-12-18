@@ -29,6 +29,27 @@ function publicFileFor(url: string): string {
   return path.join(ROOT, "public", url.replace(/^\//, ""));
 }
 
+function pngSize(file: string): { width: number; height: number } {
+  const header = readFileSync(file).subarray(0, 24);
+  expect(header.subarray(1, 4).toString("ascii")).toBe("PNG");
+  return {
+    width: header.readUInt32BE(16),
+    height: header.readUInt32BE(20),
+  };
+}
+
+const VIETNAMESE_PROSE =
+  /\b(Atlat|kể lại|không gian|lớp|Di sản|Kiến trúc|Vật liệu|Hoàn thiện)\b/i;
+
+function expectEnglishCopy(
+  text: string | null | undefined,
+  label: string,
+): void {
+  expect(text, label).toBeTruthy();
+  expect(text as string, label).toMatch(/[A-Za-z]{3}/);
+  expect(text as string, label).not.toMatch(VIETNAMESE_PROSE);
+}
+
 function imageUrls(images: unknown): string[] {
   const list = Array.isArray(images) ? images : images === undefined ? [] : [images];
   return list.map((image: unknown) => {
@@ -64,6 +85,26 @@ describe("SEO / Open Graph contract", () => {
     }
   });
 
+  it("ships the 1200x630 v5 OG card in public/", async () => {
+    const { metadata } = await import("../../src/app/layout");
+    const urls = imageUrls(metadata.openGraph?.images);
+    expect(urls).toContain("/og-moc-ban-v5.png");
+    const file = publicFileFor("/og-moc-ban-v5.png");
+    expect(existsSync(file)).toBe(true);
+    expect(pngSize(file)).toEqual({ width: 1200, height: 630 });
+  });
+
+  it("uses clean English social copy on the atlas home", async () => {
+    const { metadata } = await import("../../src/app/layout");
+    expectEnglishCopy(metadata.description, "description");
+    expect(metadata.openGraph?.locale).toBe("en_US");
+    const images = metadata.openGraph?.images;
+    const alt = Array.isArray(images)
+      ? (images[0] as { alt?: string } | undefined)?.alt
+      : undefined;
+    expectEnglishCopy(alt, "og alt");
+  });
+
   it("returns openGraph images, twitter card and a valid title for every monument", async () => {
     const { generateMetadata } = await import(
       "../../src/app/monument/[slug]/page"
@@ -74,9 +115,10 @@ describe("SEO / Open Graph contract", () => {
       const meta = await generateMetadata({
         params: Promise.resolve({ slug: monument.slug }),
       });
-      expect(meta.title, monument.slug).toBe(`${monument.name.vi} · Mộc Bản`);
+      expect(meta.title, monument.slug).toBe(`${monument.name.en} · Mộc Bản`);
+      expectEnglishCopy(meta.description, `${monument.slug} description`);
       const urls = imageUrls(meta.openGraph?.images);
-      expect(urls.length, monument.slug).toBeGreaterThan(0);
+      expect(urls, monument.slug).toContain("/og-moc-ban-v5.png");
       for (const url of urls) {
         expect(existsSync(publicFileFor(url)), `${monument.slug}: ${url}`).toBe(
           true,

@@ -8,8 +8,14 @@ type MonumentPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const OG_IMAGE = "/og-moc-ban-v4.png";
+const OG_IMAGE = "/og-moc-ban-v5.png";
 
+const MONUMENT_DESCRIPTIONS: Record<string, string> = {
+  "khue-van-cac":
+    "Explore Khuê Văn Các (Temple of Literature, Hà Nội) in interactive 3D — inspect every cited structural part across Woodblock, Materials, and Finished craft stages.",
+  "chua-mot-cot":
+    "Explore the One Pillar Pagoda (Hà Nội) in interactive 3D — inspect every cited structural part across Woodblock, Materials, and Finished craft stages.",
+};
 
 export function generateStaticParams(): { slug: string }[] {
   return listMonuments().map((monument) => ({ slug: monument.slug }));
@@ -31,11 +37,10 @@ export async function generateMetadata({
     return { title: "Mộc Bản" };
   }
   const monument = getMonument(id);
-  const title = `${monument.name.vi} · Mộc Bản`;
+  const title = `${monument.name.en} · Mộc Bản`;
   const description =
-    id === "khue-van-cac"
-      ? "Khuê Văn Các kể lại bằng không gian 3D có trích dẫn nguồn — một khung CAD, ba lớp: Mộc bản, Vật liệu & Hoàn thiện."
-      : "Chùa Một Cột kể lại bằng không gian 3D có trích dẫn nguồn — một khung CAD, ba lớp: Mộc bản, Vật liệu & Hoàn thiện.";
+    MONUMENT_DESCRIPTIONS[id] ??
+    `Explore ${monument.name.en} in interactive 3D — inspect every cited structural part across Woodblock, Materials, and Finished craft stages.`;
   return {
     title,
     description,
@@ -49,7 +54,7 @@ export async function generateMetadata({
           width: 1200,
           height: 630,
           type: "image/png",
-          alt: "Mộc Bản — Atlat 3D Kiến trúc Di sản Việt Nam",
+          alt: "Mộc Bản — 3D Atlas of Vietnamese Heritage Architecture",
         },
       ],
     },

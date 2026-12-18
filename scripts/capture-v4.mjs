@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Wave 2 v4.0 capture contract: four real-GPU PNGs into docs/shots/v4.0/.
+ * Wave 2 v4.0 capture contract: five real-GPU PNGs into docs/shots/v4.0/.
  *
- *   01-atlas-home.png               `/` heritage atlas (map + six cards)
- *   02-chua-mot-cot-front-clear.png `/monument/chua-mot-cot` front hero view
- *   03-khue-van-cac-wooden.png      `/monument/khue-van-cac` Mộc bản
- *   04-khue-van-cac-heritage.png    `/monument/khue-van-cac` Hoàn thiện
+ *   01-atlas-home.png                  `/` heritage atlas (map + six cards)
+ *   02-chua-mot-cot-front-clear.png    `/monument/chua-mot-cot` front hero view
+ *   03-khue-van-cac-wooden.png         `/monument/khue-van-cac` Mộc bản
+ *   04-khue-van-cac-heritage.png       `/monument/khue-van-cac` Hoàn thiện
+ *   05-khue-van-cac-topdown-shadow.png `/monument/khue-van-cac` top-down shadow
  *
  * Refuses to save when WEBGL_debug_renderer_info reports a software renderer
  * (SwiftShader / llvmpipe), unless --allow-software is passed.
@@ -64,6 +65,21 @@ async function waitScene(page) {
     timeout: 90_000,
   });
   await page.waitForTimeout(1200);
+}
+
+/** Drag the orbit controls straight up and zoom out for a top-down view. */
+async function orbitTopDown(page) {
+  const box = await page.locator("canvas").boundingBox();
+  if (box === null) throw new Error("No canvas for the top-down orbit");
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx, cy + 600, { steps: 24 });
+  await page.mouse.up();
+  await page.mouse.move(cx, cy);
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(1000);
 }
 
 async function capture(page, file, { info, fullPage = false }) {
@@ -145,6 +161,11 @@ async function main() {
     await khue.waitForTimeout(2000);
     await capture(khue, "04-khue-van-cac-heritage.png", {
       info: "Khuê Văn Các Hoàn thiện",
+    });
+
+    await orbitTopDown(khue);
+    await capture(khue, "05-khue-van-cac-topdown-shadow.png", {
+      info: "Khuê Văn Các Hoàn thiện top-down shadow",
     });
     await khue.close();
 

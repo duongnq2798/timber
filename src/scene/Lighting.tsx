@@ -1,8 +1,16 @@
 "use client";
 
-import { useMemo, type JSX } from "react";
+/*
+ * The shadow camera and shadow map are live three.js objects handed to the
+ * render loop; flipping their flags imperatively is the intended API. The
+ * React Compiler's immutability rule does not model that, so it is disabled.
+ */
+/* eslint-disable react-hooks/immutability */
+
+import { useLayoutEffect, useMemo, useRef, type JSX } from "react";
 import * as THREE from "three";
 import { Environment, Lightformer } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
 import { buildingBounds, monumentBounds } from "@/geometry/extents";
 import { useTimber } from "@/lib/store";
 import { boxCorners } from "./camera";
@@ -77,7 +85,10 @@ export type ShadowFrustum = {
 
 /**
  * Tight orthographic shadow frustum around the scene bounds (including the
- * exploded stack), in the light's own view space.
+ * exploded stack) and the shadows they cast on the ground, in the light's own
+ * view space. Each box corner above the ground plane is projected along the
+ * sun ray down to `bounds.min.y`, so a tall monument's shadow never clips at
+ * the frustum edge.
  */
 export function shadowFrustumFor(
   lightPosition: [number, number, number] = SUN_POSITION,
@@ -90,14 +101,23 @@ export function shadowFrustumFor(
   const right = new THREE.Vector3().crossVectors(forward, up).normalize();
   const camUp = new THREE.Vector3().crossVectors(right, forward).normalize();
 
+  const points: THREE.Vector3[] = [];
+  for (const corner of boxCorners(bounds)) {
+    points.push(corner);
+    if (forward.y < 0 && corner.y > bounds.min.y) {
+      const t = (bounds.min.y - corner.y) / forward.y;
+      points.push(corner.clone().addScaledVector(forward, t));
+    }
+  }
+
   let minX = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
   let minD = Number.POSITIVE_INFINITY;
   let maxD = Number.NEGATIVE_INFINITY;
-  for (const corner of boxCorners(bounds)) {
-    const rel = corner.clone().sub(light);
+  for (const point of points) {
+    const rel = point.clone().sub(light);
     const x = rel.dot(right);
     const y = rel.dot(camUp);
     const depth = rel.dot(forward);
@@ -108,7 +128,7 @@ export function shadowFrustumFor(
     minD = Math.min(minD, depth);
     maxD = Math.max(maxD, depth);
   }
-  const pad = 0.6;
+  const pad = 1.5;
   return {
     left: minX - pad,
     right: maxX + pad,
@@ -127,10 +147,23 @@ export function shadowFrustumFor(
  */
 export function Lighting(): JSX.Element {
   const monumentId = useTimber((state) => state.monumentId);
+  const gl = useThree((state) => state.gl);
+  const lightRef = useRef<THREE.DirectionalLight>(null);
   const frustum = useMemo(
     () => shadowFrustumFor(SUN_POSITION, monumentBounds(monumentId, true)),
     [monumentId],
   );
+
+  useLayoutEffect(() => {
+    const light = lightRef.current;
+    if (light === null) {
+      return;
+    }
+    light.shadow.camera.updateProjectionMatrix();
+    light.shadow.needsUpdate = true;
+    gl.shadowMap.needsUpdate = true;
+  }, [frustum, gl]);
+
   return (
     <>
       <hemisphereLight
@@ -140,6 +173,7 @@ export function Lighting(): JSX.Element {
       <ambientLight color={AMBIENT_COLOR} intensity={AMBIENT_INTENSITY} />
 
       <directionalLight
+        ref={lightRef}
         position={SUN_POSITION}
         intensity={SUN_INTENSITY}
         color={SUN_COLOR}

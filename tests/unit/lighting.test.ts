@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { buildingBounds } from "@/geometry/extents";
+import { buildingBounds, monumentBounds } from "@/geometry/extents";
+import { getBuilding } from "@/lib/data/load";
+import { getMonumentManifest } from "@/lib/monumentManifest";
 import {
   AMBIENT_INTENSITY,
   ENVIRONMENT_INTENSITY,
@@ -80,5 +82,41 @@ describe("Light Studio shadow frustum", () => {
       expect(depth).toBeGreaterThanOrEqual(frustum.near);
       expect(depth).toBeLessThanOrEqual(frustum.far);
     }
+  });
+
+  it("covers the ground shadow of Khue Van Cac so it never clips the frustum", () => {
+    const bounds = monumentBounds("khue-van-cac", true);
+    const frustum = shadowFrustumFor(SUN_POSITION, bounds);
+    const light = new THREE.Vector3(...SUN_POSITION);
+    const forward = new THREE.Vector3().subVectors(new THREE.Vector3(), light).normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+    const camUp = new THREE.Vector3().crossVectors(right, forward).normalize();
+    let projected = 0;
+    for (const corner of boxCorners(bounds)) {
+      if (corner.y <= bounds.min.y) continue;
+      const t = (bounds.min.y - corner.y) / forward.y;
+      const shadow = corner.clone().addScaledVector(forward, t);
+      projected += 1;
+      const rel = shadow.clone().sub(light);
+      expect(rel.dot(right)).toBeGreaterThanOrEqual(frustum.left);
+      expect(rel.dot(right)).toBeLessThanOrEqual(frustum.right);
+      expect(rel.dot(camUp)).toBeGreaterThanOrEqual(frustum.bottom);
+      expect(rel.dot(camUp)).toBeLessThanOrEqual(frustum.top);
+      expect(rel.dot(forward)).toBeGreaterThanOrEqual(frustum.near);
+      expect(rel.dot(forward)).toBeLessThanOrEqual(frustum.far);
+    }
+    expect(projected).toBeGreaterThan(0);
+  });
+
+  it("does not accumulate explode offsets when bounding a generic monument", () => {
+    const params = getBuilding("khue-van-cac").params;
+    const baseTop = params["overall.height"]?.value ?? 9;
+    const offsets = getMonumentManifest("khue-van-cac").parts.map(
+      (part) => part.explodeOffset[1],
+    );
+    const expectedTop = baseTop + Math.max(0, ...offsets);
+    const bounds = monumentBounds("khue-van-cac", true);
+    expect(bounds.max.y).toBeCloseTo(expectedTop, 6);
+    expect(bounds.max.y).toBeLessThan(baseTop + offsets.reduce((sum, o) => sum + Math.max(0, o), 0));
   });
 });

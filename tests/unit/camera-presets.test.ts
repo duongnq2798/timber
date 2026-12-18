@@ -92,20 +92,29 @@ describe("CameraPresets UI", () => {
     render(createElement(CameraPresets));
     const group = screen.getByRole("group", { name: "Góc nhìn camera" });
     expect(group).toBeTruthy();
-    for (const label of ["1 Toàn cảnh", "2 Nóc rồng", "3 Cánh gỗ đỡ", "4 Cột đá"]) {
+    for (const label of [
+      "1 Toàn cảnh",
+      "2 Lưỡng long chầu nguyệt",
+      "3 Cánh gỗ đỡ",
+      "4 Cột đá",
+    ]) {
       expect(screen.getByRole("button", { name: label })).toBeTruthy();
     }
     expect(
       screen.getByRole("button", { name: "1 Toàn cảnh" }).getAttribute("aria-pressed"),
     ).toBe("true");
     expect(
-      screen.getByRole("button", { name: "2 Nóc rồng" }).getAttribute("aria-pressed"),
+      screen
+        .getByRole("button", { name: "2 Lưỡng long chầu nguyệt" })
+        .getAttribute("aria-pressed"),
     ).toBe("false");
 
-    fireEvent.click(screen.getByRole("button", { name: "2 Nóc rồng" }));
+    fireEvent.click(screen.getByRole("button", { name: "2 Lưỡng long chầu nguyệt" }));
     expect(useTimber.getState().cameraPreset).toBe("roof");
     expect(
-      screen.getByRole("button", { name: "2 Nóc rồng" }).getAttribute("aria-pressed"),
+      screen
+        .getByRole("button", { name: "2 Lưỡng long chầu nguyệt" })
+        .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(
       screen.getByRole("button", { name: "1 Toàn cảnh" }).getAttribute("aria-pressed"),
@@ -115,7 +124,12 @@ describe("CameraPresets UI", () => {
   it("switches labels to English", () => {
     useTimber.setState({ lang: "en" });
     render(createElement(CameraPresets));
-    for (const label of ["1 Overview", "2 Roof", "3 Struts", "4 Pillar"]) {
+    for (const label of [
+      "1 Overview",
+      "2 Ridge ornament",
+      "3 Wooden struts",
+      "4 Stone pillar",
+    ]) {
       expect(screen.getByRole("button", { name: label })).toBeTruthy();
     }
     expect(screen.getByRole("group", { name: "Camera views" })).toBeTruthy();

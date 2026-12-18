@@ -32,6 +32,7 @@ type MakeStage = Exclude<StageName, "vlm_review">;
 
 /** Root `make` target each stage runs outside a dry run. */
 export const STAGE_MAKE_TARGETS: Readonly<Record<MakeStage, string>> = {
+  research: "monument/research",
   init: "monument/init",
   extract: "data/collect",
   cad: "model/build",
@@ -55,6 +56,7 @@ const SCULPT_SUMMARY_PATTERN = /Summary:\s*(\d+) sculpt\(s\),\s*(\d+) to generat
  */
 export function createDefaultExecutors(runMake: MakeRunner = spawnMake): StageExecutors {
   return {
+    research: makeStage("research", runMake),
     init: makeStage("init", runMake),
     extract: makeStage("extract", runMake),
     cad: cadStage(runMake),

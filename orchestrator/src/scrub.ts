@@ -15,6 +15,7 @@ interface SecretPattern {
 const SECRET_PATTERNS: ReadonlyArray<SecretPattern> = [
   { pattern: /msy_[A-Za-z0-9_-]{8,}/g, replacement: REDACTED },
   { pattern: /fw_[A-Za-z0-9_-]{8,}/g, replacement: REDACTED },
+  { pattern: /tf_[A-Za-z0-9_-]{8,}/g, replacement: REDACTED },
   { pattern: /sk-[A-Za-z0-9_-]{8,}/g, replacement: REDACTED },
   { pattern: /sntry[a-z]?_[A-Za-z0-9_-]{8,}/g, replacement: REDACTED },
   { pattern: /Bearer\s+[A-Za-z0-9._-]{8,}/g, replacement: `Bearer ${REDACTED}` },

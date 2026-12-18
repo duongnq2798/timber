@@ -1,5 +1,5 @@
 /**
- * Public API of the Timber v3.0 orchestrator.
+ * Public API of the Timber v3.x orchestrator (v3.0 harness + v3.1 Stage 0 research).
  */
 export * from "./types.js";
 export * from "./state.js";
@@ -13,3 +13,49 @@ export * from "./vlm-critic.js";
 export * from "./scrub.js";
 export * from "./instrument.js";
 export * from "./tracing.js";
+export * from "./research/types.js";
+export * from "./research/fetch-proof.js";
+export {
+  searchWikipedia,
+  fetchWikipediaArticle,
+  WIKIPEDIA_USER_AGENT,
+  type WikipediaLang,
+  type WikipediaSearchResult,
+  type WikipediaArticle,
+} from "./research/wikipedia.js";
+export {
+  fetchWikimediaPhotos,
+  normalizeLicense,
+  isAllowedLicense,
+  classifyPhotoAngle,
+  WIKIMEDIA_USER_AGENT,
+  type PhotoDownloader,
+  type WikimediaPhotosOptions,
+} from "./research/wikimedia.js";
+export {
+  TINYFISH_DEFAULT_BASE_URL,
+  TINYFISH_UNAVAILABLE_REASON,
+  TINYFISH_DEEP_RESEARCH_ESTIMATED_COST_USD,
+  TINYFISH_ENDPOINTS,
+  resolveTinyFishKey,
+  isTinyFishAvailable,
+  tinySearch,
+  tinyFetch,
+  tinyResearchDeep,
+  type TinyFishOptions,
+  type TinyFishUnavailable,
+  type TinySearchCandidate,
+  type TinySearchOutcome,
+  type TinyFetchOutcome,
+  type TinyResearchOutcome,
+  type TinySearchOptions,
+  type TinyResearchDeepOptions,
+} from "./research/tinyfish.js";
+export * from "./research/router.js";
+export * from "./research/authority.js";
+export * from "./research/planner.js";
+export * from "./research/extractor.js";
+export * from "./research/pipeline.js";
+export * from "./research/judge.js";
+export * from "./research/eval.js";
+export * from "./research/stage0-runner.js";

@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-18T07:17:13.172Z",
+  "runId": "run-20261218T071713Z",
+  "monument": "khue-van-cac",
+  "mode": "auto",
+  "budget": {
+    "maxTier2Calls": 12,
+    "maxTier3Runs": 1,
+    "maxCostUsd": 2.5,
+    "minPhotos": 4,
+    "minPhotoWidthPx": 1024
+  },
+  "tierMaxUsed": 1,
+  "tier3Runs": 0,
+  "totalCostUsd": 0,
+  "escalationReasons": [
+    "Tier 2 skipped: TINYFISH_API_KEY unset"
+  ],
+  "sources": [
+    {
+      "id": "vinwonders-kvc",
+      "url": "https://vinwonders.com/vi/wonderpedia/news/khue-van-cac-ha-noi/",
+      "canonicalUrl": "https://vinwonders.com/vi/wonderpedia/news/khue-van-cac-ha-noi/",
+      "authorityTier": "C",
+      "httpStatus": 200,
+      "sha256": "0d92c64d861b179667bebde5a166b13cf509ee791b7e3b5cd77d4cf51356b2cb",
+      "byteLength": 15288,
+      "tokenEstimate": 3003,
+      "snapshotPath": "source-scraper/SOURCES/khue-van-cac/snapshots/vinwonders-kvc.txt",
+      "discoveryTier": 0,
+      "discoveryProvider": "curated_sources_yaml",
+      "kept": false,
+      "exclusionReason": "low_authority"
+    },
+    {
+      "id": "hn-kvc",
+      "url": "https://thanglong.chinhphu.vn/english/constellation-of-literature-pavilion-shines-110572.htm",
+      "canonicalUrl": "https://thanglong.chinhphu.vn/english/constellation-of-literature-pavilion-shines-110572.htm",
+      "authorityTier": "A",
+      "httpStatus": 200,
+      "sha256": "12e70ed89213bf9e440c4b52d0cac3040684efbcfd2310c76428c8c93dae80a3",
+      "byteLength": 2169,
+      "tokenEstimate": 541,
+      "snapshotPath": "source-scraper/SOURCES/khue-van-cac/snapshots/hn-kvc.txt",
+      "discoveryTier": 0,
+      "discoveryProvider": "curated_sources_yaml",
+      "kept": true
+    },
+    {
+      "id": "vi-wiki-van-mieu",
+      "url": "https://vi.wikipedia.org/wiki/Văn_Miếu_–_Quốc_Tử_Giám",
+      "canonicalUrl": "https://vi.wikipedia.org/wiki/Văn_Miếu_–_Quốc_Tử_Giám",
+      "authorityTier": "B",
+      "httpStatus": 200,
+      "sha256": "b419dc031b1eac6beea5cedce0ec94a42e760702f68b05a5e575b2664aaa24a0",
+      "byteLength": 65545,
+      "tokenEstimate": 12515,
+      "snapshotPath": "source-scraper/SOURCES/khue-van-cac/snapshots/vi-wiki-van-mieu.txt",
+      "discoveryTier": 0,
+      "discoveryProvider": "curated_sources_yaml",
+      "kept": true
+    },
+    {
+      "id": "vnplus-kvc",
+      "url": "https://www.vietnamplus.vn/khue-van-cac-hon-cot-van-hien-cua-thu-do-nghin-nam-tuoi-post1145743.vnp",
+      "canonicalUrl": "https://www.vietnamplus.vn/khue-van-cac-hon-cot-van-hien-cua-thu-do-nghin-nam-tuoi-post1145743.vnp",
+      "authorityTier": "B",
+      "httpStatus": 200,
+      "sha256": "eead37db7b743e87bd09a5e0471054a8ebd4cef662cb41c80286c2e97644823e",
+      "byteLength": 27778,
+      "tokenEstimate": 5319,
+      "snapshotPath": "source-scraper/SOURCES/khue-van-cac/snapshots/vnplus-kvc.txt",
+      "discoveryTier": 0,
+      "discoveryProvider": "curated_sources_yaml",
+      "kept": true
+    },
+    {
+      "id": "en-wiki-van-mieu",
+      "url": "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi",
+      "canonicalUrl": "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi",
+      "authorityTier": "B",
+      "httpStatus": 200,
+      "sha256": "442247327b06873099782276cf24f2e40d5494f346222f908b58eaf5ca43be13",
+      "byteLength": 19533,
+      "tokenEstimate": 4705,
+      "snapshotPath": "source-scraper/SOURCES/khue-van-cac/snapshots/en-wiki-van-mieu.txt",
+      "discoveryTier": 0,
+      "discoveryProvider": "curated_sources_yaml",
+      "kept": true
+    },
+    {
+      "id": "wiki-vi-van-mieu-quoc-tu-giam",
+      "url": "https://vi.wikipedia.org/wiki/V%C4%83n_Mi%E1%BA%BFu_%E2%80%93_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m",
+      "canonicalUrl": "https://vi.wikipedia.org/wiki/V%C4%83n_Mi%E1%BA%BFu_%E2%80%93_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m",
+      "authorityTier": "B",
+      "httpStatus": 200,
+      "sha256": "b419dc031b1eac6beea5cedce0ec94a42e760702f68b05a5e575b2664aaa24a0",
+      "byteLength": 65545,
+      "tokenEstimate": 12515,
+      "snapshotPath": "source-scraper/SOURCES/khue-van-cac/snapshots/wiki-vi-van-mieu-quoc-tu-giam.txt",
+      "discoveryTier": 1,
+      "discoveryProvider": "wikipedia_vi",
+      "duplicateOf": "vi-wiki-van-mieu",
+      "kept": false,
+      "exclusionReason": "duplicate_of:vi-wiki-van-mieu"
+    },
+    {
+      "id": "wiki-vi-nguyen-van-thanh-nha-nguyen",
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_Th%C3%A0nh_(nh%C3%A0_Nguy%E1%BB%85n)",
+      "canonicalUrl": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_Th%C3%A0nh_(nh%C3%A0_Nguy%E1%BB%85n)",
+      "authorityTier": "B",
+      "httpStatus": 200,
+      "sha256": "b4b3b58f6770b2cf8bb7eb33d4d8e929c905c125562303fa2a2c4b27425c1d25",
+      "byteLength": 68859,
+      "tokenEstimate": 13175,
+      "snapshotPath": "source-scraper/SOURCES/khue-van-cac/snapshots/wiki-vi-nguyen-van-thanh-nha-nguyen.txt",
+      "discoveryTier": 1,
+      "discoveryProvider": "wikipedia_vi",
+      "kept": true
+    },
+    {
+      "id": "wiki-en-2003-asean-para-games",
+      "url": "https://en.wikipedia.org/wiki/2003_ASEAN_Para_Games",
+      "canonicalUrl": "https://en.wikipedia.org/wiki/2003_ASEAN_Para_Games",
+      "authorityTier": "B",
+      "httpStatus": 200,
+      "sha256": "8e38450fc81f2573004596442a9493d4572fd925d3b83a9237a8dc69dec3ac6e",
+      "byteLength": 9275,
+      "tokenEstimate": 2280,
+      "snapshotPath": "source-scraper/SOURCES/khue-van-cac/snapshots/wiki-en-2003-asean-para-games.txt",
+      "discoveryTier": 1,
+      "discoveryProvider": "wikipedia_en",
+      "kept": true
+    }
+  ],
+  "rejectedSources": [
+    {
+      "url": "http://www.bienphong.com.vn/nd5/detail/van-hoa-giai-tri/net-van-khue-van-cac/39715.040.html",
+      "reason": "Source fetch returned empty content: http://www.bienphong.com.vn/nd5/detail/van-hoa-giai-tri/net-van-khue-van-cac/39715.040.html"
+    },
+    {
+      "url": "http://www.hannom.org.vn/default.asp?CatID=564",
+      "reason": "fetch failed"
+    },
+    {
+      "url": "http://vanhoaphatgiaoblog.com/nhan-vat/chen-ruou-rot-dau-ghenh-cua-tien-quan-nguyen-van-thanh.html",
+      "reason": "Source fetch failed: HTTP 404 for http://vanhoaphatgiaoblog.com/nhan-vat/chen-ruou-rot-dau-ghenh-cua-tien-quan-nguyen-van-thanh.html",
+      "httpStatus": 404
+    },
+    {
+      "url": "http://www.hannom.org.vn/web/tchn/data/9503.htm",
+      "reason": "fetch failed"
+    },
+    {
+      "url": "https://web.archive.org/web/20040202075032/http://www.paragames2003.com.vn/Default.asp?language=EN",
+      "reason": "Source fetch failed: HTTP 429 for https://web.archive.org/web/20040202075032/http://www.paragames2003.com.vn/Default.asp?language=EN",
+      "httpStatus": 429
+    },
+    {
+      "url": "https://web.archive.org/web/20040906041425/http://www.paragames2003.com.vn/Infor/ParaGamesMascot.asp?language=EN",
+      "reason": "Source fetch failed: HTTP 429 for https://web.archive.org/web/20040906041425/http://www.paragames2003.com.vn/Infor/ParaGamesMascot.asp?language=EN",
+      "httpStatus": 429
+    }
+  ],
+  "urlAttempts": [
+    {
+      "url": "https://vinwonders.com/vi/wonderpedia/news/khue-van-cac-ha-noi/",
+      "httpStatus": 200,
+      "discoveryTier": 0,
+      "provider": "curated_sources_yaml"
+    },
+    {
+      "url": "https://thanglong.chinhphu.vn/english/constellation-of-literature-pavilion-shines-110572.htm",
+      "httpStatus": 200,
+      "discoveryTier": 0,
+      "provider": "curated_sources_yaml"
+    },
+    {
+      "url": "https://vi.wikipedia.org/wiki/Văn_Miếu_–_Quốc_Tử_Giám",
+      "httpStatus": 200,
+      "discoveryTier": 0,
+      "provider": "curated_sources_yaml"
+    },
+    {
+      "url": "https://www.vietnamplus.vn/khue-van-cac-hon-cot-van-hien-cua-thu-do-nghin-nam-tuoi-post1145743.vnp",
+      "httpStatus": 200,
+      "discoveryTier": 0,
+      "provider": "curated_sources_yaml"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi",
+      "httpStatus": 200,
+      "discoveryTier": 0,
+      "provider": "curated_sources_yaml"
+    },
+    {
+      "url": "https://vi.wikipedia.org/wiki/V%C4%83n_Mi%E1%BA%BFu_%E2%80%93_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m",
+      "httpStatus": 200,
+      "discoveryTier": 1,
+      "provider": "wikipedia_vi"
+    },
+    {
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_Th%C3%A0nh_(nh%C3%A0_Nguy%E1%BB%85n)",
+      "httpStatus": 200,
+      "discoveryTier": 1,
+      "provider": "wikipedia_vi"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/2003_ASEAN_Para_Games",
+      "httpStatus": 200,
+      "discoveryTier": 1,
+      "provider": "wikipedia_en"
+    }
+  ]
+}

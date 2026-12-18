@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 export const STAGE_ORDER = [
+  "research",
   "init",
   "extract",
   "cad",
@@ -69,6 +70,7 @@ export const StageRecordSchema = z.object({
 export type StageRecord = z.infer<typeof StageRecordSchema>;
 
 export const StagesSchema = z.object({
+  research: StageRecordSchema,
   init: StageRecordSchema,
   extract: StageRecordSchema,
   cad: StageRecordSchema,
@@ -87,6 +89,7 @@ export type StagesRecord = z.infer<typeof StagesSchema>;
  */
 export function createInitialStages(): StagesRecord {
   return {
+    research: { stage: "research", status: "pending", attempts: 0 },
     init: { stage: "init", status: "pending", attempts: 0 },
     extract: { stage: "extract", status: "pending", attempts: 0 },
     cad: { stage: "cad", status: "pending", attempts: 0 },

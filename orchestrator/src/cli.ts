@@ -10,6 +10,9 @@ import { fileURLToPath } from "node:url";
 import { createDefaultExecutors } from "./executors.js";
 import { initSentry, loadOrchestratorEnv } from "./instrument.js";
 import { runPipeline } from "./runner.js";
+import { readMonumentNames, researchDirs, runResearchOnly } from "./research/stage0-runner.js";
+import { ResearchModeSchema, type ResearchMode } from "./research/types.js";
+import type { Stage0ResearchResult } from "./research/pipeline.js";
 import { createSentryTracer, verifySentryPipeline } from "./tracing.js";
 import { STAGE_ORDER, type BudgetConfig, type RunState, type StageName } from "./types.js";
 
@@ -26,6 +29,11 @@ export interface CliOptions {
   maxVlmRounds?: number;
   maxMeshyCredits?: number;
   verifySentry: boolean;
+  researchOnly: boolean;
+  researchMode: ResearchMode;
+  approveDeepResearch: boolean;
+  nameVi?: string;
+  nameEn?: string;
   help: boolean;
 }
 
@@ -34,7 +42,7 @@ const USAGE = [
   "",
   "Options:",
   "  --monument <slug>          Monument to build (required unless --verify-sentry)",
-  "  --from <stage>             First stage (init|extract|cad|texture|sculpts|vlm_review|verify)",
+  "  --from <stage>             First stage (research|init|extract|cad|texture|sculpts|vlm_review|verify)",
   "  --to <stage>               Last stage to run (inclusive)",
   "  --resume [runId|latest]    Resume an existing run (skips stages already passed)",
   "  --dry-run                  Report stage plans without mutating or calling paid APIs",
@@ -43,6 +51,11 @@ const USAGE = [
   "  --max-vlm-rounds <n>       Override budget.maxVlmRounds",
   "  --max-meshy-credits <n>    Override budget.maxMeshyCredits",
   "  --verify-sentry            Send a sample trace and error to Sentry to verify the pipeline",
+  "  --research-only            Run only Stage 0 research (plan, discovery, extract, judge, eval)",
+  "  --research-mode <mode>     Research mode: fast|auto|deep (default auto)",
+  "  --approve-deep-research    Allow one paid Tier 3 deep-research run",
+  "  --name-vi <name>           Vietnamese monument name (default: name.vi in sources.yaml)",
+  "  --name-en <name>           English monument name (default: name.en in sources.yaml)",
   "  --help                     Show this help",
   "",
 ].join("\n");
@@ -60,6 +73,9 @@ export function parseCliArgs(argv: string[]): CliOptions {
     dryRun: false,
     approveMeshy: false,
     verifySentry: false,
+    researchOnly: false,
+    researchMode: "auto",
+    approveDeepResearch: false,
     help: false,
   };
   let index = 0;
@@ -107,6 +123,21 @@ export function parseCliArgs(argv: string[]): CliOptions {
       case "--verify-sentry":
         options.verifySentry = true;
         break;
+      case "--research-only":
+        options.researchOnly = true;
+        break;
+      case "--research-mode":
+        options.researchMode = requireResearchMode(flag, requireValue(flag, next()));
+        break;
+      case "--approve-deep-research":
+        options.approveDeepResearch = true;
+        break;
+      case "--name-vi":
+        options.nameVi = requireValue(flag, next());
+        break;
+      case "--name-en":
+        options.nameEn = requireValue(flag, next());
+        break;
       case "--help":
       case "-h":
         options.help = true;
@@ -149,6 +180,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   }
   initSentry();
   const tracer = createSentryTracer();
+  if (options.researchOnly) {
+    return await runResearchCommand(options, path.resolve(orchestratorDir, ".."), tracer);
+  }
   const state = await runPipeline({
     monument: options.monument as string,
     runsRoot: path.join(orchestratorDir, "runs"),
@@ -164,6 +198,73 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   });
   printSummary(state);
   return exitCodeFor(state.status);
+}
+
+async function runResearchCommand(
+  options: CliOptions,
+  repoRoot: string,
+  tracer: ReturnType<typeof createSentryTracer>,
+): Promise<number> {
+  try {
+    const names = await resolveMonumentNames(options, repoRoot);
+    const result = await runResearchOnly({
+      monument: options.monument as string,
+      ...names,
+      mode: options.researchMode,
+      approveDeepResearch: options.approveDeepResearch,
+      repoRoot,
+      tracer,
+    });
+    printResearchSummary(result, repoRoot);
+    return result.bundle.eval?.ok === true ? 0 : 1;
+  } catch (error) {
+    tracer.captureError(error, { monument: options.monument, stage: "research" });
+    process.stderr.write(`Research failed: ${errorMessage(error)}\n`);
+    return 1;
+  } finally {
+    await tracer.flush(5000);
+  }
+}
+
+async function resolveMonumentNames(
+  options: CliOptions,
+  repoRoot: string,
+): Promise<{ nameVi: string; nameEn: string }> {
+  const slug = options.monument as string;
+  const fromYaml =
+    options.nameVi === undefined || options.nameEn === undefined
+      ? await readMonumentNames(researchDirs(repoRoot, slug).sourcesYaml)
+      : {};
+  const nameVi = options.nameVi ?? fromYaml.vi;
+  const nameEn = options.nameEn ?? fromYaml.en;
+  if (nameVi === undefined || nameEn === undefined) {
+    throw new Error(
+      `No monument names for "${slug}": pass --name-vi and --name-en, or set monument.name ` +
+        `in source-scraper/SOURCES/${slug}/sources.yaml`,
+    );
+  }
+  return { nameVi, nameEn };
+}
+
+function printResearchSummary(result: Stage0ResearchResult, repoRoot: string): void {
+  const { bundle } = result;
+  const report = bundle.eval;
+  const lines = [
+    `Research ${bundle.runId} (${bundle.monument}, ${bundle.mode}) -> ${report?.ok ? "PASS" : "FAIL"}`,
+    `  sources=${bundle.sources.length} photos=${bundle.photos.length} claims=${bundle.claims.length}`,
+  ];
+  if (report) {
+    lines.push(
+      `  citationPrecision=${report.citationPrecision} raceScore=${report.raceScore}`,
+      ...report.gates.map(
+        (gate) => `  ${gate.ok ? "PASS" : "FAIL"} ${gate.gate}${gate.skipped ? " (skipped)" : ""}: ${gate.detail}`,
+      ),
+    );
+  }
+  for (const artifact of Object.values(result.artifacts)) {
+    lines.push(`  wrote ${path.relative(repoRoot, artifact)}`);
+  }
+  process.stdout.write(`${lines.join("\n")}\n`);
 }
 
 function buildBudget(options: CliOptions): Partial<BudgetConfig> {
@@ -237,6 +338,14 @@ function requireStage(flag: string, value: string): StageName {
     );
   }
   return value as StageName;
+}
+
+function requireResearchMode(flag: string, value: string): ResearchMode {
+  const parsed = ResearchModeSchema.safeParse(value);
+  if (!parsed.success) {
+    throw new Error(`Invalid value for ${flag}: "${value}". Valid modes: fast, auto, deep`);
+  }
+  return parsed.data;
 }
 
 function requireInt(flag: string, value: string, minimum: number): number {

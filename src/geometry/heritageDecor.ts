@@ -15,7 +15,7 @@ import { stepsSpec } from "@/geometry/steps";
 import { getBuilding } from "@/lib/data/load";
 import { ACTIVE_MONUMENT } from "@/lib/monument";
 import { getMonumentManifest } from "@/lib/monumentManifest";
-import { KVC_DETAILS_MONUMENT_ID } from "@/geometry/kvcDetails";
+import { hasMonumentDetailSpec } from "@/geometry/detailOverlaySpecs";
 import type { FinishMode, ShadingMode, ViewMode } from "@/lib/store";
 import { PART_STAGE, getStage, partLanded } from "@/scene/assembly";
 
@@ -245,14 +245,15 @@ export function heritageDecorRendered(
 
 /**
  * Whether a monument mounts any finish-only decor in `Hoàn thiện`: the
- * manifest decor (Chùa Một Cột lotus and altar) or the Stage 6.5 component
- * details (Khuê Văn Các). Captures wait for it before they are ready.
+ * manifest decor (Chùa Một Cột lotus and altar) or any Stage 6.5 detail
+ * overlay spec (Khuê Văn Các today, or any monument whose detail manifest
+ * declares `sceneOverlays`). Captures wait for it before they are ready.
  */
 export function monumentHasHeritageDecor(monumentId: string): boolean {
   const decor = getMonumentManifest(monumentId).decor;
   return (
     (decor.enabled && decor.kind !== "none") ||
-    monumentId === KVC_DETAILS_MONUMENT_ID
+    hasMonumentDetailSpec(monumentId)
   );
 }
 

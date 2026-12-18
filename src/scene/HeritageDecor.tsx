@@ -10,6 +10,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
+  Suspense,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -23,6 +24,11 @@ import { derived } from "@/geometry/derived";
 import { getBuilding } from "@/lib/data/load";
 import { getMonumentManifest } from "@/lib/monumentManifest";
 import { useTimber } from "@/lib/store";
+import {
+  mountDecorSubtree,
+  resolveDecorSubtree,
+  unmountDecorSubtree,
+} from "./decorReady";
 import {
   ALTAR_BRONZE_COLOR,
   ALTAR_BRONZE_METALNESS,
@@ -41,22 +47,24 @@ import {
   shrineLayout,
 } from "@/geometry/heritageDecor";
 
-declare global {
-  interface Window {
-    /** True once the heritage decor subtree has mounted (GLBs resolved). */
-    __timberDecorReady?: boolean;
-  }
+/** Registers this decor root as mounted before its GLBs resolve. */
+function DecorPending({ gateId }: { gateId: string }): null {
+  useEffect(() => {
+    mountDecorSubtree(gateId);
+    return () => {
+      unmountDecorSubtree(gateId);
+    };
+  }, [gateId]);
+  return null;
 }
 
-function DecorReady(): null {
+/** Marks this decor root as resolved once its GLBs have loaded. */
+function DecorReady({ gateId }: { gateId: string }): null {
   const gl = useThree((state) => state.gl);
   useEffect(() => {
-    window.__timberDecorReady = true;
+    resolveDecorSubtree(gateId);
     gl.shadowMap.needsUpdate = true;
-    return () => {
-      window.__timberDecorReady = false;
-    };
-  }, [gl]);
+  }, [gl, gateId]);
   return null;
 }
 
@@ -230,18 +238,6 @@ export function HeritageDecor(): JSX.Element | null {
   const shading = useTimber((state) => state.shading);
   const monumentId = useTimber((state) => state.monumentId);
   const gl = useThree((state) => state.gl);
-  const lotusRef = useRef<Group>(null);
-  const shrineRef = useRef<Group>(null);
-
-  useFrame(() => {
-    const { mode, buildProgress } = useTimber.getState();
-    if (lotusRef.current !== null) {
-      lotusRef.current.visible = lotusDecorVisible(mode, buildProgress);
-    }
-    if (shrineRef.current !== null) {
-      shrineRef.current.visible = shrineDecorVisible(mode, buildProgress);
-    }
-  });
 
   useEffect(() => {
     gl.shadowMap.needsUpdate = true;
@@ -255,11 +251,44 @@ export function HeritageDecor(): JSX.Element | null {
     return null;
   }
 
+  const gateId = "heritage-decor";
   return (
     <group name="heritage-decor">
-      <DecorReady />
+      {/* Own boundary: the decor GLB never suspends the pagoda itself. */}
+      <DecorPending gateId={gateId} />
+      <Suspense fallback={null}>
+        <HeritageDecorScene monumentId={monumentId} gateId={gateId} />
+      </Suspense>
+    </group>
+  );
+}
+
+/** The lotus clusters and shrine altar, once their GLBs have loaded. */
+function HeritageDecorScene({
+  monumentId,
+  gateId,
+}: {
+  monumentId: string;
+  gateId: string;
+}): JSX.Element {
+  const lotusRef = useRef<Group>(null);
+  const shrineRef = useRef<Group>(null);
+
+  useFrame(() => {
+    const { mode, buildProgress } = useTimber.getState();
+    if (lotusRef.current !== null) {
+      lotusRef.current.visible = lotusDecorVisible(mode, buildProgress);
+    }
+    if (shrineRef.current !== null) {
+      shrineRef.current.visible = shrineDecorVisible(mode, buildProgress);
+    }
+  });
+
+  return (
+    <>
+      <DecorReady gateId={gateId} />
       <LotusClusters groupRef={lotusRef} monumentId={monumentId} />
       <Shrine groupRef={shrineRef} />
-    </group>
+    </>
   );
 }

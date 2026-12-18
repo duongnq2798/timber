@@ -27,11 +27,31 @@ const DetailEpistemicManifestSchema = z.object({
 /** One Stage 6.5 detail item with its epistemic tier and per-instance overrides. */
 export type DetailEpistemicItem = z.infer<typeof DetailEpistemicItemSchema>;
 
+/**
+ * Raw Stage 6.5 detail manifests keyed by monument id. A new monument with
+ * Stage 6.5 details adds its `data/monuments/<id>.detail.json` import and
+ * lists it here; its optional `sceneOverlays` array is then parsed and
+ * rendered by `ManifestDetailLayer` with no new component code.
+ */
 const RAW_DETAIL_MANIFESTS: Readonly<Record<string, unknown>> = {
   "khue-van-cac": khueVanCacDetailJson,
 };
 
 const manifestCache = new Map<string, DetailEpistemicItem[]>();
+
+/**
+ * Register a raw detail manifest (for example a test fixture or a monument
+ * loaded at runtime). `getMonumentDetailSpec` picks up its `sceneOverlays`.
+ */
+export function registerDetailManifest(monumentId: string, raw: unknown): void {
+  (RAW_DETAIL_MANIFESTS as Record<string, unknown>)[monumentId] = raw;
+  manifestCache.delete(monumentId);
+}
+
+/** The raw detail manifest JSON for one monument, or undefined when absent. */
+export function detailManifestRaw(monumentId: string): unknown {
+  return RAW_DETAIL_MANIFESTS[monumentId];
+}
 
 /** Stage 6.5 detail items for one monument (empty when it has no detail manifest). */
 export function detailEpistemicItems(monumentId: string): DetailEpistemicItem[] {

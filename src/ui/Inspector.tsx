@@ -8,6 +8,7 @@ import type { Lang } from "@/lib/data/schema";
 import { partEpistemicDetails } from "@/lib/epistemicProvenance";
 import type { EpistemicSourceTier } from "@/lib/monumentManifest";
 import { PARAM_LABELS, formatParamValue } from "@/lib/paramLabels";
+import { getPhotoProofsForPart } from "@/lib/photoProofs";
 import { partProvenance } from "@/lib/provenance";
 import { nfc, t, type StringKey } from "@/lib/i18n/strings";
 import { EPISTEMIC_COLORS } from "@/scene/partMaterials";
@@ -187,7 +188,68 @@ function InspectorCard({ partId }: { partId: PartId }): JSX.Element | null {
         </tbody>
       </table>
       <EpistemicParadata partId={partId} />
+      <ArchivalVisualProof partId={partId} />
     </aside>
+  );
+}
+
+/**
+ * Verified Wikimedia Commons archival plates for the selected part: the
+ * museum-framed photograph, its bilingual caption, credit and license badge,
+ * and a link back to the Commons file page.
+ */
+function ArchivalVisualProof({ partId }: { partId: PartId }): JSX.Element | null {
+  const lang = useTimber((state) => state.lang);
+  const monumentId = useTimber((state) => state.monumentId);
+  const part = getPartsForMonument(monumentId)[partId];
+  const proofs = getPhotoProofsForPart(
+    monumentId,
+    partId,
+    part?.epistemicProvenance?.evidencePhotoIds,
+  );
+  if (proofs.length === 0) {
+    return null;
+  }
+  return (
+    <div className="mt-3 border-t border-ke pt-2">
+      <h3 className="font-ui text-[11px] font-medium uppercase tracking-[0.06em] text-muc-nhat">
+        {t("inspector.visualProof", lang)}
+      </h3>
+      <ul className="mt-1.5 space-y-2">
+        {proofs.map((proof) => (
+          <li key={proof.id}>
+            <figure className="overflow-hidden rounded-[2px] border border-ke bg-giay/60">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={proof.imageUrl}
+                alt={nfc(proof.title[lang])}
+                loading="lazy"
+                className="h-28 w-full object-cover"
+              />
+              <figcaption className="px-2 py-1.5">
+                <p className="font-text text-[13px] leading-snug text-muc">
+                  {nfc(proof.title[lang])}
+                </p>
+                <p className="mt-1 flex items-center justify-between gap-2 font-ui text-[11px] text-muc-nhat">
+                  <span>{proof.credit}</span>
+                  <span className="whitespace-nowrap rounded-[2px] border border-ke px-1.5 py-0.5 text-[10px]">
+                    {proof.license}
+                  </span>
+                </p>
+                <a
+                  href={proof.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ui-transition mt-1 inline-block font-ui text-[11px] text-sen underline decoration-[1px] underline-offset-2 hover:text-muc"
+                >
+                  Wikimedia ↗
+                </a>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

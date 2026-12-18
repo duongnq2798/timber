@@ -36,6 +36,7 @@ export type StringKey =
   | "inspector.epistemic.confidence"
   | "inspector.epistemic.evidence"
   | "inspector.epistemic.matrix"
+  | "inspector.visualProof"
   | "param.sourced"
   | "param.estimated"
   | "param.note"
@@ -198,6 +199,10 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   "inspector.epistemic.matrix": {
     vi: "Extended Matrix / CRMdig",
     en: "Extended Matrix / CRMdig",
+  },
+  "inspector.visualProof": {
+    vi: "Tư liệu ảnh gốc đối chiếu",
+    en: "Archival visual proof",
   },
   "param.sourced": {
     vi: "Có nguồn",

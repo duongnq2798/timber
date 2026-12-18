@@ -50,36 +50,80 @@ describe("site metadata and social assets", () => {
     expect(statSync(file).size).toBeLessThanOrEqual(250 * 1024);
   });
 
-  it("keeps the legacy og-timber.png for old links", () => {
-    expect(existsSync(path.join(ROOT, "public/og-timber.png"))).toBe(true);
+  it("drops the legacy og-timber.png and og-moc-ban-v4.png cards", () => {
+    expect(existsSync(path.join(ROOT, "public/og-timber.png"))).toBe(false);
+    expect(existsSync(path.join(ROOT, "public/og-moc-ban-v4.png"))).toBe(false);
   });
 
-  it("keeps og:image and twitter card on monument pages", async () => {
+  it("ships per-monument 1200x630 OG cards under 250 KB", async () => {
+    for (const slug of ["khue-van-cac", "chua-mot-cot"]) {
+      const file = path.join(ROOT, `public/og-${slug}.png`);
+      expect(existsSync(file), slug).toBe(true);
+      const meta = await sharp(file).metadata();
+      expect(meta.width, slug).toBe(1200);
+      expect(meta.height, slug).toBe(630);
+      expect(statSync(file).size, slug).toBeLessThanOrEqual(250 * 1024);
+    }
+  });
+
+  it("resolves the per-monument og:image and twitter card on monument pages", async () => {
     const { generateMetadata } = await import(
       "../../src/app/monument/[slug]/page"
     );
-    const meta = await generateMetadata({
+    const chua = await generateMetadata({
       params: Promise.resolve({ slug: "chua-mot-cot" }),
     });
-    expect(meta.title).toBe("One Pillar Pagoda · Mộc Bản");
-    expect(meta.openGraph?.images).toEqual([
+    expect(chua.title).toBe("One Pillar Pagoda · Mộc Bản");
+    expect(chua.openGraph?.images).toEqual([
       {
-        url: "/og-moc-ban-v6.png",
+        url: "/og-chua-mot-cot.png",
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Mộc Bản — 3D Atlas of Vietnamese Heritage Architecture",
+        alt: "One Pillar Pagoda — Mộc Bản 3D Atlas of Vietnamese Heritage Architecture",
       },
     ]);
-    expect(meta.twitter).toMatchObject({
+    expect(chua.twitter).toMatchObject({
       card: "summary_large_image",
-      images: ["/og-moc-ban-v6.png"],
+      images: ["/og-chua-mot-cot.png"],
+    });
+
+    const kvc = await generateMetadata({
+      params: Promise.resolve({ slug: "khue-van-cac" }),
+    });
+    expect(kvc.title).toBe("Constellation of Literature Pavilion · Mộc Bản");
+    expect(kvc.openGraph?.images).toEqual([
+      {
+        url: "/og-khue-van-cac.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Constellation of Literature Pavilion — Mộc Bản 3D Atlas of Vietnamese Heritage Architecture",
+      },
+    ]);
+    expect(kvc.twitter).toMatchObject({
+      card: "summary_large_image",
+      images: ["/og-khue-van-cac.png"],
     });
 
     const missing = await generateMetadata({
       params: Promise.resolve({ slug: "does-not-exist" }),
     });
     expect(missing.title).toBe("Mộc Bản");
+  });
+
+  it("falls back to the shared card when a monument has no OG card yet", async () => {
+    const { generateMetadata } = await import(
+      "../../src/app/monument/[slug]/page"
+    );
+    const meta = await generateMetadata({
+      params: Promise.resolve({ slug: "khue-van-cac" }),
+    });
+    // The shared card stays in public/ as the fallback for future monuments.
+    expect(existsSync(path.join(ROOT, "public/og-moc-ban-v6.png"))).toBe(true);
+    expect(meta.openGraph?.images).not.toEqual([
+      expect.objectContaining({ url: "/og-moc-ban-v6.png" }),
+    ]);
   });
 
   it("uses an SVG icon and drops the default favicon.ico", () => {

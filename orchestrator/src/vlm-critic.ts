@@ -12,6 +12,51 @@ import type { TraceRecorder, VlmCritiqueResult } from "./types";
 
 export const DEFAULT_MAX_VLM_ROUNDS = 3;
 
+/**
+ * The five GPU views every VLM Critic round must render. Each view guards a real
+ * production defect: blocked doorway, open gable / piercing beams, ghost or clipped
+ * shadow, wrong heritage material, and UI clutter.
+ */
+export const REQUIRED_VLM_VIEWS = [
+  "hero_3_4",
+  "front_doorway",
+  "roof_gable_closeup",
+  "topdown_shadow",
+  "heritage_pbr",
+] as const;
+
+export type RequiredVlmView = (typeof REQUIRED_VLM_VIEWS)[number];
+
+/**
+ * Return the required views that are missing from the rendered view labels.
+ *
+ * Labels are matched after trimming and lowercasing, so `" Hero_3_4 "` counts as
+ * `hero_3_4`.
+ *
+ * @param viewLabels - Labels of the views actually rendered.
+ * @returns Missing required view names, in {@link REQUIRED_VLM_VIEWS} order; empty when
+ *   every view is present.
+ */
+export function missingRequiredVlmViews(viewLabels: readonly string[]): string[] {
+  const present = new Set(viewLabels.map((label) => label.trim().toLowerCase()));
+  return REQUIRED_VLM_VIEWS.filter((view) => !present.has(view));
+}
+
+const VLM_DEFECT_CHECKLIST = [
+  "Mandatory checklist — report a defect for every item that fails:",
+  "1. Doorway / walkway clearance (front_doorway): no pillar, wall or prop blocks the " +
+    "stairs or the entrance.",
+  "2. Roof gable closure & beam junctions (roof_gable_closeup): no see-through hollow " +
+    "gable and no beam piercing the plaster.",
+  "3. Top-down shadow hygiene (topdown_shadow): exactly one unclipped physical shadow, " +
+    "zero ghost shadows from another monument, and the shadow is not cut by the shadow " +
+    "frustum edge.",
+  "4. Heritage PBR fidelity (heritage_pbr): color, wood grain and tile tone match the " +
+    "reference photo, and carved ornaments sit flush on the roof.",
+  "5. Clean museum UI: no dev badges, no extra switcher tabs, no marketing or AI " +
+    "explainer cards.",
+];
+
 export interface VlmRenderOutput {
   viewLabels: string[];
   artifacts?: string[];
@@ -68,6 +113,9 @@ export function buildVlmCriticPrompt(monument: string, viewLabels: string[]): st
     "Judge only what the rendered images show against the reference photographs.",
     "For each view below you receive a GPU render next to the matching reference photo:",
     ...views,
+    "",
+    "Required views: " + REQUIRED_VLM_VIEWS.join(", ") + ".",
+    ...VLM_DEFECT_CHECKLIST,
     "",
     "Report defects only when they are visible in the renders: wrong proportions, missing or",
     "floating parts, broken contacts, wrong materials or colors, wrong silhouette.",

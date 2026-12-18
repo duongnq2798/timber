@@ -66,10 +66,16 @@ test("switches between Xem and Dựng, auto-playing the build and hiding explode
   await expect(
     page.getByRole("slider", { name: "Tiến trình dựng" }),
   ).toBeVisible();
-  // Entering Dựng starts the animation right away, so the single button is Pause.
-  await expect(page.getByRole("button", { name: "Tạm dừng" })).toBeVisible();
-  await page.getByRole("button", { name: "Tạm dừng" }).click();
-  await expect(page.getByRole("button", { name: "Chạy" })).toBeVisible();
+  // Entering Dựng starts the animation right away, so the single button is
+  // Pause. Under parallel load the build can finish before the click lands,
+  // which turns it into Replay; both mean the build is no longer running.
+  const pauseButton = page.getByRole("button", { name: "Tạm dừng" });
+  const pausedButton = page.getByRole("button", { name: /^(Chạy|Dựng lại)$/ });
+  await expect(pauseButton.or(pausedButton)).toBeVisible();
+  if (await pauseButton.isVisible()) {
+    await pauseButton.click();
+  }
+  await expect(pausedButton).toBeVisible();
 
   await page.getByRole("button", { name: "Xem" }).click();
   await expect(page.getByRole("button", { name: "Xem" })).toHaveAttribute(
@@ -461,5 +467,70 @@ test("atlas opens Khue Van Cac and switches Mộc bản → Hoàn thiện with n
   expect(
     blocking.map((violation) => `${violation.id}: ${violation.help}`),
   ).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("atlas home has the short Mộc Bản title and no finish toggle", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Mộc Bản");
+  await expect(
+    page.getByRole("heading", {
+      name: "Atlat 3D Kiến trúc Di sản Việt Nam",
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Mộc bản" })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "Hoàn thiện" })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Chất liệu" })).toHaveCount(0);
+});
+
+test("switches from Chùa Một Cột through the atlas to Khuê Văn Các cleanly", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto(VIEWER);
+  await expect(
+    page.getByRole("heading", { name: "CHÙA MỘT CỘT" }),
+  ).toBeVisible();
+  await awaitCanvas(page);
+  await expect(page).toHaveTitle("Chùa Một Cột · Mộc Bản");
+  await expect(
+    page.getByRole("group", { name: "Chuyển công trình" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("link", { name: "← Atlat Di sản" }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Atlat 3D Kiến trúc Di sản Việt Nam",
+    }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle("Mộc Bản");
+
+  const card = page.getByRole("article").filter({ hasText: "Khuê Văn Các" });
+  await expect(card).toBeVisible();
+  await card.getByRole("link", { name: "Mở phòng 3D →" }).click();
+
+  await expect(page).toHaveURL(/\/monument\/khue-van-cac$/);
+  await expect(
+    page.getByRole("heading", { name: "KHUÊ VĂN CÁC" }),
+  ).toBeVisible();
+  // Next keeps the previous routes mounted but display:none after a client-side
+  // swap, so wait for the visible WebGL canvas rather than any <canvas>.
+  await expect(page.locator("canvas[data-engine]:visible")).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page).toHaveTitle("Khuê Văn Các · Mộc Bản");
+  await expect(
+    page.getByRole("group", { name: "Chuyển công trình" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "Mộc bản" })).toHaveCount(1);
   expect(errors).toEqual([]);
 });

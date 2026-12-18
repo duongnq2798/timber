@@ -18,6 +18,64 @@ import type {
 
 const RAW_OUTPUT_LIMIT = 2000;
 
+const CLEARANCE_GUIDANCE =
+  "Do not place a pillar, wall or prop on the entry axis; keep the stair and doorway " +
+  "walkway clear from floor to eave.";
+const GABLE_GUIDANCE =
+  "Trim beams flush inside the gable face: no beam may pierce the plaster or cross " +
+  "another member.";
+
+interface EntryClearanceZone {
+  id: string;
+  ok: boolean;
+  blockers: string[];
+}
+
+interface EntryClearanceSummary {
+  ok: boolean;
+  zones: EntryClearanceZone[];
+}
+
+function readEntryClearance(report: LintReportSummary): EntryClearanceSummary | undefined {
+  const raw = (report as LintReportSummary & { entryClearance?: unknown }).entryClearance;
+  if (!isRecord(raw)) return undefined;
+  if (typeof raw["ok"] !== "boolean" || !Array.isArray(raw["zones"])) return undefined;
+  const zones: EntryClearanceZone[] = [];
+  for (const item of raw["zones"]) {
+    if (!isRecord(item) || typeof item["id"] !== "string" || typeof item["ok"] !== "boolean") {
+      continue;
+    }
+    const blockers = Array.isArray(item["blockers"])
+      ? item["blockers"].filter((blocker): blocker is string => typeof blocker === "string")
+      : [];
+    zones.push({ id: item["id"], ok: item["ok"], blockers });
+  }
+  return { ok: raw["ok"], zones };
+}
+
+function entryClearanceV3(report: LintReportSummary): string[] {
+  const clearance = readEntryClearance(report);
+  const failingZones = (clearance?.zones ?? []).filter((zone) => !zone.ok);
+  if (clearance === undefined || (clearance.ok && failingZones.length === 0)) {
+    return [];
+  }
+  const lines = ["Entry clearance: FAIL"];
+  for (const zone of failingZones) {
+    const blockers = zone.blockers.length > 0 ? `: ${zone.blockers.join(", ")}` : "";
+    lines.push(`  [FAIL] ${zone.id} blocked${blockers}`);
+  }
+  if (failingZones.length === 0) {
+    lines.push("  [FAIL] entryClearance reported ok=false");
+  }
+  lines.push(`  Fix: ${CLEARANCE_GUIDANCE}`);
+  return lines;
+}
+
+function gableBeamGuidanceV3(failures: FailureSummary): string[] {
+  if (failures.intersecting.length === 0) return [];
+  return [`Beam junctions: ${GABLE_GUIDANCE}`];
+}
+
 interface FailureSummary {
   datums: LintDatum[];
   dimensions: LintDimension[];
@@ -254,6 +312,8 @@ function formatV3(report: LintReportSummary, rawOutput?: string): string {
     ...dimensionsV3(report, failures),
     ...budgetV3(failures),
     ...findingsV3(failures),
+    ...entryClearanceV3(report),
+    ...gableBeamGuidanceV3(failures),
   ];
   if (rawOutput) {
     lines.push("", "Raw output (truncated):", truncate(rawOutput, RAW_OUTPUT_LIMIT));

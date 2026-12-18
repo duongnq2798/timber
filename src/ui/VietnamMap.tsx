@@ -8,38 +8,24 @@ import {
   VIETNAM_MAP_WIDTH,
   type AtlasMonument,
 } from "@/lib/atlas";
+import {
+  COASTAL_ISLANDS,
+  COASTAL_ISLETS,
+  GRATICULE_LINES,
+  HOANG_SA,
+  LATITUDE_LABELS,
+  LONGITUDE_LABELS,
+  MAINLAND_PATH,
+  MAP_LABELS,
+  TRUONG_SA,
+  projectVietnamLonLat,
+} from "@/lib/vietnamGeo";
 
-const MAINLAND_PATH =
-  "M 44 62 C 70 40, 110 24, 152 30 C 186 34, 216 56, 238 86 C 248 100, 250 112, 238 120 C 222 132, 204 138, 190 160 C 178 180, 166 196, 168 212 C 170 232, 194 250, 212 264 C 230 278, 248 290, 266 304 C 282 316, 296 334, 304 358 C 312 382, 316 406, 314 432 C 312 458, 304 480, 286 498 C 268 516, 240 528, 208 538 C 184 548, 160 566, 144 590 C 138 600, 132 610, 130 616 C 122 612, 116 598, 116 582 C 116 566, 120 550, 130 538 C 142 524, 160 514, 180 504 C 202 494, 214 476, 224 458 C 234 442, 238 424, 240 404 C 242 380, 242 358, 234 336 C 224 312, 204 294, 182 274 C 160 254, 138 232, 120 204 C 104 178, 88 158, 76 132 C 64 108, 52 86, 44 62 Z";
-
-const HOANG_SA: readonly [number, number][] = [
-  [394, 178],
-  [404, 186],
-  [414, 176],
-  [408, 198],
-  [422, 190],
-  [398, 206],
-  [416, 212],
-  [428, 204],
-  [406, 224],
-  [420, 228],
-];
-
-const TRUONG_SA: readonly [number, number][] = [
-  [436, 486],
-  [448, 494],
-  [460, 488],
-  [470, 500],
-  [444, 512],
-  [458, 520],
-  [472, 514],
-  [482, 526],
-  [452, 536],
-  [466, 544],
-  [478, 540],
-  [488, 552],
-  [440, 528],
-];
+const INK = "#3A2213";
+const MUTED_INK = "#6E5646";
+const PARCHMENT = "#E3D6BC";
+const HALO = "#CBB896";
+const CLUSTER_RING_RADIUS = 11.5;
 
 export type VietnamMapProps = {
   monuments: readonly AtlasMonument[];
@@ -56,11 +42,25 @@ function statusLabel(status: AtlasMonument["status"], lang: Lang): string {
   return lang === "vi" ? "Trong lộ trình" : "In progress";
 }
 
+/** True map anchors of monuments displaced into an urban cluster. */
+function clusterAnchors(monuments: readonly AtlasMonument[]) {
+  const anchors = new Map<string, { x: number; y: number }>();
+  for (const monument of monuments) {
+    const truePoint = projectVietnamLonLat(monument.geo.lon, monument.geo.lat);
+    const displaced =
+      Math.hypot(monument.mapX - truePoint.x, monument.mapY - truePoint.y) > 0.75;
+    if (!displaced) continue;
+    const key = `${Math.round(truePoint.x)}:${Math.round(truePoint.y)}`;
+    if (!anchors.has(key)) anchors.set(key, truePoint);
+  }
+  return [...anchors.values()];
+}
+
 /**
- * The S-shaped Vietnam map drawn in ink on dó paper, with Hoàng Sa and Trường
- * Sa archipelagos and one seal-red dot per atlas monument. Dots sync highlight
- * two ways with the card grid and live monuments navigate straight to their
- * 3D room.
+ * The S-shaped Vietnam map drawn in ink on dó paper with a VN-2000 Lambert
+ * Conformal Conic projection, real Hoàng Sa and Trường Sa archipelagos, and
+ * one seal-red dot per atlas monument. Dots sync highlight two ways with the
+ * card grid and live monuments navigate straight to their 3D room.
  */
 export function VietnamMap({
   monuments,
@@ -78,10 +78,11 @@ export function VietnamMap({
     lang === "vi"
       ? "Bản đồ chữ S Việt Nam với các công trình di sản"
       : "S-shaped map of Vietnam with its heritage monuments";
+  const anchors = clusterAnchors(monuments);
 
   return (
     <figure className="m-0">
-      <div className="relative mx-auto aspect-[520/640] w-full max-w-[420px]">
+      <div className="relative mx-auto aspect-[520/680] w-full max-w-[420px]">
         <svg
           viewBox={`0 0 ${VIETNAM_MAP_WIDTH} ${VIETNAM_MAP_HEIGHT}`}
           role="img"
@@ -89,85 +90,198 @@ export function VietnamMap({
           className="h-full w-full"
           fill="none"
         >
-          <path
-            d={MAINLAND_PATH}
-            fill="#E3D6BC"
-            fillOpacity="0.55"
-            stroke="#3A2213"
-            strokeWidth="1.5"
+          {/* graticule */}
+          <g stroke={INK} strokeOpacity="0.08" strokeWidth="0.6">
+            {GRATICULE_LINES.map((d, index) => (
+              <path key={`grat-${index}`} d={d} />
+            ))}
+          </g>
+          <g
+            fill={MUTED_INK}
+            fillOpacity="0.72"
+            fontSize="7.5"
+            letterSpacing="0.04em"
+            fontFamily="var(--f-ui)"
+          >
+            {LATITUDE_LABELS.map((label) => (
+              <text
+                key={label.label}
+                x={label.x}
+                y={label.y}
+                textAnchor={label.anchor}
+              >
+                {label.label}
+              </text>
+            ))}
+            {LONGITUDE_LABELS.map((label) => (
+              <text
+                key={label.label}
+                x={label.x}
+                y={label.y}
+                textAnchor="middle"
+              >
+                {label.label}
+              </text>
+            ))}
+          </g>
+
+          {/* minimal north indicator */}
+          <g stroke={MUTED_INK} strokeOpacity="0.7" strokeWidth="0.8">
+            <path d="M 486 48 L 486 28 M 482.5 32.5 L 486 28 L 489.5 32.5" />
+          </g>
+          <text
+            x="486"
+            y="59"
+            fill={MUTED_INK}
+            fillOpacity="0.8"
+            fontSize="8"
+            textAnchor="middle"
+            fontFamily="var(--f-ui)"
+          >
+            B
+          </text>
+
+          {/* coastal halo */}
+          <g stroke={HALO} strokeOpacity="0.35" strokeWidth="3.5" strokeLinejoin="round">
+            <path d={MAINLAND_PATH} />
+            {COASTAL_ISLANDS.map((island) => (
+              <path key={`halo-${island.name}`} d={island.d} />
+            ))}
+          </g>
+
+          {/* mainland and coastal islands */}
+          <g
+            fill={PARCHMENT}
+            fillOpacity="0.68"
+            stroke={INK}
             strokeLinejoin="round"
-          />
-          <path
-            d={MAINLAND_PATH}
-            fill="none"
-            stroke="#3A2213"
-            strokeWidth="0.6"
-            strokeOpacity="0.25"
-            transform="translate(6 4) scale(0.985)"
-          />
-          {/* sea contour hairlines */}
-          <path
-            d="M 280 200 C 330 220, 360 260, 380 310 M 300 420 C 340 440, 370 470, 390 510"
-            stroke="#3A2213"
-            strokeWidth="0.7"
-            strokeOpacity="0.18"
-          />
+          >
+            <path d={MAINLAND_PATH} strokeWidth="1.2" />
+            {COASTAL_ISLANDS.map((island) => (
+              <path key={island.name} d={island.d} strokeWidth="1" />
+            ))}
+          </g>
+
+          {/* islets: Bạch Long Vĩ, Lý Sơn */}
+          <g fill={INK} fillOpacity="0.78">
+            {COASTAL_ISLETS.map((islet, index) => (
+              <circle key={`islet-${index}`} cx={islet.x} cy={islet.y} r="1.6" />
+            ))}
+          </g>
+
           {/* Hoàng Sa */}
-          <g fill="#3A2213" fillOpacity="0.7">
-            {HOANG_SA.map(([x, y], index) => (
-              <ellipse
+          <g fill={INK} fillOpacity="0.78">
+            {HOANG_SA.map((dot, index) => (
+              <circle
                 key={`hs-${index}`}
-                cx={x}
-                cy={y}
-                rx={index % 3 === 0 ? 3 : 2}
-                ry={index % 3 === 0 ? 1.6 : 1.1}
+                cx={dot.x}
+                cy={dot.y}
+                r={dot.r}
               />
             ))}
           </g>
           <text
-            x="384"
-            y="156"
-            fill="#6E5646"
-            fontSize="9"
+            x={MAP_LABELS.hoangSa.x}
+            y={MAP_LABELS.hoangSa.y}
+            fill={MUTED_INK}
+            fontSize="8.5"
             letterSpacing="1.4"
+            textAnchor="middle"
             fontFamily="var(--f-ui)"
           >
             QĐ. HOÀNG SA
           </text>
+
           {/* Trường Sa */}
-          <g fill="#3A2213" fillOpacity="0.7">
-            {TRUONG_SA.map(([x, y], index) => (
-              <ellipse
+          <g fill={INK} fillOpacity="0.78">
+            {TRUONG_SA.map((dot, index) => (
+              <circle
                 key={`ts-${index}`}
-                cx={x}
-                cy={y}
-                rx={index % 3 === 0 ? 3 : 2}
-                ry={index % 3 === 0 ? 1.6 : 1.1}
+                cx={dot.x}
+                cy={dot.y}
+                r={dot.r}
               />
             ))}
           </g>
           <text
-            x="400"
-            y="590"
-            fill="#6E5646"
-            fontSize="9"
+            x={MAP_LABELS.truongSa.x}
+            y={MAP_LABELS.truongSa.y}
+            fill={MUTED_INK}
+            fontSize="8.5"
             letterSpacing="1.4"
+            textAnchor="middle"
             fontFamily="var(--f-ui)"
           >
             QĐ. TRƯỜNG SA
           </text>
+
+          {/* island labels */}
           <text
-            x="346"
-            y="378"
-            fill="#6E5646"
+            x={MAP_LABELS.phuQuoc.x}
+            y={MAP_LABELS.phuQuoc.y}
+            fill={MUTED_INK}
+            fillOpacity="0.85"
+            fontSize="7.5"
+            fontStyle="italic"
+            textAnchor="end"
+            fontFamily="var(--f-text)"
+          >
+            Đ. Phú Quốc
+          </text>
+          <text
+            x={MAP_LABELS.conDao.x}
+            y={MAP_LABELS.conDao.y}
+            fill={MUTED_INK}
+            fillOpacity="0.85"
+            fontSize="7.5"
+            fontStyle="italic"
+            textAnchor="start"
+            fontFamily="var(--f-text)"
+          >
+            Côn Đảo
+          </text>
+
+          {/* sea labels (Imhof) */}
+          <text
+            x={MAP_LABELS.bienDong.x}
+            y={MAP_LABELS.bienDong.y}
+            fill={MUTED_INK}
             fillOpacity="0.75"
-            fontSize="10"
-            letterSpacing="2"
+            fontSize="11"
+            letterSpacing="2.4"
+            textAnchor="middle"
             fontFamily="var(--f-text)"
             fontStyle="italic"
           >
             Biển Đông
           </text>
+          <text
+            x={MAP_LABELS.vinhBacBo.x}
+            y={MAP_LABELS.vinhBacBo.y}
+            fill={MUTED_INK}
+            fillOpacity="0.55"
+            fontSize="8"
+            letterSpacing="1.2"
+            textAnchor="middle"
+            fontFamily="var(--f-text)"
+            fontStyle="italic"
+          >
+            Vịnh Bắc Bộ
+          </text>
+
+          {/* true urban anchors for clustered dots */}
+          {anchors.map((anchor, index) => (
+            <circle
+              key={`cluster-${index}`}
+              cx={anchor.x}
+              cy={anchor.y}
+              r={CLUSTER_RING_RADIUS}
+              stroke={INK}
+              strokeOpacity="0.32"
+              strokeWidth="0.6"
+              strokeDasharray="2 2"
+            />
+          ))}
         </svg>
 
         {monuments.map((monument) => {

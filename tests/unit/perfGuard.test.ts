@@ -52,4 +52,23 @@ describe("performance budget guards", () => {
     const disabled = decorSubtree.match(/castShadow=\{false\}/g) ?? [];
     expect(disabled.length).toBeGreaterThanOrEqual(3);
   });
+
+  it("keeps the Khuê Văn Các details instanced and non-shadow-casting", () => {
+    const details = read("src/scene/KhueVanCacDetails.tsx");
+    expect(details).not.toMatch(/castShadow=\{true\}/);
+    expect(details).not.toMatch(/\scastShadow(?=[\s/>])/);
+    expect(details).not.toMatch(/castShadow: true/);
+    expect(details).not.toMatch(/<pointLight|<spotLight|PointLight\(/);
+    const instanced = details.match(/<instancedMesh[\s\S]{0,300}?castShadow=\{false\}/g) ?? [];
+    expect(instanced.length).toBeGreaterThanOrEqual(2);
+    expect(details).toContain("pillarReliefMatrices()");
+    expect(details).toContain("galleryFriezeMatrices()");
+  });
+
+  it("mounts the Khuê Văn Các details only in the Hoàn thiện finish", () => {
+    const details = read("src/scene/KhueVanCacDetails.tsx");
+    const gate = details.slice(details.indexOf("export function KhueVanCacDetails"));
+    expect(gate).toMatch(/heritageDecorRendered\(finish, shading\)/);
+    expect(gate).toMatch(/return null/);
+  });
 });

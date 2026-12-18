@@ -1,4 +1,4 @@
-import type { TimberStore } from "@/lib/store";
+import type { FinishMode, TimberStore } from "@/lib/store";
 
 export const SHOT_NAMES = [
   "hero",
@@ -30,6 +30,27 @@ export function parseShot(search: string): ShotName | null {
   }
   return (SHOT_NAMES as readonly string[]).includes(value)
     ? (value as ShotName)
+    : null;
+}
+
+export const FINISH_PARAM_VALUES: readonly FinishMode[] = [
+  "wooden",
+  "materials",
+  "heritage",
+];
+
+/**
+ * Parse `?finish=` (`wooden`, `materials` or `heritage`) from a location
+ * search string; unknown values are ignored. It overrides the finish a shot
+ * would force, so `?shot=heritage-hero&finish=materials` captures Tab 2.
+ */
+export function parseFinish(search: string): FinishMode | null {
+  const value = new URLSearchParams(search).get("finish");
+  if (value === null) {
+    return null;
+  }
+  return (FINISH_PARAM_VALUES as readonly string[]).includes(value)
+    ? (value as FinishMode)
     : null;
 }
 

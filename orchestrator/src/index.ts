@@ -59,3 +59,5 @@ export * from "./research/pipeline.js";
 export * from "./research/judge.js";
 export * from "./research/eval.js";
 export * from "./research/stage0-runner.js";
+export * from "./detail/types.js";
+export * from "./detail/audit.js";

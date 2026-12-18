@@ -16,7 +16,7 @@ import { heritageMaterialForMesh } from "@/geometry/heritageMaterials";
  *   - Selection highlight layers a warm emissive clone on top of whichever
  *     base material is active, so it works in both shading modes and switching
  *     modes with a part selected never leaks a material.
- *   - The finish swap (wooden maquette ↔ heritage PBR) replaces the stored
+ *   - The finish swap (wooden maquette ↔ PBR in `materials`/`heritage`) replaces the stored
  *     base material per mesh while keeping provenance shading and highlight
  *     layered on top of it.
  */
@@ -231,7 +231,7 @@ export function restorePart(group: THREE.Object3D): void {
 /**
  * Swap every mesh of a part to the active finish: the raw-wood maquette
  * material (`wooden`) or the heritage PBR material for the mesh's semantic
- * slot (`heritage`). Provenance shading and the selection highlight stay
+ * slot (`materials` and `heritage`). Provenance shading and the selection highlight stay
  * layered on top of the new base material, so calling this with a part
  * selected or in provenance mode never leaks a material.
  */

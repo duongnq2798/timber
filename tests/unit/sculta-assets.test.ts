@@ -290,6 +290,7 @@ describe("heritage sculpt asset selection (v1.6)", () => {
     for (const id of SCULTA_PART_IDS) {
       const heritage = heritageModelUrl(id);
       expect(scultaGeometryUrl(id, "wooden"), id).toBe(scultaModelUrl(id));
+      expect(scultaGeometryUrl(id, "materials"), id).toBe(scultaModelUrl(id));
       expect(scultaGeometryUrl(id, "heritage"), id).toBe(
         heritage ?? scultaModelUrl(id),
       );

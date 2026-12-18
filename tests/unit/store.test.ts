@@ -227,8 +227,10 @@ describe("UI state actions", () => {
     expect(useTimber.getState().uiHidden).toBe(false);
   });
 
-  it("defaults finish to wooden and switches between wooden and heritage", () => {
+  it("defaults finish to wooden and switches between the three finishes", () => {
     expect(useTimber.getState().finish).toBe("wooden");
+    useTimber.getState().setFinish("materials");
+    expect(useTimber.getState().finish).toBe("materials");
     useTimber.getState().setFinish("heritage");
     expect(useTimber.getState().finish).toBe("heritage");
     useTimber.getState().setFinish("wooden");

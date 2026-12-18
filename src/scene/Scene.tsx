@@ -12,7 +12,8 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, Stats } from "@react-three/drei";
 import { useTimber } from "@/lib/store";
-import { parseShot, shotState, type ShotName } from "@/lib/shot";
+import { parseFinish, parseShot, shotState, type ShotName } from "@/lib/shot";
+import type { FinishMode } from "@/lib/store";
 import { ChuaMotCot } from "./ChuaMotCot";
 import { LookdevScene } from "./LookdevScene";
 import { Lighting, STUDIO_BACKGROUND, TONE_MAPPING_EXPOSURE } from "./Lighting";
@@ -20,6 +21,10 @@ import { maxDpr, pickTier, type Tier } from "./quality";
 import { Ground } from "./Ground";
 import { CameraRig } from "./CameraRig";
 import { heritageTexturesPending } from "@/geometry/heritageMaterials";
+import {
+  heritageDecorRendered,
+  monumentHasHeritageDecor,
+} from "@/geometry/heritageDecor";
 
 export { hasWebGL } from "@/ui/WebGLNotice";
 
@@ -71,19 +76,31 @@ function DevStats(): JSX.Element | null {
 /**
  * Applies the deterministic capture contract: `?shot=` forces a fixed state
  * and, once the scene has rendered a few frames, exposes the read-only
- * `window.__timberShotReady` flag.
+ * `window.__timberShotReady` flag. `?finish=` picks the finish tab, on its
+ * own or on top of the shot's state.
  */
-function ShotController({ shot }: { shot: ShotName | null }): null {
+function ShotController({
+  shot,
+  finish,
+}: {
+  shot: ShotName | null;
+  finish: FinishMode | null;
+}): null {
   const frames = useRef(0);
 
   useEffect(() => {
     if (shot === null) {
+      if (finish !== null) {
+        useTimber.setState({ finish });
+      }
       return;
     }
     window.__timberShotReady = false;
     window.__timberDecorReady = false;
-    useTimber.setState(shotState(shot));
-  }, [shot]);
+    useTimber.setState(
+      finish === null ? shotState(shot) : { ...shotState(shot), finish },
+    );
+  }, [shot, finish]);
 
   useFrame(() => {
     if (
@@ -94,9 +111,11 @@ function ShotController({ shot }: { shot: ShotName | null }): null {
     ) {
       return;
     }
-    const { finish, shading } = useTimber.getState();
+    const { finish: active, shading, monumentId } = useTimber.getState();
     const needsDecor =
-      shot !== "lookdev" && finish === "heritage" && shading !== "provenance";
+      shot !== "lookdev" &&
+      heritageDecorRendered(active, shading) &&
+      monumentHasHeritageDecor(monumentId);
     if (needsDecor && window.__timberDecorReady !== true) {
       return;
     }
@@ -134,6 +153,9 @@ export function Scene({
   const [tier, setTier] = useState<Tier>(() => pickTier(60, isMobile));
   const [shot] = useState<ShotName | null>(() =>
     typeof window === "undefined" ? null : parseShot(window.location.search),
+  );
+  const [finishParam] = useState<FinishMode | null>(() =>
+    typeof window === "undefined" ? null : parseFinish(window.location.search),
   );
   const selectPart = useTimber((state) => state.selectPart);
   const monumentId = useTimber((state) => state.monumentId);
@@ -174,7 +196,7 @@ export function Scene({
         {shot === "lookdev" ? <LookdevScene /> : <ChuaMotCot key={monumentId} />}
       </Suspense>
       <ShadowUpdater />
-      <ShotController shot={shot} />
+      <ShotController shot={shot} finish={finishParam} />
       <CameraRig
         shot={shot}
         topInsetPx={topInsetPx}

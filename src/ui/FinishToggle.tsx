@@ -6,13 +6,15 @@ import { useTimber, type FinishMode } from "@/lib/store";
 
 const FINISH_MODES: readonly { id: FinishMode; key: StringKey }[] = [
   { id: "wooden", key: "finish.wooden" },
+  { id: "materials", key: "finish.materials" },
   { id: "heritage", key: "finish.heritage" },
 ];
 
 /**
- * Segmented control `Mộc bản | Hoàn thiện` bound to `finish`. Switching it
- * swaps the pagoda's materials between the wooden v1.1 set and the heritage
- * PBR set; the scene applies the swap imperatively from the store.
+ * Segmented control `Mộc bản | Vật liệu | Hoàn thiện` bound to `finish`:
+ * raw-wood CAD, CAD under the Stage 5 PBR materials, and PBR plus the Meshy
+ * sculpts and the Stage 6.5 details. The scene applies the swap imperatively
+ * from the store.
  */
 export function FinishToggle(): JSX.Element {
   const lang = useTimber((state) => state.lang);

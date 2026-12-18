@@ -11,39 +11,45 @@ afterEach(() => {
   cleanup();
 });
 
+function checked(name: string): string | null {
+  return screen.getByRole("radio", { name }).getAttribute("aria-checked");
+}
+
 describe("FinishToggle", () => {
-  it("renders a radiogroup with both Vietnamese labels and defaults to Mộc bản", () => {
+  it("renders Mộc bản | Vật liệu | Hoàn thiện in order and defaults to Mộc bản", () => {
     render(<FinishToggle />);
-    const group = screen.getByRole("radiogroup", { name: "Chất liệu" });
-    expect(group).toBeTruthy();
-    const wooden = screen.getByRole("radio", { name: "Mộc bản" });
-    const heritage = screen.getByRole("radio", { name: "Hoàn thiện" });
-    expect(wooden.getAttribute("aria-checked")).toBe("true");
-    expect(heritage.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("radiogroup", { name: "Chất liệu" })).toBeTruthy();
+    const labels = screen.getAllByRole("radio").map((radio) => radio.textContent);
+    expect(labels).toEqual(["Mộc bản", "Vật liệu", "Hoàn thiện"]);
+    expect(checked("Mộc bản")).toBe("true");
+    expect(checked("Vật liệu")).toBe("false");
+    expect(checked("Hoàn thiện")).toBe("false");
   });
 
-  it("renders both English labels when lang is en", () => {
+  it("renders the English labels when lang is en", () => {
     useTimber.setState({ lang: "en" });
     render(<FinishToggle />);
     expect(screen.getByRole("radiogroup", { name: "Finish" })).toBeTruthy();
-    expect(
-      screen.getByRole("radio", { name: "Wooden" }).getAttribute("aria-checked"),
-    ).toBe("true");
-    expect(
-      screen.getByRole("radio", { name: "Heritage" }).getAttribute("aria-checked"),
-    ).toBe("false");
+    const labels = screen.getAllByRole("radio").map((radio) => radio.textContent);
+    expect(labels).toEqual(["Woodblock", "Materials", "Finished"]);
+    expect(checked("Woodblock")).toBe("true");
+  });
+
+  it("switches to materials via the store and flips aria-checked", () => {
+    render(<FinishToggle />);
+    fireEvent.click(screen.getByRole("radio", { name: "Vật liệu" }));
+    expect(useTimber.getState().finish).toBe("materials");
+    expect(checked("Vật liệu")).toBe("true");
+    expect(checked("Mộc bản")).toBe("false");
+    expect(checked("Hoàn thiện")).toBe("false");
   });
 
   it("switches to heritage via the store and flips aria-checked", () => {
     render(<FinishToggle />);
     fireEvent.click(screen.getByRole("radio", { name: "Hoàn thiện" }));
     expect(useTimber.getState().finish).toBe("heritage");
-    expect(
-      screen.getByRole("radio", { name: "Hoàn thiện" }).getAttribute("aria-checked"),
-    ).toBe("true");
-    expect(
-      screen.getByRole("radio", { name: "Mộc bản" }).getAttribute("aria-checked"),
-    ).toBe("false");
+    expect(checked("Hoàn thiện")).toBe("true");
+    expect(checked("Mộc bản")).toBe("false");
   });
 
   it("switches back to wooden", () => {
@@ -51,18 +57,14 @@ describe("FinishToggle", () => {
     render(<FinishToggle />);
     fireEvent.click(screen.getByRole("radio", { name: "Mộc bản" }));
     expect(useTimber.getState().finish).toBe("wooden");
-    expect(
-      screen.getByRole("radio", { name: "Mộc bản" }).getAttribute("aria-checked"),
-    ).toBe("true");
-    expect(
-      screen.getByRole("radio", { name: "Hoàn thiện" }).getAttribute("aria-checked"),
-    ).toBe("false");
+    expect(checked("Mộc bản")).toBe("true");
+    expect(checked("Hoàn thiện")).toBe("false");
   });
 
-  it("keeps both options on a single toggle row with no disabled state", () => {
+  it("keeps the three options on a single toggle row with no disabled state", () => {
     render(<FinishToggle />);
     const radios = screen.getAllByRole("radio");
-    expect(radios).toHaveLength(2);
+    expect(radios).toHaveLength(3);
     for (const radio of radios) {
       expect((radio as HTMLButtonElement).disabled).toBe(false);
       expect(radio.getAttribute("type")).toBe("button");

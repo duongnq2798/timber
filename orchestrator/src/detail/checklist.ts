@@ -54,6 +54,69 @@ export const ComponentCoverageStatusSchema = z.enum([
 
 export type ComponentCoverageStatus = z.infer<typeof ComponentCoverageStatusSchema>;
 
+export const COMPONENT_CATEGORIES = [
+  "roof",
+  "column",
+  "wall",
+  "railing",
+  "base",
+  "ornament",
+] as const;
+
+export const ComponentCategorySchema = z.enum(COMPONENT_CATEGORIES);
+
+export type ComponentCategory = z.infer<typeof ComponentCategorySchema>;
+
+/** Mandatory sub-checklist items graded for each component category. */
+export const COMPONENT_CATEGORY_CHECKLISTS: Readonly<
+  Record<ComponentCategory, readonly string[]>
+> = {
+  roof: [
+    "roof_curvature_concavity",
+    "tile_type_and_laying_pattern",
+    "eave_drip_edge_and_soffit",
+    "hip_ridge_and_dau_dao_profile",
+    "ridge_crest_and_ornaments",
+    "moss_and_weathering_gradient",
+  ],
+  column: [
+    "plan_layout_and_entry_clearance",
+    "shaft_profile_and_entasis",
+    "capital_and_base_moldings",
+    "recessed_panel_reliefs",
+    "material_patina",
+  ],
+  wall: [
+    "opening_proportions_and_framing",
+    "gable_closure_and_beam_junctions",
+    "inscriptions_hoanh_phi_cau_doi",
+    "woodwork_joinery_and_lacquer",
+  ],
+  railing: [
+    "baluster_profile_and_spacing",
+    "handrail_clearance_vs_inscriptions",
+    "carved_frieze_and_fascia",
+  ],
+  base: [
+    "plinth_tiering_and_steps",
+    "paving_pattern_and_kerb",
+    "water_edge_or_ground_contact",
+  ],
+  ornament: [
+    "silhouette_vs_closeup_photo",
+    "base_seating_and_proportion",
+    "weathering_and_poly_budget",
+  ],
+};
+
+export const CategoryCheckResultSchema = z.object({
+  item: z.string().min(1),
+  status: CriterionStatusSchema,
+  note: z.string().min(1),
+});
+
+export type CategoryCheckResult = z.infer<typeof CategoryCheckResultSchema>;
+
 export const ComponentAuditRecordSchema = z.object({
   partId: z.string().min(1),
   coverageStatus: ComponentCoverageStatusSchema,
@@ -61,6 +124,8 @@ export const ComponentAuditRecordSchema = z.object({
   criteria: z.array(ComponentCriterionResultSchema),
   overallScore: z.number().min(0).max(10),
   researchGap: ResearchGapRequestSchema.optional(),
+  category: ComponentCategorySchema.optional(),
+  categoryChecks: z.array(CategoryCheckResultSchema).optional(),
 });
 
 export type ComponentAuditRecord = z.infer<typeof ComponentAuditRecordSchema>;
@@ -156,6 +221,34 @@ function checkRecordCriteria(
     issues.push(
       `${record.partId}: coverageStatus "${record.coverageStatus}" is not accepted (requireAllAccepted)`,
     );
+  }
+  checkCategoryChecks(record, issues);
+}
+
+function checkCategoryChecks(record: ComponentAuditRecord, issues: string[]): void {
+  const checks = record.categoryChecks ?? [];
+  if (record.category !== undefined) {
+    const required = COMPONENT_CATEGORY_CHECKLISTS[record.category];
+    const present = new Set(checks.map((check) => check.item));
+    const missing = required.filter((item) => !present.has(item));
+    if (missing.length > 0) {
+      issues.push(
+        `${record.partId}: category "${record.category}" missing checklist items ${missing.join(", ")}`,
+      );
+    }
+    if (present.size !== checks.length) {
+      issues.push(`${record.partId}: duplicate categoryChecks entries`);
+    }
+  }
+  if (record.coverageStatus === "accepted") {
+    const failing = checks.filter((check) => check.status === "fail");
+    if (failing.length > 0) {
+      issues.push(
+        `${record.partId}: accepted record has failing categoryChecks ${failing
+          .map((check) => check.item)
+          .join(", ")}`,
+      );
+    }
   }
 }
 
@@ -285,17 +378,42 @@ export function evaluateComponentCoverage(
  * @param monument - Monument slug.
  * @param partId - Component partId being audited.
  * @param referencePhotoLabels - Labels/ids of the reference photos supplied.
+ * @param category - Optional component category whose mandatory sub-checklist is injected.
  * @returns Prompt text requiring one JSON ComponentAuditRecord.
  */
 export function buildComponentChecklistPrompt(
   monument: string,
   partId: string,
   referencePhotoLabels: readonly string[],
+  category?: ComponentCategory,
 ): string {
   const photos =
     referencePhotoLabels.length > 0
       ? referencePhotoLabels.map((label, i) => `${i + 1}. ${label}`).join("\n")
       : "(none supplied)";
+  const categoryLines =
+    category === undefined
+      ? []
+      : [
+          "",
+          `Component category: "${category}".`,
+          "Grade EVERY mandatory category checklist item with status (pass | fail | not_applicable)",
+          "and a concrete note:",
+          ...COMPONENT_CATEGORY_CHECKLISTS[category].map((item) => `- ${item}`),
+        ];
+  const categoryJson =
+    category === undefined
+      ? []
+      : [
+          `  "category": "${category}",`,
+          '  "categoryChecks": [',
+          "    {",
+          `      "item": "${COMPONENT_CATEGORY_CHECKLISTS[category][0]}",`,
+          '      "status": "pass | fail | not_applicable",',
+          '      "note": "<what the photos show>"',
+          "    }",
+          "  ],",
+        ];
   return [
     `You are grading one component of the heritage monument "${monument}" for Timber Stage 6.5.`,
     `Component (partId): "${partId}".`,
@@ -310,6 +428,7 @@ export function buildComponentChecklistPrompt(
     "  legible (not_applicable when the component carries none).",
     "- C5_cad_alignment_and_contacts: flush contact with host CAD faces, no floating/clipping.",
     "- C6_budget_and_perf: triangle cap, InstancedMesh for repeats, castShadow false for panels.",
+    ...categoryLines,
     "",
     "Reference photographs:",
     photos,
@@ -321,6 +440,9 @@ export function buildComponentChecklistPrompt(
     "  query (queriesEn), plus requiredAngles and reason.",
     "- coverageStatus must be one of: accepted | needs_detail | needs_research | no_detail_needed.",
     "- accepted requires zero failing criteria and overallScore >= 8.0.",
+    ...(category === undefined
+      ? []
+      : ["- Every mandatory category checklist item above must appear in categoryChecks."]),
     "",
     "Respond with ONE JSON object and nothing else (no markdown fence, no commentary):",
     "{",
@@ -337,6 +459,7 @@ export function buildComponentChecklistPrompt(
     "    }",
     "  ],",
     '  "overallScore": 0,',
+    ...categoryJson,
     '  "researchGap": {',
     `    "monument": "${monument}",`,
     `    "partId": "${partId}",`,

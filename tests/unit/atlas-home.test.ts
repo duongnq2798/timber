@@ -142,6 +142,13 @@ describe("AtlasHome", () => {
     expect(screen.queryByText(/Có trích dẫn tư liệu gốc/)).toBeNull();
     expect(screen.queryByText(/Đồng bộ/)).toBeNull();
     expect(screen.queryByText(/Data-Driven/)).toBeNull();
+
+    // No CAD technical jargon on the museum cards.
+    expect(screen.queryByText(/cấu kiện CAD/)).toBeNull();
+    expect(screen.queryByText(/Mô hình CAD đang chuẩn bị/)).toBeNull();
+    expect(
+      screen.getByText("Ngôi chùa cổ nhất Thành phố Hồ Chí Minh."),
+    ).toBeTruthy();
   });
 
   it("opens live monuments from their card and from their map dot", () => {
@@ -220,5 +227,10 @@ describe("AtlasHome", () => {
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Central" })).toBeTruthy();
     expect(screen.getAllByText("In progress").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText("The oldest pagoda in Ho Chi Minh City."),
+    ).toBeTruthy();
+    expect(screen.queryByText(/CAD parts/)).toBeNull();
+    expect(screen.queryByText(/CAD model in preparation/)).toBeNull();
   });
 });

@@ -2,13 +2,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  COMPONENT_CATEGORIES,
+  COMPONENT_CATEGORY_CHECKLISTS,
   COMPONENT_CRITERIA_IDS,
   DEFAULT_COMPONENT_ACCEPT_SCORE,
   buildComponentChecklistPrompt,
   evaluateComponentCoverage,
   readDetailComponentCoverage,
   readMonumentPartIds,
+  type CategoryCheckResult,
   type ComponentAuditRecord,
+  type ComponentCategory,
   type ComponentCriterionResult,
   type ResearchGapRequest,
 } from "../src/detail/checklist";
@@ -195,6 +199,123 @@ describe("buildComponentChecklistPrompt", () => {
     expect(prompt).toContain("researchGap");
     expect(prompt).toContain("needs_research");
   });
+
+  it("injects every mandatory checklist item for the requested category", () => {
+    for (const category of COMPONENT_CATEGORIES) {
+      const prompt = buildComponentChecklistPrompt(
+        "khue-van-cac",
+        "lowerRoof",
+        ["kvc-photo-roof"],
+        category,
+      );
+      expect(prompt).toContain(`Component category: "${category}"`);
+      expect(prompt).toContain('"categoryChecks"');
+      for (const item of COMPONENT_CATEGORY_CHECKLISTS[category]) {
+        expect(prompt).toContain(item);
+      }
+    }
+  });
+
+  it("omits the category section when no category is passed", () => {
+    const prompt = buildComponentChecklistPrompt("khue-van-cac", "plinth", []);
+    expect(prompt).not.toContain("Component category");
+    expect(prompt).not.toContain("categoryChecks");
+  });
+});
+
+function categoryChecks(
+  category: ComponentCategory,
+  overrides: Partial<CategoryCheckResult> = {},
+): CategoryCheckResult[] {
+  return COMPONENT_CATEGORY_CHECKLISTS[category].map((item) => ({
+    item,
+    status: "pass",
+    note: `${item} verified against reference photos`,
+    ...(item === overrides.item ? overrides : {}),
+  }));
+}
+
+describe("evaluateComponentCoverage category-specific checklists", () => {
+  it("passes D5 when a roof record grades all six mandatory roof items", () => {
+    const roof = record("lowerRoof", {
+      category: "roof",
+      categoryChecks: categoryChecks("roof"),
+    });
+    const report = evaluateComponentCoverage("khue-van-cac", ["lowerRoof"], [roof]);
+    expect(report.ok).toBe(true);
+    expect(report.gates.find((g) => g.id === "D5_criteria_completeness")?.passed).toBe(true);
+    expect(report.records[0].category).toBe("roof");
+    expect(report.records[0].categoryChecks).toHaveLength(6);
+  });
+
+  it("fails D5 when a roof record omits roof_curvature_concavity", () => {
+    const missing = categoryChecks("roof").filter(
+      (check) => check.item !== "roof_curvature_concavity",
+    );
+    const roof = record("lowerRoof", { category: "roof", categoryChecks: missing });
+    const report = evaluateComponentCoverage("khue-van-cac", ["lowerRoof"], [roof]);
+    expect(report.ok).toBe(false);
+    expect(report.gates.find((g) => g.id === "D5_criteria_completeness")?.passed).toBe(false);
+    expect(report.issues.some((issue) => issue.includes("roof_curvature_concavity"))).toBe(true);
+  });
+
+  it("fails D5 when a roof record omits tile_type_and_laying_pattern", () => {
+    const missing = categoryChecks("roof").filter(
+      (check) => check.item !== "tile_type_and_laying_pattern",
+    );
+    const roof = record("upperRoof", { category: "roof", categoryChecks: missing });
+    const report = evaluateComponentCoverage("khue-van-cac", ["upperRoof"], [roof]);
+    expect(report.ok).toBe(false);
+    expect(report.issues.some((issue) => issue.includes("tile_type_and_laying_pattern"))).toBe(true);
+  });
+
+  it("fails D5 when a category record has no categoryChecks at all", () => {
+    const roof = record("lowerRoof", { category: "roof" });
+    const report = evaluateComponentCoverage("khue-van-cac", ["lowerRoof"], [roof]);
+    expect(report.ok).toBe(false);
+    expect(report.issues.some((issue) => issue.includes('category "roof" missing checklist items'))).toBe(
+      true,
+    );
+  });
+
+  it("fails D5 when an accepted record carries a failing category check", () => {
+    const checks = categoryChecks("roof", {
+      item: "tile_type_and_laying_pattern",
+      status: "fail",
+      note: "tile pattern is flat instead of tubular",
+    });
+    const roof = record("lowerRoof", { category: "roof", categoryChecks: checks });
+    const report = evaluateComponentCoverage("khue-van-cac", ["lowerRoof"], [roof]);
+    expect(report.ok).toBe(false);
+    expect(report.gates.find((g) => g.id === "D5_criteria_completeness")?.passed).toBe(false);
+    expect(report.issues.some((issue) => issue.includes("failing categoryChecks"))).toBe(true);
+    expect(report.issues.some((issue) => issue.includes("tile_type_and_laying_pattern"))).toBe(true);
+  });
+
+  it("allows a failing category check when the record is not accepted", () => {
+    const checks = categoryChecks("roof", {
+      item: "roof_curvature_concavity",
+      status: "fail",
+      note: "roof sides are straight, no concave sag",
+    });
+    const roof = record("lowerRoof", {
+      coverageStatus: "needs_detail",
+      overallScore: 6.5,
+      category: "roof",
+      categoryChecks: checks,
+    });
+    const report = evaluateComponentCoverage("khue-van-cac", ["lowerRoof"], [roof]);
+    expect(report.ok).toBe(true);
+    expect(report.needsDetailParts).toBe(1);
+  });
+
+  it("keeps records without a category fully backward compatible", () => {
+    const legacy = record("plinth");
+    const report = evaluateComponentCoverage("khue-van-cac", ["plinth"], [legacy]);
+    expect(report.ok).toBe(true);
+    expect(report.records[0].category).toBeUndefined();
+    expect(report.records[0].categoryChecks).toBeUndefined();
+  });
 });
 
 describe("khue-van-cac detail manifest coverage", () => {
@@ -208,16 +329,16 @@ describe("khue-van-cac detail manifest coverage", () => {
     expect(report.auditedParts).toBe(10);
     expect(report.coverageRatio).toBe(1);
     expect(report.allPartsScanned).toBe(true);
-    expect(report.allPartsAccepted).toBe(false);
+    expect(report.allPartsAccepted).toBe(true);
     expect(report.noDetailNeededParts).toBe(1);
-    expect(report.acceptedParts).toBe(6);
-    expect(report.needsDetailParts).toBe(3);
+    expect(report.acceptedParts).toBe(9);
+    expect(report.needsDetailParts).toBe(0);
     expect(report.needsResearchParts).toBe(0);
     const needsDetail = report.records
       .filter((r) => r.coverageStatus === "needs_detail")
       .map((r) => r.partId)
       .sort();
-    expect(needsDetail).toEqual(["lowerRoof", "roofOrnaments", "upperRoof"]);
+    expect(needsDetail).toEqual([]);
     for (const r of report.records) {
       expect(r.criteria).toHaveLength(6);
     }

@@ -22,17 +22,6 @@ function statusLabel(status: AtlasMonument["status"], lang: Lang): string {
   return lang === "vi" ? "Trong lộ trình" : "In progress";
 }
 
-function partCountLabel(monument: AtlasMonument, lang: Lang): string {
-  if (monument.status === "live" && monument.partCount !== null) {
-    return lang === "vi"
-      ? `${monument.partCount} cấu kiện CAD`
-      : `${monument.partCount} CAD parts`;
-  }
-  return lang === "vi"
-    ? "Mô hình CAD đang chuẩn bị"
-    : "CAD model in preparation";
-}
-
 function badgeClass(status: AtlasMonument["status"]): string {
   return status === "live"
     ? "rounded-[2px] bg-sen px-2 py-0.5 font-ui text-[11px] font-medium text-giay"
@@ -222,14 +211,11 @@ export function AtlasHome(): JSX.Element {
                         </p>
                       </div>
 
-                      <div
-                        data-atlas-card-footer="true"
-                        className="mt-auto flex min-h-[44px] items-center justify-between gap-3 border-t border-ke pt-3"
-                      >
-                        <span className="font-ui text-[12px] text-muc-nhat">
-                          {partCountLabel(monument, lang)}
-                        </span>
-                        {live ? (
+                      {live ? (
+                        <div
+                          data-atlas-card-footer="true"
+                          className="mt-auto flex min-h-[44px] items-center justify-end border-t border-ke pt-3"
+                        >
                           <Link
                             href={`/monument/${monument.slug}`}
                             className="ui-transition inline-flex items-center gap-1 rounded-[2px] border border-sen px-3 py-1.5 font-ui text-[12px] font-medium text-sen hover:bg-sen hover:text-giay"
@@ -238,8 +224,8 @@ export function AtlasHome(): JSX.Element {
                               ? "Mở phòng 3D →"
                               : "Open 3D room →"}
                           </Link>
-                        ) : null}
-                      </div>
+                        </div>
+                      ) : null}
                     </article>
                   </li>
                 );

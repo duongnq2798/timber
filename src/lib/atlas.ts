@@ -192,8 +192,8 @@ const ATLAS_SEEDS: readonly AtlasSeed[] = [
     year: 1744,
     region: "nam",
     description: {
-      vi: "Ngôi chùa cổ nhất Sài Gòn – Gia Định.",
-      en: "The oldest pagoda in Sài Gòn – Gia Định.",
+      vi: "Ngôi chùa cổ nhất Thành phố Hồ Chí Minh.",
+      en: "The oldest pagoda in Ho Chi Minh City.",
     },
     illustration: "chua-giac-lam",
     geo: { lat: 10.781, lon: 106.6462 },

@@ -49,12 +49,14 @@ declare global {
 }
 
 function DecorReady(): null {
+  const gl = useThree((state) => state.gl);
   useEffect(() => {
     window.__timberDecorReady = true;
+    gl.shadowMap.needsUpdate = true;
     return () => {
       window.__timberDecorReady = false;
     };
-  }, []);
+  }, [gl]);
   return null;
 }
 

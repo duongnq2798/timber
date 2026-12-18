@@ -1,7 +1,15 @@
 "use client";
 
+/*
+ * The frozen shadow map is a live three.js object handed to the render loop;
+ * flipping `needsUpdate` imperatively is the intended API. The React
+ * Compiler's immutability rule does not model that, so it is disabled here.
+ */
+/* eslint-disable react-hooks/immutability */
+
 import { useGLTF } from "@react-three/drei";
-import { useMemo, type JSX } from "react";
+import { useThree } from "@react-three/fiber";
+import { useLayoutEffect, useMemo, type JSX } from "react";
 import type * as THREE from "three";
 import type { PartId } from "@/geometry/parts";
 import {
@@ -49,6 +57,18 @@ function sourceMaterialName(mesh: THREE.Mesh): string | null {
   return source !== undefined && source.name.length > 0 ? source.name : null;
 }
 
+/**
+ * The shadow map is frozen (`autoUpdate = false`); re-bake it whenever a
+ * part's GLB mesh mounts or swaps, including a heritage sculpt that resolves
+ * in a later commit than the finish toggle.
+ */
+function useRefreshShadows(scene: THREE.Object3D): void {
+  const gl = useThree((state) => state.gl);
+  useLayoutEffect(() => {
+    gl.shadowMap.needsUpdate = true;
+  }, [gl, scene]);
+}
+
 /** The Sculta CAD GLB in raw wood, shared by every part. */
 function ScultaCadMesh({
   id,
@@ -84,6 +104,8 @@ function ScultaCadMesh({
     return cloned;
   }, [gltf, id, monumentId]);
 
+  useRefreshShadows(scene);
+
   return <primitive object={scene} />;
 }
 
@@ -117,6 +139,8 @@ function HeritageSculptMesh({
     });
     return cloned;
   }, [gltf, id, monumentId]);
+
+  useRefreshShadows(scene);
 
   return <primitive object={scene} />;
 }

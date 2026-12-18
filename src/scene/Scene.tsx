@@ -42,10 +42,11 @@ function ShadowUpdater(): null {
   const explodeT = useTimber((state) => state.explodeT);
   const shading = useTimber((state) => state.shading);
   const finish = useTimber((state) => state.finish);
+  const monumentId = useTimber((state) => state.monumentId);
 
   useLayoutEffect(() => {
     gl.shadowMap.needsUpdate = true;
-  }, [gl, buildPlaying, buildProgress, explodeT, shading, finish]);
+  }, [gl, buildPlaying, buildProgress, explodeT, shading, finish, monumentId]);
 
   useFrame(() => {
     if (useTimber.getState().buildPlaying) {

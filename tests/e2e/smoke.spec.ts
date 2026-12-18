@@ -426,6 +426,10 @@ test("atlas opens Khue Van Cac and switches Mộc bản → Hoàn thiện with n
   await expect(
     page.getByRole("heading", { name: "KHUÊ VĂN CÁC" }),
   ).toBeVisible();
+  // The header has no monument switcher; switching happens through the atlas.
+  await expect(
+    page.getByRole("group", { name: "Chuyển công trình" }),
+  ).toHaveCount(0);
   await awaitCanvas(page);
 
   const wooden = page.getByRole("radio", { name: "Mộc bản" });

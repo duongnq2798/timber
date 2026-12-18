@@ -17,7 +17,6 @@ import { InfoSheet } from "@/ui/InfoSheet";
 import { Inspector } from "@/ui/Inspector";
 import { LangToggle } from "@/ui/LangToggle";
 import { ModeBar } from "@/ui/ModeBar";
-import { MonumentSwitcher } from "@/ui/MonumentSwitcher";
 import { PartsDrawer } from "@/ui/PartsDrawer";
 import { WebGLNotice, hasWebGL } from "@/ui/WebGLNotice";
 import { useShortcuts } from "@/ui/useShortcuts";
@@ -73,8 +72,7 @@ export function MonumentViewer({
     ? monumentId
     : ACTIVE_MONUMENT.id;
 
-  // Keep the single store on the monument the route asks for, then follow any
-  // switch made through MonumentSwitcher.
+  // Keep the single store on the monument the route asks for.
   useEffect(() => {
     if (useTimber.getState().monumentId !== requestedId) {
       useTimber.getState().setMonumentId(requestedId);
@@ -192,7 +190,6 @@ export function MonumentViewer({
             <p className="mt-2 font-text text-[14px] italic leading-none text-muc-nhat sm:text-[15px]">
               {monument.name.en}, {monument.location[lang]}
             </p>
-            <MonumentSwitcher />
           </header>
 
           <Inspector />

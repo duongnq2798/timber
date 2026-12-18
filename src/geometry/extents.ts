@@ -93,12 +93,13 @@ export function monumentBounds(
     params["pavilion.side"]?.value ??
     6.8;
   const half = side / 2 + 1.2;
-  let top = params["overall.height"]?.value ?? 9;
+  const baseTop = params["overall.height"]?.value ?? 9;
+  let top = baseTop;
   let bottom = 0;
   if (exploded) {
     for (const part of getMonumentManifest(monumentId).parts) {
       const offsetY = part.explodeOffset[1];
-      top = Math.max(top, top + offsetY);
+      top = Math.max(top, baseTop + offsetY);
       bottom = Math.min(bottom, offsetY);
     }
   }

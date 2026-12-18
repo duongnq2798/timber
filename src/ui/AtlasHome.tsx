@@ -195,7 +195,7 @@ export function AtlasHome(): JSX.Element {
                         <AtlasThumb id={monument.illustration} />
                       </div>
 
-                      <div className="mt-4">
+                      <div className="mt-4 flex-1 pb-4">
                         <p className="font-ui text-[11px] uppercase tracking-[0.08em] text-muc-nhat">
                           {monument.location[lang]} · {monument.year}
                         </p>
@@ -222,7 +222,10 @@ export function AtlasHome(): JSX.Element {
                         </p>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-ke pt-3">
+                      <div
+                        data-atlas-card-footer="true"
+                        className="mt-auto flex min-h-[44px] items-center justify-between gap-3 border-t border-ke pt-3"
+                      >
                         <span className="font-ui text-[12px] text-muc-nhat">
                           {partCountLabel(monument, lang)}
                         </span>

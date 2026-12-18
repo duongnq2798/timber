@@ -376,6 +376,30 @@ test("atlas home shows the clean masthead, map and six monument cards", async ({
   expect(errors).toEqual([]);
 });
 
+test("atlas card footers align on the same row regardless of description length", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+
+  const firstFooter = page.locator(
+    '[data-monument="chua-mot-cot"] [data-atlas-card-footer="true"]',
+  );
+  const secondFooter = page.locator(
+    '[data-monument="khue-van-cac"] [data-atlas-card-footer="true"]',
+  );
+  await expect(firstFooter).toBeVisible();
+  await expect(secondFooter).toBeVisible();
+
+  const firstBox = await firstFooter.boundingBox();
+  const secondBox = await secondFooter.boundingBox();
+  if (firstBox === null || secondBox === null) {
+    throw new Error("atlas card footers have no bounding box");
+  }
+  expect(Math.abs(firstBox.y - secondBox.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(firstBox.height - secondBox.height)).toBeLessThanOrEqual(1);
+});
+
 test("atlas opens a live 3D room and the back link returns to the atlas", async ({
   page,
 }) => {

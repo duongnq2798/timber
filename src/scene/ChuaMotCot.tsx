@@ -32,6 +32,7 @@ import { AssembledPart, AssemblyScope } from "./AssemblyDriver";
 import { mergeStaticSubtree } from "./mergeStatic";
 import { ScultaPart } from "./ScultaPart";
 import { HeritageDecor } from "./HeritageDecor";
+import { KhueVanCacDetails } from "./KhueVanCacDetails";
 import {
   applyFinish,
   applyProvenance,
@@ -207,6 +208,10 @@ export function ChuaMotCot(): JSX.Element {
       {/* Own boundary: the decor GLB never suspends the pagoda itself. */}
       <Suspense fallback={null}>
         <HeritageDecor />
+      </Suspense>
+      {/* Stage 6.5 details load their maps behind their own boundary too. */}
+      <Suspense fallback={null}>
+        <KhueVanCacDetails />
       </Suspense>
     </group>
   );

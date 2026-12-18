@@ -41,6 +41,7 @@ export type StringKey =
   | "explode.scrub"
   | "finish.label"
   | "finish.wooden"
+  | "finish.materials"
   | "finish.heritage"
   | "camera.presets"
   | "camera.preset.hero"
@@ -208,11 +209,15 @@ export const STRINGS: Record<StringKey, Bilingual> = {
   },
   "finish.wooden": {
     vi: "Mộc bản",
-    en: "Wooden",
+    en: "Woodblock",
+  },
+  "finish.materials": {
+    vi: "Vật liệu",
+    en: "Materials",
   },
   "finish.heritage": {
     vi: "Hoàn thiện",
-    en: "Heritage",
+    en: "Finished",
   },
   "camera.presets": {
     vi: "Góc nhìn camera",

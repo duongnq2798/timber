@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseShot, shotState } from "@/lib/shot";
+import { parseFinish, parseShot, shotState } from "@/lib/shot";
 
 describe("deterministic capture contract", () => {
   it("parses the five shot names", () => {
@@ -50,5 +50,26 @@ describe("deterministic capture contract", () => {
       expect(state.infoOpen).toBe(false);
       expect(state.uiHidden).toBe(false);
     }
+  });
+});
+
+describe("?finish= finish tab parameter", () => {
+  it("accepts the three finish tabs", () => {
+    expect(parseFinish("?finish=wooden")).toBe("wooden");
+    expect(parseFinish("?finish=materials")).toBe("materials");
+    expect(parseFinish("?finish=heritage")).toBe("heritage");
+    expect(parseFinish("?shot=heritage-hero&finish=materials")).toBe("materials");
+  });
+
+  it("ignores a missing, empty or unknown finish", () => {
+    expect(parseFinish("")).toBeNull();
+    expect(parseFinish("?finish=")).toBeNull();
+    expect(parseFinish("?finish=Materials")).toBeNull();
+    expect(parseFinish("?finish=gold")).toBeNull();
+  });
+
+  it("keeps the heritage shots on the Hoàn thiện tab", () => {
+    expect(shotState("heritage-hero").finish).toBe("heritage");
+    expect(shotState("lookdev").finish).toBe("heritage");
   });
 });

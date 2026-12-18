@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { getBuilding } from "@/lib/data/load";
+import { getMonumentManifest } from "@/lib/monumentManifest";
 import type { Building } from "@/lib/data/schema";
 import { PARTS, type PartId } from "./parts";
 import {
@@ -65,6 +66,42 @@ export function buildingBounds(
     }
   }
 
+  return new THREE.Box3(
+    new THREE.Vector3(-half, bottom, -half),
+    new THREE.Vector3(half, top, half),
+  );
+}
+
+/**
+ * Bounds of any registered monument. Chùa Một Cột keeps its exact derived
+ * box; a monument built on the generic parameter contract (Khuê Văn Các)
+ * uses its plan side and overall height, padded for the steps, plus the
+ * manifest's explode offsets when exploded.
+ */
+export function monumentBounds(
+  monumentId: string,
+  exploded: boolean,
+): THREE.Box3 {
+  const building = getBuilding(monumentId);
+  if (building.id === "chua-mot-cot") {
+    return buildingBounds(exploded, building);
+  }
+  const params = building.params;
+  const side =
+    params["plan.side"]?.value ??
+    params["pond.side"]?.value ??
+    params["pavilion.side"]?.value ??
+    6.8;
+  const half = side / 2 + 1.2;
+  let top = params["overall.height"]?.value ?? 9;
+  let bottom = 0;
+  if (exploded) {
+    for (const part of getMonumentManifest(monumentId).parts) {
+      const offsetY = part.explodeOffset[1];
+      top = Math.max(top, top + offsetY);
+      bottom = Math.min(bottom, offsetY);
+    }
+  }
   return new THREE.Box3(
     new THREE.Vector3(-half, bottom, -half),
     new THREE.Vector3(half, top, half),

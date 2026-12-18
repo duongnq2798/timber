@@ -20,6 +20,10 @@ export const MonumentEntrySchema = z
     partIds: z.array(z.string().min(1)).min(1),
     heritageSculptPartIds: z.array(z.string().min(1)),
     manifest: z.string().min(1),
+    /** Y of the shadow-catching studio floor, flush with the plinth base. */
+    groundY: z.number().optional(),
+    /** Heritage PBR slots that exist under the monument's texture directory. */
+    heritageMaterials: z.array(z.string().min(1)).optional(),
   })
   .superRefine((entry, ctx) => {
     const parts = new Set(entry.partIds);
@@ -111,4 +115,16 @@ export function getHeritageModelUrl(
 /** Public directory holding the monument's heritage PBR maps. */
 export function getHeritageTextureDir(monument: MonumentEntry): string {
   return monument.assets.heritageTexturesBase;
+}
+
+/** Y of the studio shadow plane for a monument, flush with its plinth base. */
+export function getMonumentGroundY(monument: MonumentEntry): number | undefined {
+  return monument.groundY;
+}
+
+/** Heritage PBR slots present for a monument; undefined means all slots. */
+export function getMonumentHeritageMaterials(
+  monument: MonumentEntry,
+): readonly string[] | undefined {
+  return monument.heritageMaterials;
 }

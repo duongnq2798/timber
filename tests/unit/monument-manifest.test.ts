@@ -292,7 +292,9 @@ describe("presetFraming with framingMode fixed", () => {
 
 describe("MonumentSwitcher", () => {
   it("renders nothing while the registry holds one monument", () => {
-    const { container } = render(createElement(MonumentSwitcher));
+    const { container } = render(
+      createElement(MonumentSwitcher, { monuments: [ACTIVE_MONUMENT] }),
+    );
     expect(container.firstChild).toBeNull();
     expect(screen.queryByRole("group", { name: "Chuyển công trình" })).toBeNull();
   });

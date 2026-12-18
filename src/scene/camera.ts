@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { getBuilding, p } from "@/lib/data/load";
 import type { Building } from "@/lib/data/schema";
 import { PARTS, type PartId } from "@/geometry/parts";
-import { buildingBounds, partBaseTops } from "@/geometry/extents";
+import { buildingBounds, monumentBounds, partBaseTops } from "@/geometry/extents";
 import {
   DAU_DAO_TIP_RADIUS,
   dauDaoSpec,
@@ -478,7 +478,10 @@ function stackFraming(aspect: number, options: FrameOptions): Framing {
   const tanV = Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2));
   const tanH = tanV * safeAspect;
   const building = getBuilding(options.monumentId);
-  const box = complexBounds(true, building);
+  const isChua = building.id === "chua-mot-cot";
+  const box = isChua
+    ? complexBounds(true, building)
+    : monumentBounds(building.id, true);
   const center = box.getCenter(new THREE.Vector3());
   const height = box.max.y - box.min.y;
   const width = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
@@ -486,7 +489,7 @@ function stackFraming(aspect: number, options: FrameOptions): Framing {
   const elevationTan = Math.tan(
     THREE.MathUtils.degToRad(options.elevationDeg ?? HERO_ELEVATION_DEG),
   );
-  const corners = subjectPoints(true, building);
+  const corners = isChua ? subjectPoints(true, building) : boxCorners(box);
 
   const framingAt = (distance: number, shiftY: number): Framing => {
     const eyeRise = options.eyeRise ?? distance * elevationTan;
@@ -551,14 +554,47 @@ function stackFraming(aspect: number, options: FrameOptions): Framing {
   return evaluate(hi).framing;
 }
 
+/**
+ * Hero pose for a monument that declares a fixed hero preset in its manifest
+ * (Khuê Văn Các). Returns null when the manifest uses a derived framing mode.
+ */
+function fixedHeroPose(manifest: MonumentManifest): Framing | null {
+  const hero = manifest.cameraPresets.find((preset) => preset.id === "hero");
+  if (hero?.framingMode !== "fixed" || hero.fixedPose === undefined) {
+    return null;
+  }
+  const pose = hero.fixedPose;
+  return {
+    position: [pose.position[0], pose.position[1], pose.position[2]],
+    target: [pose.target[0], pose.target[1], pose.target[2]],
+    fov: pose.fov ?? FRAME_FOV,
+  };
+}
+
 export function frameFor(
   aspect: number,
   exploded: boolean,
   options: FrameOptions = {},
 ): Framing {
+  if (!exploded) {
+    const building = getBuilding(options.monumentId);
+    if (building.id !== "chua-mot-cot") {
+      const manifest =
+        options.manifest ??
+        getMonumentManifestSafe(options.monumentId);
+      const fixed = fixedHeroPose(manifest);
+      if (fixed !== null) {
+        return fixed;
+      }
+    }
+  }
   return exploded
     ? stackFraming(aspect, options)
     : heroFraming(aspect, options);
+}
+
+function getMonumentManifestSafe(monumentId?: string): MonumentManifest {
+  return getMonumentManifest(monumentId ?? ACTIVE_MONUMENT.id);
 }
 
 /**

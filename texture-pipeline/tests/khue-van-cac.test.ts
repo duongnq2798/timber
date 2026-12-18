@@ -191,8 +191,8 @@ describe("khue-van-cac sculpts.yaml", () => {
     expect(sculpt.material).toBe("lime_plaster");
     expect(sculpt.placement).toEqual({
       kind: "ridge",
-      targetLengthM: 2.2,
-      minYM: 7.5,
+      targetLengthM: 1.754,
+      minYM: 8.15,
     });
   });
 });

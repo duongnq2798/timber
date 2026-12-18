@@ -20,7 +20,12 @@
         -0.3,
         0
       ],
-      "stageId": "plinth"
+      "stageId": "plinth",
+      "extraParamKeys": [
+        "plan.side",
+        "plinth.height",
+        "steps.tread"
+      ]
     },
     {
       "id": "pillars",
@@ -40,7 +45,12 @@
         0.6,
         0
       ],
-      "stageId": "pillars"
+      "stageId": "pillars",
+      "extraParamKeys": [
+        "pillar.count",
+        "pillar.width",
+        "pillar.span"
+      ]
     },
     {
       "id": "lowerBeams",
@@ -58,7 +68,10 @@
         1.2,
         0
       ],
-      "stageId": "lowerBeams"
+      "stageId": "lowerBeams",
+      "extraParamKeys": [
+        "lowerBeams.height"
+      ]
     },
     {
       "id": "galleryFloor",
@@ -76,7 +89,11 @@
         1.6,
         0
       ],
-      "stageId": "galleryFloor"
+      "stageId": "galleryFloor",
+      "extraParamKeys": [
+        "gallery.side",
+        "gallery.deckThickness"
+      ]
     },
     {
       "id": "balustrade",
@@ -93,7 +110,7 @@
       ],
       "explodeOffset": [
         0,
-        2.0,
+        2,
         0
       ],
       "stageId": "balustrade"
@@ -117,7 +134,11 @@
         2.4,
         0
       ],
-      "stageId": "upperWalls"
+      "stageId": "upperWalls",
+      "extraParamKeys": [
+        "storey.count",
+        "plan.side"
+      ]
     },
     {
       "id": "sunWindows",
@@ -135,7 +156,14 @@
         2.8,
         0
       ],
-      "stageId": "sunWindows"
+      "stageId": "sunWindows",
+      "extraParamKeys": [
+        "sunWindow.count",
+        "sunWindow.ringDiameter",
+        "sunWindow.openingSide",
+        "sunWindow.centreHeight",
+        "sunWindow.spokes"
+      ]
     },
     {
       "id": "lowerRoof",
@@ -157,7 +185,11 @@
         3.3,
         0
       ],
-      "stageId": "lowerRoof"
+      "stageId": "lowerRoof",
+      "extraParamKeys": [
+        "roof.tierCount",
+        "roof.lowerHeight"
+      ]
     },
     {
       "id": "upperRoof",
@@ -179,7 +211,13 @@
         3.9,
         0
       ],
-      "stageId": "upperRoof"
+      "stageId": "upperRoof",
+      "extraParamKeys": [
+        "roof.upperHeight",
+        "roof.neckSide",
+        "roof.neckHeight",
+        "roof.upperEaveSide"
+      ]
     },
     {
       "id": "roofOrnaments",
@@ -199,7 +237,10 @@
         4.5,
         0
       ],
-      "stageId": "roofOrnaments"
+      "stageId": "roofOrnaments",
+      "extraParamKeys": [
+        "overall.height"
+      ]
     }
   ],
   "assembly": {
@@ -239,7 +280,7 @@
       },
       {
         "id": "lowerBeams",
-        "seconds": 1.0,
+        "seconds": 1,
         "parts": [
           "lowerBeams"
         ],
@@ -254,7 +295,7 @@
       },
       {
         "id": "galleryFloor",
-        "seconds": 1.0,
+        "seconds": 1,
         "parts": [
           "galleryFloor"
         ],
@@ -314,7 +355,7 @@
       },
       {
         "id": "lowerRoof",
-        "seconds": 2.0,
+        "seconds": 2,
         "parts": [
           "lowerRoof"
         ],
@@ -329,7 +370,7 @@
       },
       {
         "id": "upperRoof",
-        "seconds": 2.0,
+        "seconds": 2,
         "parts": [
           "upperRoof"
         ],
@@ -370,13 +411,13 @@
       "framingMode": "fixed",
       "fixedPose": {
         "position": [
-          8.5,
-          5.2,
-          -12.5
+          11.2,
+          5.95,
+          -16.5
         ],
         "target": [
           0,
-          4.3,
+          4.75,
           0
         ],
         "fov": 35
@@ -392,7 +433,7 @@
       "framingMode": "fixed",
       "fixedPose": {
         "position": [
-          5.0,
+          5,
           10.2,
           -7.6
         ],
@@ -442,7 +483,7 @@
         ],
         "target": [
           0,
-          2.0,
+          2,
           0
         ],
         "fov": 40

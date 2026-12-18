@@ -1,5 +1,6 @@
 import sourcesJson from "../../../data/sources.json";
 import buildingJson from "../../../data/chua-mot-cot.json";
+import khueVanCacBuildingJson from "../../../data/khue-van-cac.json";
 import { ACTIVE_MONUMENT } from "@/lib/monument";
 import {
   BuildingSchema,
@@ -15,6 +16,7 @@ import {
  */
 const RAW_BUILDINGS: Readonly<Record<string, unknown>> = {
   "chua-mot-cot": buildingJson,
+  "khue-van-cac": khueVanCacBuildingJson,
 };
 
 let sourcesCache: Source[] | undefined;
@@ -58,7 +60,7 @@ export function getBuilding(
       `Unknown monument building "${monumentId}"; known buildings: ${known}`,
     );
   }
-  const building = BuildingSchema.parse(raw) as Building;
+  const building = BuildingSchema.parse(raw) as unknown as Building;
   buildingCache.set(monumentId, building);
   return building;
 }

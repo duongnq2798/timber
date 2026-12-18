@@ -30,7 +30,10 @@ describe("monument manifest", () => {
   it("validates data/monuments.json against MonumentRegistrySchema", () => {
     const parsed = MonumentRegistrySchema.parse(rawRegistry());
     expect(parsed.activeMonument).toBe("chua-mot-cot");
-    expect(parsed.monuments).toHaveLength(1);
+    expect(parsed.monuments.map((monument) => monument.id)).toEqual([
+      "chua-mot-cot",
+      "khue-van-cac",
+    ]);
     expect(MONUMENT_REGISTRY).toEqual(parsed);
   });
 
@@ -48,7 +51,26 @@ describe("monument manifest", () => {
       "dauDao",
     ]);
     expect(ACTIVE_MONUMENT.modelRotationY).toBeCloseTo(Math.PI, 12);
-    expect(listMonuments()).toEqual([ACTIVE_MONUMENT]);
+    expect(listMonuments()[0]).toEqual(ACTIVE_MONUMENT);
+    expect(listMonuments()).toHaveLength(2);
+  });
+
+  it("registers Khue Van Cac with its ten parts and roof sculpt", () => {
+    const khue = getMonument("khue-van-cac");
+    expect(khue.slug).toBe("khue-van-cac");
+    expect(khue.name).toEqual({
+      vi: "Khuê Văn Các",
+      en: "Constellation of Literature Pavilion",
+    });
+    expect(khue.partIds).toHaveLength(10);
+    expect(khue.heritageSculptPartIds).toEqual(["roofOrnaments"]);
+    expect(khue.modelRotationY).toBeCloseTo(Math.PI, 12);
+    expect(khue.manifest).toBe("monuments/khue-van-cac.manifest.json");
+    expect(khue.groundY).toBe(0);
+    expect(getModelUrl(khue, "plinth")).toBe("/models/khue-van-cac/plinth.glb");
+    expect(getHeritageModelUrl(khue, "roofOrnaments")).toBe(
+      "/models/khue-van-cac/heritage/roofOrnaments.glb",
+    );
   });
 
   it("builds model, heritage model and heritage texture paths", () => {
@@ -65,10 +87,11 @@ describe("monument manifest", () => {
 
   it("getMonument returns a known entry and throws for an unknown id", () => {
     expect(getMonument("chua-mot-cot")).toBe(ACTIVE_MONUMENT);
-    expect(() => getMonument("khue-van-cac")).toThrow(
-      /Unknown monument "khue-van-cac"/,
+    expect(getMonument("khue-van-cac").id).toBe("khue-van-cac");
+    expect(() => getMonument("thap-rua")).toThrow(
+      /Unknown monument "thap-rua"/,
     );
-    expect(() => getMonument("khue-van-cac")).toThrow(/chua-mot-cot/);
+    expect(() => getMonument("thap-rua")).toThrow(/chua-mot-cot/);
   });
 
   it("accepts valid kebab-case slugs and rejects invalid ones", () => {

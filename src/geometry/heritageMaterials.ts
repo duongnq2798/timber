@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import type { PartId } from "@/geometry/parts";
-import { ACTIVE_MONUMENT, getMonument } from "@/lib/monument";
+import {
+  ACTIVE_MONUMENT,
+  getMonument,
+  getMonumentHeritageMaterials,
+} from "@/lib/monument";
 
 /**
  * Heritage PBR material slots (v1.4, extended with `lacquer_red` for Khuê Văn
@@ -122,10 +126,12 @@ export function heritageTexturesPending(): number {
   return pendingTextureLoads;
 }
 
-const materialSets = new Map<
-  string,
-  Record<SemanticMaterialId, THREE.MeshStandardMaterial>
->();
+type HeritageMaterialSet = {
+  materials: Record<SemanticMaterialId, THREE.MeshStandardMaterial>;
+  created: Map<SemanticMaterialId, THREE.MeshStandardMaterial>;
+};
+
+const materialSets = new Map<string, HeritageMaterialSet>();
 
 /** Public directory holding one monument's heritage PBR maps. */
 export function heritageTextureDir(
@@ -313,23 +319,64 @@ function createHeritageMaterial(
   return material;
 }
 
-/** Shared heritage materials for one monument, one instance per slot. */
+/**
+ * Heritage slots a monument actually ships, from the registry. A monument
+ * without a declared list uses every slot; missing slots share the `lim_wood`
+ * material so no request is sent for a map that does not exist.
+ */
+function heritageSlotIds(monumentId: string): readonly SemanticMaterialId[] {
+  let listed: readonly string[] | undefined;
+  try {
+    listed = getMonumentHeritageMaterials(getMonument(monumentId));
+  } catch {
+    listed = undefined;
+  }
+  if (listed === undefined) {
+    return SEMANTIC_MATERIAL_IDS;
+  }
+  return SEMANTIC_MATERIAL_IDS.filter((id) => listed.includes(id));
+}
+
+/**
+ * Shared heritage materials for one monument, one instance per slot. Slots
+ * the monument ships are created eagerly; the others stay lazy so a monument
+ * never requests a map its directory does not hold (e.g. Chùa Một Cột has no
+ * lacquer_red maps, Khuê Văn Các has no glazed_green or pond_water).
+ */
 export function getHeritageMaterials(
   monumentId: string = ACTIVE_MONUMENT.id,
 ): Record<SemanticMaterialId, THREE.MeshStandardMaterial> {
-  let materials = materialSets.get(monumentId);
-  if (materials === undefined) {
+  let entry = materialSets.get(monumentId);
+  if (entry === undefined) {
     const dir = heritageTextureDir(monumentId);
-    const entries = SEMANTIC_MATERIAL_IDS.map(
-      (slot) => [slot, createHeritageMaterial(slot, dir)] as const,
-    );
-    materials = Object.fromEntries(entries) as Record<
-      SemanticMaterialId,
-      THREE.MeshStandardMaterial
-    >;
-    materialSets.set(monumentId, materials);
+    const created = new Map<SemanticMaterialId, THREE.MeshStandardMaterial>();
+    for (const slot of heritageSlotIds(monumentId)) {
+      created.set(slot, createHeritageMaterial(slot, dir));
+    }
+    const materials = {} as Record<SemanticMaterialId, THREE.MeshStandardMaterial>;
+    for (const slot of SEMANTIC_MATERIAL_IDS) {
+      const existing = created.get(slot);
+      if (existing !== undefined) {
+        materials[slot] = existing;
+        continue;
+      }
+      Object.defineProperty(materials, slot, {
+        enumerable: true,
+        configurable: true,
+        get() {
+          let material = created.get(slot);
+          if (material === undefined) {
+            material = createHeritageMaterial(slot, dir);
+            created.set(slot, material);
+          }
+          return material;
+        },
+      });
+    }
+    entry = { materials, created };
+    materialSets.set(monumentId, entry);
   }
-  return materials;
+  return entry.materials;
 }
 
 /** Shared heritage material for a semantic slot of one monument. */
@@ -393,8 +440,8 @@ export function fallbackSlotForPart(partId: PartId | string): SemanticMaterialId
 
 /** Dispose every shared heritage material and texture. */
 export function disposeHeritageMaterials(): void {
-  for (const materials of materialSets.values()) {
-    for (const material of Object.values(materials)) {
+  for (const entry of materialSets.values()) {
+    for (const material of entry.created.values()) {
       material.dispose();
     }
   }

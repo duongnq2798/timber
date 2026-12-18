@@ -30,9 +30,7 @@
     "roofOrnaments"
   ],
   "heritageSculptPartIds": [
-    "roofOrnaments",
-    "lowerRoof",
-    "upperRoof"
+    "roofOrnaments"
   ],
   "manifest": "monuments/khue-van-cac.manifest.json"
 }

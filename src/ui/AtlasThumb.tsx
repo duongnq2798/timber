@@ -195,8 +195,22 @@ const ILLUSTRATIONS: Record<string, () => JSX.Element> = {
   "chua-giac-lam": ChuaGiacLam,
 };
 
-/** Clean ink-line illustration for an atlas card. */
+/** Live monuments whose atlas card shows a real studio render thumbnail. */
+const THUMBNAILS = new Set(["chua-mot-cot", "khue-van-cac"]);
+
+/** Clean ink-line illustration, or a real render thumbnail for live works. */
 export function AtlasThumb({ id }: { id: string }): JSX.Element | null {
+  if (THUMBNAILS.has(id)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={`/thumbs/${id}.png`}
+        alt=""
+        aria-hidden="true"
+        className="h-full w-full object-contain"
+      />
+    );
+  }
   const Illustration = ILLUSTRATIONS[id];
   return Illustration === undefined ? null : <Illustration />;
 }

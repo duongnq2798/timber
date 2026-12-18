@@ -403,3 +403,59 @@ test("?shot= on / still opens the 3D viewer directly", async ({ page }) => {
     }),
   ).toHaveCount(0);
 });
+
+test("atlas opens Khue Van Cac and switches Mộc bản → Hoàn thiện with no console errors and passes axe", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  const card = page
+    .getByRole("article")
+    .filter({ hasText: "Khuê Văn Các" });
+  await expect(card).toBeVisible();
+  await card.getByRole("link", { name: "Mở phòng 3D →" }).click();
+
+  await expect(page).toHaveURL(/\/monument\/khue-van-cac$/);
+  await expect(
+    page.getByRole("heading", { name: "KHUÊ VĂN CÁC" }),
+  ).toBeVisible();
+  await awaitCanvas(page);
+
+  const wooden = page.getByRole("radio", { name: "Mộc bản" });
+  const heritage = page.getByRole("radio", { name: "Hoàn thiện" });
+  await expect(wooden).toHaveAttribute("aria-checked", "true");
+  await expect(heritage).toHaveAttribute("aria-checked", "false");
+
+  await heritage.click();
+  await expect(heritage).toHaveAttribute("aria-checked", "true");
+  await expect(wooden).toHaveAttribute("aria-checked", "false");
+
+  // All four Khue Van Cac camera presets exist and switch cleanly.
+  const group = page.getByRole("group", { name: "Góc nhìn camera" });
+  await expect(group).toBeVisible();
+  await group.getByRole("button", { name: "3 Cửa mặt trời" }).click();
+  await expect(
+    group.getByRole("button", { name: "3 Cửa mặt trời" }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  await wooden.click();
+  await expect(wooden).toHaveAttribute("aria-checked", "true");
+
+  await page.waitForTimeout(500);
+  const results = await new AxeBuilder({ page }).analyze();
+  const blocking = results.violations.filter(
+    (violation) =>
+      violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(
+    blocking.map((violation) => `${violation.id}: ${violation.help}`),
+  ).toEqual([]);
+  expect(errors).toEqual([]);
+});

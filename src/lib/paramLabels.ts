@@ -79,6 +79,43 @@ export const PARAM_LABELS: Record<ParamKey, Bilingual> = {
   "gate.leafCount": { vi: "Số cánh cổng", en: "Gate leaves" },
   "pond.side": { vi: "Cạnh hồ", en: "Pond side" },
   "pond.bankHeight": { vi: "Cao bờ hồ", en: "Pond bank height" },
+  "plan.side": { vi: "Cạnh nền vuông", en: "Square plan side" },
+  "plinth.height": { vi: "Cao nền", en: "Plinth height" },
+  "steps.tread": { vi: "Chiều sâu bậc", en: "Step tread" },
+  "pillar.count": { vi: "Số trụ gạch", en: "Brick pillars" },
+  "pillar.width": { vi: "Cạnh trụ gạch", en: "Pillar width" },
+  "pillar.span": { vi: "Khoảng cách trụ", en: "Pillar span" },
+  "lowerBeams.height": { vi: "Cao dầm đỡ gác", en: "Gallery beam height" },
+  "gallery.side": { vi: "Cạnh sàn gác", en: "Gallery side" },
+  "gallery.deckThickness": {
+    vi: "Dày sàn gác",
+    en: "Gallery deck thickness",
+  },
+  "storey.count": { vi: "Số tầng", en: "Storeys" },
+  "sunWindow.count": { vi: "Số cửa mặt trời", en: "Sun windows" },
+  "sunWindow.ringDiameter": {
+    vi: "Đường kính cửa tròn",
+    en: "Sun window diameter",
+  },
+  "sunWindow.openingSide": {
+    vi: "Cạnh cửa vuông",
+    en: "Window opening side",
+  },
+  "sunWindow.centreHeight": {
+    vi: "Cao tâm cửa tròn",
+    en: "Window centre height",
+  },
+  "sunWindow.spokes": { vi: "Số tia cửa tròn", en: "Window spokes" },
+  "roof.tierCount": { vi: "Số tầng mái", en: "Roof tiers" },
+  "roof.lowerHeight": { vi: "Cao mái hạ", en: "Lower roof height" },
+  "roof.neckSide": { vi: "Cạnh cổ diêm", en: "Clerestory neck side" },
+  "roof.neckHeight": { vi: "Cao cổ diêm", en: "Clerestory neck height" },
+  "roof.upperEaveSide": {
+    vi: "Rộng mái hiên thượng",
+    en: "Upper eave width",
+  },
+  "roof.upperHeight": { vi: "Cao mái thượng", en: "Upper roof height" },
+  "overall.height": { vi: "Chiều cao toàn gác", en: "Overall height" },
 };
 
 /** "4 m", "1.2 m"; counts are shown bare because "count" is not a unit. */

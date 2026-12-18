@@ -1,3 +1,4 @@
+import { getMonumentManifest } from "@/lib/monumentManifest";
 import { useTimber } from "@/lib/store";
 
 export type ShortcutAction =
@@ -36,6 +37,16 @@ export function shortcutForKey(key: string): ShortcutAction | null {
       return null;
   }
 }
+
+const PRESET_SHORTCUT: Record<
+  "preset-hero" | "preset-roof" | "preset-struts" | "preset-pillar",
+  string
+> = {
+  "preset-hero": "1",
+  "preset-roof": "2",
+  "preset-struts": "3",
+  "preset-pillar": "4",
+};
 
 const NON_TYPING_INPUT_TYPES = new Set([
   "range",
@@ -94,17 +105,19 @@ export function runShortcut(action: ShortcutAction): boolean {
       state.resetCamera();
       return true;
     case "preset-hero":
-      state.selectCameraPreset("hero");
-      return true;
     case "preset-roof":
-      state.selectCameraPreset("roof");
-      return true;
     case "preset-struts":
-      state.selectCameraPreset("struts");
+    case "preset-pillar": {
+      const shortcut = PRESET_SHORTCUT[action];
+      const preset = getMonumentManifest(state.monumentId).cameraPresets.find(
+        (candidate) => candidate.shortcut === shortcut,
+      );
+      if (preset === undefined) {
+        return false;
+      }
+      state.selectCameraPreset(preset.id);
       return true;
-    case "preset-pillar":
-      state.selectCameraPreset("pillar");
-      return true;
+    }
   }
 }
 

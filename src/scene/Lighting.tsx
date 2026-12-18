@@ -3,7 +3,8 @@
 import { useMemo, type JSX } from "react";
 import * as THREE from "three";
 import { Environment, Lightformer } from "@react-three/drei";
-import { buildingBounds } from "@/geometry/extents";
+import { buildingBounds, monumentBounds } from "@/geometry/extents";
+import { useTimber } from "@/lib/store";
 import { boxCorners } from "./camera";
 
 /** Warm paper-studio backdrop, matching --giay in globals.css. */
@@ -80,8 +81,8 @@ export type ShadowFrustum = {
  */
 export function shadowFrustumFor(
   lightPosition: [number, number, number] = SUN_POSITION,
+  bounds: THREE.Box3 = buildingBounds(true),
 ): ShadowFrustum {
-  const bounds = buildingBounds(true);
   const light = new THREE.Vector3(...lightPosition);
   const target = new THREE.Vector3(0, 0, 0);
   const forward = target.clone().sub(light).normalize();
@@ -125,7 +126,11 @@ export function shadowFrustumFor(
  * so the bevelled wood edges catch thin highlights.
  */
 export function Lighting(): JSX.Element {
-  const frustum = useMemo(() => shadowFrustumFor(), []);
+  const monumentId = useTimber((state) => state.monumentId);
+  const frustum = useMemo(
+    () => shadowFrustumFor(SUN_POSITION, monumentBounds(monumentId, true)),
+    [monumentId],
+  );
   return (
     <>
       <hemisphereLight

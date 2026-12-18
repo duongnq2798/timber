@@ -1,5 +1,6 @@
 import { z } from "zod";
 import timelineJson from "../../../data/timeline.chua-mot-cot.json";
+import khueVanCacTimelineJson from "../../../data/timeline.khue-van-cac.json";
 import { ACTIVE_MONUMENT } from "@/lib/monument";
 import { BilingualSchema } from "./schema";
 
@@ -19,6 +20,7 @@ export type TimelineEvent = z.infer<typeof TimelineEventSchema>;
  */
 const RAW_TIMELINES: Readonly<Record<string, unknown>> = {
   "chua-mot-cot": timelineJson,
+  "khue-van-cac": khueVanCacTimelineJson,
 };
 
 const timelineCache = new Map<string, TimelineEvent[]>();

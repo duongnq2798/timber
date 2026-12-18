@@ -68,7 +68,43 @@ export const PARAM_KEYS = [
   "pond.bankHeight",
 ] as const;
 
-export type ParamKey = (typeof PARAM_KEYS)[number];
+/**
+ * Khuê Văn Các cites a different set of parameters than Chùa Một Cột. They
+ * live beside the Chùa Một Cột keys so the legacy PARAM_KEYS contract and its
+ * tests stay unchanged, while manifests, labels and the building schema accept
+ * both monuments' parameters.
+ */
+export const KHUE_VAN_CAC_PARAM_KEYS = [
+  "plan.side",
+  "plinth.height",
+  "steps.tread",
+  "pillar.count",
+  "pillar.width",
+  "pillar.span",
+  "lowerBeams.height",
+  "gallery.side",
+  "gallery.deckThickness",
+  "storey.count",
+  "sunWindow.count",
+  "sunWindow.ringDiameter",
+  "sunWindow.openingSide",
+  "sunWindow.centreHeight",
+  "sunWindow.spokes",
+  "roof.tierCount",
+  "roof.lowerHeight",
+  "roof.neckSide",
+  "roof.neckHeight",
+  "roof.upperEaveSide",
+  "roof.upperHeight",
+  "overall.height",
+] as const;
+
+export const ALL_PARAM_KEYS = [
+  ...PARAM_KEYS,
+  ...KHUE_VAN_CAC_PARAM_KEYS,
+] as const;
+
+export type ParamKey = (typeof ALL_PARAM_KEYS)[number];
 
 export type Param = {
   value: number;
@@ -116,11 +152,16 @@ export const ParamSchema = z
   });
 
 const paramsShape = Object.fromEntries(
-  PARAM_KEYS.map((key) => [key, ParamSchema]),
+  ALL_PARAM_KEYS.map((key) => [key, ParamSchema]),
 ) as Record<ParamKey, typeof ParamSchema>;
 
+/**
+ * A building carries the parameters its own monument cites: Chùa Một Cột
+ * supplies every legacy key, Khuê Văn Các only its own subset. Every key that
+ * is present must still validate against ParamSchema.
+ */
 export const BuildingSchema = z.object({
   id: MonumentIdSchema,
   name: BilingualSchema,
-  params: z.object(paramsShape),
+  params: z.object(paramsShape).partial(),
 });

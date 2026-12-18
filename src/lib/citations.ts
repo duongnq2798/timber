@@ -1,5 +1,6 @@
 import { getFact, type Fact } from "@/lib/facts";
 import { getSource } from "@/lib/data/load";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
 import type { ParamKey, Source } from "@/lib/data/schema";
 
 /**
@@ -57,6 +58,13 @@ export const PARAM_FACTS: Record<ParamKey, readonly string[]> = {
   "pond.bankHeight": ["F07", "F28"],
 };
 
+/** Per-monument fact mapping; Wave 2 adds an entry for each new monument. */
+export const PARAM_FACTS_BY_MONUMENT: Readonly<
+  Record<string, Record<ParamKey, readonly string[]>>
+> = {
+  "chua-mot-cot": PARAM_FACTS,
+};
+
 export type ResolvedCitation = {
   factId: string;
   fact: Fact;
@@ -67,10 +75,17 @@ export type ResolvedCitation = {
  * Resolve a parameter's `[Fxx]` citations through the bibliography. Unknown
  * fact or source ids are dropped rather than crashing the inspector.
  */
-export function citationsForParam(key: ParamKey): ResolvedCitation[] {
+export function citationsForParam(
+  key: ParamKey,
+  monumentId: string = ACTIVE_MONUMENT.id,
+): ResolvedCitation[] {
+  const factMap = PARAM_FACTS_BY_MONUMENT[monumentId];
+  if (factMap === undefined) {
+    return [];
+  }
   const result: ResolvedCitation[] = [];
-  for (const factId of PARAM_FACTS[key]) {
-    const fact = getFact(factId);
+  for (const factId of factMap[key] ?? []) {
+    const fact = getFact(factId, monumentId);
     if (fact === undefined) {
       continue;
     }

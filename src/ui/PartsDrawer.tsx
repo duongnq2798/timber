@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type JSX } from "react";
-import { PARTS, PART_ORDER } from "@/geometry/parts";
+import { getPartOrderForMonument, getPartsForMonument } from "@/geometry/parts";
 import { nfc, t } from "@/lib/i18n/strings";
 import { useTimber } from "@/lib/store";
 
@@ -13,6 +13,9 @@ export function PartsDrawer(): JSX.Element {
   const selectPart = useTimber((state) => state.selectPart);
   const setOpen = useTimber((state) => state.setPartsDrawerOpen);
   const toggle = useTimber((state) => state.togglePartsDrawer);
+  const monumentId = useTimber((state) => state.monumentId);
+  const parts = getPartsForMonument(monumentId);
+  const order = getPartOrderForMonument(monumentId);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const firstItemRef = useRef<HTMLButtonElement>(null);
 
@@ -58,7 +61,7 @@ export function PartsDrawer(): JSX.Element {
             </button>
           </div>
           <ul className="mt-2 grid grid-cols-1 gap-1">
-            {PART_ORDER.map((id, index) => {
+            {order.map((id, index) => {
               const active = selected === id;
               return (
                 <li key={id}>
@@ -77,7 +80,7 @@ export function PartsDrawer(): JSX.Element {
                         : "border-transparent text-muc hover:border-ke hover:bg-giay-sau"
                     }`}
                   >
-                    {nfc(PARTS[id].label[lang])}
+                    {nfc(parts[id].label[lang])}
                   </button>
                 </li>
               );

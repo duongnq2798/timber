@@ -135,6 +135,7 @@ export function Scene({
     typeof window === "undefined" ? null : parseShot(window.location.search),
   );
   const selectPart = useTimber((state) => state.selectPart);
+  const monumentId = useTimber((state) => state.monumentId);
 
   return (
     <Canvas
@@ -169,7 +170,7 @@ export function Scene({
       <Lighting />
       {shot === "lookdev" ? null : <Ground />}
       <Suspense fallback={null}>
-        {shot === "lookdev" ? <LookdevScene /> : <ChuaMotCot />}
+        {shot === "lookdev" ? <LookdevScene /> : <ChuaMotCot key={monumentId} />}
       </Suspense>
       <ShadowUpdater />
       <ShotController shot={shot} />

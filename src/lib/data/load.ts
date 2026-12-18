@@ -1,5 +1,6 @@
 import sourcesJson from "../../../data/sources.json";
 import buildingJson from "../../../data/chua-mot-cot.json";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
 import {
   BuildingSchema,
   SourceSchema,
@@ -8,9 +9,17 @@ import {
   type Source,
 } from "./schema";
 
+/**
+ * Raw building files keyed by monument id. Wave 2 adds a monument by importing
+ * its `data/<id>.json` and listing it here.
+ */
+const RAW_BUILDINGS: Readonly<Record<string, unknown>> = {
+  "chua-mot-cot": buildingJson,
+};
+
 let sourcesCache: Source[] | undefined;
 let sourcesByIdCache: Map<string, Source> | undefined;
-let buildingCache: Building | undefined;
+const buildingCache = new Map<string, Building>();
 
 export function getSources(): Source[] {
   if (sourcesCache === undefined) {
@@ -34,11 +43,24 @@ export function getSource(id: string): Source {
   return source;
 }
 
-export function getBuilding(): Building {
-  if (buildingCache === undefined) {
-    buildingCache = BuildingSchema.parse(buildingJson) as Building;
+/** Parsed building parameters for one monument (defaults to the active one). */
+export function getBuilding(
+  monumentId: string = ACTIVE_MONUMENT.id,
+): Building {
+  const cached = buildingCache.get(monumentId);
+  if (cached !== undefined) {
+    return cached;
   }
-  return buildingCache;
+  const raw = RAW_BUILDINGS[monumentId];
+  if (raw === undefined) {
+    const known = Object.keys(RAW_BUILDINGS).join(", ");
+    throw new Error(
+      `Unknown monument building "${monumentId}"; known buildings: ${known}`,
+    );
+  }
+  const building = BuildingSchema.parse(raw) as Building;
+  buildingCache.set(monumentId, building);
+  return building;
 }
 
 export function p(building: Building, key: ParamKey): number {

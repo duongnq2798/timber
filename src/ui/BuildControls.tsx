@@ -9,7 +9,7 @@ import {
 } from "@/lib/i18n/build";
 import { t } from "@/lib/i18n/strings";
 import { useTimber, type BuildSpeed } from "@/lib/store";
-import { stageAt } from "@/scene/assembly";
+import { getAssemblyForMonument, stageAt } from "@/scene/assembly";
 
 const SPEEDS: readonly BuildSpeed[] = [0.5, 1, 2, 4];
 
@@ -30,8 +30,10 @@ export function BuildControls(): JSX.Element {
   const replayBuild = useTimber((state) => state.replayBuild);
   const scrubBuild = useTimber((state) => state.scrubBuild);
   const setBuildSpeed = useTimber((state) => state.setBuildSpeed);
+  const monumentId = useTimber((state) => state.monumentId);
 
-  const stage = stageAt(progress);
+  const assembly = getAssemblyForMonument(monumentId);
+  const stage = stageAt(progress, assembly);
   const finished = !playing && progress >= 1;
   const actionLabel = playing
     ? t("build.pause", lang)
@@ -71,7 +73,7 @@ export function BuildControls(): JSX.Element {
       />
 
       <span className="font-ui text-[12px] tabular-nums text-muc-nhat">
-        {stageString(stage.id, lang)} · {formatCounter(step, total, lang)}
+        {stageString(stage.id, lang, monumentId)} · {formatCounter(step, total, lang)}
       </span>
 
       <div
@@ -105,7 +107,7 @@ export function BuildControls(): JSX.Element {
         aria-live="polite"
         className="w-full basis-full text-center text-[12px] text-muc-nhat"
       >
-        {stageCaption(stage.id, lang)}
+        {stageCaption(stage.id, lang, monumentId)}
       </p>
     </section>
   );

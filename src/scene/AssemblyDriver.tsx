@@ -13,16 +13,17 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { PartId } from "@/geometry/parts";
 import { useTimber } from "@/lib/store";
+import { ACTIVE_MONUMENT } from "@/lib/monument";
 import {
-  BUILD_DURATION_S,
-  DROP_HEIGHT_M,
-  PART_STAGE,
   STAGES,
   dropOffset,
+  getAssemblyForMonument,
   getStage,
   isStageId,
   revealCount,
   stageLocal,
+  type Assembly,
+  type Stage,
   type StageId,
 } from "./assembly";
 
@@ -73,12 +74,15 @@ export type Census = { units: Unit[]; total: number };
 
 type AssemblyTag = { stage?: unknown; ordered?: unknown };
 
-function tagStage(object: THREE.Object3D): StageId | null {
+function tagStage(
+  object: THREE.Object3D,
+  assembly: Assembly,
+): StageId | null {
   const tag = object.userData?.assembly as AssemblyTag | undefined;
   if (tag === undefined || tag === null) {
     return null;
   }
-  return isStageId(tag.stage) ? tag.stage : null;
+  return isStageId(tag.stage, assembly) ? tag.stage : null;
 }
 
 /**
@@ -89,12 +93,15 @@ function tagStage(object: THREE.Object3D): StageId | null {
  * size), never from the live `count`: the driver raises `count` as pieces are
  * laid, and a component may mount with `count = 0`.
  */
-export function census(groups: Map<PartId, THREE.Group>): Census {
+export function census(
+  groups: Map<PartId, THREE.Group>,
+  assembly: Assembly = getAssemblyForMonument(ACTIVE_MONUMENT.id),
+): Census {
   const units: Unit[] = [];
   let total = 0;
 
   groups.forEach((group, partId) => {
-    const partStage = PART_STAGE[partId];
+    const partStage = assembly.partStage[partId];
     let statics = 0;
     const tagged: Unit[] = [];
 
@@ -102,7 +109,7 @@ export function census(groups: Map<PartId, THREE.Group>): Census {
       if (object === group) {
         return;
       }
-      const stage = tagStage(object);
+      const stage = tagStage(object, assembly);
       const instanced = object as THREE.InstancedMesh;
 
       if (instanced.isInstancedMesh) {
@@ -163,9 +170,10 @@ export function applyReveal(
   units: readonly Unit[],
   progress: number,
   reducedMotion: boolean,
+  stages: readonly Stage[] = STAGES,
 ): number {
   const locals = new Map<StageId, number>();
-  for (const stage of STAGES) {
+  for (const stage of stages) {
     locals.set(stage.id, stageLocal(progress, stage));
   }
 
@@ -206,8 +214,10 @@ const AssemblyGroups = createContext<Map<PartId, THREE.Group> | null>(null);
 /** Provides the part registry and mounts the driver once per scene. */
 export function AssemblyScope({
   children,
+  monumentId = ACTIVE_MONUMENT.id,
 }: {
   children: ReactNode;
+  monumentId?: string;
 }): JSX.Element {
   const groups = useMemo(() => new Map<PartId, THREE.Group>(), []);
   return (
@@ -215,7 +225,7 @@ export function AssemblyScope({
       {/* The driver comes last so every part ref is attached before its
           layout effect takes the census. */}
       {children}
-      <AssemblyDriver groups={groups} />
+      <AssemblyDriver groups={groups} monumentId={monumentId} />
     </AssemblyGroups.Provider>
   );
 }
@@ -262,9 +272,12 @@ function prefersReducedMotion(): boolean {
 
 function AssemblyDriver({
   groups,
+  monumentId,
 }: {
   groups: Map<PartId, THREE.Group>;
+  monumentId: string;
 }): null {
+  const assembly = getAssemblyForMonument(monumentId);
   const censusRef = useRef<Census | null>(null);
   // StrictMode runs layout effects twice in dev. The second run would see the
   // statics already hidden by `mergeStaticSubtree`, so the census must happen
@@ -285,10 +298,10 @@ function AssemblyDriver({
       return;
     }
     censusDone.current = true;
-    const result = census(groups);
+    const result = census(groups, assembly);
     censusRef.current = result;
     setBuildTotal(result.total);
-  }, [groups, setBuildTotal]);
+  }, [groups, setBuildTotal, assembly]);
 
   useFrame((_, delta) => {
     const state = useTimber.getState();
@@ -305,7 +318,7 @@ function AssemblyDriver({
     // the census on the first frame that can see the parts.
     if (!censusDone.current && groups.size > 0) {
       censusDone.current = true;
-      const result = census(groups);
+      const result = census(groups, assembly);
       censusRef.current = result;
       setBuildTotal(result.total);
     }
@@ -324,7 +337,7 @@ function AssemblyDriver({
         }
       });
       if (data !== null) {
-        applyReveal(data.units, 1, true);
+        applyReveal(data.units, 1, true, assembly.stages);
       }
       progressRef.current = 1;
       writtenRef.current = buildProgress;
@@ -341,7 +354,7 @@ function AssemblyDriver({
     if (buildPlaying) {
       progress = Math.min(
         1,
-        progress + (delta * buildSpeed) / BUILD_DURATION_S,
+        progress + (delta * buildSpeed) / assembly.durationS,
       );
       progressRef.current = progress;
       if (progress >= 1) {
@@ -350,24 +363,24 @@ function AssemblyDriver({
     }
 
     const locals = new Map<StageId, number>();
-    for (const stage of STAGES) {
+    for (const stage of assembly.stages) {
       locals.set(stage.id, stageLocal(progress, stage));
     }
 
     // Drop the part wrappers. Reduced motion keeps every part in place and
     // lets the stages reveal instantly instead.
     groups.forEach((group, partId) => {
-      const stage = getStage(PART_STAGE[partId]);
+      const stage = getStage(assembly.partStage[partId], assembly);
       const local = locals.get(stage.id) ?? 0;
       const visible = local > 0;
       if (group.visible !== visible) {
         group.visible = visible;
       }
       const y = !visible
-        ? DROP_HEIGHT_M
+        ? assembly.dropHeightM
         : reducedMotion.current
           ? 0
-          : dropOffset(progress, stage);
+          : dropOffset(progress, stage, assembly);
       if (group.position.y !== y) {
         group.position.y = y;
       }
@@ -381,6 +394,7 @@ function AssemblyDriver({
       data.units,
       progress,
       reducedMotion.current,
+      assembly.stages,
     );
 
     // Write back at about 20 Hz (plus the final frame) so the counter and the

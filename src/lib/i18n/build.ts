@@ -64,8 +64,12 @@ export function buildString(key: BuildStringKey, lang: Lang): string {
   return BUILD_STRINGS[key][lang].normalize("NFC");
 }
 
-function stageCopy(stage: StageId): { label: Bilingual; caption: Bilingual } {
-  const spec = activeManifest.assembly.stages.find(
+function stageCopy(
+  stage: StageId,
+  monumentId: string = ACTIVE_MONUMENT.id,
+): { label: Bilingual; caption: Bilingual } {
+  const manifest = getMonumentManifest(monumentId);
+  const spec = manifest.assembly.stages.find(
     (candidate) => candidate.id === stage,
   );
   if (spec === undefined) {
@@ -75,13 +79,21 @@ function stageCopy(stage: StageId): { label: Bilingual; caption: Bilingual } {
 }
 
 /** The current stage's name in the active language. */
-export function stageString(stage: StageId, lang: Lang): string {
-  return stageCopy(stage).label[lang].normalize("NFC");
+export function stageString(
+  stage: StageId,
+  lang: Lang,
+  monumentId: string = ACTIVE_MONUMENT.id,
+): string {
+  return stageCopy(stage, monumentId).label[lang].normalize("NFC");
 }
 
 /** One-line structural caption for the build stage, bilingual and NFC. */
-export function stageCaption(stage: StageId, lang: Lang): string {
-  return stageCopy(stage).caption[lang].normalize("NFC");
+export function stageCaption(
+  stage: StageId,
+  lang: Lang,
+  monumentId: string = ACTIVE_MONUMENT.id,
+): string {
+  return stageCopy(stage, monumentId).caption[lang].normalize("NFC");
 }
 
 /**

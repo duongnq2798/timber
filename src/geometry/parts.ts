@@ -32,8 +32,14 @@ export type PartInfo = {
   stageId: string;
 };
 
+const partsCache = new Map<string, Record<PartId, PartInfo>>();
+
 /** Build the ordered part record for one monument from its manifest. */
 export function getPartsForMonument(id: string): Record<PartId, PartInfo> {
+  const cached = partsCache.get(id);
+  if (cached !== undefined) {
+    return cached;
+  }
   const manifest = getMonumentManifest(id);
   const parts = {} as Record<PartId, PartInfo>;
   for (const part of manifest.parts) {
@@ -48,6 +54,7 @@ export function getPartsForMonument(id: string): Record<PartId, PartInfo> {
       stageId: part.stageId,
     };
   }
+  partsCache.set(id, parts);
   return parts;
 }
 
@@ -57,6 +64,11 @@ export const PARTS: Record<PartId, PartInfo> = ACTIVE_PARTS;
 
 /** Parts in manifest order (bottom to top for Chùa Một Cột). */
 export const PART_ORDER: PartId[] = Object.keys(PARTS) as PartId[];
+
+/** Ordered part ids for one monument, from its manifest. */
+export function getPartOrderForMonument(id: string): PartId[] {
+  return getMonumentManifest(id).parts.map((part) => part.id as PartId);
+}
 
 // Bottom to top, covering all thirteen parts. The pond sinks slightly below
 // the waterline while the other twelve parts lift vertically by their offset.

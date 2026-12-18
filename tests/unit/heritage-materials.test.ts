@@ -4,11 +4,14 @@ import {
   HERITAGE_AO_INTENSITY,
   HERITAGE_MATERIAL_SPECS,
   HERITAGE_TEXTURE_DIR,
+  LACQUER_RED_FALLBACK_COLOR,
   POND_WATER_ENV_INTENSITY,
   SEMANTIC_MATERIAL_IDS,
   disposeHeritageMaterials,
+  getHeritageMaterials,
   heritageMaterial,
   heritageMaterialForMesh,
+  heritageTextureDir,
   preloadHeritageMaterials,
   type SemanticMaterialId,
 } from "@/geometry/heritageMaterials";
@@ -48,7 +51,7 @@ afterEach(() => {
 });
 
 describe("heritage materials", () => {
-  it("exposes the seven semantic slots", () => {
+  it("exposes the eight semantic slots including lacquer_red", () => {
     expect([...SEMANTIC_MATERIAL_IDS]).toEqual([
       "lim_wood",
       "lime_plaster",
@@ -57,8 +60,27 @@ describe("heritage materials", () => {
       "glazed_green",
       "brick_tread",
       "pond_water",
+      "lacquer_red",
     ]);
     expect(HERITAGE_TEXTURE_DIR).toBe("/textures/heritage/chua-mot-cot");
+    expect(HERITAGE_MATERIAL_SPECS.lacquer_red.tileSizeM).toBeGreaterThan(0);
+    expect(LACQUER_RED_FALLBACK_COLOR).toBe("#7D261D");
+  });
+
+  it("reads each monument's maps from /textures/heritage/<monumentId>/", () => {
+    expect(heritageTextureDir("chua-mot-cot")).toBe(
+      "/textures/heritage/chua-mot-cot",
+    );
+    expect(heritageTextureDir("khue-van-cac")).toBe(
+      "/textures/heritage/khue-van-cac",
+    );
+    const khue = getHeritageMaterials("khue-van-cac");
+    expect(khue.lacquer_red.map?.name).toBe(
+      "/textures/heritage/khue-van-cac/lacquer_red_albedo.webp",
+    );
+    expect(loadedUrls).toContain(
+      "/textures/heritage/khue-van-cac/lacquer_red_orm.webp",
+    );
   });
 
   it("caches one MeshStandardMaterial per slot backed by the three heritage maps", () => {
@@ -100,23 +122,47 @@ describe("heritage materials", () => {
       expect(material.normalScale.x).toBeLessThanOrEqual(0.85);
       expect(spec.tileSizeM).toBeGreaterThan(0);
     }
-    // 7 slots x 3 maps, every URL under the heritage directory.
-    expect(loadedUrls).toHaveLength(21);
+    // 8 slots x 3 maps, every URL under the heritage directory.
+    expect(loadedUrls).toHaveLength(24);
     for (const url of loadedUrls) {
       expect(url.startsWith(`${HERITAGE_TEXTURE_DIR}/`)).toBe(true);
     }
   });
 
-  it("preloads the 21 heritage maps exactly once (idempotent)", () => {
+  it("preloads the 24 heritage maps exactly once (idempotent)", () => {
     preloadHeritageMaterials();
     preloadHeritageMaterials();
-    expect(loadedUrls).toHaveLength(21);
+    expect(loadedUrls).toHaveLength(24);
     for (const url of loadedUrls) {
       expect(url.startsWith(`${HERITAGE_TEXTURE_DIR}/`)).toBe(true);
     }
     // The preloaded textures are the exact instances the materials reuse.
     const material = heritageMaterial("limestone");
     expect(loadedUrls).toContain(material.map?.name);
+  });
+
+  it("falls back to the safe red lacquer colour when the albedo map is missing", () => {
+    disposeHeritageMaterials();
+    vi.spyOn(THREE.TextureLoader.prototype, "load").mockImplementation(
+      (
+        url: string,
+        onLoad?: (data: THREE.Texture<HTMLImageElement>) => void,
+        _progress?: (event: ProgressEvent<EventTarget>) => void,
+        onError?: (err: unknown) => void,
+      ) => {
+        const texture = new THREE.Texture<HTMLImageElement>();
+        texture.name = String(url);
+        if (String(url).includes("lacquer_red_albedo")) {
+          onError?.(new Error("missing"));
+        } else {
+          onLoad?.(texture);
+        }
+        return texture;
+      },
+    );
+    const material = heritageMaterial("lacquer_red");
+    expect(material.map).toBeNull();
+    expect(material.color.getHexString()).toBe("7d261d");
   });
 
   it("gives pond water a softer reflection and low-roughness maps", () => {

@@ -21,3 +21,7 @@ rules from the v1.4 → v4.0.2 post-mortem.
 ## v4.3 Stage 6.5 Nano Banana 3 Automation
 
 `make monument/detail/dry-run MONUMENT=<slug>` plans Stage 6.5 modular reliefs with Nano Banana 3 (`GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`, auth via `x-goog-api-key` only) at $0; `make monument/detail MONUMENT=<slug>` generates and bakes PBR maps within the 6-call / $0.60 budget (plaques stay deterministic SVG calligraphy, hero sculpts stay Stage 6 Meshy).
+
+## v4.3.1 Nine-Stage Pipeline
+
+`STAGE_ORDER` now runs 9 stages — `research → init → extract → cad → texture → sculpts → detail → vlm_review → verify` — wiring Stage 6.5 (`detail`, Nano Banana 3 + PBR baker) into `runPipeline` behind HITL Gate 2 (`--approve-detail`, `maxNanoBananaCalls=6` / `maxDetailCostUsd=$0.60`).

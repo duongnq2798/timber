@@ -13,6 +13,7 @@ export const STAGE_ORDER = [
   "cad",
   "texture",
   "sculpts",
+  "detail",
   "vlm_review",
   "verify",
 ] as const;
@@ -38,6 +39,8 @@ export const BudgetConfigSchema = z.object({
   maxCadTurns: z.number().int().positive().default(10),
   maxVlmRounds: z.number().int().positive().default(3),
   maxMeshyCredits: z.number().nonnegative().default(100),
+  maxNanoBananaCalls: z.number().int().nonnegative().default(6),
+  maxDetailCostUsd: z.number().nonnegative().default(0.6),
   maxStageDurationMs: z.number().int().positive().default(600_000),
 });
 
@@ -76,6 +79,7 @@ export const StagesSchema = z.object({
   cad: StageRecordSchema,
   texture: StageRecordSchema,
   sculpts: StageRecordSchema,
+  detail: StageRecordSchema.default({ stage: "detail", status: "pending", attempts: 0 }),
   vlm_review: StageRecordSchema,
   verify: StageRecordSchema,
 });
@@ -95,6 +99,7 @@ export function createInitialStages(): StagesRecord {
     cad: { stage: "cad", status: "pending", attempts: 0 },
     texture: { stage: "texture", status: "pending", attempts: 0 },
     sculpts: { stage: "sculpts", status: "pending", attempts: 0 },
+    detail: { stage: "detail", status: "pending", attempts: 0 },
     vlm_review: { stage: "vlm_review", status: "pending", attempts: 0 },
     verify: { stage: "verify", status: "pending", attempts: 0 },
   };
@@ -117,6 +122,8 @@ export const RunMetricsSchema = z.object({
   totalOutputTokens: z.number().int().nonnegative().default(0),
   totalToolCalls: z.number().int().nonnegative().default(0),
   meshyCreditsSpent: z.number().nonnegative().default(0),
+  nanoBananaCalls: z.number().int().nonnegative().default(0),
+  detailCostUsd: z.number().nonnegative().default(0),
   vlmRounds: z.number().int().nonnegative().default(0),
 });
 
@@ -134,6 +141,7 @@ export const RunStateSchema = z.object({
   budget: BudgetConfigSchema,
   stages: StagesSchema,
   metrics: RunMetricsSchema,
+  detailApproved: z.boolean().default(false),
 });
 
 export type RunState = z.infer<typeof RunStateSchema>;

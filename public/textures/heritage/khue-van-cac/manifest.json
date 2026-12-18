@@ -1,0 +1,108 @@
+{
+  "monument": "khue-van-cac",
+  "generatedAt": "2026-12-18T07:35:24.855Z",
+  "materials": [
+    {
+      "id": "lacquer_red",
+      "tileSizeM": 1,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.55,
+        0.72
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "lacquer_red_albedo.webp",
+        "normal": "lacquer_red_normal.webp",
+        "orm": "lacquer_red_orm.webp"
+      }
+    },
+    {
+      "id": "lime_plaster",
+      "tileSizeM": 1.5,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": true,
+      "roughnessRange": [
+        0.86,
+        0.96
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "lime_plaster_albedo.webp",
+        "normal": "lime_plaster_normal.webp",
+        "orm": "lime_plaster_orm.webp"
+      }
+    },
+    {
+      "id": "terracotta_tile",
+      "tileSizeM": 1,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.78,
+        0.94
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "terracotta_tile_albedo.webp",
+        "normal": "terracotta_tile_normal.webp",
+        "orm": "terracotta_tile_orm.webp"
+      }
+    },
+    {
+      "id": "limestone",
+      "tileSizeM": 1.2,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": true,
+      "roughnessRange": [
+        0.78,
+        0.92
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "limestone_albedo.webp",
+        "normal": "limestone_normal.webp",
+        "orm": "limestone_orm.webp"
+      }
+    },
+    {
+      "id": "brick_tread",
+      "tileSizeM": 0.8,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.8,
+        0.92
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "brick_tread_albedo.webp",
+        "normal": "brick_tread_normal.webp",
+        "orm": "brick_tread_orm.webp"
+      }
+    },
+    {
+      "id": "lim_wood",
+      "tileSizeM": 1,
+      "resolution": 512,
+      "tileable": true,
+      "antiTiling": false,
+      "roughnessRange": [
+        0.68,
+        0.88
+      ],
+      "metalness": 0,
+      "maps": {
+        "albedo": "lim_wood_albedo.webp",
+        "normal": "lim_wood_normal.webp",
+        "orm": "lim_wood_orm.webp"
+      }
+    }
+  ]
+}

@@ -2,9 +2,10 @@
  * Automatic discovery of rendered GPU shots and Stage 0 reference photos for the
  * v4.4 live VLM review.
  *
- * Rendered shots come from the newest matching `docs/shots/<version>/` folder whose
- * filenames mention the monument slug or its initials (e.g. `kvc` for `khue-van-cac`),
- * plus any matching shot inside `orchestrator/runs/<monument>/`. Filenames are mapped to
+ * Rendered shots come from the matching `docs/shots/<version>/` folder whose filenames
+ * mention the monument slug or its initials (e.g. `kvc` for `khue-van-cac`) and cover the
+ * most canonical views (newest folder wins ties), plus any matching shot inside
+ * `orchestrator/runs/<monument>/`. Filenames are mapped to
  * the canonical {@link REQUIRED_VLM_VIEWS} labels so the critic prompt can check coverage.
  */
 import { existsSync, readdirSync, statSync } from "node:fs";
@@ -209,19 +210,28 @@ function walkPhotoDirs(dir: string, monument: string, maxDepth: number, depth = 
   return found.sort();
 }
 
+function labelCoverage(entries: readonly ShotEntry[]): number {
+  return new Set(entries.flatMap((entry) => entry.labels)).size;
+}
+
 function discoverRenders(baseDir: string, monument: string): ShotEntry[] {
   const tokens = monumentTokens(monument);
-  const entries: ShotEntry[] = [];
   const seen = new Set<string>();
   const shotsRoot = path.join(baseDir, "docs", "shots");
+  let entries: ShotEntry[] = [];
+  let bestCoverage = -1;
   for (const versionDir of listVersionDirs(shotsRoot)) {
     const files = listImages(versionDir).filter((file) => matchesMonument(file, tokens));
     if (files.length === 0) continue;
-    for (const file of files) {
-      seen.add(file);
-      entries.push(shotEntry(file, tokens));
+    const candidate = files.map((file) => shotEntry(file, tokens));
+    const coverage = labelCoverage(candidate);
+    if (coverage > bestCoverage) {
+      entries = candidate;
+      bestCoverage = coverage;
     }
-    break;
+  }
+  for (const entry of entries) {
+    seen.add(entry.image.path);
   }
   const runsDir = path.join(baseDir, "orchestrator", "runs", monument);
   for (const file of walkImages(runsDir, RUNS_MAX_DEPTH)) {

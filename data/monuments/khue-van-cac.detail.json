@@ -198,7 +198,25 @@
           "evidence": "Structural base mesh within triangle budget, castShadow true as structural geometry."
         }
       ],
-      "overallScore": 9.0
+      "overallScore": 9.0,
+      "category": "base",
+      "categoryChecks": [
+        {
+          "item": "plinth_tiering_and_steps",
+          "status": "pass",
+          "note": "Low stepped Bát Tràng brick platform matches the reference tiers."
+        },
+        {
+          "item": "paving_pattern_and_kerb",
+          "status": "pass",
+          "note": "Brick paving and kerb line follow the real plinth paving."
+        },
+        {
+          "item": "water_edge_or_ground_contact",
+          "status": "pass",
+          "note": "Plinth sits flush on the ground plane with no gaps or clipping."
+        }
+      ]
     },
     {
       "partId": "pillars",
@@ -245,7 +263,35 @@
           "evidence": "modular_relief is InstancedMesh (instanceCount 16), castShadow false, 192 triangles."
         }
       ],
-      "overallScore": 9.0
+      "overallScore": 9.0,
+      "category": "column",
+      "categoryChecks": [
+        {
+          "item": "plan_layout_and_entry_clearance",
+          "status": "pass",
+          "note": "Four square brick pillars frame the entry bay at CAD positions with clear passage."
+        },
+        {
+          "item": "shaft_profile_and_entasis",
+          "status": "pass",
+          "note": "Square 0.61 x 2.31 m pillar shafts match the reference profile."
+        },
+        {
+          "item": "capital_and_base_moldings",
+          "status": "pass",
+          "note": "Off-white plaster capitals seat the lower beams flush."
+        },
+        {
+          "item": "recessed_panel_reliefs",
+          "status": "pass",
+          "note": "16 instanced recessed stucco relief panels match the carved plaster."
+        },
+        {
+          "item": "material_patina",
+          "status": "pass",
+          "note": "Weathered brick and stucco patina matches the reference photos."
+        }
+      ]
     },
     {
       "partId": "lowerBeams",
@@ -292,7 +338,35 @@
           "evidence": "Structural beams within budget, shadow casting limited to the structural frame."
         }
       ],
-      "overallScore": 8.8
+      "overallScore": 8.8,
+      "category": "column",
+      "categoryChecks": [
+        {
+          "item": "plan_layout_and_entry_clearance",
+          "status": "pass",
+          "note": "Beams span the four-pillar frame at CAD height with clear entry below."
+        },
+        {
+          "item": "shaft_profile_and_entasis",
+          "status": "pass",
+          "note": "Beam depth and profile match the reference elevations."
+        },
+        {
+          "item": "capital_and_base_moldings",
+          "status": "pass",
+          "note": "Beams meet pillar capitals flush with no floating or piercing."
+        },
+        {
+          "item": "recessed_panel_reliefs",
+          "status": "not_applicable",
+          "note": "Beams carry plain red lacquer faces; no recessed reliefs."
+        },
+        {
+          "item": "material_patina",
+          "status": "pass",
+          "note": "Red lacquer beams and off-white plaster capitals match the weathered finish."
+        }
+      ]
     },
     {
       "partId": "galleryFloor",
@@ -339,7 +413,25 @@
           "evidence": "modular_relief instanced 4x, castShadow false, 48 triangles."
         }
       ],
-      "overallScore": 9.0
+      "overallScore": 9.0,
+      "category": "base",
+      "categoryChecks": [
+        {
+          "item": "plinth_tiering_and_steps",
+          "status": "pass",
+          "note": "Gallery deck tier sits level above the pillars at CAD height."
+        },
+        {
+          "item": "paving_pattern_and_kerb",
+          "status": "pass",
+          "note": "Deck edge and fascia kerb line match the reference photos."
+        },
+        {
+          "item": "water_edge_or_ground_contact",
+          "status": "not_applicable",
+          "note": "Gallery deck is elevated and does not touch the ground or water."
+        }
+      ]
     },
     {
       "partId": "balustrade",
@@ -386,7 +478,25 @@
           "evidence": "Repeating balusters stay within triangle budget with castShadow false on panels."
         }
       ],
-      "overallScore": 8.7
+      "overallScore": 8.7,
+      "category": "railing",
+      "categoryChecks": [
+        {
+          "item": "baluster_profile_and_spacing",
+          "status": "pass",
+          "note": "Turned red balusters match the reference profile and spacing."
+        },
+        {
+          "item": "handrail_clearance_vs_inscriptions",
+          "status": "pass",
+          "note": "Handrail clears the side couplets and hoành phi plaques."
+        },
+        {
+          "item": "carved_frieze_and_fascia",
+          "status": "pass",
+          "note": "Carved crimson-and-gold frieze runs flush on all four gallery fascia faces."
+        }
+      ]
     },
     {
       "partId": "upperWalls",
@@ -433,7 +543,30 @@
           "evidence": "plaque_decal castShadow false; 120 triangles total across plaques and couplets."
         }
       ],
-      "overallScore": 9.4
+      "overallScore": 9.4,
+      "category": "wall",
+      "categoryChecks": [
+        {
+          "item": "opening_proportions_and_framing",
+          "status": "pass",
+          "note": "Four recessed circular sun-window openings match the reference proportions."
+        },
+        {
+          "item": "gable_closure_and_beam_junctions",
+          "status": "pass",
+          "note": "Upper wall bays meet the lower eave and roof frame with no gaps."
+        },
+        {
+          "item": "inscriptions_hoanh_phi_cau_doi",
+          "status": "pass",
+          "note": "Gilded 閣 文 奎 hoành phi and real câu đối on all four faces are legible and correctly oriented."
+        },
+        {
+          "item": "woodwork_joinery_and_lacquer",
+          "status": "pass",
+          "note": "Red lacquer wall finish with gold trim matches the reference patina."
+        }
+      ]
     },
     {
       "partId": "sunWindows",
@@ -480,7 +613,30 @@
           "evidence": "Lantern hero_sculpt is 320 triangles with castShadow false; within budget."
         }
       ],
-      "overallScore": 9.1
+      "overallScore": 9.1,
+      "category": "wall",
+      "categoryChecks": [
+        {
+          "item": "opening_proportions_and_framing",
+          "status": "pass",
+          "note": "Circular sun-window openings and round frames match the reference proportions."
+        },
+        {
+          "item": "gable_closure_and_beam_junctions",
+          "status": "not_applicable",
+          "note": "Sun windows sit inside upper wall openings and carry no gable or beam junction."
+        },
+        {
+          "item": "inscriptions_hoanh_phi_cau_doi",
+          "status": "not_applicable",
+          "note": "Sun windows carry no inscriptions; the spokes are decorative sun-wheel motifs."
+        },
+        {
+          "item": "woodwork_joinery_and_lacquer",
+          "status": "pass",
+          "note": "Red-lacquered lantern with ivory silk panels matches the reference finish."
+        }
+      ]
     },
     {
       "partId": "lowerRoof",
@@ -527,7 +683,40 @@
           "evidence": "Lower roof and 4 instanced finials stay within the 25,000 triangle budget with castShadow false."
         }
       ],
-      "overallScore": 9.0
+      "overallScore": 9.0,
+      "category": "roof",
+      "categoryChecks": [
+        {
+          "item": "roof_curvature_concavity",
+          "status": "pass",
+          "note": "Parabolic concave võng mái loft and 6-point curved hip ridges match the real lower roof."
+        },
+        {
+          "item": "tile_type_and_laying_pattern",
+          "status": "pass",
+          "note": "Terracotta tubular tile ribbing laid in regular courses matches the reference."
+        },
+        {
+          "item": "eave_drip_edge_and_soffit",
+          "status": "pass",
+          "note": "3D eave drip tile row (ngói ống câu đầu) and soffit match the close-up."
+        },
+        {
+          "item": "hip_ridge_and_dau_dao_profile",
+          "status": "pass",
+          "note": "Curved hip ridges carry 8 sculpted đầu đao (dauDao.glb InstancedMesh) seated on the bờ chảy tips."
+        },
+        {
+          "item": "ridge_crest_and_ornaments",
+          "status": "pass",
+          "note": "Corner đầu đao carry cloud and dragon-scroll reliefs matching the reference."
+        },
+        {
+          "item": "moss_and_weathering_gradient",
+          "status": "pass",
+          "note": "Moss patina and weathering gradient match the real lower roof."
+        }
+      ]
     },
     {
       "partId": "upperRoof",
@@ -574,7 +763,40 @@
           "evidence": "Upper roof and 4 instanced finials stay within the triangle budget with castShadow false."
         }
       ],
-      "overallScore": 9.0
+      "overallScore": 9.0,
+      "category": "roof",
+      "categoryChecks": [
+        {
+          "item": "roof_curvature_concavity",
+          "status": "pass",
+          "note": "Parabolic concave võng mái loft and curved hip ridges match the upper roof silhouette."
+        },
+        {
+          "item": "tile_type_and_laying_pattern",
+          "status": "pass",
+          "note": "Upper terracotta tubular tile ribbing matches the reference courses."
+        },
+        {
+          "item": "eave_drip_edge_and_soffit",
+          "status": "pass",
+          "note": "3D eave drip tile row and soffit match the reference photos."
+        },
+        {
+          "item": "hip_ridge_and_dau_dao_profile",
+          "status": "pass",
+          "note": "Curved hip ridges seat 4 sculpted đầu đao at 0.78x scale on the bờ chảy tips."
+        },
+        {
+          "item": "ridge_crest_and_ornaments",
+          "status": "pass",
+          "note": "Paired kìm nóc dragons and central flame-ringed sun medallion (roofOrnaments.glb) crown the ridge crest."
+        },
+        {
+          "item": "moss_and_weathering_gradient",
+          "status": "pass",
+          "note": "Upper roof patina and weathering gradient match the reference photos."
+        }
+      ]
     },
     {
       "partId": "roofOrnaments",
@@ -621,7 +843,25 @@
           "evidence": "Heritage roofOrnaments.glb is ~12k triangles and under 450 KB with castShadow false; within budget."
         }
       ],
-      "overallScore": 9.0
+      "overallScore": 9.0,
+      "category": "ornament",
+      "categoryChecks": [
+        {
+          "item": "silhouette_vs_closeup_photo",
+          "status": "pass",
+          "note": "Meshy Image-to-3D roofOrnaments.glb reproduces the curled kìm nóc dragons and flame-ringed sun medallion from the close-up."
+        },
+        {
+          "item": "base_seating_and_proportion",
+          "status": "pass",
+          "note": "Ridge crest base sits at Y = 8.13 m embedded 2 cm into the ridge cap, proportioned across 2.30 m."
+        },
+        {
+          "item": "weathering_and_poly_budget",
+          "status": "pass",
+          "note": "Lime-plaster patina matches; ~12k triangles and under 450 KB, castShadow false."
+        }
+      ]
     }
   ]
 }

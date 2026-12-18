@@ -30,7 +30,7 @@ export interface MakeResult {
 /** Runs `make <target> MONUMENT=<monument>` in `cwd`. Injected in tests. */
 export type MakeRunner = (target: string, cwd: string, monument: string) => Promise<MakeResult>;
 
-type MakeStage = Exclude<StageName, "vlm_review">;
+type MakeStage = StageName;
 
 /** Root `make` target each stage runs outside a dry run. */
 export const STAGE_MAKE_TARGETS: Readonly<Record<MakeStage, string>> = {
@@ -41,6 +41,7 @@ export const STAGE_MAKE_TARGETS: Readonly<Record<MakeStage, string>> = {
   texture: "texture/build",
   sculpts: "sculpts/generate",
   detail: "monument/detail",
+  vlm_review: "monument/vlm-review",
   verify: "verify/all",
 };
 
@@ -50,10 +51,22 @@ export const SCULPTS_DRY_RUN_TARGET = "sculpts/dry-run";
 /** Free target that prints the Stage 6.5 Nano Banana 3 plan without calling the API. */
 export const DETAIL_DRY_RUN_TARGET = "monument/detail/dry-run";
 
+/** Free target that lists the VLM review images without calling Fireworks. */
+export const VLM_REVIEW_DRY_RUN_TARGET = "monument/vlm-review/dry-run";
+
+/** Dry-run plan reported by the vlm_review stage executor. */
+export interface VlmPlanSummary {
+  renders: number;
+  references: number;
+  missingViews: number;
+  detail?: string;
+}
+
 const OUTPUT_TAIL_CHARS = 2000;
 const PACKAGE_DIRS = [".", "source-scraper", "model-builder", "texture-pipeline", "orchestrator"];
 const SCULPT_SUMMARY_PATTERN = /Summary:\s*(\d+) sculpt\(s\),\s*(\d+) to generate/;
 const DETAIL_PLAN_PATTERN = /plannedCalls=(\d+).*?estimatedCostUsd=\$([0-9]+(?:\.[0-9]+)?)/;
+const VLM_PLAN_PATTERN = /renders=(\d+)\s+references=(\d+)\s+missingViews=(\d+)/;
 
 /**
  * Build the default executor for every stage.
@@ -70,7 +83,7 @@ export function createDefaultExecutors(runMake: MakeRunner = spawnMake): StageEx
     texture: makeStage("texture", runMake),
     sculpts: sculptsStage(runMake),
     detail: detailStage(runMake),
-    vlm_review: vlmReviewStage,
+    vlm_review: vlmReviewStage(runMake),
     verify: makeStage("verify", runMake),
   };
 }
@@ -110,6 +123,26 @@ export function parseDetailPlan(output: string): DetailPlanSummary | null {
     plannedCalls,
     estimatedCostUsd,
     detail: `${plannedCalls} call(s), estimated $${estimatedCostUsd.toFixed(2)}`,
+  };
+}
+
+/**
+ * Parse the plan printed by `make monument/vlm-review/dry-run`.
+ *
+ * @param output - Combined stdout/stderr of the dry run.
+ * @returns The discovered image counts, or null when the plan line is missing.
+ */
+export function parseVlmPlan(output: string): VlmPlanSummary | null {
+  const match = VLM_PLAN_PATTERN.exec(output);
+  if (match === null) return null;
+  const renders = Number.parseInt(match[1] as string, 10);
+  const references = Number.parseInt(match[2] as string, 10);
+  const missingViews = Number.parseInt(match[3] as string, 10);
+  return {
+    renders,
+    references,
+    missingViews,
+    detail: `${renders} render(s), ${references} reference(s), ${missingViews} missing view(s)`,
   };
 }
 
@@ -188,12 +221,36 @@ function detailStage(runMake: MakeRunner): StageExecutor {
   };
 }
 
-const vlmReviewStage: StageExecutor = async () => ({
-  status: "skipped",
-  summary:
-    "VLM critic has no GPU render or VLM model adapter configured; " +
-    "the GPU screenshots of make verify/all stay the visual check.",
-});
+function vlmReviewStage(runMake: MakeRunner): StageExecutor {
+  return async (ctx) => {
+    if (ctx.dryRun) {
+      const result = await runTarget(ctx, VLM_REVIEW_DRY_RUN_TARGET, runMake);
+      if (result.exitCode !== 0) {
+        return makeFailure(VLM_REVIEW_DRY_RUN_TARGET, result, tail(result.output));
+      }
+      const plan = parseVlmPlan(result.output);
+      if (plan === null) {
+        throw new Error(
+          `make ${VLM_REVIEW_DRY_RUN_TARGET} printed no "renders=" line, so the VLM review plan ` +
+            `is unknown.\n${tail(result.output)}`,
+        );
+      }
+      return {
+        status: "passed",
+        summary: `VLM dry-run: ${plan.renders} render(s), ${plan.references} reference(s), ` +
+          `${plan.missingViews} missing view(s), 0 API calls`,
+      };
+    }
+    const target = STAGE_MAKE_TARGETS.vlm_review;
+    const result = await runTarget(ctx, target, runMake);
+    if (result.exitCode !== 0) return makeFailure(target, result, tail(result.output));
+    return {
+      status: "passed",
+      summary: `make ${target} passed`,
+      metrics: { vlmRounds: 1 },
+    };
+  };
+}
 
 async function planSculpts(ctx: StageContext, runMake: MakeRunner): Promise<MeshyPlanSummary> {
   const result = await runTarget(ctx, SCULPTS_DRY_RUN_TARGET, runMake);

@@ -7,7 +7,10 @@ import {
   DETAIL_DRY_RUN_TARGET,
   parseDetailPlan,
   parseSculptPlan,
+  parseVlmPlan,
   SCULPTS_DRY_RUN_TARGET,
+  STAGE_MAKE_TARGETS,
+  VLM_REVIEW_DRY_RUN_TARGET,
   type MakeResult,
   type MakeRunner,
 } from "../src/executors.js";
@@ -29,6 +32,14 @@ function detailSummary(plannedCalls: number, estimatedCostUsd: number): string {
     `Detail stage ${MONUMENT} (dry-run) -> PASS`,
     `  model=gemini-3-pro-image-preview plannedCalls=${plannedCalls} nanoBananaCalls=0 ` +
       `estimatedCostUsd=$${estimatedCostUsd.toFixed(2)} cacheHits=0 budget=6 calls/$0.60`,
+  ].join("\n");
+}
+
+function vlmSummary(renders: number, references: number, missingViews: number): string {
+  return [
+    `VLM review ${MONUMENT} (dry-run) -> PASS`,
+    `  model=dry-run renders=${renders} references=${references} ` +
+      `missingViews=${missingViews} calls=0`,
   ].join("\n");
 }
 
@@ -107,6 +118,29 @@ describe("parseDetailPlan", () => {
   });
 });
 
+describe("parseVlmPlan", () => {
+  it("reads render, reference and missing view counts", () => {
+    expect(parseVlmPlan(vlmSummary(4, 3, 1))).toEqual({
+      renders: 4,
+      references: 3,
+      missingViews: 1,
+      detail: "4 render(s), 3 reference(s), 1 missing view(s)",
+    });
+  });
+
+  it("returns null when the plan line is missing", () => {
+    expect(parseVlmPlan("")).toBeNull();
+    expect(parseVlmPlan("VLM review (dry-run) -> PASS")).toBeNull();
+  });
+});
+
+describe("STAGE_MAKE_TARGETS", () => {
+  it("maps all nine stages, including vlm_review, to real make targets", () => {
+    expect(Object.keys(STAGE_MAKE_TARGETS).sort()).toEqual([...STAGE_ORDER].sort());
+    expect(STAGE_MAKE_TARGETS.vlm_review).toBe("monument/vlm-review");
+  });
+});
+
 describe("default executors in the pipeline", () => {
   let tmp: string;
   let source: string;
@@ -143,11 +177,17 @@ describe("default executors in the pipeline", () => {
     await writeFile(path.join(dir, `${MONUMENT}.detail.json`), "{}\n");
   }
 
-  it("dry run calls only the free sculpts dry-run target and passes", async () => {
-    const make = fakeMake({ [SCULPTS_DRY_RUN_TARGET]: { output: sculptSummary(3, 0) } });
+  it("dry run calls only the free sculpts and VLM dry-run targets and passes", async () => {
+    const make = fakeMake({
+      [SCULPTS_DRY_RUN_TARGET]: { output: sculptSummary(3, 0) },
+      [VLM_REVIEW_DRY_RUN_TARGET]: { output: vlmSummary(4, 3, 1) },
+    });
     const state = await runPipeline(options(make, { dryRun: true }));
     expect(state.status).toBe("passed");
-    expect(make.calls.map((call) => call.target)).toEqual([SCULPTS_DRY_RUN_TARGET]);
+    expect(make.calls.map((call) => call.target)).toEqual([
+      SCULPTS_DRY_RUN_TARGET,
+      VLM_REVIEW_DRY_RUN_TARGET,
+    ]);
     expect(make.calls[0]?.monument).toBe(MONUMENT);
     expect(make.calls[0]?.cwd).toBe(state.sandboxPath);
     expect(state.stages.init.summary).toBe(`Dry run: would run make monument/init MONUMENT=${MONUMENT}`);
@@ -156,8 +196,12 @@ describe("default executors in the pipeline", () => {
     expect(state.stages.detail.summary).toBe(
       `No detail manifest for ${MONUMENT}; skipping Stage 6.5`,
     );
-    expect(state.stages.vlm_review.status).toBe("skipped");
+    expect(state.stages.vlm_review.status).toBe("passed");
+    expect(state.stages.vlm_review.summary).toBe(
+      "VLM dry-run: 4 render(s), 3 reference(s), 1 missing view(s), 0 API calls",
+    );
     expect(state.metrics.meshyCreditsSpent).toBe(0);
+    expect(state.metrics.vlmRounds).toBe(0);
   });
 
   it("passes detail at $0 when the dry-run plans zero paid calls", async () => {
@@ -224,7 +268,10 @@ describe("default executors in the pipeline", () => {
   });
 
   it("links source node_modules into the copy sandbox", async () => {
-    const make = fakeMake({ [SCULPTS_DRY_RUN_TARGET]: { output: sculptSummary(1, 0) } });
+    const make = fakeMake({
+      [SCULPTS_DRY_RUN_TARGET]: { output: sculptSummary(1, 0) },
+      [VLM_REVIEW_DRY_RUN_TARGET]: { output: vlmSummary(4, 3, 1) },
+    });
     const state = await runPipeline(options(make, { dryRun: true }));
     const link = path.join(state.sandboxPath, "texture-pipeline", "node_modules");
     expect((await lstat(link)).isSymbolicLink()).toBe(true);
@@ -241,11 +288,49 @@ describe("default executors in the pipeline", () => {
       "model/build",
       "texture/build",
       SCULPTS_DRY_RUN_TARGET,
+      "monument/vlm-review",
       "verify/all",
     ]);
     for (const stage of STAGE_ORDER) {
       expect(["passed", "skipped"]).toContain(state.stages[stage].status);
     }
+    expect(state.stages.vlm_review.status).toBe("passed");
+    expect(state.metrics.vlmRounds).toBe(1);
+  });
+
+  it("fails the vlm_review stage when the live review exits non-zero", async () => {
+    const make = fakeMake({
+      "monument/vlm-review": {
+        exitCode: 1,
+        output: "VLM review chua-mot-cot (live) -> FAIL\n  [major] roof: gable open",
+      },
+    });
+    const state = await runPipeline(
+      options(make, { fromStage: "vlm_review", toStage: "vlm_review", autoRollback: false }),
+    );
+    expect(state.status).toBe("failed");
+    expect(state.stages.vlm_review.status).toBe("failed");
+    expect(state.stages.vlm_review.error).toMatch(/make monument\/vlm-review failed \(exit 1\)/);
+    expect(state.stages.vlm_review.error).toContain("gable open");
+    expect(state.metrics.vlmRounds).toBe(0);
+  });
+
+  it("fails the vlm_review dry run when no renders= plan line is printed", async () => {
+    const make = fakeMake({
+      [SCULPTS_DRY_RUN_TARGET]: { output: sculptSummary(3, 0) },
+      [VLM_REVIEW_DRY_RUN_TARGET]: { output: "nothing useful" },
+    });
+    const state = await runPipeline(
+      options(make, {
+        fromStage: "vlm_review",
+        toStage: "vlm_review",
+        dryRun: true,
+        autoRollback: false,
+      }),
+    );
+    expect(state.status).toBe("failed");
+    expect(state.stages.vlm_review.status).toBe("failed");
+    expect(state.stages.vlm_review.error).toMatch(/no "renders=" line/);
   });
 
   it("stops at HITL Gate 1 without spending credits when sculpts are missing", async () => {

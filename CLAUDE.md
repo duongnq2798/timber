@@ -24,4 +24,4 @@ rules from the v1.4 → v4.0.2 post-mortem.
 
 ## v4.3.1 Nine-Stage Pipeline
 
-`STAGE_ORDER` now runs 9 stages — `research → init → extract → cad → texture → sculpts → detail → vlm_review → verify` — wiring Stage 6.5 (`detail`, Nano Banana 3 + PBR baker) into `runPipeline` behind HITL Gate 2 (`--approve-detail`, `maxNanoBananaCalls=6` / `maxDetailCostUsd=$0.60`).
+`STAGE_ORDER` now runs 9 stages — `research → init → extract → cad → texture → sculpts → detail → vlm_review → verify` — wiring Stage 6.5 (`detail`, Nano Banana 3 + PBR baker) into `runPipeline` behind HITL Gate 2 (`--approve-detail`, `maxNanoBananaCalls=6` / `maxDetailCostUsd=$0.60`). All 9/9 stages run live: `vlm_review` uses the Fireworks Nexus Vision critic and component detail auditor (`NEXUS_API_KEY`, `make monument/vlm-review`), with no stubbed stage left.

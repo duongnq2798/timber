@@ -15,6 +15,7 @@ import { readMonumentNames, researchDirs, runResearchOnly } from "./research/sta
 import { ResearchModeSchema, type ResearchMode } from "./research/types.js";
 import type { Stage0ResearchResult } from "./research/pipeline.js";
 import { createSentryTracer, verifySentryPipeline } from "./tracing.js";
+import { runLiveVlmReview, type LiveVlmReviewResult } from "./vlm-runner.js";
 import { STAGE_ORDER, type BudgetConfig, type RunState, type StageName } from "./types.js";
 
 /** Parsed CLI options. */
@@ -43,6 +44,11 @@ const USAGE = [
   "Usage: tsx src/cli.ts run <slug> [options]",
   "       tsx src/cli.ts --monument <slug> [options]",
   "       tsx src/cli.ts detail <monument> [--dry-run] [--model <id>] [--force] [--json]",
+  "       tsx src/cli.ts vlm-review <monument> [--dry-run] [--json] [--strict-views] " +
+    "[--no-component-audit] [--out <path>]",
+  "",
+  "  vlm-review runs the live Fireworks Nexus Vision critic (NEXUS_API_KEY / " +
+    ".claude/settings.local.json; no Gemini key needed).",
   "",
   "Stages (9): research → init → extract → cad → texture → sculpts → detail → vlm_review → verify",
   "",
@@ -220,6 +226,70 @@ export function parseDetailCliArgs(argv: string[]): DetailCliOptions {
   return options;
 }
 
+/** Parsed `vlm-review` subcommand options. */
+export interface VlmReviewCliOptions {
+  monument: string;
+  dryRun: boolean;
+  json: boolean;
+  strictViews: boolean;
+  componentAudit: boolean;
+  outPath?: string;
+}
+
+const VLM_REVIEW_USAGE =
+  "Usage: tsx src/cli.ts vlm-review <monument> [--dry-run] [--json] [--strict-views] " +
+  "[--no-component-audit] [--out <path>]";
+
+/**
+ * Parse the argv that follows the `vlm-review` subcommand token.
+ *
+ * @param argv - Arguments after `vlm-review` (the monument slug may come in any position).
+ * @returns Parsed vlm-review options.
+ * @throws On unknown flags, a missing monument slug or a duplicated slug.
+ */
+export function parseVlmReviewCliArgs(argv: string[]): VlmReviewCliOptions {
+  const options: VlmReviewCliOptions = {
+    monument: "",
+    dryRun: false,
+    json: false,
+    strictViews: false,
+    componentAudit: true,
+  };
+  let index = 0;
+  while (index < argv.length) {
+    const token = argv[index] as string;
+    if (token === "--dry-run") {
+      options.dryRun = true;
+    } else if (token === "--json") {
+      options.json = true;
+    } else if (token === "--strict-views") {
+      options.strictViews = true;
+    } else if (token === "--no-component-audit") {
+      options.componentAudit = false;
+    } else if (token === "--out" || token.startsWith("--out=")) {
+      const inline = token.startsWith("--out=") ? token.slice("--out=".length) : undefined;
+      const value = inline ?? argv[index + 1];
+      if (value === undefined || value === "" || value.startsWith("--")) {
+        throw new Error("Option --out requires a value");
+      }
+      options.outPath = value;
+      if (inline === undefined) index += 1;
+    } else if (token.startsWith("-")) {
+      throw new Error(`Unknown vlm-review option: ${token}`);
+    } else {
+      if (options.monument !== "") {
+        throw new Error(`Unexpected argument: ${token}`);
+      }
+      options.monument = token;
+    }
+    index += 1;
+  }
+  if (options.monument === "") {
+    throw new Error(VLM_REVIEW_USAGE);
+  }
+  return options;
+}
+
 /**
  * Rewrite `run <slug> [options]` into the flag form accepted by {@link parseCliArgs}.
  *
@@ -243,6 +313,9 @@ export function normalizeRunArgs(argv: string[]): string[] {
 export async function main(argv: string[] = process.argv.slice(2)): Promise<number> {
   if (argv[0] === "detail") {
     return await runDetailCommand(argv.slice(1));
+  }
+  if (argv[0] === "vlm-review") {
+    return await runVlmReviewCommand(argv.slice(1));
   }
   let options: CliOptions;
   try {
@@ -360,6 +433,72 @@ function printDetailReport(report: DetailStageReport): void {
   for (const gate of report.gates) {
     lines.push(`  ${gate.passed ? "PASS" : "FAIL"} ${gate.id}: ${gate.detail}`);
   }
+  process.stdout.write(`${lines.join("\n")}\n`);
+}
+
+async function runVlmReviewCommand(argvAfterCommand: string[]): Promise<number> {
+  let options: VlmReviewCliOptions;
+  try {
+    options = parseVlmReviewCliArgs(argvAfterCommand);
+  } catch (error) {
+    process.stderr.write(`${errorMessage(error)}\n`);
+    return 1;
+  }
+  const orchestratorDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  loadOrchestratorEnv(path.join(orchestratorDir, ".env"));
+  initSentry();
+  const tracer = createSentryTracer();
+  try {
+    const result = await runLiveVlmReview({
+      monument: options.monument,
+      baseDir: path.resolve(orchestratorDir, ".."),
+      dryRun: options.dryRun,
+      strictViews: options.strictViews,
+      includeComponentAudit: options.componentAudit,
+      ...(options.outPath === undefined ? {} : { outPath: options.outPath }),
+      tracer,
+    });
+    if (options.json) {
+      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    } else {
+      printVlmReviewReport(result);
+    }
+    return result.passed ? 0 : 1;
+  } catch (error) {
+    tracer.captureError(error, { monument: options.monument, stage: "vlm_review" });
+    process.stderr.write(`VLM review failed: ${errorMessage(error)}\n`);
+    return 1;
+  } finally {
+    await tracer.flush(5000);
+  }
+}
+
+function printVlmReviewReport(result: LiveVlmReviewResult): void {
+  const mode = result.dryRun ? "dry-run" : "live";
+  const lines = [
+    `VLM review ${result.monument} (${mode}) -> ${result.passed ? "PASS" : "FAIL"}`,
+    `  model=${result.model} renders=${result.renders.length} ` +
+      `references=${result.references.length} missingViews=${result.missingViews.length} ` +
+      `calls=${result.calls}`,
+  ];
+  if (result.views.length > 0) lines.push(`  views: ${result.views.join(", ")}`);
+  if (result.missingViews.length > 0) {
+    lines.push(`  missing views: ${result.missingViews.join(", ")}`);
+  }
+  for (const render of result.renders) lines.push(`  render: ${render}`);
+  for (const reference of result.references) lines.push(`  reference: ${reference}`);
+  if (result.critique !== undefined) {
+    lines.push(`  score=${result.critique.score.toFixed(1)} pass=${result.critique.pass}`);
+    lines.push(`  summary: ${result.critique.summary}`);
+    for (const defect of result.critique.defects) {
+      lines.push(`  [${defect.severity}] ${defect.part}: ${defect.issue} (fix: ${defect.fix})`);
+    }
+  }
+  for (const finding of result.componentFindings) {
+    lines.push(`  [${finding.status}] ${finding.component}: ${finding.note}`);
+  }
+  for (const warning of result.warnings) lines.push(`  warning: ${warning}`);
+  if (result.reportPath !== undefined) lines.push(`  report: ${result.reportPath}`);
   process.stdout.write(`${lines.join("\n")}\n`);
 }
 

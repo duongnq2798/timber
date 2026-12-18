@@ -10,6 +10,18 @@ export * from "./executors.js";
 export * from "./feedback.js";
 export * from "./cad-loop.js";
 export * from "./vlm-critic.js";
+export * from "./vlm-client.js";
+export * from "./vlm-views.js";
+export {
+  DEFAULT_AUDIT_COMPONENTS,
+  VlmComponentFindingSchema,
+  auditComponentsFor,
+  parseComponentFindingsResponse,
+  runLiveVlmReview,
+  type LiveVlmReviewResult,
+  type RunLiveVlmReviewOptions,
+  type VlmComponentFinding,
+} from "./vlm-runner.js";
 export * from "./scrub.js";
 export * from "./instrument.js";
 export * from "./tracing.js";

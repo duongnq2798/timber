@@ -6,7 +6,8 @@ RESEARCH_MODE ?= auto
 .PHONY: install data/collect model/build model/sync texture/eval texture/build texture/sync \
 	sculpts/build sculpts/sync sculpts/balance sculpts/dry-run sculpts/generate \
 	monument/build monument/init monument/research monument/auto monument/auto-dry-run \
-	monument/detail monument/detail/dry-run orchestrator/verify-sentry \
+	monument/detail monument/detail/dry-run \
+	monument/vlm-review monument/vlm-review/dry-run orchestrator/verify-sentry \
 	verify/all viewer/dev viewer/build
 
 install:
@@ -85,6 +86,14 @@ monument/detail:
 # v4.3 Stage 6.5 dry run: plans Nano Banana 3 calls and cost without calling any API.
 monument/detail/dry-run:
 	cd orchestrator && npx tsx src/cli.ts detail $(MONUMENT) --dry-run
+
+# v4.4 Stage 8: live Fireworks Nexus VLM vision review (NEXUS_API_KEY; no Gemini key).
+monument/vlm-review:
+	cd orchestrator && npx tsx src/cli.ts vlm-review $(MONUMENT)
+
+# v4.4 Stage 8 dry run: lists discovered GPU renders and references with 0 API calls.
+monument/vlm-review/dry-run:
+	cd orchestrator && npx tsx src/cli.ts vlm-review $(MONUMENT) --dry-run
 
 # v3.0 orchestrator: send one sample agent trace and one verification error to Sentry.
 orchestrator/verify-sentry:

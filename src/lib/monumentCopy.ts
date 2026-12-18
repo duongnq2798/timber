@@ -23,6 +23,13 @@ export const MONUMENT_INFO_COPY: Readonly<Record<string, MonumentInfoCopy>> = {
       en: "Khue Van Cac is a square eight-roof pavilion at the Temple of Literature in Hà Nội, built in 1805 under the Nguyễn dynasty. Its four round sun-ray windows are a symbol of Vietnamese literature.",
     },
   },
+  "thap-rua": {
+    title: { vi: "Tháp Rùa", en: "Turtle Tower" },
+    intro: {
+      vi: "Tháp Rùa được dựng năm 1886 trên Gò Rùa giữa hồ Hoàn Kiếm, kết hợp hai tầng dưới vòm nhọn Gothic kiểu Pháp thuộc địa với mái cong đầu đao truyền thống Việt Nam và điện thờ \"龜山塔\" (Quy Sơn Tháp) ở tầng trên.",
+      en: "Turtle Tower was built in 1886 on Turtle Islet in Hoàn Kiếm Lake, blending French colonial Gothic pointed-arch arcades on its two lower storeys with a traditional Vietnamese double-curved đầu đao roof and the \"龜山塔\" (Quy Sơn Tháp) sanctuary above.",
+    },
+  },
 };
 
 /** Bilingual title and intro for a monument's "Thông tin" sheet. */

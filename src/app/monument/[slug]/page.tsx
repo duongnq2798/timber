@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { JSX } from "react";
+import { Suspense, type JSX } from "react";
 import { getMonument, listMonuments, MONUMENT_REGISTRY } from "@/lib/monument";
 import { MonumentViewer } from "@/ui/MonumentViewer";
 
@@ -87,7 +87,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function MonumentPage({
+async function MonumentRoute({
   params,
 }: MonumentPageProps): Promise<JSX.Element> {
   const { slug } = await params;
@@ -96,4 +96,14 @@ export default async function MonumentPage({
     notFound();
   }
   return <MonumentViewer monumentId={id} showBackToAtlas />;
+}
+
+export default function MonumentPage({
+  params,
+}: MonumentPageProps): JSX.Element {
+  return (
+    <Suspense fallback={null}>
+      <MonumentRoute params={params} />
+    </Suspense>
+  );
 }

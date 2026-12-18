@@ -1,0 +1,90 @@
+[
+  {
+    "id": "construction-1886",
+    "year": 1886,
+    "label": {
+      "vi": "Dựng tháp trên Gò Rùa",
+      "en": "Tower raised on Turtle Islet"
+    },
+    "caption": {
+      "vi": "Năm 1886, Bá hộ Kim (Nguyễn Sinh Kim) xin phép chính quyền dựng tháp ba tầng giữa hồ Hoàn Kiếm trên Gò Rùa, ban đầu gọi là tháp Bá hộ Kim.",
+      "en": "In 1886, Bá hộ Kim (Nguyễn Sinh Kim) received permission to build a three-storey tower on Turtle Islet in Hoàn Kiếm Lake, first called Bá hộ Kim Tower."
+    },
+    "sourceIds": [
+      "vi-wiki-thap-rua",
+      "en-wiki-turtle-tower"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  },
+  {
+    "id": "statue-1890",
+    "year": 1890,
+    "label": {
+      "vi": "Tượng đồng thời thuộc địa",
+      "en": "Colonial bronze statue"
+    },
+    "caption": {
+      "vi": "Năm 1890, người Pháp cho đặt một tượng Nữ thần Tự do thu nhỏ bằng đồng trên đỉnh tháp, làm biến dạng đường nét kiến trúc ban đầu.",
+      "en": "In 1890 the French placed a miniature bronze Statue of Liberty on the tower top, altering its original architectural silhouette."
+    },
+    "sourceIds": [
+      "en-wiki-turtle-tower",
+      "vi-wiki-thap-rua"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": false,
+    "formNote": {
+      "vi": "Tượng đồng trên đỉnh tháp không thuộc hình dáng hiện nay; mô hình dựng theo hiện trạng sau năm 1945.",
+      "en": "The bronze statue on the tower top is not part of the present form; the model follows the post-1945 state."
+    }
+  },
+  {
+    "id": "silhouette-restored-1945",
+    "year": 1945,
+    "label": {
+      "vi": "Gỡ tượng, trả lại dáng tháp",
+      "en": "Statue removed, silhouette restored"
+    },
+    "caption": {
+      "vi": "Năm 1945, sau khi quân Nhật đảo chính chính quyền thuộc địa Pháp, chính quyền Việt Nam cho gỡ bỏ tượng đồng khỏi đỉnh tháp, trả lại đường nét mái cong ban đầu.",
+      "en": "In 1945, after the Japanese overthrew French colonial rule, the Vietnamese government removed the bronze statue from the tower top, restoring its original curved roof silhouette."
+    },
+    "sourceIds": [
+      "en-wiki-turtle-tower",
+      "vi-wiki-thap-rua"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  },
+  {
+    "id": "conservation-2015",
+    "year": 2015,
+    "label": {
+      "vi": "Trùng tu vôi vữa và bảo tồn",
+      "en": "Lime-plaster conservation"
+    },
+    "caption": {
+      "vi": "Năm 2015, Tháp Rùa và Gò Rùa được bảo tồn, trùng tu lớp vôi vữa và kết cấu gạch đá trong khu di tích hồ Hoàn Kiếm.",
+      "en": "In 2015, Turtle Tower and Turtle Islet underwent heritage conservation, repairing lime plaster and brick-and-stone fabric within the Hoàn Kiếm Lake monument."
+    },
+    "sourceIds": [
+      "vi-wiki-thap-rua",
+      "commons-tr-hoankiem-2012"
+    ],
+    "scene": {
+      "structure": "intact",
+      "lighting": "day"
+    },
+    "formDocumented": true
+  }
+]

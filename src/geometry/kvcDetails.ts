@@ -17,6 +17,9 @@ export const KVC_DETAILS_MONUMENT_ID = "khue-van-cac";
 /** Public directory of the maps written by `scripts/build-kvc-detail-textures.mjs`. */
 export const KVC_DETAIL_TEXTURE_BASE = "/textures/heritage/khue-van-cac/details";
 
+/** Heritage sculpt GLB of the corner đầu đao finial (instanced 8× on the roofs). */
+export const KVC_DAU_DAO_MODEL_URL = "/models/khue-van-cac/heritage/dauDao.glb";
+
 export const KVC_DETAIL_TEXTURES = {
   pillarRelief: ["albedo", "normal", "roughness"],
   galleryFrieze: ["albedo", "normal", "roughness"],
@@ -72,6 +75,9 @@ export type KvcDatums = {
   wallHalf: number;
   lowerEaveY: number;
   lowerRoofTopY: number;
+  lowerEaveHalf: number;
+  upperEaveY: number;
+  upperEaveHalf: number;
   windowOpening: number;
   windowCentreY: number;
 };
@@ -96,6 +102,7 @@ export function kvcDatums(): KvcDatums {
   const beamsTop = pillarTop + param("lowerBeams.height");
   const galleryTop = beamsTop + param("gallery.deckThickness");
   const lowerEaveY = galleryTop + param("pavilion.floorToEave");
+  const lowerRoofTopY = lowerEaveY + param("roof.lowerHeight");
   const shaftBottom = plinthTop + PILLAR_BASE_HEIGHT - WELD;
   return {
     pillarCentre: (param("pillar.span") - pillarWidth) / 2,
@@ -109,7 +116,10 @@ export function kvcDatums(): KvcDatums {
     galleryHalf: param("gallery.side") / 2,
     wallHalf: param("pavilion.side") / 2,
     lowerEaveY,
-    lowerRoofTopY: lowerEaveY + param("roof.lowerHeight"),
+    lowerRoofTopY,
+    lowerEaveHalf: param("roof.eaveSide") / 2,
+    upperEaveY: lowerRoofTopY + param("roof.neckHeight"),
+    upperEaveHalf: param("roof.upperEaveSide") / 2,
     windowOpening: param("sunWindow.openingSide"),
     windowCentreY: galleryTop + param("sunWindow.centreHeight"),
   };
@@ -286,6 +296,65 @@ export function lanternLayout(datums: KvcDatums = kvcDatums()): LanternLayout {
   };
 }
 
+/** Corner đầu đao finials: lower-tier and upper-tier instance scales and lifts. */
+export const KVC_DAU_DAO = {
+  lowerScale: 0.58,
+  upperScale: 0.46,
+  lowerLift: 0.04,
+  upperLift: 0.03,
+} as const;
+
+/** Host CAD part of each of the 8 finial instances (4 lower, then 4 upper). */
+export const KVC_DAU_DAO_HOSTS = [
+  "lowerRoof",
+  "lowerRoof",
+  "lowerRoof",
+  "lowerRoof",
+  "upperRoof",
+  "upperRoof",
+  "upperRoof",
+  "upperRoof",
+] as const;
+
+/**
+ * Yaw around +Y that points the finial's +X curl out along the corner diagonal
+ * (sx, sz): rotating +X by theta gives (cos theta, 0, -sin theta).
+ */
+function dauDaoYaw(sx: number, sz: number): number {
+  return Math.atan2(-sz, sx);
+}
+
+/**
+ * 8 matrices placing the sculpted đầu đao finial on every roof corner: four at
+ * the lower eave and four at the upper eave, each swept out along its diagonal.
+ */
+export function kvcDauDaoMatrices(datums: KvcDatums = kvcDatums()): THREE.Matrix4[] {
+  const tiers = [
+    {
+      eaveHalf: datums.lowerEaveHalf,
+      y: datums.lowerEaveY + KVC_DAU_DAO.lowerLift,
+      scale: KVC_DAU_DAO.lowerScale,
+    },
+    {
+      eaveHalf: datums.upperEaveHalf,
+      y: datums.upperEaveY + KVC_DAU_DAO.upperLift,
+      scale: KVC_DAU_DAO.upperScale,
+    },
+  ];
+  return tiers.flatMap((tier) =>
+    CORNER_SIGNS.map(([sx, sz]) =>
+      new THREE.Matrix4().compose(
+        new THREE.Vector3(sx * tier.eaveHalf, tier.y, sz * tier.eaveHalf),
+        new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(0, 1, 0),
+          dauDaoYaw(sx, sz),
+        ),
+        new THREE.Vector3(tier.scale, tier.scale, tier.scale),
+      ),
+    ),
+  );
+}
+
 /** Host CAD part (Khuê Văn Các part id) each detail group reveals with during the build. */
 export const KVC_DETAIL_HOSTS = {
   pillarReliefs: "pillars",
@@ -293,6 +362,8 @@ export const KVC_DETAIL_HOSTS = {
   hoanhPhi: "upperWalls",
   cauDoi: "upperWalls",
   lantern: "sunWindows",
+  dauDaoLower: "lowerRoof",
+  dauDaoUpper: "upperRoof",
 } as const;
 
 export type KvcDetailGroup = keyof typeof KVC_DETAIL_HOSTS;

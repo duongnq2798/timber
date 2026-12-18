@@ -6,6 +6,9 @@ import {
   CAU_DOI,
   GALLERY_FRIEZE,
   HOANH_PHI,
+  KVC_DAU_DAO,
+  KVC_DAU_DAO_HOSTS,
+  KVC_DAU_DAO_MODEL_URL,
   KVC_DETAIL_HOSTS,
   LANTERN,
   PILLAR_RELIEF,
@@ -13,6 +16,7 @@ import {
   galleryFriezeMatrices,
   hoanhPhiPlacements,
   kvcDatums,
+  kvcDauDaoMatrices,
   kvcDetailTextureUrls,
   lanternLayout,
   pillarReliefMatrices,
@@ -197,5 +201,79 @@ describe("detail texture files", () => {
       total += statSync(file).size;
     }
     expect(total).toBeLessThan(700 * 1024);
+  });
+});
+
+describe("corner đầu đao finials", () => {
+  const d = kvcDatums();
+
+  it("places 8 finials on the 4 lower and 4 upper roof corners", () => {
+    const matrices = kvcDauDaoMatrices();
+    expect(matrices).toHaveLength(8);
+    expect(KVC_DAU_DAO_HOSTS).toHaveLength(8);
+    const lower = matrices.slice(0, 4);
+    const upper = matrices.slice(4);
+    for (const [index, matrix] of lower.entries()) {
+      const { position, normal } = decompose(matrix);
+      expect(position.y).toBeCloseTo(d.lowerEaveY + KVC_DAU_DAO.lowerLift, 6);
+      expect(Math.abs(position.x)).toBeCloseTo(d.lowerEaveHalf, 6);
+      expect(Math.abs(position.z)).toBeCloseTo(d.lowerEaveHalf, 6);
+      expect(KVC_DAU_DAO_HOSTS[index]).toBe("lowerRoof");
+      expect(normal.length()).toBeCloseTo(1, 6);
+    }
+    for (const [index, matrix] of upper.entries()) {
+      const { position, normal } = decompose(matrix);
+      expect(position.y).toBeCloseTo(d.upperEaveY + KVC_DAU_DAO.upperLift, 6);
+      expect(Math.abs(position.x)).toBeCloseTo(d.upperEaveHalf, 6);
+      expect(Math.abs(position.z)).toBeCloseTo(d.upperEaveHalf, 6);
+      expect(KVC_DAU_DAO_HOSTS[index + 4]).toBe("upperRoof");
+      expect(normal.length()).toBeCloseTo(1, 6);
+    }
+  });
+
+  it("sweeps every finial's +X tip out along its roof corner diagonal", () => {
+    const matrices = kvcDauDaoMatrices();
+    for (const matrix of matrices) {
+      const position = new THREE.Vector3();
+      const quaternion = new THREE.Quaternion();
+      const scale = new THREE.Vector3();
+      matrix.decompose(position, quaternion, scale);
+      const tip = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
+      const diagonal = new THREE.Vector3(
+        Math.sign(position.x),
+        0,
+        Math.sign(position.z),
+      ).normalize();
+      expect(tip.x).toBeCloseTo(diagonal.x, 6);
+      expect(tip.z).toBeCloseTo(diagonal.z, 6);
+      expect(tip.y).toBeCloseTo(0, 6);
+      expect(scale.x).toBeCloseTo(scale.z, 6);
+      const expected =
+        position.y < d.upperEaveY ? KVC_DAU_DAO.lowerScale : KVC_DAU_DAO.upperScale;
+      expect(scale.x).toBeCloseTo(expected, 6);
+    }
+  });
+
+  it("ships the normalized heritage roof sculpts on disk within their budgets", () => {
+    expect(KVC_DAU_DAO_MODEL_URL).toBe("/models/khue-van-cac/heritage/dauDao.glb");
+    const dauDao = path.join(ROOT, "public", KVC_DAU_DAO_MODEL_URL);
+    const roofOrnaments = path.join(
+      ROOT,
+      "public",
+      "models",
+      "khue-van-cac",
+      "heritage",
+      "roofOrnaments.glb",
+    );
+    for (const [file, maxBytes] of [
+      [dauDao, 150 * 1024],
+      [roofOrnaments, 450 * 1024],
+    ] as const) {
+      expect(existsSync(file), file).toBe(true);
+      expect(statSync(file).size, file).toBeGreaterThan(0);
+      expect(statSync(file).size, file).toBeLessThanOrEqual(maxBytes);
+      const header = readFileSync(file).subarray(0, 4).toString("latin1");
+      expect(header, file).toBe("glTF");
+    }
   });
 });

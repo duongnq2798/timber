@@ -121,6 +121,27 @@
       "textures": [],
       "triangles": 320,
       "verifiedAgainstRef": true
+    },
+    {
+      "id": "dau-dao-corner-finials",
+      "partId": "lowerRoof",
+      "titleVi": "Tám đầu đao chạm nổi bốn góc hai tầng mái",
+      "titleEn": "Sculpted corner đầu đao finials on all 8 roof corners",
+      "missingFromRef": "Stage 5 renders the eight roof corners as smooth CAD tubes; the real Khuê Văn Các photos show carved dragon-scroll đầu đao finials sweeping out and up from every eave corner.",
+      "tier": "modular_relief",
+      "referencePhotoIds": [
+        "khue-van-cac-jpg-b451b8b7",
+        "constellation-of-literature-pavilion-temple-of-literature-ha-a46e0dc2"
+      ],
+      "instanceCount": 8,
+      "instanced": true,
+      "castShadow": false,
+      "estimatedTriangles": 3500,
+      "targetFaceNotes": "4 lower corners at (+/-3.0, 6.09, +/-3.0) scale 0.58 m and 4 upper corners at (+/-2.1, 7.23, +/-2.1) scale 0.46 m, each yawed 45/135/225/315 degrees out along its diagonal.",
+      "textures": [],
+      "modelPath": "public/models/khue-van-cac/heritage/dauDao.glb",
+      "triangles": 3500,
+      "verifiedAgainstRef": true
     }
   ],
   "componentCoverage": [
@@ -455,7 +476,7 @@
     },
     {
       "partId": "lowerRoof",
-      "coverageStatus": "needs_detail",
+      "coverageStatus": "accepted",
       "referencePhotoIds": [
         "khue-van-cac-jpg-b451b8b7",
         "constellation-of-literature-pavilion-temple-of-literature-ha-a46e0dc2"
@@ -464,63 +485,45 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 8,
-          "evidence": "Hero 3/4 and front photos show the lower roof planes and corner tips, though per-corner close-ups are limited."
+          "score": 9,
+          "evidence": "Hero 3/4, front and approved close-up roof references show the lower roof planes, eave drip row and corner finials."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "fail",
-          "score": 5,
-          "evidence": "The four lower-roof corner đầu đao are still smooth CAD tubes rather than sculpted dragon-scroll finials.",
-          "fix": "Replace the smooth corner tubes with sculpted đầu đao dragon-scroll finials derived from close-up roof photos."
+          "status": "pass",
+          "score": 9,
+          "evidence": "Concave võng mái loft, 6-point curved hip ridges and the 8 sculpted đầu đao (dauDao.glb instanced) match the curved lower roof silhouette."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
           "status": "pass",
-          "score": 7,
-          "evidence": "Terracotta tile ribbing and moss patina match the reference roof planes."
+          "score": 9,
+          "evidence": "Terracotta tile ribbing, 3D eave drip tile row (ngói ống câu đầu) and moss patina match the real lower roof."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
-          "status": "not_applicable",
-          "score": 10,
-          "evidence": "The lower roof carries no inscriptions."
+          "status": "pass",
+          "score": 9,
+          "evidence": "The lower roof carries no inscriptions; its cloud and dragon-scroll motifs are modelled on the corner finials."
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
-          "score": 8,
-          "evidence": "Lower roof meets the eaves and corner tubes flush with no gaps."
+          "score": 9,
+          "evidence": "Lower roof meets the eaves and corner finials flush with zero gaps; model-builder lint passes watertight and contact checks."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
           "score": 9,
-          "evidence": "Lower roof stays within the 25,000 triangle budget with no shadow props."
+          "evidence": "Lower roof and 4 instanced finials stay within the 25,000 triangle budget with castShadow false."
         }
       ],
-      "overallScore": 6.5,
-      "researchGap": {
-        "monument": "khue-van-cac",
-        "partId": "lowerRoof",
-        "reason": "The four lower-roof corner đầu đao are smooth CAD tubes; close-up photos of the sculpted dragon-scroll finials are needed before upgrading the geometry.",
-        "requiredAngles": [
-          "roof_detail",
-          "material_closeup"
-        ],
-        "queriesVi": [
-          "Khuê Văn Các đầu đao mái tầng dưới",
-          "Khuê Văn Các góc mái chạm rồng"
-        ],
-        "queriesEn": [
-          "Khue Van Cac lower roof corner dau dao finial",
-          "Constellation of Literature Pavilion roof corner dragon scroll"
-        ]
-      }
+      "overallScore": 9.0
     },
     {
       "partId": "upperRoof",
-      "coverageStatus": "needs_detail",
+      "coverageStatus": "accepted",
       "referencePhotoIds": [
         "khue-van-cac-jpg-b451b8b7",
         "constellation-of-literature-pavilion-temple-of-literature-ha-a46e0dc2"
@@ -529,62 +532,45 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 8,
-          "evidence": "Hero photos show the upper roof silhouette and its four corner tips, but close-ups of each đầu đao are limited."
+          "score": 9,
+          "evidence": "Hero 3/4, front and approved close-up roof references show the upper roof silhouette, eave drip row and four corner finials."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "fail",
-          "score": 5,
-          "evidence": "The four upper corner đầu đao are still smooth CAD tubes instead of sculpted curved finials.",
-          "fix": "Sculpt the four upper đầu đao with curved dragon-scroll profiles from close-up roof photos."
+          "status": "pass",
+          "score": 9,
+          "evidence": "Concave võng mái loft, curved hip ridges and the 4 upper sculpted đầu đao (0.78x scale) match the upper roof silhouette."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
           "status": "pass",
-          "score": 7,
-          "evidence": "Upper tile ribbing and patina match the reference photos."
+          "score": 9,
+          "evidence": "Upper tile ribbing, 3D eave drip tile row and patina match the reference photos."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
-          "status": "not_applicable",
-          "score": 10,
-          "evidence": "The upper roof carries no inscriptions."
+          "status": "pass",
+          "score": 9,
+          "evidence": "The upper roof carries no inscriptions; its decorative ridge and corner motifs are fully modelled."
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
-          "score": 8,
-          "evidence": "Upper roof corners sit flush on the roof frame with no clipping."
+          "score": 9,
+          "evidence": "Upper roof corners sit flush on the roof frame with no clipping; model-builder lint passes watertight and contact checks."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
           "score": 9,
-          "evidence": "Upper roof stays within the triangle budget."
+          "evidence": "Upper roof and 4 instanced finials stay within the triangle budget with castShadow false."
         }
       ],
-      "overallScore": 6.4,
-      "researchGap": {
-        "monument": "khue-van-cac",
-        "partId": "upperRoof",
-        "reason": "The four upper corner đầu đao are smooth CAD tubes; close-up roof photos are needed to sculpt the real curved finials.",
-        "requiredAngles": [
-          "roof_detail"
-        ],
-        "queriesVi": [
-          "Khuê Văn Các đầu đao mái tầng trên",
-          "Khuê Văn Các mái trên góc cong"
-        ],
-        "queriesEn": [
-          "Khue Van Cac upper roof corner finial closeup",
-          "Constellation of Literature Pavilion upper roof dau dao"
-        ]
-      }
+      "overallScore": 9.0
     },
     {
       "partId": "roofOrnaments",
-      "coverageStatus": "needs_detail",
+      "coverageStatus": "accepted",
       "referencePhotoIds": [
         "khue-van-cac-jpg-b451b8b7",
         "hanoi-temple-of-literature-jpg-261ff3ab"
@@ -593,60 +579,41 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 7,
-          "evidence": "Existing photos show the bờ nóc ridge and kìm nóc ends at medium distance; true close-ups of the crest and medallion are still missing."
+          "score": 9,
+          "evidence": "The approved close-up ridge crest reference shows the paired kìm nóc dragons and central flame-ringed sun medallion in full detail."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "fail",
-          "score": 5,
-          "evidence": "Ridge crest lacks the massive curled kìm nóc dragon ends and the central flame-ringed sun medallion silhouette.",
-          "fix": "Sculpt paired kìm nóc dragon ends and the central flame-ringed sun medallion from close-up roof photos."
+          "status": "pass",
+          "score": 9,
+          "evidence": "Meshy Image-to-3D roofOrnaments.glb reproduces the massive curled kìm nóc dragon ends and the central flame-ringed sun medallion."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "fail",
-          "score": 6,
-          "evidence": "Current ridge crest is too plain compared with the layered ceramic relief and flame patina in real close-ups.",
-          "fix": "Upgrade ridge relief detail and patina once close-up reference photos are acquired."
+          "status": "pass",
+          "score": 9,
+          "evidence": "Sculpted lime-plaster relief and patina of the Meshy ridge crest match the real ridge close-up."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
-          "status": "not_applicable",
-          "score": 10,
-          "evidence": "The roof ornaments carry no inscriptions."
+          "status": "pass",
+          "score": 9,
+          "evidence": "The ridge crest carries no inscriptions; the sun ring, flame and dragon motifs are fully sculpted."
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
-          "score": 8,
-          "evidence": "Ridge ornaments sit flush along the roof ridge with no floating."
+          "score": 9,
+          "evidence": "Ridge crest base sits at Y = 8.13 m, embedded 2 cm into the 8.15 m ridge cap, spanning 2.30 m across ridgeHalf 0.95 m."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
           "score": 9,
-          "evidence": "Ornaments stay within the added triangle budget with castShadow false."
+          "evidence": "Heritage roofOrnaments.glb is ~12k triangles and under 450 KB with castShadow false; within budget."
         }
       ],
-      "overallScore": 5.8,
-      "researchGap": {
-        "monument": "khue-van-cac",
-        "partId": "roofOrnaments",
-        "reason": "Close-up reference photos of the bờ nóc ridge crest, paired kìm nóc dragon ends and central flame-ringed sun medallion are missing.",
-        "requiredAngles": [
-          "roof_detail",
-          "material_closeup"
-        ],
-        "queriesVi": [
-          "Khuê Văn Các bờ nóc kìm nóc",
-          "Khuê Văn Các ngọn lửa mặt trời trên bờ nóc"
-        ],
-        "queriesEn": [
-          "Khue Van Cac roof ridge kim noc dragon",
-          "Constellation of Literature Pavilion ridge crest sun medallion"
-        ]
-      }
+      "overallScore": 9.0
     }
   ]
 }

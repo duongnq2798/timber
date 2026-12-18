@@ -242,6 +242,7 @@ describe("khue-van-cac.detail.json manifest", () => {
       "cau-doi-couplets",
       "gallery-carved-frieze",
       "sun-window-lantern",
+      "dau-dao-corner-finials",
     ]);
     const tiers = manifest.items.map((i) => i.tier);
     expect(tiers).toContain("modular_relief");

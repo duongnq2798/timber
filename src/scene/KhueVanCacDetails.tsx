@@ -8,7 +8,7 @@
  */
 /* eslint-disable react-hooks/immutability */
 
-import { useTexture } from "@react-three/drei";
+import { useGLTF, useTexture } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   useEffect,
@@ -21,10 +21,12 @@ import {
 import * as THREE from "three";
 import type { Group } from "three";
 import { heritageDecorRendered } from "@/geometry/heritageDecor";
+import { heritageMaterial } from "@/geometry/heritageMaterials";
 import {
   CAU_DOI,
   GALLERY_FRIEZE,
   HOANH_PHI,
+  KVC_DAU_DAO_MODEL_URL,
   KVC_DETAIL_HOSTS,
   KVC_DETAILS_MONUMENT_ID,
   LANTERN,
@@ -32,6 +34,7 @@ import {
   cauDoiPlacements,
   galleryFriezeMatrices,
   hoanhPhiPlacements,
+  kvcDauDaoMatrices,
   kvcDetailTextureUrl,
   lanternLayout,
   pillarReliefMatrices,
@@ -438,6 +441,90 @@ function Lantern({
   );
 }
 
+/**
+ * One InstancedMesh of the sculpted đầu đao finial on all 8 roof corners.
+ * In build mode each corner waits for its own roof tier (lowerRoof/upperRoof)
+ * by zeroing the matrix of the instances whose tier has not landed yet.
+ */
+function DauDaoFinials({
+  groupRef,
+}: {
+  groupRef: RefObject<Group | null>;
+}): JSX.Element {
+  const gltf = useGLTF(KVC_DAU_DAO_MODEL_URL);
+  const material = heritageMaterial("lime_plaster", KVC_DETAILS_MONUMENT_ID);
+  const geometry = useMemo(() => {
+    const meshes: THREE.Mesh[] = [];
+    gltf.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (meshes.length === 0 && mesh.isMesh) {
+        meshes.push(mesh);
+      }
+    });
+    const mesh = meshes[0];
+    if (mesh === undefined) {
+      throw new Error("dauDao.glb contains no mesh");
+    }
+    // The quantized GLB stores normalized positions under a node transform,
+    // so bake the node's world matrix into the instanced geometry.
+    mesh.updateWorldMatrix(true, false);
+    return mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+  }, [gltf]);
+  const matrices = useMemo(() => kvcDauDaoMatrices(), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const maskRef = useRef(-1);
+  const zeroRef = useRef(new THREE.Matrix4().makeScale(0, 0, 0));
+
+  useLayoutEffect(() => {
+    const mesh = meshRef.current;
+    if (mesh === null) {
+      return;
+    }
+    matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingBox();
+    mesh.computeBoundingSphere();
+  }, [matrices]);
+
+  useFrame(() => {
+    const mesh = meshRef.current;
+    const group = groupRef.current;
+    if (mesh === null || group === null) {
+      return;
+    }
+    const { mode, buildProgress } = useTimber.getState();
+    const lower = kvcDetailVisible("dauDaoLower", mode, buildProgress);
+    const upper = kvcDetailVisible("dauDaoUpper", mode, buildProgress);
+    group.visible = lower || upper;
+    let mask = 0;
+    if (lower) mask |= 0b00001111;
+    if (upper) mask |= 0b11110000;
+    if (mask === maskRef.current) {
+      return;
+    }
+    maskRef.current = mask;
+    const zero = zeroRef.current;
+    matrices.forEach((matrix, index) => {
+      mesh.setMatrixAt(index, mask & (1 << index) ? matrix : zero);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <group ref={groupRef} name="kvc-dau-dao">
+      <instancedMesh
+        ref={meshRef}
+        name="kvc-dau-dao-finials"
+        args={[geometry, material, matrices.length]}
+        castShadow={false}
+        receiveShadow
+        userData={{ noMerge: true }}
+      />
+    </group>
+  );
+}
+
 /** The five Stage 6.5 details, once their maps have loaded. */
 function KvcDetailsScene(): JSX.Element {
   const maps = useDetailMaps();
@@ -446,6 +533,7 @@ function KvcDetailsScene(): JSX.Element {
   const hoanhPhiRef = useRef<Group>(null);
   const cauDoiRef = useRef<Group>(null);
   const lanternRef = useRef<Group>(null);
+  const dauDaoRef = useRef<Group>(null);
 
   useFrame(() => {
     const { mode, buildProgress } = useTimber.getState();
@@ -526,6 +614,7 @@ function KvcDetailsScene(): JSX.Element {
       <HoanhPhi maps={maps} lacquer={lacquer} groupRef={hoanhPhiRef} />
       <CauDoi maps={maps} lacquer={lacquer} groupRef={cauDoiRef} />
       <Lantern lacquer={lacquer} groupRef={lanternRef} />
+      <DauDaoFinials groupRef={dauDaoRef} />
     </>
   );
 }

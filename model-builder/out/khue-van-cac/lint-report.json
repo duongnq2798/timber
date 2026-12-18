@@ -141,21 +141,21 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 980,
-        "tris": 1956,
+        "verts": 3458,
+        "tris": 6912,
         "size": [
-          6.669116000000001,
-          6.669116000000001,
+          6.431652,
+          6.431652,
           0.9000000000000004
         ],
         "bboxMin": [
-          -3.3345580000000004,
-          -3.3345580000000004,
+          -3.215826,
+          -3.215826,
           6.05
         ],
         "bboxMax": [
-          3.3345580000000004,
-          3.3345580000000004,
+          3.215826,
+          3.215826,
           6.95
         ]
       },
@@ -256,21 +256,21 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 965,
-        "tris": 1926,
+        "verts": 2780,
+        "tris": 5556,
         "size": [
-          4.76875,
-          4.76875,
+          4.566904,
+          4.566904,
           1.2000000000000002
         ],
         "bboxMin": [
-          -2.384375,
-          -2.384375,
+          -2.283452,
+          -2.283452,
           6.95
         ],
         "bboxMax": [
-          2.384375,
-          2.384375,
+          2.283452,
+          2.283452,
           8.15
         ]
       },
@@ -703,8 +703,8 @@
     },
     {
       "name": "lowerRoof.span (+ đầu đao)",
-      "expected": 6.669116882454314,
-      "actual": 6.669116,
+      "expected": 6.431652467121674,
+      "actual": 6.431652,
       "tolerance": 0.001,
       "ok": true
     },
@@ -724,8 +724,8 @@
     },
     {
       "name": "upperRoof.span (+ đầu đao)",
-      "expected": 4.768749350086168,
-      "actual": 4.76875,
+      "expected": 4.566904597053424,
+      "actual": 4.566904,
       "tolerance": 0.001,
       "ok": true
     },
@@ -775,11 +775,11 @@
     },
     {
       "path": "out/khue-van-cac/parts/lowerRoof.glb",
-      "bytes": 125020
+      "bytes": 500520
     },
     {
       "path": "out/khue-van-cac/parts/upperRoof.glb",
-      "bytes": 119252
+      "bytes": 386692
     },
     {
       "path": "out/khue-van-cac/parts/roofOrnaments.glb",
@@ -787,18 +787,18 @@
     },
     {
       "path": "out/khue-van-cac/previews/assembly-quad.png",
-      "bytes": 198717
+      "bytes": 235407
     },
     {
       "path": "out/khue-van-cac/previews/closeup-pavilion.png",
-      "bytes": 295586
+      "bytes": 344975
     },
     {
       "path": "out/khue-van-cac/blueprints/assembly.svg",
-      "bytes": 2083839
+      "bytes": 3293332
     }
   ],
-  "totalGlbBytes": 1053360,
+  "totalGlbBytes": 1696300,
   "maxGlbBytes": 2621440,
   "ok": true
 }

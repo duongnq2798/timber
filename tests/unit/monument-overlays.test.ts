@@ -107,29 +107,33 @@ describe("declarative overlays for all three live monuments", () => {
     expect(coupletPlacements.map((p) => p.atlasColumn)).toEqual([0, 1]);
   });
 
-  it("wires the Tháp Rùa overlays JSON into the plaque and relief groups", () => {
+  it("wires the Tháp Rùa overlays JSON into the single -Z plaque group", () => {
     const spec = getMonumentDetailSpec("thap-rua");
     expect(spec?.groups.map((group) => group.id)).toEqual([
       "quy-son-thap-plaque",
-      "gothic-arch-relief-panels",
     ]);
-    const [plaque, reliefs] = spec?.groups as [
-      FramedPlaquesGroup,
-      PlanarPanelsGroup,
-    ];
+    const [plaque] = spec?.groups as [FramedPlaquesGroup];
     expect(plaque.kind).toBe("framed_plaques");
+    expect(plaque.board).toEqual({ width: 0.96, height: 0.427, depth: 0.012 });
     const [placement] = plaque.placements();
-    expect(placement?.position).toEqual([1.002, 7.425, 0]);
-    expect(placement?.yaw).toBeCloseTo(Math.PI / 2, 6);
+    // World placement [0, 7.165, -1.002] rotated Y = PI becomes local
+    // [0, 7.165, 1.002] with yaw 0 after the modelRotationY = PI inverse turn.
+    expect(placement?.position).toEqual([0, 7.165, 1.002]);
+    expect(placement?.yaw).toBeCloseTo(0, 6);
     const world = toWorldMatrix(
       "thap-rua",
       placementMatrix(placement!, placement?.tilt ?? 0),
     );
     const position = new THREE.Vector3().setFromMatrixPosition(world);
-    expect(position.x).toBeCloseTo(-1.002, 6);
-    expect(position.y).toBeCloseTo(7.425, 6);
-    expect(reliefs.kind).toBe("planar_panels");
-    expect(reliefs.matrices()).toHaveLength(20);
+    expect(position.x).toBeCloseTo(0, 6);
+    expect(position.y).toBeCloseTo(7.165, 6);
+    expect(position.z).toBeCloseTo(-1.002, 6);
+    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(
+      new THREE.Quaternion().setFromRotationMatrix(world),
+    );
+    expect(normal.x).toBeCloseTo(0, 6);
+    expect(normal.y).toBeCloseTo(0, 6);
+    expect(normal.z).toBeCloseTo(-1, 6);
   });
 
   it("converts world placements into the Sculta frame by inverse Y rotation", () => {
@@ -166,7 +170,7 @@ describe("Stage 6.5 detail manifests of all three monuments", () => {
 
   it("loads Tháp Rùa detail items and keeps ai_detail off Hán-Nôm plaques", () => {
     const items = detailEpistemicItems("thap-rua");
-    expect(items.map((item) => item.id)).toContain("quy-son-thap-plaque");
+    expect(items.map((item) => item.id)).toEqual(["quy-son-thap-plaque"]);
     for (const item of items) {
       if (item.tier === "plaque_decal") {
         expect(item.epistemicProvenance?.tier).not.toBe("ai_detail");

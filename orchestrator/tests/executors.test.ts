@@ -166,10 +166,25 @@ describe("default executors in the pipeline", () => {
       sourceRoot: source,
       now: () => FIXED_NOW,
       runId: "run-1",
-      stageExecutors: createDefaultExecutors(make.run),
+      stageExecutors: {
+        ...createDefaultExecutors(make.run),
+        // Fake make emits no GLBs. Exercise the real failure path separately below.
+        silhouette_gate: async () => ({status: "passed" as const, summary: "fixture"}),
+      },
       ...overrides,
     };
   }
+
+  it("stops before texture when the CAD export is missing", async () => {
+    const make = fakeMake({});
+    const state = await runPipeline(options(make, {
+      stageExecutors: createDefaultExecutors(make.run),
+      fromStage: "silhouette_gate",
+      toStage: "silhouette_gate",
+    }));
+    expect(state.stages.silhouette_gate.status).toBe("failed");
+    expect(state.stages.silhouette_gate.error).toContain("No exported CAD");
+  });
 
   async function writeDetailManifest(): Promise<void> {
     const dir = path.join(source, "data", "monuments");
@@ -288,7 +303,9 @@ describe("default executors in the pipeline", () => {
       "model/build",
       "texture/build",
       SCULPTS_DRY_RUN_TARGET,
+      "monument/component-scan",
       "monument/vlm-review",
+      "monument/review",
       "verify/all",
     ]);
     for (const stage of STAGE_ORDER) {
@@ -296,6 +313,14 @@ describe("default executors in the pipeline", () => {
     }
     expect(state.stages.vlm_review.status).toBe("passed");
     expect(state.metrics.vlmRounds).toBe(1);
+  });
+
+  it("stops before overview approval if the component scan fails", async () => {
+    const make = fakeMake({ "monument/component-scan": { exitCode: 1, output: "roofFinials: needs_cad_rebuild" } });
+    const state = await runPipeline(options(make, { fromStage: "vlm_review", toStage: "verify", autoRollback: false }));
+    expect(state.stages.vlm_review.status).toBe("failed");
+    expect(state.stages.vlm_review.error).toContain("roofFinials");
+    expect(make.calls.map((c) => c.target)).toEqual(["monument/component-scan"]);
   });
 
   it("fails the vlm_review stage when the live review exits non-zero", async () => {

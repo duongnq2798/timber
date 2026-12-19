@@ -9,17 +9,17 @@
       "partId": "tier3Chamber",
       "titleVi": "Biển đắp nổi \"龜山塔\" trên vọng lâu",
       "titleEn": "\"龜山塔\" embossed stucco plaque on the belvedere",
-      "missingFromRef": "Stage 5 leaves the east belvedere face plain stucco; the real tower carries the embossed \"龜山塔\" (Quy Sơn Tháp) plaque directly above the east oculus.",
+      "missingFromRef": "Stage 5 leaves the long -Z belvedere drum face plain stucco; the real tower carries the embossed \"龜山塔\" (Quy Sơn Tháp) plaque centred on that 2.00 m drum face directly above the oculus.",
       "tier": "plaque_decal",
       "referencePhotoIds": [
-        "tr-4",
-        "tr-1"
+        "tr-front",
+        "tr-side"
       ],
       "instanceCount": 1,
       "instanced": false,
       "castShadow": false,
       "estimatedTriangles": 2,
-      "targetFaceNotes": "East (+X Sculta / -X world) face of the 2.00 × 2.00 m belvedere drum, centred at X = -1.002 m, Y = 7.425 m, Z = 0, 2 mm proud of the stucco, 0.96 × 0.427 m.",
+      "targetFaceNotes": "World -Z (long) face of the 2.00 × 2.00 m belvedere drum (y 6.79–7.54 m), centred at (0, 7.165, -1.002), normal -Z, rotated Y = PI, 2 mm proud of the stucco, 0.96 × 0.427 m.",
       "textures": [
         "public/textures/heritage/thap-rua/details/quy-son-thap-plaque-albedo.webp",
         "public/textures/heritage/thap-rua/details/quy-son-thap-plaque-normal.webp",
@@ -40,161 +40,7 @@
       },
       "instances": [
         {
-          "id": "quy-son-thap-plaque-east",
-          "deviationMm": 0
-        }
-      ]
-    },
-    {
-      "id": "tier1-gothic-arch-relief",
-      "partId": "tier1Arcade",
-      "titleVi": "Phù điêu vòm nhọn Gothic tầng một",
-      "titleEn": "First-storey Gothic keystone relief panels",
-      "missingFromRef": "Stage 5 renders the first-storey spandrels as plain plaster; the colonial Gothic arcade carries weathered keystone and molding reliefs above every pointed arch.",
-      "tier": "modular_relief",
-      "referencePhotoIds": [
-        "tr-4",
-        "tr-1"
-      ],
-      "instanceCount": 10,
-      "instanced": true,
-      "castShadow": false,
-      "estimatedTriangles": 20,
-      "targetFaceNotes": "Ten spandrel panels, one above each of the 10 first-storey arches: long faces at X = -1.70, 0, 1.70 m (0.48 × 0.21 m, Y = 3.485 m), short faces at Y = -0.85, 0.85 m (0.48 × 0.21 m, Y = 3.46 m), 2 mm proud of the wall face.",
-      "textures": [
-        "public/textures/heritage/thap-rua/details/gothic-arch-relief-albedo.webp",
-        "public/textures/heritage/thap-rua/details/gothic-arch-relief-normal.webp",
-        "public/textures/heritage/thap-rua/details/gothic-arch-relief-orm.webp"
-      ],
-      "triangles": 20,
-      "verifiedAgainstRef": true,
-      "epistemicProvenance": {
-        "tier": "ai_detail",
-        "extendedMatrix": "USVn",
-        "crmDig": "D10",
-        "confidence": 0.68,
-        "evidencePhotoIds": []
-      },
-      "template": {
-        "id": "tpl-tier1-gothic-arch-relief",
-        "forkThresholdMm": 15
-      },
-      "instances": [
-        {
-          "id": "tier1-gothic-arch-relief-1",
-          "deviationMm": 0
-        },
-        {
-          "id": "tier1-gothic-arch-relief-2",
-          "deviationMm": 2
-        },
-        {
-          "id": "tier1-gothic-arch-relief-3",
-          "deviationMm": 4
-        },
-        {
-          "id": "tier1-gothic-arch-relief-4",
-          "deviationMm": 6
-        },
-        {
-          "id": "tier1-gothic-arch-relief-5",
-          "deviationMm": 1
-        },
-        {
-          "id": "tier1-gothic-arch-relief-6",
-          "deviationMm": 3
-        },
-        {
-          "id": "tier1-gothic-arch-relief-7",
-          "deviationMm": 5
-        },
-        {
-          "id": "tier1-gothic-arch-relief-8",
-          "deviationMm": 0
-        },
-        {
-          "id": "tier1-gothic-arch-relief-9",
-          "deviationMm": 2
-        },
-        {
-          "id": "tier1-gothic-arch-relief-10",
-          "deviationMm": 4
-        }
-      ]
-    },
-    {
-      "id": "tier2-gothic-arch-relief",
-      "partId": "tier2Arcade",
-      "titleVi": "Phù điêu vòm nhọn Gothic tầng hai",
-      "titleEn": "Second-storey Gothic keystone relief panels",
-      "missingFromRef": "Stage 5 renders the second-storey spandrels as plain plaster; the colonial Gothic arcade carries weathered keystone and molding reliefs above every pointed arch.",
-      "tier": "modular_relief",
-      "referencePhotoIds": [
-        "tr-4",
-        "tr-1"
-      ],
-      "instanceCount": 10,
-      "instanced": true,
-      "castShadow": false,
-      "estimatedTriangles": 20,
-      "targetFaceNotes": "Ten spandrel panels, one above each of the 10 second-storey arches: long faces at X = -1.30, 0, 1.30 m (0.42 × 0.184 m, Y = 5.836 m), short faces at Y = -0.62, 0.62 m (0.42 × 0.184 m, Y = 5.82 m), 2 mm proud of the wall face.",
-      "textures": [
-        "public/textures/heritage/thap-rua/details/gothic-arch-relief-albedo.webp",
-        "public/textures/heritage/thap-rua/details/gothic-arch-relief-normal.webp",
-        "public/textures/heritage/thap-rua/details/gothic-arch-relief-orm.webp"
-      ],
-      "triangles": 20,
-      "verifiedAgainstRef": true,
-      "epistemicProvenance": {
-        "tier": "ai_detail",
-        "extendedMatrix": "USVn",
-        "crmDig": "D10",
-        "confidence": 0.68,
-        "evidencePhotoIds": []
-      },
-      "template": {
-        "id": "tpl-tier2-gothic-arch-relief",
-        "forkThresholdMm": 15
-      },
-      "instances": [
-        {
-          "id": "tier2-gothic-arch-relief-1",
-          "deviationMm": 0
-        },
-        {
-          "id": "tier2-gothic-arch-relief-2",
-          "deviationMm": 3
-        },
-        {
-          "id": "tier2-gothic-arch-relief-3",
-          "deviationMm": 6
-        },
-        {
-          "id": "tier2-gothic-arch-relief-4",
-          "deviationMm": 0
-        },
-        {
-          "id": "tier2-gothic-arch-relief-5",
-          "deviationMm": 3
-        },
-        {
-          "id": "tier2-gothic-arch-relief-6",
-          "deviationMm": 6
-        },
-        {
-          "id": "tier2-gothic-arch-relief-7",
-          "deviationMm": 0
-        },
-        {
-          "id": "tier2-gothic-arch-relief-8",
-          "deviationMm": 3
-        },
-        {
-          "id": "tier2-gothic-arch-relief-9",
-          "deviationMm": 6
-        },
-        {
-          "id": "tier2-gothic-arch-relief-10",
+          "id": "quy-son-thap-plaque-long-face",
           "deviationMm": 0
         }
       ]
@@ -205,21 +51,21 @@
       "partId": "lakeWater",
       "coverageStatus": "no_detail_needed",
       "referencePhotoIds": [
-        "tr-3",
-        "tr-1"
+        "tr-setting",
+        "tr-angle"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 9,
-          "evidence": "tr-3 and tr-1 show the calm jade Hoàn Kiếm water sheet around the islet."
+          "evidence": "tr-setting and tr-angle show the calm jade Hoàn Kiếm water sheet around the islet."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "The concentric 22 m × 17.5 m oval water basin matches the calm lake framing in tr-3."
+          "evidence": "The concentric 22 m × 17.5 m oval water basin matches the calm lake framing in tr-setting."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
@@ -270,16 +116,16 @@
       "partId": "turtleIslet",
       "coverageStatus": "no_detail_needed",
       "referencePhotoIds": [
-        "tr-4",
-        "tr-3",
-        "tr-1"
+        "tr-setting",
+        "tr-angle",
+        "tr-front"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 9,
-          "evidence": "tr-4, tr-3 and tr-1 show the oval grassy Gò Rùa islet and its stone revetment."
+          "evidence": "tr-setting, tr-angle and tr-front show the oval grassy Gò Rùa islet and its stone revetment."
         },
         {
           "criterion": "C2_silhouette_fidelity",
@@ -336,21 +182,21 @@
       "partId": "basePlinth",
       "coverageStatus": "no_detail_needed",
       "referencePhotoIds": [
-        "tr-4",
-        "tr-1"
+        "tr-front",
+        "tr-side"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 8,
-          "evidence": "tr-4 and tr-1 show the stepped stone plinth below the first arcade."
+          "evidence": "tr-front and tr-side show the stepped stone plinth below the first arcade."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "Two-tier stepped 7.20 × 5.46 × 0.80 m plinth matches the photo ledge."
+          "evidence": "Two-tier stepped 7.20 × 5.46 × 0.80 m plinth matches the photo ledge and the y = 0.80 m first-storey datum."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
@@ -388,7 +234,7 @@
         {
           "item": "paving_pattern_and_kerb",
           "status": "pass",
-          "note": "Stone plinth ledge and kerb match tr-4."
+          "note": "Stone plinth ledge and kerb match tr-front and tr-side."
         },
         {
           "item": "water_edge_or_ground_contact",
@@ -401,27 +247,27 @@
       "partId": "tier1Arcade",
       "coverageStatus": "accepted",
       "referencePhotoIds": [
-        "tr-4",
-        "tr-1"
+        "tr-front",
+        "tr-side"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 9,
-          "evidence": "tr-4 close-up shows all ten first-storey Gothic portals clearly."
+          "evidence": "tr-front and tr-side close-ups show all ten first-storey Gothic portals clearly."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "Hollow 6.28 × 4.54 × 3.00 m arcade with 3+2 pointed arches per face matches tr-4."
+          "evidence": "Hollow 6.28 × 4.54 × 2.20 m arcade (y 0.80–3.00 m) with 3+2 pointed arches per face, tips at y = 2.70 m and 1.88 m / 1.49 m spacing matches tr-front and tr-side."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
           "status": "pass",
           "score": 8,
-          "evidence": "Gothic keystone/pilaster relief panels add weathered colonial stucco detail."
+          "evidence": "Structural CAD pilasters and moulded cornice carry the weathered colonial stucco; no invented keystone panels."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
@@ -433,13 +279,13 @@
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
           "score": 9,
-          "evidence": "Arcade base flush on plinth; spandrel panels sit 2 mm proud of the wall face."
+          "evidence": "Arcade base flush on the plinth at y = 0.80 m and its top carries the y = 3.00 m terrace."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
           "score": 10,
-          "evidence": "Spandrel reliefs instanced and castShadow false; 20 added triangles."
+          "evidence": "Structural CAD shell only; 0 added detail triangles."
         }
       ],
       "overallScore": 9.0,
@@ -471,27 +317,28 @@
       "partId": "tier1Balustrade",
       "coverageStatus": "no_detail_needed",
       "referencePhotoIds": [
-        "tr-4",
-        "tr-1"
+        "tr-front",
+        "tr-side",
+        "tr-masonry"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 9,
-          "evidence": "tr-4 shows the pierced parapet and corner pedestals around the first terrace."
+          "evidence": "tr-front, tr-side and tr-masonry show the solid inset brick parapet and plaster posts around the first terrace."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "0.48 m pierced brick parapet with four taller square pedestals matches the photo."
+          "evidence": "0.48 m solid inset aged-brick parapet held between taller square plaster posts matches the photo."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
           "status": "pass",
           "score": 8,
-          "evidence": "Weathered brick_tread PBR carries the brick and lime plaster patina."
+          "evidence": "Weathered brick_tread PBR carries the aged brick and lime plaster patina."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
@@ -503,7 +350,7 @@
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
           "score": 9,
-          "evidence": "Balustrade base sits flush on the tier1 terrace top."
+          "evidence": "Balustrade base sits flush on the y = 3.00 m tier1 terrace top."
         },
         {
           "criterion": "C6_budget_and_perf",
@@ -518,7 +365,7 @@
         {
           "item": "baluster_profile_and_spacing",
           "status": "pass",
-          "note": "Nine and seven evenly spaced pierced slots per side."
+          "note": "Solid inset aged-brick parapet panels between square plaster posts."
         },
         {
           "item": "handrail_clearance_vs_inscriptions",
@@ -536,27 +383,27 @@
       "partId": "tier2Arcade",
       "coverageStatus": "accepted",
       "referencePhotoIds": [
-        "tr-4",
-        "tr-1"
+        "tr-front",
+        "tr-side"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 9,
-          "evidence": "tr-4 shows the set-back second storey with its ten Gothic portals."
+          "evidence": "tr-front and tr-side show the set-back second storey with its ten Gothic portals."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "Hollow 4.80 × 3.64 × 2.35 m arcade with 3+2 pointed arches per face matches tr-4."
+          "evidence": "Hollow 4.80 × 3.64 × 2.16 m arcade (y 3.00–5.16 m) with 3+2 pointed arches per face, tips at y = 4.88 m and 1.95 m / 1.52 m spacing matches tr-front and tr-side."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
           "status": "pass",
           "score": 8,
-          "evidence": "Gothic keystone/pilaster relief panels add weathered colonial stucco detail."
+          "evidence": "Structural CAD pilasters and moulded cornice carry the weathered colonial stucco; no invented keystone panels."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
@@ -568,13 +415,13 @@
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
           "score": 9,
-          "evidence": "Arcade base flush on the tier1 terrace; spandrel panels 2 mm proud."
+          "evidence": "Arcade base flush on the y = 3.00 m tier1 terrace and its top carries the y = 5.16 m terrace."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
           "score": 10,
-          "evidence": "Spandrel reliefs instanced and castShadow false; 20 added triangles."
+          "evidence": "Structural CAD shell only; 0 added detail triangles."
         }
       ],
       "overallScore": 9.0,
@@ -606,20 +453,21 @@
       "partId": "tier2Balustrade",
       "coverageStatus": "no_detail_needed",
       "referencePhotoIds": [
-        "tr-4"
+        "tr-front",
+        "tr-angle"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 8,
-          "evidence": "tr-4 shows the vertical-slat balustrade around the second terrace."
+          "evidence": "tr-front and tr-angle show the turned-baluster railing around the second terrace."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "0.44 m vertical-slat balustrade with rails and corner pedestals matches the photo."
+          "evidence": "0.44 m turned-slat balustrade with rails and corner posts matches the photo."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
@@ -637,7 +485,7 @@
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
           "score": 9,
-          "evidence": "Balustrade base sits flush on the tier2 terrace top."
+          "evidence": "Balustrade base sits flush on the y = 5.16 m tier2 terrace top."
         },
         {
           "criterion": "C6_budget_and_perf",
@@ -652,7 +500,7 @@
         {
           "item": "baluster_profile_and_spacing",
           "status": "pass",
-          "note": "Slender vertical slats at 0.24 m centres between rails."
+          "note": "Turned balusters at regular centres between top and bottom rails."
         },
         {
           "item": "handrail_clearance_vs_inscriptions",
@@ -662,7 +510,7 @@
         {
           "item": "carved_frieze_and_fascia",
           "status": "not_applicable",
-          "note": "Plain slatted balustrade, no carved frieze."
+          "note": "Plain turned-baluster railing, no carved frieze."
         }
       ]
     },
@@ -670,39 +518,40 @@
       "partId": "tier3Chamber",
       "coverageStatus": "accepted",
       "referencePhotoIds": [
-        "tr-4",
-        "tr-1"
+        "tr-front",
+        "tr-side",
+        "tr-crown"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 9,
-          "evidence": "tr-4 shows the third-storey sanctuary, east oculus and square belvedere."
+          "evidence": "tr-front, tr-side and tr-crown show the third-storey sanctuary, long-face oculus, offset -X doorway and square belvedere."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "2.97 × 1.90 m chamber, Ø 0.68 m oculus, offset doorway and 2.00 m drum match the photo."
+          "evidence": "2.97 × 1.90 × 2.38 m chamber (y 5.16–7.54 m) with low ribbed tiled slopes, Ø 0.68 m oculus at y = 5.84 m on the -Z face, offset doorway on the -X face and 2.00 m drum (y 6.79–7.54 m) match the photos."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
           "status": "pass",
           "score": 8,
-          "evidence": "Embossed stucco \"龜山塔\" plaque adds the weathered plaque relief above the oculus."
+          "evidence": "Embossed stucco \"龜山塔\" plaque adds the weathered plaque relief above the long-face oculus."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "pass",
           "score": 9,
-          "evidence": "The \"龜山塔\" inscription is documented and mounted above the east oculus."
+          "evidence": "The \"龜山塔\" inscription is documented and mounted above the long -Z oculus at (0, 7.165, -1.002)."
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
           "score": 9,
-          "evidence": "Chamber base flush on tier2 terrace; plaque sits 2 mm proud of the drum face."
+          "evidence": "Chamber base flush on the y = 5.16 m tier2 terrace; plaque sits 2 mm proud of the drum -Z face."
         },
         {
           "criterion": "C6_budget_and_perf",
@@ -717,17 +566,17 @@
         {
           "item": "opening_proportions_and_framing",
           "status": "pass",
-          "note": "Ø 0.68 m oculus and offset pointed doorway match tr-4."
+          "note": "Ø 0.68 m oculus at y = 5.84 m on the -Z long face and offset pointed doorway on the -X short face match tr-front and tr-side."
         },
         {
           "item": "gable_closure_and_beam_junctions",
           "status": "not_applicable",
-          "note": "Flat drum top carries the roof collar, no gable."
+          "note": "Flat drum top at y = 7.54 m carries the roof collar, no gable."
         },
         {
           "item": "inscriptions_hoanh_phi_cau_doi",
           "status": "pass",
-          "note": "\"龜山塔\" embossed plaque above the east oculus."
+          "note": "\"龜山塔\" embossed plaque above the long -Z oculus."
         },
         {
           "item": "woodwork_joinery_and_lacquer",
@@ -738,23 +587,24 @@
     },
     {
       "partId": "curvedRoof",
-      "coverageStatus": "no_detail_needed",
+      "coverageStatus": "accepted",
       "referencePhotoIds": [
-        "tr-4",
-        "tr-3"
+        "tr-front",
+        "tr-side",
+        "tr-crown"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 9,
-          "evidence": "tr-4 shows the double-curved four-hipped summit roof clearly."
+          "evidence": "tr-front, tr-side and tr-crown show the double-curved four-hipped summit roof clearly."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "2.85 × 2.45 m eave with 0.22 m qǐqiào lift, jǔzhé sag and peaked hip bands matches tr-4."
+          "evidence": "2.85 × 2.45 m eave at y = 7.54 m with 0.22 m qǐqiào lift, jǔzhé sag, 0.68 m rise to the y = 8.22 m ridge and peaked hip bands match the photos."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
@@ -772,7 +622,7 @@
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
           "score": 9,
-          "evidence": "Roof core sits flush on the belvedere drum top at z = 7.70 m."
+          "evidence": "Roof core sits flush on the belvedere drum top at y = 7.54 m."
         },
         {
           "criterion": "C6_budget_and_perf",
@@ -807,7 +657,7 @@
         {
           "item": "ridge_crest_and_ornaments",
           "status": "pass",
-          "note": "Short ridge cap seats the central apex ornament."
+          "note": "Short ridge cap at y = 8.22 m seats the central apex ornament."
         },
         {
           "item": "moss_and_weathering_gradient",
@@ -818,22 +668,23 @@
     },
     {
       "partId": "roofFinials",
-      "coverageStatus": "no_detail_needed",
+      "coverageStatus": "accepted",
       "referencePhotoIds": [
-        "tr-4"
+        "tr-crown",
+        "tr-side"
       ],
       "criteria": [
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 8,
-          "evidence": "tr-4 shows the four upturned corner finials and the apex ornament."
+          "evidence": "tr-crown and tr-side show the four upturned corner finials and the apex ornament."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
           "score": 9,
-          "evidence": "Four sweeping dragon-cloud scrolls plus central apex reach overall height 8.80 m."
+          "evidence": "Four sweeping dragon-cloud scrolls plus central apex reach overall height 8.80 m above the 8.22 m ridge."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
@@ -857,7 +708,7 @@
           "criterion": "C6_budget_and_perf",
           "status": "pass",
           "score": 10,
-          "evidence": "Heritage sculpt under 200 KB, 5 shells as declared, within budget."
+          "evidence": "The strict builder checks five closed solids. The release test enforces the 500 KiB file limit."
         }
       ],
       "overallScore": 8.8,
@@ -866,7 +717,7 @@
         {
           "item": "silhouette_vs_closeup_photo",
           "status": "pass",
-          "note": "Scroll profile matches the upturned corner finials in tr-4."
+          "note": "Scroll profile matches the upturned corner finials in tr-crown."
         },
         {
           "item": "base_seating_and_proportion",
@@ -876,7 +727,7 @@
         {
           "item": "weathering_and_poly_budget",
           "status": "pass",
-          "note": "Weathered stucco material; 196 KB heritage GLB within budget."
+          "note": "The GPU close-ups show the relief. Validate the exported sculpt against the file-size limit on every rebuild."
         }
       ]
     }

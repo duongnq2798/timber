@@ -1,0 +1,114 @@
+{
+  "monument": "thap-rua",
+  "photos": [
+    {
+      "id": "tr-front",
+      "angle": "front_elevation",
+      "title": "East elevation, three openings and oculus",
+      "author": "Richard Mortel",
+      "url": "https://commons.wikimedia.org/wiki/File:Thap_Rua_(Tottoise)_Tower,_Hoan_Kiem_Lake,_Hanoi_(1)_(38442367376).jpg",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "localPath": "data/research/thap-rua/photos/tr-front.webp",
+      "width": 1350,
+      "height": 1477,
+      "mimeType": "image/webp",
+      "sha256": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "crop": [
+        2400,
+        635,
+        2020,
+        2210
+      ]
+    },
+    {
+      "id": "tr-side",
+      "angle": "hero_3_4",
+      "title": "Side elevation, two arches and offset door",
+      "author": "Dennis G. Jarvis",
+      "url": "https://commons.wikimedia.org/wiki/File:DGJ_1873B_-_Turtle_Tower,_Sword_Lake,_Hanoi_(3530561565).jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "localPath": "data/research/thap-rua/photos/tr-side.webp",
+      "width": 1103,
+      "height": 1650,
+      "mimeType": "image/webp",
+      "sha256": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3",
+      "crop": [
+        1450,
+        380,
+        1170,
+        1750
+      ]
+    },
+    {
+      "id": "tr-angle",
+      "angle": "hero_3_4",
+      "title": "Oblique view across the water",
+      "author": "Gary Todd",
+      "url": "https://commons.wikimedia.org/wiki/File:Thap_Rua_(Tortoise_Tower)_in_Hoan_Kiem_Lake_(9753371474).jpg",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "localPath": "data/research/thap-rua/photos/tr-angle.webp",
+      "width": 1350,
+      "height": 1381,
+      "mimeType": "image/webp",
+      "sha256": "5ed3e0b604d0f376610d099da55e162406545f6453a6b3694ae5c1ec32cc71ef",
+      "crop": [
+        1450,
+        600,
+        2150,
+        2200
+      ]
+    },
+    {
+      "id": "tr-crown",
+      "angle": "roof_detail",
+      "title": "Tile courses, dragons, finial and low lean-to roofs",
+      "author": "Jon Rawlinson",
+      "url": "https://commons.wikimedia.org/wiki/File:Th%C3%A1p_R%C3%B9a_5.jpg",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "localPath": "data/research/thap-rua/photos/tr-crown.webp",
+      "width": 1350,
+      "height": 743,
+      "mimeType": "image/webp",
+      "sha256": "407f2cb936344ee4a55d4d22248c5dc35ae646b00aacd5463ea8ea75839cc888",
+      "crop": [
+        450,
+        450,
+        2000,
+        1100
+      ]
+    },
+    {
+      "id": "tr-setting",
+      "angle": "context",
+      "title": "Tower and islet in the lake",
+      "author": "P. Hughes",
+      "url": "https://commons.wikimedia.org/wiki/File:Hanoi_-_Turtle_Tower_(Th%C3%A1p_R%C3%B9a),_Ho%C3%A0n_Ki%E1%BA%BFm_Lake.jpg",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "localPath": "data/research/thap-rua/photos/tr-setting.webp",
+      "width": 1350,
+      "height": 908,
+      "mimeType": "image/webp",
+      "sha256": "d4827e9916e08cedd47626b741d8f03b5e7da763b036db65af49868ae1c6f394",
+      "crop": null
+    },
+    {
+      "id": "tr-masonry",
+      "angle": "material_closeup",
+      "title": "Stucco, parapet posts and arched openings",
+      "author": "Jon Rawlinson",
+      "url": "https://commons.wikimedia.org/wiki/File:Th%C3%A1p_R%C3%B9a_5.jpg",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "localPath": "data/research/thap-rua/photos/tr-masonry.webp",
+      "width": 1350,
+      "height": 1254,
+      "mimeType": "image/webp",
+      "sha256": "82a7f24adf788710c489b1cd90489173179ca5e05fed76f9b0b043eb98385793",
+      "crop": [
+        220,
+        1400,
+        2530,
+        2350
+      ]
+    }
+  ]
+}

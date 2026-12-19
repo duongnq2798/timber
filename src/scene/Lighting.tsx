@@ -40,6 +40,21 @@ export const SHADOW_BIAS = -0.0005;
 export const SHADOW_NORMAL_BIAS = 0.025;
 export const SHADOW_RADIUS = 2.0;
 
+/**
+ * Tháp Rùa stands on a narrow grassy islet (19 m × 14.5 m). The shared 3/4
+ * studio key throws its tall roof finials far past the islet edge, leaving
+ * stray tip shadows on the paper floor and flattening the arcade relief. Keep
+ * the same (-x, -z) azimuth but raise the sun to ~63°, which shortens the
+ * cast shadow enough to stay connected and contained on the grass, and tighten
+ * the fill slightly for stronger shadow contrast and deeper arcade interiors.
+ */
+export const THAP_RUA_SUN_POSITION: [number, number, number] = [-14, 42, -16];
+export const THAP_RUA_SUN_INTENSITY = 2.6;
+export const THAP_RUA_HEMISPHERE_INTENSITY = 0.85;
+export const THAP_RUA_AMBIENT_INTENSITY = 0.08;
+export const THAP_RUA_ENVIRONMENT_INTENSITY = 0.32;
+export const THAP_RUA_SHADOW_RADIUS = 1.6;
+
 /** Studio softbox rig rendered into the PMREM environment map. */
 export const ENVIRONMENT_INTENSITY = 0.4;
 export const ENVIRONMENT_RESOLUTION = 256;
@@ -72,6 +87,40 @@ export const STUDIO_SOFTBOXES: readonly {
     color: "#EFE6D6",
   },
 ];
+
+export type StudioLighting = {
+  sunPosition: [number, number, number];
+  sunIntensity: number;
+  hemisphereIntensity: number;
+  ambientIntensity: number;
+  environmentIntensity: number;
+  shadowRadius: number;
+};
+
+/**
+ * Per-monument studio overrides. Every monument except Tháp Rùa uses the
+ * shared v0.7 wooden-maquette rig unchanged.
+ */
+export function studioLightingFor(monumentId: string): StudioLighting {
+  if (monumentId === "thap-rua") {
+    return {
+      sunPosition: THAP_RUA_SUN_POSITION,
+      sunIntensity: THAP_RUA_SUN_INTENSITY,
+      hemisphereIntensity: THAP_RUA_HEMISPHERE_INTENSITY,
+      ambientIntensity: THAP_RUA_AMBIENT_INTENSITY,
+      environmentIntensity: THAP_RUA_ENVIRONMENT_INTENSITY,
+      shadowRadius: THAP_RUA_SHADOW_RADIUS,
+    };
+  }
+  return {
+    sunPosition: SUN_POSITION,
+    sunIntensity: SUN_INTENSITY,
+    hemisphereIntensity: HEMISPHERE_INTENSITY,
+    ambientIntensity: AMBIENT_INTENSITY,
+    environmentIntensity: ENVIRONMENT_INTENSITY,
+    shadowRadius: SHADOW_RADIUS,
+  };
+}
 
 export type ShadowFrustum = {
   left: number;
@@ -149,9 +198,14 @@ export function Lighting(): JSX.Element {
   const monumentId = useTimber((state) => state.monumentId);
   const gl = useThree((state) => state.gl);
   const lightRef = useRef<THREE.DirectionalLight>(null);
+  const studio = useMemo(() => studioLightingFor(monumentId), [monumentId]);
   const frustum = useMemo(
-    () => shadowFrustumFor(SUN_POSITION, monumentBounds(monumentId, true)),
-    [monumentId],
+    () =>
+      shadowFrustumFor(
+        studio.sunPosition,
+        monumentBounds(monumentId, true),
+      ),
+    [monumentId, studio],
   );
 
   useLayoutEffect(() => {
@@ -168,14 +222,14 @@ export function Lighting(): JSX.Element {
     <>
       <hemisphereLight
         args={[HEMISPHERE_SKY, HEMISPHERE_GROUND]}
-        intensity={HEMISPHERE_INTENSITY}
+        intensity={studio.hemisphereIntensity}
       />
-      <ambientLight color={AMBIENT_COLOR} intensity={AMBIENT_INTENSITY} />
+      <ambientLight color={AMBIENT_COLOR} intensity={studio.ambientIntensity} />
 
       <directionalLight
         ref={lightRef}
-        position={SUN_POSITION}
-        intensity={SUN_INTENSITY}
+        position={studio.sunPosition}
+        intensity={studio.sunIntensity}
         color={SUN_COLOR}
         castShadow
         shadow-mapSize={[frustum.mapSize, frustum.mapSize]}
@@ -187,13 +241,13 @@ export function Lighting(): JSX.Element {
         shadow-camera-far={frustum.far}
         shadow-bias={SHADOW_BIAS}
         shadow-normalBias={SHADOW_NORMAL_BIAS}
-        shadow-radius={SHADOW_RADIUS}
+        shadow-radius={studio.shadowRadius}
       />
 
       <Environment
         resolution={ENVIRONMENT_RESOLUTION}
         frames={1}
-        environmentIntensity={ENVIRONMENT_INTENSITY}
+        environmentIntensity={studio.environmentIntensity}
       >
         {STUDIO_SOFTBOXES.map((softbox) => (
           <Lightformer

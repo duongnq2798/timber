@@ -148,6 +148,11 @@ describe("evaluateComponentCoverage D5_criteria_completeness", () => {
     expect(validReport.researchGaps).toHaveLength(1);
   });
 
+  it("prevents no_detail_needed from bypassing the minimum score", () => {
+    const skipped=record("pillars",{coverageStatus:"no_detail_needed",overallScore:4});
+    expect(evaluateComponentCoverage("khue-van-cac",["pillars"],[skipped]).ok).toBe(false);
+  });
+
   it("rejects an accepted record scoring below 8.0 or carrying a failing criterion", () => {
     const lowScore = record("pillars", { overallScore: 7.5 });
     const lowReport = evaluateComponentCoverage("khue-van-cac", ["pillars"], [lowScore]);

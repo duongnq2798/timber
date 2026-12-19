@@ -26,6 +26,7 @@ import { ResearchModeSchema, type ResearchMode } from "./research/types.js";
 import type { Stage0ResearchResult } from "./research/pipeline.js";
 import { createSentryTracer, verifySentryPipeline } from "./tracing.js";
 import { runLiveVlmReview, type LiveVlmReviewResult } from "./vlm-runner.js";
+import { verifyPhotos } from "./research/evidence.js";
 import { runSilhouetteGate } from "./silhouette/gate.js";
 import { STAGE_ORDER, type BudgetConfig, type RunState, type StageName } from "./types.js";
 
@@ -419,7 +420,7 @@ async function runSilhouetteCommand(argvAfterSilhouette: string[]): Promise<numb
           `audit(s), ${report.defects.length} defect(s), ${report.durationMs} ms, $${report.costUsd}\n`,
       );
     }
-    return report.verdict === "fail" ? 1 : 0;
+    return report.verdict === "pass" ? 0 : 1;
   } catch (error) {
     process.stderr.write(`Silhouette gate failed: ${errorMessage(error)}\n`);
     return 1;
@@ -442,7 +443,9 @@ async function runResearchCommand(
       tracer,
     });
     printResearchSummary(result, repoRoot);
-    return result.bundle.eval?.ok === true ? 0 : 1;
+    if (result.bundle.eval?.ok !== true) return 1;
+    await verifyPhotos(repoRoot, options.monument as string, result.bundle.photos);
+    return 0;
   } catch (error) {
     tracer.captureError(error, { monument: options.monument, stage: "research" });
     process.stderr.write(`Research failed: ${errorMessage(error)}\n`);

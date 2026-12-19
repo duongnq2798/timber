@@ -15,6 +15,8 @@ import {
   SUN_INTENSITY,
   SUN_POSITION,
   TONE_MAPPING_EXPOSURE,
+  THAP_RUA_SUN_POSITION,
+  studioLightingFor,
   shadowFrustumFor,
 } from "@/scene/Lighting";
 import { GROUND_Y } from "@/scene/Ground";
@@ -106,6 +108,74 @@ describe("Light Studio shadow frustum", () => {
       expect(rel.dot(forward)).toBeLessThanOrEqual(frustum.far);
     }
     expect(projected).toBeGreaterThan(0);
+  });
+
+  it("keeps the shared studio rig unchanged for every monument except Thap Rua", () => {
+    for (const id of ["chua-mot-cot", "khue-van-cac"]) {
+      expect(studioLightingFor(id)).toEqual({
+        sunPosition: SUN_POSITION,
+        sunIntensity: SUN_INTENSITY,
+        hemisphereIntensity: HEMISPHERE_INTENSITY,
+        ambientIntensity: AMBIENT_INTENSITY,
+        environmentIntensity: ENVIRONMENT_INTENSITY,
+        shadowRadius: SHADOW_RADIUS,
+      });
+    }
+  });
+
+  it("raises the Thap Rua sun along the same azimuth with stronger contrast and contained shadow", () => {
+    const studio = studioLightingFor("thap-rua");
+    const [x, y, z] = studio.sunPosition;
+    expect(studio.sunPosition).toEqual(THAP_RUA_SUN_POSITION);
+    // Same (-x, -z) studio azimuth as the shared key, never a backlight.
+    expect(x).toBeLessThan(0);
+    expect(z).toBeLessThan(0);
+    expect(x / z).toBeCloseTo(SUN_POSITION[0] / SUN_POSITION[2], 6);
+    // Higher, more directional incidence than the shared 43 deg key.
+    const elevation = Math.atan2(y, Math.hypot(x, z));
+    const sharedElevation = Math.atan2(
+      SUN_POSITION[1],
+      Math.hypot(SUN_POSITION[0], SUN_POSITION[2]),
+    );
+    expect(elevation).toBeGreaterThan(sharedElevation + 0.2);
+    // Stronger key, slightly less fill for sculptural contrast.
+    expect(studio.sunIntensity).toBeGreaterThan(SUN_INTENSITY);
+    expect(studio.hemisphereIntensity).toBeLessThan(HEMISPHERE_INTENSITY);
+    expect(studio.ambientIntensity).toBeLessThan(AMBIENT_INTENSITY);
+    expect(studio.environmentIntensity).toBeLessThan(ENVIRONMENT_INTENSITY);
+    expect(studio.shadowRadius).toBeLessThan(SHADOW_RADIUS);
+
+    // Roof finial tips (eave corner + 1 m overhang, full height) still land on
+    // the 19 m x 14.5 m grassy islet, so no detached tips fall onto the paper.
+    const params = getBuilding("thap-rua").params;
+    const halfLength = (params["roof.eaveLength"]?.value ?? 0) / 2 + 1;
+    const halfWidth = (params["roof.eaveWidth"]?.value ?? 0) / 2 + 1;
+    const height = params["overall.height"]?.value ?? 0;
+    const drop = height / Math.tan(elevation);
+    const horizontal = Math.hypot(x, z);
+    const offsetX = (drop * -x) / horizontal;
+    const offsetZ = (drop * -z) / horizontal;
+    expect(halfLength + Math.abs(offsetX)).toBeLessThan(
+      (params["islet.length"]?.value ?? 0) / 2,
+    );
+    expect(halfWidth + Math.abs(offsetZ)).toBeLessThan(
+      (params["islet.width"]?.value ?? 0) / 2,
+    );
+
+    // Frustum is recomputed from the actual Thap Rua sun position.
+    const bounds = monumentBounds("thap-rua", true);
+    const frustum = shadowFrustumFor(studio.sunPosition, bounds);
+    const light = new THREE.Vector3(...studio.sunPosition);
+    const forward = new THREE.Vector3().subVectors(new THREE.Vector3(), light).normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+    const camUp = new THREE.Vector3().crossVectors(right, forward).normalize();
+    for (const corner of boxCorners(bounds)) {
+      const rel = corner.clone().sub(light);
+      expect(rel.dot(right)).toBeGreaterThanOrEqual(frustum.left);
+      expect(rel.dot(right)).toBeLessThanOrEqual(frustum.right);
+      expect(rel.dot(camUp)).toBeGreaterThanOrEqual(frustum.bottom);
+      expect(rel.dot(camUp)).toBeLessThanOrEqual(frustum.top);
+    }
   });
 
   it("does not accumulate explode offsets when bounding a generic monument", () => {

@@ -1,3 +1,4 @@
+import { loadTraces, outerEnvelope } from "./traces.js";
 /**
  * Stage 3.5 `silhouette_gate` runner.
  *
@@ -136,6 +137,7 @@ export interface SilhouetteExpectations {
   symmetryRmseMaxM: number;
   /** Parts that are intentionally asymmetric (e.g. an offset doorway or single oculus). */
   asymmetricPartIds: readonly string[];
+  asymmetricAxes?: Record<string, readonly ("x" | "z")[]>;
   iouFail: number;
   roofZoneIouFail: number;
   iouAmber: number;
@@ -163,6 +165,8 @@ const MONUMENT_EXPECTATIONS: Readonly<Record<string, Partial<SilhouetteExpectati
     // The east oculus and the offset arched doorway on the third storey are
     // deliberately asymmetric, as seen in photo tr-4.
     asymmetricPartIds: ["tier3Chamber"],
+    // The recessed stair in tr-front only breaks front/back symmetry.
+    asymmetricAxes: { basePlinth: ["z"] },
   },
 };
 
@@ -390,6 +394,7 @@ function auditPartGeometry(
   }
   if (expectations.symmetric && !expectations.asymmetricPartIds.includes(partId)) {
     for (const axis of ["x", "z"] as const) {
+      if (expectations.asymmetricAxes?.[partId]?.includes(axis)) continue;
       const symmetry = auditBilateralSymmetry(
         glb.positions,
         axis,
@@ -509,6 +514,11 @@ export async function runSilhouetteGate(
     options.proportionExpectations ??
     deriveProportionExpectations(options.monument, params, expectations);
 
+  const traces = !options.reference && !options.glbBytes &&
+    existsSync(join(repoRoot, "data/research", options.monument, "traces.json"))
+    ? loadTraces(repoRoot, options.monument, resolution) : undefined;
+  const reference = options.reference ?? traces?.reference;
+  const bounds = options.referenceBounds ?? traces?.bounds;
   const loaded: LoadedGlb[] = [];
   const audits: GeometryAuditEntry[] = [];
   const defects: CadRebuildPartDefect[] = [];
@@ -517,7 +527,7 @@ export async function runSilhouetteGate(
   let maskWidth = resolution;
 
   for (const pose of POSE_NAMES) {
-    const ref = options.reference?.[pose];
+    const ref = reference?.[pose];
     if (ref === undefined) {
       referenceAvailable = false;
     } else {
@@ -527,9 +537,9 @@ export async function runSilhouetteGate(
 
   for (const partId of declaredPartIds) {
     const bytes = readGlbForPart(partId, partsDir, options.glbBytes);
-    if (bytes === undefined) continue;
+    if (bytes === undefined) throw Error("Missing GLB for "+partId);
     const glb = loadGlbTriangles(bytes);
-    loaded.push(glb);
+    if (!traces?.exclude.includes(partId)) loaded.push(glb);
     const partAudit = auditPartGeometry(
       partId,
       glb,
@@ -543,13 +553,14 @@ export async function runSilhouetteGate(
   const merged = mergeGlbs(loaded);
   const candidateMasks: Record<PoseName, BinaryMask> = referenceAvailable
     ? {
-        front: rasterizeSilhouette(merged, "front", maskWidth, options.referenceBounds?.front),
-        side: rasterizeSilhouette(merged, "side", maskWidth, options.referenceBounds?.side),
+        front: rasterizeSilhouette(merged, "front", maskWidth, bounds?.front),
+        side: rasterizeSilhouette(merged, "side", maskWidth, bounds?.side),
       }
     : { front: makeMask(1, 1), side: makeMask(1, 1) };
   let poses: SilhouettePoseReport[] = [];
-  if (referenceAvailable && options.reference !== undefined) {
-    const evaluated = evaluatePoses(options.reference, candidateMasks);
+  if (referenceAvailable && reference !== undefined) {
+    if (traces) for (const pose of POSE_NAMES) outerEnvelope(candidateMasks[pose]);
+    const evaluated = evaluatePoses(reference, candidateMasks);
     poses = evaluated.poses;
     for (const mismatch of evaluated.mismatches) {
       defects.push({
@@ -565,7 +576,7 @@ export async function runSilhouetteGate(
     }
     if (options.overlayDir !== undefined) {
       for (const pose of POSE_NAMES) {
-        const ref = options.reference[pose];
+        const ref = reference[pose];
         if (ref === undefined) continue;
         const outPath = join(options.overlayDir, `${options.monument}-${pose}.png`);
         overlays.push(await writeOverlayPng(ref, candidateMasks[pose], outPath));
@@ -604,7 +615,7 @@ function decideVerdict(
   defects: readonly CadRebuildPartDefect[],
   poses: readonly SilhouettePoseReport[],
 ): SilhouetteGateVerdict {
-  if (defects.length > 0) return "fail";
+  if (defects.length > 0 || poses.length !== POSE_NAMES.length) return "fail";
   for (const pose of poses) {
     if (
       pose.iouGlobal < SILHOUETTE_THRESHOLDS.iouAmber ||

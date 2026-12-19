@@ -1,0 +1,920 @@
+[
+  {
+    "partId": "lakeWater",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 3335,
+    "outputTokens": 1184,
+    "hashes": {
+      "render/hero": "6a310c0ee4e8289ae9173d51405f8eaeab78f9fea8d9088a70cd847d466299c1",
+      "render/shadow": "db95774271c5fa36339a01e6b7dff98249c841480c6718295b0706a02118ebae",
+      "reference/tr-setting": "d4827e9916e08cedd47626b741d8f03b5e7da763b036db65af49868ae1c6f394",
+      "reference/tr-angle": "5ed3e0b604d0f376610d099da55e162406545f6453a6b3694ae5c1ec32cc71ef",
+      "public/models/thap-rua/lakeWater.glb": "876bd33be934910cacd1c8e9f546c25318933bfffd6ec99ae73470ed6eff8151"
+    },
+    "promptHash": "815e98c28a3eaf2440fd7a1c303e087e952298a4218c016aaee9e59324fb3f91",
+    "record": {
+      "partId": "lakeWater",
+      "coverageStatus": "needs_retexture",
+      "referencePhotoIds": [
+        "tr-setting",
+        "tr-angle"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 7,
+          "evidence": "Ảnh tr-setting cho thấy toàn cảnh mặt hồ bao quanh đảo cỏ và đường chân nước phản chiếu Tháp Rùa; ảnh tr-angle cận hơn phần chân tháp và dải cỏ sát mép nước, đủ để đánh giá màu nước và tiếp giáp bờ trong phạm vi mô hình trưng bày.",
+          "fix": "Bổ sung ảnh cận chụp góc thấp sát mép nước để kiểm tra rõ gợn sóng và viền tiếp giáp bờ."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 7,
+          "evidence": "Trong render hero và shadow, mặt nước tạo thành vành đai phẳng bao quanh đảo cỏ hình bầu dục, đúng cấu trúc tổng thể mặt hồ bao quanh đảo như tr-setting; mép ngoài khép kín làm giới hạn mô hình trưng bày.",
+          "fix": "Làm mềm đường viền ngoài và giảm độ dày lát cắt ở rìa nước để tự nhiên hơn."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Mặt nước trong render có màu xanh xám nhạt khá đục và phẳng, chỉ có vân kẻ mờ; thiếu độ bóng phản chiếu, gợn sóng nhỏ và sắc xanh lục của nước hồ thấy ở tr-setting. Dải tiếp giáp bờ cỏ còn cứng, thiếu gợn nước và phản quang sát mép.",
+          "fix": "Chỉnh vật liệu nước sang xanh lục xám đậm hơn, tăng độ phản chiếu môi trường nhẹ, thêm normal map gợn sóng tần số thấp và vệt tối ẩm sát chân bờ cỏ."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 0,
+          "evidence": "Thành phần mặt hồ không mang chữ khắc, hoành phi hay họa tiết trang trí.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 7,
+          "evidence": "Mặt nước tiếp xúc liên tục quanh chân đảo cỏ, không thấy khoảng hở hoặc xuyên lấp rõ ràng ở render hero và shadow; vành nước nằm thấp hơn mặt cỏ đúng quan hệ bờ - nước.",
+          "fix": "Kiểm tra thêm vùng tiếp giáp dưới mép cỏ để tránh đường cắt sắc và khe hở khi nhìn góc thấp."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "GLB 12.440 byte, 188 tam giác mesh, thấp hơn nhiều so với ngưỡng overlay 25.000 tam giác; không có overlay cho thành phần này và không cần InstancedMesh cho một mặt nước liền.",
+          "fix": ""
+        }
+      ],
+      "overallScore": 6.8,
+      "category": "base",
+      "categoryChecks": [
+        {
+          "item": "plinth_tiering_and_steps",
+          "status": "not_applicable",
+          "note": "Thành phần lakeWater là mặt hồ bao quanh đảo, không bao gồm bệ tháp hay bậc cấp."
+        },
+        {
+          "item": "paving_pattern_and_kerb",
+          "status": "not_applicable",
+          "note": "Mặt hồ không có lát lát hay bó vỉa; phần đảo cỏ và bệ tháp thuộc thành phần khác."
+        },
+        {
+          "item": "water_edge_or_ground_contact",
+          "status": "fail",
+          "note": "Mép nước tiếp giáp đảo cỏ đúng vị trí nhưng thiếu gợn sóng, phản chiếu và vệt ẩm tự nhiên sát bờ như tr-setting; rìa ngoài mặt hồ còn dày và cứng như lát cắt."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "turtleIslet",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 4575,
+    "outputTokens": 1320,
+    "hashes": {
+      "render/hero": "6a310c0ee4e8289ae9173d51405f8eaeab78f9fea8d9088a70cd847d466299c1",
+      "render/shadow": "db95774271c5fa36339a01e6b7dff98249c841480c6718295b0706a02118ebae",
+      "render/high": "215908e2f6820269e0eca6ee645858cf4439747b69c4ba251b18185c250c6ee0",
+      "reference/tr-setting": "d4827e9916e08cedd47626b741d8f03b5e7da763b036db65af49868ae1c6f394",
+      "reference/tr-angle": "5ed3e0b604d0f376610d099da55e162406545f6453a6b3694ae5c1ec32cc71ef",
+      "reference/tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "public/models/thap-rua/turtleIslet.glb": "0745358ac5ddc384b92853b5528d1d2b7786564b9707858052ed8b0580daca04"
+    },
+    "promptHash": "6ca7d37cbe6e473aa7975a70b913048f3765009f667247e4a372173a00d6db60",
+    "record": {
+      "partId": "turtleIslet",
+      "coverageStatus": "needs_cad_rebuild",
+      "referencePhotoIds": [
+        "tr-setting",
+        "tr-angle",
+        "tr-front"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ảnh tr-setting, tr-angle và tr-front cho thấy rõ gò cỏ nổi trên mặt nước bao quanh chân Tháp Rùa, đủ để đánh giá hình dáng tổng thể, mép tiếp nước và vị trí tiếp chân tháp.",
+          "fix": "Bổ sung ảnh cận cảnh mép bờ và bậc đá chân tháp nếu cần tinh chỉnh chi tiết bề mặt."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong ảnh render hero/high/shadow, gò cỏ có dạng đĩa tròn dày, đều và nhô cao kiểu bệ nổi nhân tạo với thành đứng; ảnh tr-setting và tr-front cho thấy gò thật thấp, dẹt, mép bờ tự nhiên loe thoải sát mặt nước và không có thành đứng dày như mô hình.",
+          "fix": "Hạ độ dày gò, làm mặt cắt mép bờ vát thoải và biến dạng đường bao tự nhiên hơn thay vì đĩa tròn đều."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Bề mặt cỏ trong render có vân xanh đồng nhất, ít biến thiên màu và không thể hiện các mảng cỏ úa, đất ẩm hay thảm thực vật không đều như thấy ở tr-setting và tr-front; mép gò thiếu chuyển tiếp vật liệu tự nhiên giữa cỏ và nước.",
+          "fix": "Thêm biến thiên màu cỏ theo mảng, vệt ẩm sẫm gần mép nước và texture đất/cỏ thưa ở viền gò."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "Thành phần gò cỏ và chân đảo không mang văn tự hay họa tiết chạm khắc theo các ảnh tham chiếu.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Chân tháp đặt trên mặt cỏ phẳng nhưng bệ đá vuông và bậc thềm nổi tách biệt khỏi gò; ở ảnh tr-front và tr-angle thực tế chân tháp ăn sâu vào nền cỏ/đất ẩm với viền bệ thấp hơn và tiếp giáp tự nhiên hơn. Render cũng cho thấy gò nổi tách khỏi mặt nước bằng thành đứng thay vì tiếp giáp mềm.",
+          "fix": "Hạ chân bệ tháp sát và lún nhẹ vào mặt gò, bo mềm tiếp giáp cỏ–bệ đá và kéo mép gò tiếp xúc trực tiếp với mặt nước."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "GLB 105184 bytes và 2300 tam giác mesh, thấp hơn nhiều so với ngưỡng overlay 25000 tam giác; không có overlay cho thành phần này.",
+          "fix": ""
+        }
+      ],
+      "overallScore": 6.7,
+      "category": "base",
+      "categoryChecks": [
+        {
+          "item": "plinth_tiering_and_steps",
+          "status": "fail",
+          "note": "Render thể hiện bệ đá vuông nhiều tầng với bậc thềm ở giữa khá rõ, nhưng bệ nổi cao trên mặt cỏ phẳng; ảnh tr-front cho thấy bệ chân tháp thấp hơn, ăn vào nền cỏ và có bậc thềm nhỏ hơn, ít tách biệt."
+        },
+        {
+          "item": "paving_pattern_and_kerb",
+          "status": "fail",
+          "note": "Gò trong render là mặt cỏ trơn đồng nhất, không có viền kerb hay chuyển tiếp vật liệu tự nhiên; ảnh tr-setting/tr-front cho thấy mép gò là dải cỏ/đất tự nhiên không đều, không có viền bê tông hay thành đứng."
+        },
+        {
+          "item": "water_edge_or_ground_contact",
+          "status": "fail",
+          "note": "Mép gò trong render là thành đứng dày nhô khỏi mặt nước, tạo cảm giác bệ nổi nhân tạo; ảnh tr-setting cho thấy gò thấp, dẹt, mép cỏ tiếp giáp mặt nước mềm và có phản chiếu sát bờ."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "basePlinth",
+    "model": "glm-5p3-flash",
+    "inputTokens": 7135,
+    "outputTokens": 867,
+    "hashes": {
+      "render/front": "a590abb8c721fac1da2c99eba64b56ab3bc1c708bbceec7b17c058fb7b48fd8c",
+      "render/side": "c4419b7bfa3d9d8488f2c76fa3f1212015695f01f9ca98a06267cb7153f5e318",
+      "render/high": "215908e2f6820269e0eca6ee645858cf4439747b69c4ba251b18185c250c6ee0",
+      "reference/tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "reference/tr-side": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3",
+      "public/models/thap-rua/basePlinth.glb": "ac8cf2a97f8007a2c2e83625f0f7afadab746473dd92147ed500913365735498"
+    },
+    "promptHash": "090495b38606f35b1170f3150ed201f0183b3dbcc778f5ef9c4d7897dd879b27",
+    "record": {
+      "partId": "basePlinth",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "tr-front",
+        "tr-side"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "tr-front và tr-side cho thấy rõ toàn bộ bệ đá nhiều tầng, bậc lên cửa giữa và điểm tiếp đất, không bị che khuất bởi thiết bị tạm thời.",
+          "fix": ""
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Render front/high thể hiện đúng khối bệ 2 tầng thu nhỏ dần lên, bậc tam cấp nhô ra ở mặt giữa, tỷ lệ chiều cao bệ so với thân khối trụ khớp với tr-front và tr-side.",
+          "fix": ""
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Texture đá xám loang mốc, rêu nhạt ở chân bệ tương tự patina đá của tháp thật; các chỉ viên đá xếp lớp rõ ràng.",
+          "fix": "Có thể tăng vết ố rêu ở mép tiếp đất cho khớp với tr-front."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 0,
+          "evidence": "Bệ đá không mang bia đề chữ hay họa tiết trang trí; bảng 'Quy Sơn tháp' nằm trên tầng thượng, không thuộc partId này.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Bệ khít với thân khối trụ phía trên, các tầng bệ khớp mép nhau, chân bệ tiếp đất trên mặt cỏ không lơ lửng, không xuyên cắt.",
+          "fix": ""
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 10,
+          "evidence": "GLB 11832 bytes, 128 mesh triangles, không có overlay nào nên không vượt cap 25000 tam giác; không dùng InstancedMesh vì không có chi tiết lặp.",
+          "fix": ""
+        }
+      ],
+      "overallScore": 8.8,
+      "category": "base",
+      "categoryChecks": [
+        {
+          "item": "plinth_tiering_and_steps",
+          "status": "pass",
+          "note": "Render thể hiện bệ 2 tầng chỉ viên thu nhỏ và bậc tam cấp giữa trùng khớp với tr-front/tr-side; tỷ lệ bậc so với cửa vòm hợp lý."
+        },
+        {
+          "item": "paving_pattern_and_kerb",
+          "status": "pass",
+          "note": "Mép kerb đá viền quanh chân bệ rõ ràng trong render high; ảnh tham chiếu không cho thấy mặt paving bên trong nên không có sai lệch quan sát được."
+        },
+        {
+          "item": "water_edge_or_ground_contact",
+          "status": "pass",
+          "note": "Chân bệ tiếp xúc phẳng với mặt cỏ, đổ bóng khớp, không hở khe hay lơ lửng; bỏ qua bối cảnh hồ xa theo yêu cầu."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "tier1Arcade",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 3978,
+    "outputTokens": 1588,
+    "hashes": {
+      "render/front": "a590abb8c721fac1da2c99eba64b56ab3bc1c708bbceec7b17c058fb7b48fd8c",
+      "render/side": "c4419b7bfa3d9d8488f2c76fa3f1212015695f01f9ca98a06267cb7153f5e318",
+      "render/angle": "9eb4f0585dc75db5a7227fcbbaa2a35310b9b1f826a00c4eea814430ac22f394",
+      "reference/tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "reference/tr-side": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3",
+      "public/models/thap-rua/tier1Arcade.glb": "18b17e69b39351e5980edc02f4f5158a670f0ad5e6c2420dbe5e0fd5872cff39"
+    },
+    "promptHash": "52253f795d6eff34a8f4ffd44615ca4faf58a7f8fefb008fcd0301c88df6890d",
+    "record": {
+      "partId": "tier1Arcade",
+      "coverageStatus": "needs_cad_rebuild",
+      "referencePhotoIds": [
+        "tr-front",
+        "tr-side"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ảnh tr-front và tr-side chụp chính diện và góc cạnh đủ rõ để quan sát toàn bộ tầng dưới (tier1Arcade): ba vòm mặt dài, hai vòm mặt ngắn, các trụ đứng và gờ tường phía trên; không bị che khuất bởi cây cối hay thiết bị tạm.",
+          "fix": "Bổ sung ảnh cận cảnh chân trụ và chân đế nếu cần kiểm tra chi tiết mạch vữa."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 5,
+          "evidence": "So với tr-front và tr-side, bản render dựng các vòm nhọn kiểu Gothic nhô cao và hẹp hơn thực tế; các trụ đứng bị làm mảnh và phẳng, thiếu các mảng tường đặc xen kẽ giữa các vòm ở mặt bên (tr-side cho thấy các ô tường đặc lớn giữa hai cửa vòm mặt ngắn, còn render thể hiện hai vòm tách rời bởi trụ mảnh). Gờ chân tường và bậc tam cấp phía trước cũng đơn giản hóa so với khối đế thực tế.",
+          "fix": "Chỉnh lại biên dạng vòm thấp và rộng hơn theo tr-front/tr-side, bổ sung mảng tường đặc giữa các vòm mặt ngắn, gia cố độ dày trụ và khối lượng chân đế cho khớp ảnh tham chiếu."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Bề mặt bê tông/đá trong render có vân loang xám đen lặp lại đều đặn kiểu texture thủ tục, thiếu mảng vữa bong tróc, rêu mốc và vết ố trắng đen đặc trưng thấy rõ ở tr-front và tr-side. Các đường gờ chỉ và chân tường thiếu chi tiết đắp nổi và độ sần của vữa cũ.",
+          "fix": "Thay texture bằng bộ ảnh chụp thực tế (photogrammetry/decals) thể hiện vữa bong, rêu mốc và vết ố không đều; bổ sung normal/roughness map cho gờ tường và chân trụ."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 0,
+          "evidence": "Tầng dưới (tier1Arcade) không mang hoành phi, câu đối hay họa tiết chạm khắc chữ viết theo ảnh tr-front và tr-side; các mảng tường chỉ có vữa trát và gờ chỉ kiến trúc.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "fail",
+          "score": 6,
+          "evidence": "Trong render front và angle, các trụ tầng dưới tiếp giáp chân đế nhưng gờ tường phía trên (dải gạch đỏ) ăn khớp lỏng lẻo với đỉnh trụ, có khe hở và độ lệch nhỏ so với mặt tường; bậc tam cấp giữa tiếp giáp không phẳng với mặt nền đế.",
+          "fix": "Căn chỉnh lại cao độ đỉnh trụ và dải gờ tường để tiếp xúc khít không khe hở; làm phẳng tiếp giáp bậc tam cấp với mặt đế."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "GLB 171120 bytes, 2688 tam giác mesh, nằm rất thấp so với ngưỡng overlay 25000 tam giác bổ sung; không có overlay cho part này. Cấu trúc lặp các trụ và vòm đạt ngân sách hình học tốt.",
+          "fix": "Duy trì mức tam giác hiện tại khi tinh chỉnh hình học; đảm bảo các panel tường dùng castShadow=false nếu tách thành InstancedMesh."
+        }
+      ],
+      "overallScore": 6.4,
+      "category": "wall",
+      "categoryChecks": [
+        {
+          "item": "opening_proportions_and_framing",
+          "status": "fail",
+          "note": "Ảnh tr-front và tr-side cho thấy ba vòm mặt dài và hai vòm mặt ngắn có đỉnh vòm thấp, bè và khung tường dày; render dựng vòm nhọn cao hẹp kiểu Gothic và thiếu mảng tường đặc giữa hai vòm mặt ngắn."
+        },
+        {
+          "item": "gable_closure_and_beam_junctions",
+          "status": "fail",
+          "note": "Nút giao giữa đỉnh trụ, dải gờ tường gạch đỏ và chân tầng trên trong render có khe hở và không khít phẳng như ảnh tr-front/tr-side; cần căn chỉnh lại tiếp xúc CAD."
+        },
+        {
+          "item": "inscriptions_hoanh_phi_cau_doi",
+          "status": "not_applicable",
+          "note": "Tầng dưới không có hoành phi hay câu đối theo ảnh tham chiếu tr-front và tr-side."
+        },
+        {
+          "item": "woodwork_joinery_and_lacquer",
+          "status": "not_applicable",
+          "note": "Tầng dưới là kết cấu tường xây/trát vữa và gờ gạch, không có cấu kiện gỗ hay sơn mài."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "tier1Balustrade",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 4574,
+    "outputTokens": 1211,
+    "hashes": {
+      "render/angle": "9eb4f0585dc75db5a7227fcbbaa2a35310b9b1f826a00c4eea814430ac22f394",
+      "render/front": "a590abb8c721fac1da2c99eba64b56ab3bc1c708bbceec7b17c058fb7b48fd8c",
+      "render/side": "c4419b7bfa3d9d8488f2c76fa3f1212015695f01f9ca98a06267cb7153f5e318",
+      "reference/tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "reference/tr-side": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3",
+      "reference/tr-masonry": "82a7f24adf788710c489b1cd90489173179ca5e05fed76f9b0b043eb98385793",
+      "public/models/thap-rua/tier1Balustrade.glb": "00216adfe8db56fae13d825afee16065f2a4daaab7d21e003f2c3d22318fc9f4"
+    },
+    "promptHash": "701f94468f829d1595b14fe88715a12c05a811c3a01c978e64fe909097ec3a2b",
+    "record": {
+      "partId": "tier1Balustrade",
+      "coverageStatus": "needs_cad_rebuild",
+      "referencePhotoIds": [
+        "tr-front",
+        "tr-side",
+        "tr-masonry"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ảnh tr-front, tr-side và tr-masonry cho thấy rõ dải gạch đỏ giữa tầng 1 và tầng 2, nhịp trụ đứng và nẹp trên/dưới ở góc chính diện và cận cảnh.",
+          "fix": ""
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong render angle/front/side, dải giữa hai tầng là khối tường gạch đỏ liền mạch với các trụ đứng thưa và nẹp đá mỏng; ảnh tr-masonry và tr-front cho thấy dải gạch đỏ thấp hơn, có nhịp trụ đứng dày hơn, các đầu trụ nhô cao và nẹp đá trên/dưới rõ ràng hơn.",
+          "fix": "Dựng lại dải gạch đỏ thấp hơn, bổ sung nhịp trụ đứng và đầu trụ nhô cao theo tr-masonry, đồng thời tách rõ nẹp đá trên và dưới."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Render thể hiện gạch đỏ phẳng, ít rêu và nẹp đá xám đều màu; ảnh tr-masonry cho thấy gạch đỏ sẫm, rêu mốc loang lổ, vữa bong tróc và nẹp đá có gờ nổi, mòn rêu rõ.",
+          "fix": "Bổ sung texture gạch đỏ sẫm có mạch vữa, rêu mốc loang và patina bong tróc cho nẹp đá; thêm gờ nổi và độ nhám bề mặt."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 0,
+          "evidence": "Dải gạch đỏ giữa hai tầng không mang hoành phi, câu đối hay họa tiết chữ khắc theo ảnh tr-front, tr-side và tr-masonry.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render front/side, dải gạch đỏ và nẹp đá tiếp xúc với thân tầng nhưng các trụ đứng không khớp nhịp với trụ tầng dưới và đầu trụ không nhô lên đúng vị trí như tr-masonry; nẹp trên bị chìm vào khối tường.",
+          "fix": "Căn chỉnh nhịp trụ đứng trùng với trục trụ tầng dưới, đặt nẹp trên/dưới sát mặt tường không chìm và cho đầu trụ nhô cao đúng cao độ."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "GLB 77236 bytes, 1084 mesh triangles, thấp hơn nhiều so với ngưỡng overlay 25000 tam giác; không có overlay cho part này.",
+          "fix": ""
+        }
+      ],
+      "overallScore": 5,
+      "category": "railing",
+      "categoryChecks": [
+        {
+          "item": "baluster_profile_and_spacing",
+          "status": "fail",
+          "note": "Ảnh tr-masonry cho thấy các trụ đứng ngắn, dày và có đầu trụ nhô cao; render chỉ có trụ thưa, phẳng và không có đầu trụ nhô."
+        },
+        {
+          "item": "handrail_clearance_vs_inscriptions",
+          "status": "not_applicable",
+          "note": "Dải gạch đỏ giữa hai tầng không có tay vịn hay chữ khắc cần kiểm tra khoảng hở."
+        },
+        {
+          "item": "carved_frieze_and_fascia",
+          "status": "fail",
+          "note": "Nẹp đá trên/dưới trong render thiếu gờ nổi và chi tiết vữa bong tróc; ảnh tr-masonry cho thấy nẹp đá có gờ rõ và bề mặt rêu mốc."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "tier2Arcade",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 3967,
+    "outputTokens": 1521,
+    "hashes": {
+      "render/front": "a590abb8c721fac1da2c99eba64b56ab3bc1c708bbceec7b17c058fb7b48fd8c",
+      "render/side": "c4419b7bfa3d9d8488f2c76fa3f1212015695f01f9ca98a06267cb7153f5e318",
+      "render/angle": "9eb4f0585dc75db5a7227fcbbaa2a35310b9b1f826a00c4eea814430ac22f394",
+      "reference/tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "reference/tr-side": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3",
+      "public/models/thap-rua/tier2Arcade.glb": "577f3471c9a5a88880816e91530bcaa97aee31a4a04322a7da8e6942795a923e"
+    },
+    "promptHash": "1c333d58256c353ac32af32565cd5bbd8d849fb5bc0318c80e794c8279bfb9eb",
+    "record": {
+      "partId": "tier2Arcade",
+      "coverageStatus": "needs_cad_rebuild",
+      "referencePhotoIds": [
+        "tr-front",
+        "tr-side"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ảnh tr-front và tr-side chụp chính diện và góc cạnh đủ rõ để quan sát toàn bộ hành lang vòm tầng hai, gồm 3 nhịp vòm mặt trước, 2 nhịp vòm mặt bên, lan can phía trên và dải gờ chỉ phía dưới; cây xanh che khuất nhẹ một phần nhịp giữa nhưng vẫn nhận diện được hình khối.",
+          "fix": "Bổ sung ảnh cận cảnh góc chéo để kiểm tra chi tiết chân vòm và gờ chỉ."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong render front/side/angle, tầng hai có 3 vòm nhọn mặt trước và 2 vòm nhọn mặt bên với trụ đứng trơn, nhưng thiếu các khung vòm lõm sâu (recessed arch frames) và các trụ ốp nhô ra như ảnh tr-front/tr-side; lan can trên cùng bị làm thành khối đặc/thanh đứng thưa thay vì lan can con tiện dày đặc có trụ đỉnh vuông; dải gờ chân tầng hai quá mỏng và phẳng so với gờ chỉ bậc thềm thực tế.",
+          "fix": "Dựng lại khối tầng hai với khung vòm lõm sâu, trụ ốp nhô, lan can con tiện dày và gờ chỉ bậc đầy đủ theo ảnh tr-front và tr-side."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Bề mặt render dùng texture bê tông xám loang đều, thiếu vết vôi vữa bong tróc, rêu mốc và mảng tối ẩm mốc đặc trưng ở ảnh tr-front/tr-side; các đường gờ chỉ, diềm vòm và chân trụ không có nổi khối rõ, không thể hiện mạch vữa và lớp vữa trát sần.",
+          "fix": "Tạo lại texture vôi vữa cũ loang lổ, bổ sung normal/roughness cho gờ chỉ và vòm, thêm mảng rêu ẩm ở chân trụ và mặt đứng."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 0,
+          "evidence": "Hành lang vòm tầng hai không mang hoành phi, câu đối hay họa tiết chữ khắc theo ảnh tr-front và tr-side; các chi tiết chữ chỉ nằm ở tầng trên cùng.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render angle, chân các trụ tầng hai tiếp giáp dải gờ đỏ nâu phía dưới nhưng có khe hở tối và bề mặt tiếp xúc không khít; lan can phía trên lệch nhẹ so với mép tường tầng hai và các trụ đỉnh không ăn khớp với khối tường.",
+          "fix": "Căn chỉnh lại chân trụ tầng hai áp sát mặt gờ đỡ, khép kín khe hở và căn lan can trùng khớp với mép tường tầng hai."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "GLB 171544 bytes, 2708 tam giác mesh, nằm trong ngân sách overlay 25000 tam giác; không có overlay cho part này. Cấu trúc lặp vòm/trụ phù hợp hiệu năng.",
+          "fix": "Duy trì InstancedMesh cho các trụ và vòm lặp, đặt castShadow false cho các panel phẳng nếu tách riêng."
+        }
+      ],
+      "overallScore": 5,
+      "category": "wall",
+      "categoryChecks": [
+        {
+          "item": "opening_proportions_and_framing",
+          "status": "fail",
+          "note": "Ảnh tr-front/tr-side cho thấy 3 vòm nhọn mặt trước và 2 vòm mặt bên có khung vòm lõm sâu, trụ ốp rõ và tỷ lệ vòm cao hẹp; render làm vòm nông, trụ trơn và thiếu khung bao quanh."
+        },
+        {
+          "item": "gable_closure_and_beam_junctions",
+          "status": "fail",
+          "note": "Lan can và dải gờ đỉnh tầng hai trong render không khép kín đúng kiểu con tiện dày có trụ đỉnh vuông; nút giao giữa trụ và dầm gờ bị đơn giản hóa, có khe hở tiếp xúc ở chân trụ."
+        },
+        {
+          "item": "inscriptions_hoanh_phi_cau_doi",
+          "status": "not_applicable",
+          "note": "Tầng hai không có hoành phi hay câu đối theo ảnh tham chiếu."
+        },
+        {
+          "item": "woodwork_joinery_and_lacquer",
+          "status": "not_applicable",
+          "note": "Hành lang tầng hai là kết cấu tường vữa/gạch đá, không có mộc gỗ hay sơn son thếp vàng."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "tier2Balustrade",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 4118,
+    "outputTokens": 1223,
+    "hashes": {
+      "render/front": "a590abb8c721fac1da2c99eba64b56ab3bc1c708bbceec7b17c058fb7b48fd8c",
+      "render/high": "215908e2f6820269e0eca6ee645858cf4439747b69c4ba251b18185c250c6ee0",
+      "render/angle": "9eb4f0585dc75db5a7227fcbbaa2a35310b9b1f826a00c4eea814430ac22f394",
+      "reference/tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "reference/tr-angle": "5ed3e0b604d0f376610d099da55e162406545f6453a6b3694ae5c1ec32cc71ef",
+      "public/models/thap-rua/tier2Balustrade.glb": "ac6fe5877e3a2a1a205ee296f615b31f94d4ce397002f0046c5311585c8be20f"
+    },
+    "promptHash": "98f809dd92d5d0aa139fb66bc56d197a9068a5dbcfef6316814082a818a9eef4",
+    "record": {
+      "partId": "tier2Balustrade",
+      "coverageStatus": "needs_cad_rebuild",
+      "referencePhotoIds": [
+        "tr-front",
+        "tr-angle"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ảnh tr-front và tr-angle cho thấy rõ lan can tầng 2 (tier2Balustrade) ở mặt trước và góc nghiêng, đủ để đánh giá bố cục trụ góc, con tiện và khoảng hở với mặt sân thượng dù bị cây cối che khuất một phần nhỏ ở góc trái.",
+          "fix": "Bổ sung ảnh cận cảnh mặt bên và mặt sau nếu cần kiểm tra chi tiết chân trụ."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong ảnh render front/high/angle, lan can tầng 2 được dựng thành các đoạn ngắn chỉ ở hai bên vai và phía sau, thiếu sự liên tục và bố cục trụ góc vươn cao như ảnh tr-front và tr-angle; khoảng hở giữa con tiện quá thưa và không có nhịp đều theo chu vi sân thượng.",
+          "fix": "Dựng lại lan can bao quanh đầy đủ chu vi sân thượng tầng 2 với trụ góc nhô cao hơn tay vịn và nhịp con tiện đều khớp ảnh tr-front, tr-angle."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Bề mặt lan can trong render có vân bê tông xám loang nhưng thiếu gờ chỉ đứng, rãnh âm và lớp rêu mốc bám chân trụ như thấy ở ảnh tr-front; các con tiện trông phẳng và thiếu chiều sâu chạm nổi.",
+          "fix": "Bổ sung gờ chỉ ngang/dọc trên tay vịn và trụ, tăng độ tương phản patina rêu mốc ở chân lan can theo ảnh tr-front."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "Lan can tầng 2 không mang hoành phi, câu đối hay họa tiết chữ khắc theo ảnh tr-front và tr-angle.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Ở ảnh render high và angle, chân các đoạn lan can tầng 2 có khoảng hở và lệch so với mặt sân thượng; một số trụ đứng không ăn khớp góc tường tầng dưới, tạo cảm giác lơ lửng nhẹ ở mép sàn.",
+          "fix": "Căn chỉnh chân trụ và đế lan can tiếp xúc phẳng với mặt sàn tầng 2, khóa đúng vị trí góc tường CAD."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "GLB 189096 bytes, 2870 mesh triangles, nằm dưới ngưỡng overlay 25000 tam giác; không có overlay riêng cho part này.",
+          "fix": "Duy trì InstancedMesh cho các con tiện lặp lại và castShadow false cho panel mỏng khi tái dựng."
+        }
+      ],
+      "overallScore": 6.7,
+      "category": "railing",
+      "categoryChecks": [
+        {
+          "item": "baluster_profile_and_spacing",
+          "status": "fail",
+          "note": "Con tiện trong render quá thưa, tiết diện đơn giản và khoảng hở không đều so với dãy con tiện sát nhau trong ảnh tr-front và tr-angle."
+        },
+        {
+          "item": "handrail_clearance_vs_inscriptions",
+          "status": "pass",
+          "note": "Không có bia/câu đối trên lan can tầng 2 nên không xảy ra che khuất chữ; tay vịn giữ khoảng hở an toàn với mặt đứng."
+        },
+        {
+          "item": "carved_frieze_and_fascia",
+          "status": "fail",
+          "note": "Thiếu dải diềm chạm nổi và gờ chỉ dưới tay vịn như thấy ở ảnh tr-front; mặt fascia trong render phẳng, không có phân tầng đứng."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "tier3Chamber",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 4069,
+    "outputTokens": 1592,
+    "hashes": {
+      "render/front": "a590abb8c721fac1da2c99eba64b56ab3bc1c708bbceec7b17c058fb7b48fd8c",
+      "render/side": "c4419b7bfa3d9d8488f2c76fa3f1212015695f01f9ca98a06267cb7153f5e318",
+      "render/roof": "b88518bcf349e727de1bbadaa50e7b60f899799f84ad13232c58bdfb7f9134e5",
+      "render/dragon0": "dfc4157c6b6a4dde184bf6d3fe3f9feddc50ee8fffe8cb4563b2ff59fb79ddf8",
+      "reference/tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "reference/tr-side": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3",
+      "reference/tr-crown": "407f2cb936344ee4a55d4d22248c5dc35ae646b00aacd5463ea8ea75839cc888",
+      "public/models/thap-rua/tier3Chamber.glb": "c945e84f8657f22ba4453db6b8a0857812706bad76ab4f02703f6b6c6efd7906"
+    },
+    "promptHash": "eeff7204581dd49841a97308b55de34a98e09cf6952a3c5244451dccb1ae97b9",
+    "record": {
+      "partId": "tier3Chamber",
+      "coverageStatus": "needs_cad_rebuild",
+      "referencePhotoIds": [
+        "tr-front",
+        "tr-side",
+        "tr-crown"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ảnh tr-front, tr-side và tr-crown cho thấy rõ tầng trên cùng (tier3Chamber) từ chính diện, mặt bên và cận cảnh mái đỉnh, đủ để đánh giá khối tích, ô tròn, đầu hồi và biển 龜山塔.",
+          "fix": "Bổ sung ảnh cận cảnh chính diện phần chân tầng 3 tiếp giáp lan can tầng 2 để kiểm tra khe tiếp xúc."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 4,
+          "evidence": "So với tr-front và tr-side, tầng 3 thực tế có khối thân vuông thấp hơn với các đầu hồi cong vươn hai bên và mái ngói thấp bao quanh, trên đó mới là khối thượng nhỏ đặt biển 龜山塔; bản render lại dựng khối hộp đứng cao đơn giản với mái cong nhọn kiểu đình Trung Hoa, thiếu bậc mái trung gian và đầu hồi cong đặc trưng.",
+          "fix": "Dựng lại khối tích tầng 3 theo tr-front/tr-side: hạ chiều cao thân hộp, thêm hai đầu hồi cong hai bên, bậc mái ngói thấp phía trước và khối thượng nhỏ phía trên."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Ảnh tr-front và tr-crown cho thấy bề mặt vữa bong tróc loang lổ, gờ chỉ đứng, diềm mái ngói có rãnh và rêu phong; render chỉ dùng texture xám loang đơn giản, mái ngói nhẵn kiểu ống tre, thiếu gờ chỉ đứng và chi tiết vôi vữa bong tróc.",
+          "fix": "Bổ sung gờ chỉ đứng trên thân tầng 3, tạo rãnh ngói và texture vữa bong tróc, rêu mốc theo tr-crown."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Biển 龜山塔 trên render có chữ Hán nhưng nét mờ, khung vàng phẳng và đặt trên mặt đứng của khối hộp; theo tr-front và tr-crown, biển nằm trên khối thượng nhỏ phía trên bậc mái thấp, chữ khắc nổi rõ hơn. Ngoài ra ô tròn thực tế có viền gờ nổi, render chỉ là lỗ tròn tối.",
+          "fix": "Chuyển biển 龜山塔 lên đúng khối thượng nhỏ, làm nổi nét chữ và khung viền; thêm gờ viền nổi quanh ô tròn."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render front và side, khối tầng 3 đặt trực tiếp lên sàn lan can tầng 2 nhưng thiếu bậc mái thấp và đầu hồi nối tiếp với lan can như tr-side; mái đỉnh và tượng thượng có khoảng hở tối phía dưới mái ở mặt bên (render side) cho thấy khối thượng không khép kín với mái.",
+          "fix": "Khép kín khối thượng dưới mái, căn chỉnh đầu hồi và bậc mái tầng 3 tiếp xúc phẳng với mặt sàn lan can tầng 2."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "GLB 566084 bytes, 9190 tam giác mesh, dưới hạn mức 25000 tam giác overlay; overlay chỉ 2 tam giác, castShadow false, không lặp instanced không cần thiết.",
+          "fix": "Không cần tối ưu thêm; khi dựng lại khối tích cần giữ tổng tam giác dưới 25000."
+        }
+      ],
+      "overallScore": 5.8,
+      "category": "wall",
+      "categoryChecks": [
+        {
+          "item": "opening_proportions_and_framing",
+          "status": "fail",
+          "note": "Theo tr-front và tr-side, tầng 3 có ô tròn nhỏ ở giữa mặt trước và cửa vòm nhọn lệch trên mặt bên; render có ô tròn nhưng thiếu cửa vòm lệch mặt bên và tỷ lệ khối hộp quá cao so với thực tế."
+        },
+        {
+          "item": "gable_closure_and_beam_junctions",
+          "status": "fail",
+          "note": "Ảnh tr-side cho thấy hai đầu hồi cong hai bên khép kín với bậc mái thấp; render không có đầu hồi cong và để hở khoảng tối dưới mái đỉnh ở mặt bên."
+        },
+        {
+          "item": "inscriptions_hoanh_phi_cau_doi",
+          "status": "fail",
+          "note": "Biển 龜山塔 có tư liệu trong tr-front và tr-crown nhưng render đặt sai vị trí (trên thân hộp thay vì khối thượng nhỏ) và nét chữ mờ."
+        },
+        {
+          "item": "woodwork_joinery_and_lacquer",
+          "status": "not_applicable",
+          "note": "Tầng 3 là kết cấu tường vữa/gạch và mái ngói, không có mộc gỗ chịu lực hay sơn son thếp vàng trong phạm vi ảnh."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "curvedRoof",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 4059,
+    "outputTokens": 1704,
+    "hashes": {
+      "render/roof": "b88518bcf349e727de1bbadaa50e7b60f899799f84ad13232c58bdfb7f9134e5",
+      "render/high": "215908e2f6820269e0eca6ee645858cf4439747b69c4ba251b18185c250c6ee0",
+      "render/dragon1": "00700770d12bdda5607ee691336d7ee9e99d4cd2b99db5b6e97872b66cd0dc10",
+      "reference/tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+      "reference/tr-side": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3",
+      "reference/tr-crown": "407f2cb936344ee4a55d4d22248c5dc35ae646b00aacd5463ea8ea75839cc888",
+      "public/models/thap-rua/curvedRoof.glb": "dc8a317498edfde427a91442928442e800a7b484d26ef239589d56f98c7333a9"
+    },
+    "promptHash": "2f2959958caef1a1c333f6fed46a75abd1ed8f37d9dbc6666800d0d3d75c6622",
+    "record": {
+      "partId": "curvedRoof",
+      "coverageStatus": "needs_cad_rebuild",
+      "referencePhotoIds": [
+        "tr-front",
+        "tr-side",
+        "tr-crown"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ảnh tr-crown cận cảnh rõ mái đỉnh, bờ nóc, đầu đao và các con rồng; tr-front và tr-side cho thấy tổng thể mái cong và mái dưới tiếp giáp tường hồi.",
+          "fix": "Bổ sung ảnh cận góc thấp chụp diềm mái và mặt dưới mái để kiểm tra chi tiết soffit."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong render roof/dragon1, mái đỉnh có độ võng và độ vươn góc quá mạnh, dạng mái chóp cong vút kiểu đình chùa; ảnh tr-crown và tr-front cho thấy mái thực thấp hơn, độ cong nhẹ hơn, bờ nóc lượn sóng mềm và các đầu đao rồng ôm sát sống mái hơn.",
+          "fix": "Hạ độ cong vươn góc mái, giảm chiều cao đỉnh nóc và chỉnh biên dạng mái đỉnh theo tr-crown/tr-front."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Render thể hiện nếp ngói dạng rãnh thẳng đều màu nâu sẫm khá sạch; ảnh tr-crown cho thấy ngói ống/ngói âm dương có gờ nổi rõ, rêu mốc loang trắng xám đen và các mảng vữa bong tróc trên bờ nóc, mái dưới.",
+          "fix": "Tăng gờ nổi nếp ngói, bổ sung patina rêu mốc loang và vết bong tróc vữa trên bề mặt mái."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 0,
+          "evidence": "Mái cong không mang hoành phi, câu đối hay văn tự; biển chữ '龜山塔' nằm trên thân tầng đỉnh, không thuộc bộ phận mái.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render roof, chân mái đỉnh và mái dưới giao với tường hồi nhưng các đầu đao/rồng nhô cao và tách khỏi sống mái, không ôm sát bờ nóc như ảnh tr-crown; mái dưới có dải ngói phẳng áp tường chưa khớp gờ chuyển tiếp thực tế.",
+          "fix": "Hạ và gắn chặt chân rồng vào bờ nóc, chỉnh mái dưới áp sát tường hồi và tạo gờ chuyển tiếp đúng vị trí."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "GLB 410932 bytes, 12036 tam giác mesh, dưới ngưỡng overlay 25000 tam giác; không có overlay cho bộ phận này.",
+          "fix": ""
+        }
+      ],
+      "overallScore": 5.2,
+      "researchGap": {
+        "monument": "thap-rua",
+        "partId": "curvedRoof",
+        "reason": "Cần ảnh cận góc thấp và mặt dưới mái để xác nhận cấu tạo diềm mái, soffit và chi tiết chân rồng tiếp giáp bờ nóc.",
+        "requiredAngles": [
+          "roof_detail",
+          "eave_soffit_closeup",
+          "ridge_contact_closeup"
+        ],
+        "queriesVi": [
+          "Tháp Rùa Hồ Gươm cận cảnh mái cong bờ nóc đầu đao",
+          "chi tiết diềm mái và mặt dưới mái Tháp Rùa"
+        ],
+        "queriesEn": [
+          "Turtle Tower Hanoi curved roof ridge dragon close-up",
+          "Thap Rua roof eave soffit detail"
+        ]
+      },
+      "category": "roof",
+      "categoryChecks": [
+        {
+          "item": "roof_curvature_concavity",
+          "status": "fail",
+          "note": "Mái render cong vút và võng quá mức so với ảnh tr-crown/tr-front; mái thực thấp, độ võng nhẹ và góc mái không vươn cao như render."
+        },
+        {
+          "item": "tile_type_and_laying_pattern",
+          "status": "fail",
+          "note": "Render dùng nếp ngói rãnh thẳng đều; ảnh tr-crown cho thấy ngói ống/âm dương có gờ nổi và nhịp ngói rõ hơn."
+        },
+        {
+          "item": "eave_drip_edge_and_soffit",
+          "status": "fail",
+          "note": "Diềm mái render mỏng và nhọn, thiếu gờ diềm và mặt dưới mái rõ ràng; ảnh thực tế cho thấy diềm mái dày hơn, có gờ chảy nước và bóng đổ dưới hiên."
+        },
+        {
+          "item": "hip_ridge_and_dau_dao_profile",
+          "status": "fail",
+          "note": "Đầu đao/rồng trong render dựng đứng và tách khỏi sống mái; ảnh tr-crown cho thấy rồng uốn lượn ôm sát bờ nóc với đầu đao thấp hơn."
+        },
+        {
+          "item": "ridge_crest_and_ornaments",
+          "status": "fail",
+          "note": "Bờ nóc render có các đoạn rồng rời rạc, thiếu dải trang trí sành sứ xanh trắng và cụm bình hồ lô/đỉnh nóc thấp hơn so với tr-crown."
+        },
+        {
+          "item": "moss_and_weathering_gradient",
+          "status": "fail",
+          "note": "Bề mặt mái render khá sạch, màu nâu đồng nhất; ảnh tr-crown/tr-side cho thấy rêu mốc loang trắng xám đen, vữa bong và mảng ẩm rõ."
+        }
+      ]
+    }
+  },
+  {
+    "partId": "roofFinials",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "inputTokens": 4259,
+    "outputTokens": 1327,
+    "hashes": {
+      "render/dragon0": "dfc4157c6b6a4dde184bf6d3fe3f9feddc50ee8fffe8cb4563b2ff59fb79ddf8",
+      "render/dragon1": "00700770d12bdda5607ee691336d7ee9e99d4cd2b99db5b6e97872b66cd0dc10",
+      "render/dragon2": "9556d7b8f16cb8703a919dc5f0936ddde9d3a48952ae1b8c067fda3ebe267a96",
+      "render/dragon3": "0baf43f06f0baa5e3574c5d1bb6b267c4a9ed63800b98e4fddf36cc8c1cfe1d4",
+      "render/roof": "b88518bcf349e727de1bbadaa50e7b60f899799f84ad13232c58bdfb7f9134e5",
+      "reference/tr-crown": "407f2cb936344ee4a55d4d22248c5dc35ae646b00aacd5463ea8ea75839cc888",
+      "reference/tr-side": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3",
+      "public/models/thap-rua/heritage/roofFinials.glb": "cdec9dafb4bdb609722881c0ab954edfecb197f6c8eb3d0040048792d54a6c0b"
+    },
+    "promptHash": "b7ee1443c9b697253d3a7bc03e17a1e98063ef37a5e2d14a0f97c7b72579aa6d",
+    "record": {
+      "partId": "roofFinials",
+      "coverageStatus": "needs_cad_rebuild",
+      "referencePhotoIds": [
+        "tr-crown",
+        "tr-side"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Ảnh tr-crown và tr-side cung cấp góc cận/trung cảnh rõ cho bốn góc mái, chóp giữa và các đầu rồng uốn lượn; đủ để đối chiếu hình khối tổng thể dù chi tiết mảnh sành màu bị mờ nhẹ ở tr-side.",
+          "fix": "Bổ sung ảnh cận từng góc rồng nếu cần kiểm tra kỹ hàm, mào và mảnh sành."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "fail",
+          "score": 3,
+          "evidence": "Trong dragon0–dragon3 và roof, bốn góc mái là các ống trụ đứng gắn đầu rồng nhỏ dạng khối đơn giản, thân uốn gấp khúc thô; không có thân rồng uốn cong dài ôm theo sống mái như tr-crown/tr-side. Mào xòe dạng chùm lá/đuôi rồng ở ảnh thật bị thay bằng cụm nhỏ, chóp giữa dạng bầu tròn thay vì tượng chim/hình khối đặc trưng trên đỉnh.",
+          "fix": "Dựng lại bốn rồng góc theo dáng thân uốn cong dài bám sống mái, đầu rồng có hàm/mào xòe rõ, và thay chóp giữa bằng hình khối đúng ảnh tr-crown/tr-side."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "fail",
+          "score": 3,
+          "evidence": "Bề mặt rồng trong render chỉ có vân xám nâu thô, thiếu mảnh sành màu xanh/trắng đặc trưng ở tr-crown; các vảy, mào, hàm và gờ nổi không thể hiện. Mái ngói có rãnh nhưng patina và độ rêu bám chưa giống ảnh thật.",
+          "fix": "Bổ sung relief vảy/hàm/mào và texture mảnh sành màu xanh-trắng, tăng patina rêu mốc theo tr-crown."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 0,
+          "evidence": "Component roofFinials không mang hoành phi/câu đối; biển chữ '龜山塔' nằm ở phần thân phía dưới mái, không thuộc cụm trang trí đỉnh mái này.",
+          "fix": ""
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "fail",
+          "score": 4,
+          "evidence": "Các ống đứng và thân rồng gắn lên mép mái nhưng điểm tựa thô, có đoạn thân uốn lơ lửng/không ôm sát sống mái; chóp giữa đặt trên đỉnh nhưng tỷ lệ và tiếp xúc chưa khớp cụm mái thật.",
+          "fix": "Chỉnh điểm tựa rồng bám sát sống mái, loại bỏ khoảng hở/lơ lửng và căn lại chóp giữa đúng vị trí."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 8,
+          "evidence": "GLB 458376 bytes và 15432 tam giác, nằm trong ngân sách 512000 bytes và dưới trần overlay 25000 tam giác; không có overlay cho part này.",
+          "fix": "Giữ ngân sách khi dựng lại chi tiết rồng và mảnh sành."
+        }
+      ],
+      "overallScore": 4.3,
+      "category": "ornament",
+      "categoryChecks": [
+        {
+          "item": "silhouette_vs_closeup_photo",
+          "status": "fail",
+          "note": "Silhouette bốn góc rồng và chóp giữa trong render không khớp tr-crown/tr-side: thân rồng bị thay bằng ống đứng gấp khúc, mào xòe và tượng chim trên đỉnh không đúng."
+        },
+        {
+          "item": "base_seating_and_proportion",
+          "status": "fail",
+          "note": "Điểm tựa rồng lên mái thô và có đoạn không ôm sát sống mái; tỷ lệ đầu/thân rồng nhỏ và chóp giữa chưa đúng tỷ lệ ảnh thật."
+        },
+        {
+          "item": "weathering_and_poly_budget",
+          "status": "fail",
+          "note": "Ngân sách tam giác/byte đạt, nhưng weathering và mảnh sành màu chưa đạt; bề mặt rồng thiếu patina và chi tiết đặc trưng."
+        }
+      ]
+    }
+  }
+]

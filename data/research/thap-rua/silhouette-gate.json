@@ -1,10 +1,27 @@
 {
   "monument": "thap-rua",
   "stage": "silhouette_gate",
-  "generatedAt": "2026-12-18T19:38:49.162Z",
+  "generatedAt": "2026-12-19T09:54:49.645Z",
   "verdict": "pass",
-  "referenceAvailable": false,
-  "poses": [],
+  "referenceAvailable": true,
+  "poses": [
+    {
+      "pose": "front",
+      "iouGlobal": 0.9595653288854921,
+      "iouRoofZone": 0.8711032932668816,
+      "chamfer": 0.00202119764553961,
+      "tierErrPct": 5.0017752247060585,
+      "overhangErrPct": 2.263648468708385
+    },
+    {
+      "pose": "side",
+      "iouGlobal": 0.9396618774200961,
+      "iouRoofZone": 0.892903607332939,
+      "chamfer": 0.0026461623652661395,
+      "tierErrPct": 5.70175222854916,
+      "overhangErrPct": 2.4
+    }
+  ],
   "geometryAudits": [
     {
       "partId": "lakeWater",
@@ -40,13 +57,6 @@
       "value": 0,
       "ok": true,
       "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
-    },
-    {
-      "partId": "basePlinth",
-      "check": "symmetry_z",
-      "value": 0,
-      "ok": true,
-      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
     },
     {
       "partId": "tier1Arcade",
@@ -107,44 +117,44 @@
     {
       "partId": "curvedRoof",
       "check": "eave_corner_lift",
-      "value": 0.021866150906832433,
+      "value": 0.04921449014218462,
       "ok": true,
-      "detail": "qǐqiào Δz/W = 0.0219 (corner lift 0.073 m over eave width 3.32 m; minimum 0.02)"
+      "detail": "qǐqiào Δz/W = 0.0492 (corner lift 0.160 m over eave width 3.25 m; minimum 0.02)"
     },
     {
       "partId": "curvedRoof",
       "check": "slope_concavity",
-      "value": 0.2549938138262705,
+      "value": 0.2580980548767391,
       "ok": true,
-      "detail": "jǔzhé sag ratio = 0.2550 (left 0.255, right 0.129; minimum 0.03); straight pyramids measure 0"
+      "detail": "jǔzhé sag ratio = 0.2581 (left 0.258, right 0.086; minimum 0.03); straight pyramids measure 0"
     },
     {
       "partId": "curvedRoof",
       "check": "symmetry_x",
-      "value": 4.465705916583593e-7,
+      "value": 7.504144030339863e-7,
       "ok": true,
       "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
     },
     {
       "partId": "curvedRoof",
       "check": "symmetry_z",
-      "value": 0.0000012899898237699019,
+      "value": 7.794156324982094e-7,
       "ok": true,
       "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
     },
     {
       "partId": "curvedRoof",
       "check": "proportion",
-      "value": 0.11931820349259809,
+      "value": 0.07727276195179332,
       "ok": true,
-      "detail": "tierRatio measured 0.119 vs expected 0.119 (0.0% error)"
+      "detail": "tierRatio measured 0.077 vs expected 0.077 (0.0% error)"
     },
     {
       "partId": "roofFinials",
       "check": "symmetry_x",
-      "value": 0,
+      "value": 0.00044063801459364414,
       "ok": true,
-      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+      "detail": "symmetry RMSE across X=0 is 0.0004 m (threshold 0.002 m)"
     },
     {
       "partId": "roofFinials",
@@ -156,7 +166,10 @@
   ],
   "paramSuggestions": [],
   "defects": [],
-  "overlays": [],
-  "durationMs": 182,
+  "overlays": [
+    "data/research/thap-rua/thap-rua-front.png",
+    "data/research/thap-rua/thap-rua-side.png"
+  ],
+  "durationMs": 4732,
   "costUsd": 0
 }

@@ -385,7 +385,7 @@ export function rasterizeSilhouette(
     const i = vertexIndex * 3;
     const u = (pose === "front" ? positions[i] : positions[i + 2]) - minU;
     const v = positions[i + 1] - minV;
-    return [RASTER_MARGIN_PX + u * scaleX, RASTER_MARGIN_PX + v * scaleY];
+    return [RASTER_MARGIN_PX + u * scaleX, height - RASTER_MARGIN_PX - v * scaleY];
   };
   const mask = makeMask(width, height);
   for (let t = 0; t < triangles.length; t += 3) {

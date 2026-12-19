@@ -27,6 +27,7 @@ jobs:
       - run: npm --workspace model-builder run lint && npm --workspace model-builder test
       - run: npm --workspace texture-pipeline run lint && npm --workspace texture-pipeline test
       - run: npm --workspace orchestrator run lint && npm --workspace orchestrator test
+      - run: make monument/check-all
       - run: npm run lint
       - run: npm run typecheck
 

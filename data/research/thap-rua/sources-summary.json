@@ -1,6 +1,6 @@
 {
   "monument": "thap-rua",
-  "generatedAt": "2026-12-19T00:00:00.000Z",
+  "generatedAt": "2026-12-19T04:35:00.000Z",
   "subject": {
     "name": {
       "vi": "Tháp Rùa",
@@ -46,38 +46,83 @@
       "publisher": "Wikimedia Commons (Alexis Lê-Quôc, CC BY 2.0)",
       "date": "2005-12-20",
       "url": "https://commons.wikimedia.org/wiki/File:Balloons_over_Hoan_Kiem_lake.jpg"
+    },
+    {
+      "id": "dantri-quy-son",
+      "title": "Hình ảnh lạ về Quy Sơn Tháp giữa Hồ Gươm",
+      "publisher": "Dân trí",
+      "url": "https://dantri.com.vn/thoi-su/hinh-anh-la-ve-quy-son-thap-giua-ho-guom-1419865725.htm"
+    },
+    {
+      "id": "commons-tr-front",
+      "title": "East elevation, three openings and oculus",
+      "publisher": "Wikimedia Commons · Richard Mortel",
+      "url": "https://commons.wikimedia.org/wiki/File:Thap_Rua_(Tottoise)_Tower,_Hoan_Kiem_Lake,_Hanoi_(1)_(38442367376).jpg"
+    },
+    {
+      "id": "commons-tr-angle",
+      "title": "Oblique view across the water",
+      "publisher": "Wikimedia Commons · Gary Todd",
+      "url": "https://commons.wikimedia.org/wiki/File:Thap_Rua_(Tortoise_Tower)_in_Hoan_Kiem_Lake_(9753371474).jpg"
+    },
+    {
+      "id": "commons-tr-crown",
+      "title": "Tile courses, dragons, finial and low lean-to roofs",
+      "publisher": "Wikimedia Commons · Jon Rawlinson",
+      "url": "https://commons.wikimedia.org/wiki/File:Th%C3%A1p_R%C3%B9a_5.jpg"
+    },
+    {
+      "id": "commons-tr-setting",
+      "title": "Tower and islet in the lake",
+      "publisher": "Wikimedia Commons · P. Hughes",
+      "url": "https://commons.wikimedia.org/wiki/File:Hanoi_-_Turtle_Tower_(Th%C3%A1p_R%C3%B9a),_Ho%C3%A0n_Ki%E1%BA%BFm_Lake.jpg"
     }
   ],
   "photoProofs": [
     {
-      "id": "tr-4",
+      "id": "tr-front",
+      "sourceId": "commons-tr-front",
+      "role": "front_elevation",
+      "license": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    {
+      "id": "tr-side",
       "sourceId": "commons-tr-jarvis-2009",
-      "role": "hero_3_4 close-up of the three tiers, Gothic arches, oculus and curved roof",
-      "license": "CC BY-SA 2.0"
+      "role": "hero_3_4",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     {
-      "id": "tr-3",
-      "sourceId": "commons-tr-hoankiem-2012",
-      "role": "context view across Hoàn Kiếm Lake at sunset",
-      "license": "CC BY-SA 2.0"
+      "id": "tr-angle",
+      "sourceId": "commons-tr-angle",
+      "role": "hero_3_4",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/"
     },
     {
-      "id": "tr-1",
-      "sourceId": "commons-tr-balloons-2005",
-      "role": "front elevation with islet and lake surface",
-      "license": "CC BY 2.0"
+      "id": "tr-crown",
+      "sourceId": "commons-tr-crown",
+      "role": "roof_detail",
+      "license": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    {
+      "id": "tr-setting",
+      "sourceId": "commons-tr-setting",
+      "role": "context",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "tr-masonry",
+      "sourceId": "commons-tr-crown",
+      "role": "material_closeup",
+      "license": "https://creativecommons.org/licenses/by/2.0/"
     }
   ],
   "qualityScreen": {
     "report": "data/research/thap-rua/quality-report.json",
-    "photosScreened": 3,
-    "photosKept": 3,
-    "sharpPass": 3,
-    "missingOctants": [
-      "side_or_back",
-      "closeup_detail"
-    ],
-    "note": "Three CC-licensed Wikimedia Commons photographs are available. tr-4 is a sharp 3/4 close-up covering all three tiers and the roof; tr-3 and tr-1 provide context and front elevation. No separate rear or macro detail photograph exists in the input set, so rear faces are inferred by bilateral symmetry and recorded as architectural_inference."
+    "photosScreened": 6,
+    "photosKept": 6,
+    "sharpPass": 6,
+    "missingOctants": [],
+    "note": "Sáu ảnh cắt từ năm ảnh gốc. Ảnh mái và lớp vữa lấy từ cùng một ảnh. Góc chính, góc nghiêng, mặt bên và toàn cảnh mỗi góc chỉ có một ảnh. Mặt khuất và cấu tạo trong tháp còn phải suy đoán."
   },
   "verifiedFacts": [
     {
@@ -148,5 +193,16 @@
         "commons-tr-jarvis-2009"
       ]
     }
+  ],
+  "topology": {
+    "entryAxis": "Hai mặt đông và tây có ba cửa. Lỗ tròn và biển ở mặt đông, cửa lệch trên mặt ngắn.",
+    "columnLayout": "Tường gạch chịu lực với ba vòm dọc, hai vòm ngang ở cả hai tầng dưới. Gian giữa rộng hơn.",
+    "clearanceNotes": "Giữ thông các cửa và lòng vòm. Chưa có ảnh nội thất đủ rõ để xác nhận vách ngăn và ban thờ.",
+    "gableClosure": "Hai mái ngói phụ khép vào hai đầu hồi dưới vọng lâu vuông."
+  },
+  "uncertainties": [
+    "Dân trí tính ba tầng và mô tả vọng lâu riêng. Wikipedia tiếng Việt tính cả vọng lâu thành tầng thứ tư. Mô hình ghép vọng lâu vào tầng ba.",
+    "Kích thước mặt bằng và chiều cao tổng lấy từ văn bản. Cao độ sàn và diềm lấy từ hai ảnh xiên theo traces.json, chưa đo đạc tại chỗ.",
+    "Đỉnh mái trên ảnh cận cảnh có dạng bầu. Không đủ bằng chứng để khẳng định hình sao nhắc trong văn bản còn hiện diện."
   ]
 }

@@ -31,6 +31,7 @@ import { getBuilding } from "@/lib/data/load";
 import { AssembledPart, AssemblyScope } from "./AssemblyDriver";
 import { mergeStaticSubtree } from "./mergeStatic";
 import { ScultaPart } from "./ScultaPart";
+import { ThapRuaIslet } from "./ThapRuaIslet";
 import { hasMonumentDetailSpec } from "@/geometry/detailOverlaySpecs";
 import { HeritageDecor } from "./HeritageDecor";
 import { ManifestDetailLayer } from "./ManifestDetailLayer";
@@ -201,6 +202,11 @@ export function ChuaMotCot(): JSX.Element {
                 }}
               >
                 <ScultaPart id={id} />
+                {monumentId === "thap-rua" &&
+                finish === "heritage" &&
+                String(id) === "turtleIslet" ? (
+                  <ThapRuaIslet />
+                ) : null}
               </group>
             </AssembledPart>
           </group>

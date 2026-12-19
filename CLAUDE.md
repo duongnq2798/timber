@@ -14,6 +14,10 @@ rules from the v1.4 → v4.0.2 post-mortem.
 7. **Anti-Clutter UI** — no `MonumentSwitcher` tabs, no `Mộc bản`/`Hoàn thiện` toggle on `/`, no dev badges or marketing/AI explainer cards; switching monuments goes through the atlas.
 8. **Camera Preset Part-Name Rule** — never invent decorative camera preset names (`Mái chồng diêm`, `Nóc rồng`, `Cửa mặt trời`, …). Except `hero`, which is always `{ vi: "Toàn cảnh", en: "Overview" }`, every `cameraPresets` entry must set `partId` to an existing `parts[].id` and copy `label.vi` / `label.en` verbatim from that part's `label`; `MonumentManifestSchema` rejects any mismatch.
 
+## Kiểm định trước khi merge
+
+Đọc [quy trình kiểm định từng bộ phận](docs/component-review.md) trước khi nghiên cứu và dựng công trình. Mỗi phần cần ảnh thật, render, kết quả scan riêng và nhận xét của người duyệt. Không điền điểm thủ công vào `componentCoverage`. Chạy `make monument/check-all` trước khi merge. Các mô tả theo phiên bản bên dưới chỉ ghi lại lịch sử.
+
 ## v4.2 Three-Tab Finish & Stage 6.5 Component Detailing
 
 1. **3-Tab Finish Contract** — finish tabs are exactly `Mộc bản | Vật liệu | Hoàn thiện` (`wooden | materials | heritage`). Tab 1 and Tab 2 never mount Stage 6 sculpts or Stage 6.5 details; only `heritage` renders them.

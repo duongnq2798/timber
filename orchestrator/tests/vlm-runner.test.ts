@@ -7,6 +7,7 @@ import { REQUIRED_VLM_VIEWS } from "../src/vlm-critic";
 import type { VlmImageInput, VlmVisionClient, VlmVisionRequest } from "../src/vlm-client";
 import {
   auditComponentsFor,
+  auditProblem,
   DEFAULT_AUDIT_COMPONENTS,
   parseComponentFindingsResponse,
   runLiveVlmReview,
@@ -196,34 +197,34 @@ describe("runLiveVlmReview", () => {
     expect(strictResult.passed).toBe(false);
   });
 
-  it("runs the Pass 2 component audit and records its findings", async () => {
+  it("rejects an incomplete Pass 2 despite a passing overview", async () => {
     const { client, requests } = mockClient([PASSING_CRITIQUE, COMPONENT_AUDIT]);
     const result = await runLiveVlmReview({
       monument: "khue-van-cac",
       baseDir: REPO_ROOT,
-      images: renderImages(["hero_3_4", "heritage_pbr", "roof_gable_closeup"]),
+      images: [{kind:"reference",path:"photo.jpg",label:"photo"},...renderImages(["hero_3_4", "heritage_pbr", "roof_gable_closeup"])],
       vlmClient: client,
     });
     expect(requests).toHaveLength(2);
     expect(requests[1]?.prompt).toContain("pillars");
     expect(result.calls).toBe(2);
-    expect(result.passed).toBe(true);
+    expect(result.passed).toBe(false);
     expect(result.componentFindings).toEqual([
       { component: "pillars", status: "pass", note: "relief panels present" },
       { component: "upperWalls", status: "minor", note: "plaque slightly small" },
     ]);
-    expect(result.warnings).toEqual([]);
+    expect(result.warnings[0]).toContain("Missing findings");
   });
 
-  it("keeps the Pass 1 verdict with a warning when Pass 2 parsing fails", async () => {
+  it("blocks release when Pass 2 parsing fails", async () => {
     const { client } = mockClient([PASSING_CRITIQUE, "not json at all"]);
     const result = await runLiveVlmReview({
       monument: "khue-van-cac",
       baseDir: REPO_ROOT,
-      images: renderImages(["hero_3_4", "heritage_pbr"]),
+      images: [{kind:"reference",path:"photo.jpg",label:"photo"},...renderImages(["hero_3_4", "heritage_pbr"])],
       vlmClient: client,
     });
-    expect(result.passed).toBe(true);
+    expect(result.passed).toBe(false);
     expect(result.componentFindings).toEqual([]);
     expect(result.warnings).toHaveLength(1);
     expect(result.warnings[0]).toMatch(/Pass 2 component audit failed/);
@@ -276,6 +277,19 @@ describe("runLiveVlmReview", () => {
 });
 
 describe("component audit helpers", () => {
+  it("scans every registered component even when only the plaque has an overlay", () => {
+    const ids=auditComponentsFor(REPO_ROOT,"thap-rua");
+    expect(ids).toHaveLength(10);
+    expect(ids).toContain("roofFinials");
+    const findings=ids.map(component=>({component,status:"pass" as const,note:"fixture observation"}));
+    expect(auditProblem(ids,findings)).toBeUndefined();
+    expect(auditProblem(ids,findings.slice(0,-1))).toContain("roofFinials");
+    expect(auditProblem(ids,[...findings,findings[0]!])).toContain("duplicate");
+    for(const status of ["major","blocker"] as const){
+      expect(auditProblem(ids,[...findings.slice(0,-1),{component:"roofFinials",status,note:"missing jaws"}])).toContain(status);
+    }
+  });
+
   it("reads component partIds from the detail manifest", () => {
     const components = auditComponentsFor(REPO_ROOT, "khue-van-cac");
     expect(components).toContain("pillars");

@@ -79,6 +79,27 @@ monument/auto:
 monument/auto-dry-run:
 	cd orchestrator && npx tsx src/cli.ts --monument $(MONUMENT) --dry-run
 
+# Replay a reviewed local capture set through the same research and CAD gates.
+.PHONY: monument/component-scan monument/evidence monument/rebuild monument/review monument/check-all
+monument/evidence:
+	cd orchestrator && npx tsx src/verify-monument.ts research $(MONUMENT)
+
+monument/rebuild: monument/evidence
+	$(MAKE) model/build MONUMENT=$(MONUMENT)
+	cd orchestrator && npx tsx src/verify-monument.ts cad $(MONUMENT)
+	node scripts/bake-$(MONUMENT)-materials.mjs
+	cd model-builder && npx tsx src/$(MONUMENT)/build-heritage.ts
+	cd orchestrator && npx tsx src/verify-monument.ts digest $(MONUMENT)
+
+monument/component-scan:
+	cd orchestrator && npx tsx src/detail/scan.ts $(MONUMENT)
+
+monument/review:
+	cd orchestrator && npx tsx src/verify-monument.ts all $(MONUMENT)
+
+monument/check-all:
+	cd orchestrator && npx tsx src/verify-monument.ts all
+
 # v5.0 Stage 3.5: deterministic silhouette gate ($0, <1 s; no API key).
 monument/silhouette-gate:
 	cd orchestrator && npx tsx src/cli.ts silhouette $(MONUMENT)
@@ -93,7 +114,7 @@ monument/detail/dry-run:
 
 # v4.4 Stage 8: live Fireworks Nexus VLM vision review (NEXUS_API_KEY; no Gemini key).
 monument/vlm-review:
-	cd orchestrator && npx tsx src/cli.ts vlm-review $(MONUMENT)
+	cd orchestrator && npx tsx src/cli.ts vlm-review $(MONUMENT) --strict-views --out ../data/research/$(MONUMENT)/vlm-report.json
 
 # v4.4 Stage 8 dry run: lists discovered GPU renders and references with 0 API calls.
 monument/vlm-review/dry-run:

@@ -40,22 +40,23 @@ describe("Tháp Rùa Stage 6.5 detail manifest", () => {
     expect(overlays.modelRotationY).toBeCloseTo(Math.PI, 12);
     expect(overlays.overlays.map((overlay) => overlay.id)).toEqual([
       "quy-son-thap-plaque",
-      "gothic-arch-relief-panels",
     ]);
-    const reliefs = overlays.overlays[1];
-    expect(reliefs?.placements).toHaveLength(20);
-    expect(reliefs?.hostPartIds).toEqual(["tier1Arcade", "tier2Arcade"]);
+    const plaque = overlays.overlays[0]?.placements[0];
+    expect(plaque?.position).toEqual([0, 7.165, -1.002]);
   });
 });
 
 describe("Tháp Rùa Stage 3.5 silhouette gate", () => {
-  it("passes with zero defects and sub-millimetre bilateral symmetry", async () => {
+  it("checks both photo profiles, symmetric walls and sub-millimetre roof seating", async () => {
     const report = await runSilhouetteGate({ monument: "thap-rua", repoRoot });
+    expect(report.referenceAvailable).toBe(true);
+    expect(report.poses.map(p => p.pose)).toEqual(["front", "side"]);
     expect(report.verdict).toBe("pass");
     expect(report.defects).toEqual([]);
     const roofLift = report.geometryAudits.find(
       (entry) => entry.partId === "curvedRoof" && entry.check === "eave_corner_lift",
     );
+    expect(report.geometryAudits.some(a=>a.partId==="basePlinth"&&a.check==="symmetry_x"&&a.ok)).toBe(true);
     expect(roofLift?.ok).toBe(true);
     expect(roofLift?.value).toBeGreaterThan(0);
     const concavity = report.geometryAudits.find(

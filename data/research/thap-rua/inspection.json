@@ -1,0 +1,139 @@
+{
+  "lakeWater": {
+    "category": "base",
+    "refs": [
+      "tr-setting",
+      "tr-angle"
+    ],
+    "shots": [
+      "hero",
+      "shadow"
+    ],
+    "focus": "Màu và gợn nước sát bờ. Mép ngoài mặt hồ là giới hạn của mô hình trưng bày."
+  },
+  "turtleIslet": {
+    "category": "base",
+    "refs": [
+      "tr-setting",
+      "tr-angle",
+      "tr-front"
+    ],
+    "shots": [
+      "hero",
+      "shadow",
+      "high"
+    ],
+    "focus": "Độ dốc, màu cỏ, mép gò tiếp nước và tiếp chân tháp."
+  },
+  "basePlinth": {
+    "category": "base",
+    "refs": [
+      "tr-front",
+      "tr-side"
+    ],
+    "shots": [
+      "front",
+      "side",
+      "high"
+    ],
+    "focus": "Tỉ lệ bệ, bậc lên cửa và chỗ tiếp đất."
+  },
+  "tier1Arcade": {
+    "category": "wall",
+    "refs": [
+      "tr-front",
+      "tr-side"
+    ],
+    "shots": [
+      "front",
+      "side",
+      "angle"
+    ],
+    "focus": "Ba cửa mặt dài, hai cửa mặt ngắn, đỉnh vòm, trụ và gờ tường tầng dưới."
+  },
+  "tier1Balustrade": {
+    "category": "railing",
+    "refs": [
+      "tr-front",
+      "tr-side",
+      "tr-masonry"
+    ],
+    "shots": [
+      "angle",
+      "front",
+      "side"
+    ],
+    "focus": "Dải gạch đỏ giữa hai tầng, nhịp trụ và nẹp trên dưới."
+  },
+  "tier2Arcade": {
+    "category": "wall",
+    "refs": [
+      "tr-front",
+      "tr-side"
+    ],
+    "shots": [
+      "front",
+      "side",
+      "angle"
+    ],
+    "focus": "Nhịp cửa, tỷ lệ vòm và gờ chỉ của hành lang tầng hai."
+  },
+  "tier2Balustrade": {
+    "category": "railing",
+    "refs": [
+      "tr-front",
+      "tr-angle"
+    ],
+    "shots": [
+      "front",
+      "high",
+      "angle"
+    ],
+    "focus": "Khoảng hở giữa con tiện, trụ góc và mặt sân thượng."
+  },
+  "tier3Chamber": {
+    "category": "wall",
+    "refs": [
+      "tr-front",
+      "tr-side",
+      "tr-crown"
+    ],
+    "shots": [
+      "front",
+      "side",
+      "roof",
+      "dragon0"
+    ],
+    "focus": "Ô tròn, đầu hồi, cửa lệch và biển 龜山塔 có tư liệu Dân trí. Phân biệt mặt bên với mặt có biển."
+  },
+  "curvedRoof": {
+    "category": "roof",
+    "refs": [
+      "tr-front",
+      "tr-side",
+      "tr-crown"
+    ],
+    "shots": [
+      "roof",
+      "high",
+      "front",
+      "dragon1"
+    ],
+    "focus": "Độ võng, nếp ngói, bờ nóc, mái dưới và điểm tiếp xúc với tường hồi."
+  },
+  "roofFinials": {
+    "category": "ornament",
+    "refs": [
+      "tr-crown",
+      "tr-side"
+    ],
+    "shots": [
+      "dragon0",
+      "dragon1",
+      "dragon2",
+      "dragon3",
+      "roof"
+    ],
+    "focus": "Kiểm tra riêng bốn góc. Đối chiếu đầu, hàm, mào xòe, thân uốn, mảnh sành màu, điểm tựa lên mái và chóp giữa. Không cho qua ống và cầu thay đầu rồng."
+  }
+}

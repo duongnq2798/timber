@@ -1,0 +1,11 @@
+{
+  "note": "Đặt mốc thủ công trên ảnh rộng 440 px, gốc trên trái. Đo mép lỗ thông thủy, không tính hốc chữ nhật bao quanh. Mỗi dòng gồm mép trái, mép phải, tung độ đỉnh, tung độ kiểm tra thân thẳng và bề rộng cách đỉnh một phần tư khẩu độ. Khó thấy cửa giữa tầng hai do cây che. Tỷ lệ này kiểm tra hình chiếu, không phải số đo thực địa.",
+  "front": [
+    {"face":[126,389],"windows":[[155,186,342,397,17],[229,283,343,396,40],[326,356,343,400,17]]},
+    {"face":[128,375],"windows":[[158,183,229,274,14],[229,274,226,266,32],[320,346,229,274,14]]}
+  ],
+  "side": [
+    {"face":[158,390],"windows":[[198,244,490,542,30],[308,350,491,535,28]]},
+    {"face":[163,375],"windows":[[208,242,345,379,23],[304,336,346,377,21]]}
+  ]
+}

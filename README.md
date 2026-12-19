@@ -1,232 +1,199 @@
-# Timber · Mộc Bản — v6.0.0
+# Timber · Mộc Bản
 
-A bilingual, source-cited heritage reconstruction platform for Vietnamese
-monuments. Timber combines a deterministic procedural CAD kernel, a
-closed-loop agentic reconstruction pipeline with epistemic provenance, and a
-Next.js / React Three Fiber heritage atlas that renders every monument in three
-inspectable finishes.
+A bilingual, source-cited 3D heritage atlas of Vietnamese monuments, built from real archival evidence with Fireworks Nexus Auto.
 
-[Live atlas](https://timber-pink.vercel.app) · [Submission notes](docs/submission.md) · [Texture workflow](docs/texture-workflow.md) · [MVP spec](docs/mvp-spec.md) · [License](LICENSE)
+[![Release v6.1.0](https://img.shields.io/badge/release-v6.1.0-b48a44)](https://github.com/duongnq2798/timber/releases)
+[![Live Atlas](https://img.shields.io/badge/live-timber--pink.vercel.app-2e4a2b)](https://timber-pink.vercel.app)
+[![Next.js 16 / R3F](https://img.shields.io/badge/Next.js%2016-React%20Three%20Fiber-000000)](package.json)
+[![License MIT](https://img.shields.io/badge/license-MIT-8c4a5e)](LICENSE)
 
-## The Heritage Atlas
+**[Live Atlas](https://timber-pink.vercel.app)** · [Showcase](#monument-showcase) · [Architecture](#system-architecture) · [How Fireworks Nexus Is Used](#how-fireworks-nexus-is-used) · [Quick Start](#quick-start) · [AI Disclosure](#ai-assistance-disclosure) · [Submission Notes](docs/submission.md)
 
-The home page (`/`) is an interactive **VN-2000 Lambert Conformal Conic** map of
-Việt Nam projected from real WGS-84 `(lat, lon)` coordinates. Three monuments
-are live with full 3D models, textures and manifests; three more are in the
-roadmap as planned atlas entries.
+![Timber · Mộc Bản heritage atlas home page with the VN-2000 map of Việt Nam and three live monument entries](docs/shots/v6.1/atlas-home.jpg)
 
-| Status | Monument | Location | Notes |
-| --- | --- | --- | --- |
-| **Live** | **Chùa Một Cột** — One Pillar Pagoda (1049) | Hà Nội | 13-part timber shrine on its stone pillar in Linh Chiểu Pond |
-| **Live** | **Khuê Văn Các** — Constellation of Literature Pavilion (1805) | Hà Nội | 10-part square eight-roof pavilion at Văn Miếu – Quốc Tử Giám |
-| **Live** | **Tháp Rùa** — Turtle Tower (1886) | Hà Nội | 10-part tower on Gò Rùa in Hoàn Kiếm Lake, Gothic arcades under a double-curved roof |
-| Planned | Ngọ Môn — Ngo Mon Gate | Huế | Roadmap |
-| Planned | Chùa Cầu — Japanese Covered Bridge | Hội An | Roadmap |
-| Planned | Chùa Giác Lâm — Giac Lam Pagoda | TP. HCM | Roadmap |
+## Table of Contents
 
-Switching monuments happens through the atlas — there is no tab bar or toggle
-clutter in the viewer. Every page ships its own SEO/OG metadata with a
-`summary_large_image` Twitter card and a per-monument `public/og-<slug>.png`
-card (1200×630, built by `scripts/build-og-card.mjs`); atlas thumbnails
-`public/thumbs/<slug>.png` are transparent-background RGBA PNGs keyed from the
-studio hero shots by `scripts/build-atlas-thumbs.mjs`.
+- [Monument Showcase](#monument-showcase)
+- [Three-Tab Finish Architecture](#three-tab-finish-architecture)
+- [Evidence-Driven Audit Proof — Tháp Rùa v6.0 → v6.1.0](#evidence-driven-audit-proof--tháp-rùa-v60--v610)
+- [System Architecture](#system-architecture)
+- [Core Technical Highlights](#core-technical-highlights)
+- [How Fireworks Nexus Is Used](#how-fireworks-nexus-is-used)
+- [Quick Start](#quick-start)
+- [Configuration](#configuration)
+- [Scripts](#scripts)
+- [Project Structure](#project-structure)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [AI-Assistance Disclosure](#ai-assistance-disclosure)
+- [Credits & License](#credits--license)
 
-### Declarative Stage 6.5 detail layer
+## Monument Showcase
 
-Stage 6.5 craft details (plaques, relief panels, pierced friezes, instanced
-sculpts, couplet atlases) are rendered by one data-driven component,
-`src/scene/ManifestDetailLayer.tsx`, from `data/monuments/<slug>.overlays.json`.
-Adding a detail to a monument is a data change, not new React or three.js code.
-The Inspector shows each selected part's clean **Reconstruction Basis** (its
-epistemic tier and cited sources) alongside **Wikimedia Archival Visual
-Proofs** — verified CC-licensed photographs with author, license and a link to
-the source file.
+Three live monuments, each generated procedurally from cited parameters and rendered in three inspectable finishes. Open any card from the atlas or follow its direct link.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://timber-pink.vercel.app/monument/khue-van-cac">
+        <img src="docs/shots/v6.1/khue-van-cac-hero.jpg" alt="Khuê Văn Các in the Finished tab with its double-curved tiled roof" />
+      </a>
+      <h3><a href="https://timber-pink.vercel.app/monument/khue-van-cac">Khuê Văn Các</a></h3>
+      <p><strong>1805 · Hà Nội</strong><br/>10-part square pavilion with eight curved roofs at Văn Miếu – Quốc Tử Giám.</p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://timber-pink.vercel.app/monument/thap-rua">
+        <img src="docs/shots/v6.1/thap-rua-after-v6.1.jpg" alt="Tháp Rùa on Gò Rùa in Hoàn Kiếm Lake after the v6.1.0 evidence-driven rebuild" />
+      </a>
+      <h3><a href="https://timber-pink.vercel.app/monument/thap-rua">Tháp Rùa</a></h3>
+      <p><strong>1886 · Hà Nội · v6.1.0</strong><br/>10-part tower on Gò Rùa in Hoàn Kiếm Lake with Gothic arcades and four ceramic-mosaic roof dragons.</p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://timber-pink.vercel.app/monument/chua-mot-cot">
+        <img src="docs/shots/v6.1/chua-mot-cot-hero.jpg" alt="Chùa Một Cột on its stone pillar in Linh Chiểu Pond" />
+      </a>
+      <h3><a href="https://timber-pink.vercel.app/monument/chua-mot-cot">Chùa Một Cột</a></h3>
+      <p><strong>1049 · Hà Nội</strong><br/>13-part timber shrine on a single stone pillar rising from Linh Chiểu Pond.</p>
+    </td>
+  </tr>
+</table>
+
+**Roadmap monuments:** Ngọ Môn (Huế), Chùa Cầu (Hội An), and Chùa Giác Lâm (TP. HCM) appear as planned entries on the atlas. Switching monuments happens through the atlas — there is no tab bar or toggle clutter in the viewer.
 
 ## Three-Tab Finish Architecture
 
-Every live monument shares one CAD frame rendered in exactly three finishes:
+Every monument shares one CAD frame rendered in exactly three finishes. Tabs 1 and 2 never mount Stage 6 sculpts or Stage 6.5 details; only **Finished** renders them.
 
-| Tab | Vietnamese | What it shows |
-| --- | --- | --- |
-| **Woodblock** | `Mộc bản` | Raw-wood CAD maquette in three basswood tones with grain |
-| **Materials** | `Vật liệu` | The CAD frame under calibrated Stage 5 PBR materials |
-| **Finished** | `Hoàn thiện` | PBR materials plus Stage 6 sculpts and Stage 6.5 craft details |
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/shots/v6.1/khue-van-cac-tab1-woodblock.jpg" alt="Khuê Văn Các in the Woodblock tab as a raw-wood CAD maquette" />
+      <h4>1 · Woodblock (Mộc bản)</h4>
+      <p>Raw-wood CAD maquette in three basswood tones with grain.</p>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/shots/v6.1/khue-van-cac-tab2-materials.jpg" alt="Khuê Văn Các in the Materials tab with calibrated PBR maps" />
+      <h4>2 · Materials (Vật liệu)</h4>
+      <p>The CAD frame under calibrated Stage 5 PBR materials.</p>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/shots/v6.1/khue-van-cac-tab3-finished.jpg" alt="Khuê Văn Các roof close-up in the Finished tab with sculpts and craft details" />
+      <h4>3 · Finished (Hoàn thiện)</h4>
+      <p>PBR materials plus Stage 6 sculpts and Stage 6.5 craft details.</p>
+    </td>
+  </tr>
+</table>
 
-The interface defaults to English with a one-click Vietnamese toggle. Layouts
-are responsive down to `375×667` (iPhone SE), with mobile sheets that keep the
-scene visible. Camera presets are strict: `hero` is always
-`{ vi: "Toàn cảnh", en: "Overview" }`, and every other preset names an existing
-`parts[].id` and copies that part's `label` verbatim — the manifest schema
-rejects any invented preset name.
+The interface defaults to English with a one-click Vietnamese toggle and stays responsive down to `375×667` (iPhone SE), with mobile sheets that keep the 3D scene visible. Camera presets are strict: `hero` is always `{ vi: "Toàn cảnh", en: "Overview" }`, and every other preset names an existing `parts[].id` and copies that part's label verbatim — the manifest schema rejects invented preset names.
 
-## Reusable Double-Curved Vietnamese Roof Kernel
+<details>
+<summary>Mobile layout preview (375×667)</summary>
 
-`model-builder/src/roof-surface.ts` is a monument-agnostic roof kernel built on
-Sculta `sheet()` surfaces:
+![Timber viewer at 375×667 mobile width with the mobile inspector sheet open](docs/shots/v6.1/mobile-responsive.jpg)
 
-- **Asymmetric rational Bézier *jǔzhé* slope concavity** for the characteristic
-  Vietnamese roof curve.
-- **$C^2$ bi-directional wing-corner *qǐqiào* lift and *chōngchū* flare**, so the
-  eave corners sweep up and out continuously without a crease.
-- **Darboux eave drip tiles** aligned to the surface frame.
-- **Peaked *bờ chảy* hip ridges** and **$G^1$ tangential *đầu đao* seating**, so
-  corner ornaments sit flush on the roof rather than piercing it.
-- **Recessed timber soffit** with **`rui` rafters** and **`kẻ góc`** corner
-  framing under the eaves.
-- **Upper *xiēshān* gables** that close every roof end — no see-through hollow.
+</details>
 
-Every generated part passes strict watertight evaluation (`evalStrict`), and
-gable closure is enforced as a topology invariant rather than a visual check.
+## Evidence-Driven Audit Proof — Tháp Rùa v6.0 → v6.1.0
 
-## 10-Stage Closed-Loop Agentic Pipeline (`orchestrator/`)
+The v6.1.0 release was not a styling pass. Reference photos were re-measured, the CAD was rebuilt against them, and every part was re-reviewed before release.
 
-`STAGE_ORDER` runs ten stages for one monument inside a sandbox, checkpointing
-state and artifacts at every stage:
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/shots/v6.1/thap-rua-before-v6.0.jpg" alt="Tháp Rùa before the audit: oversized upper tier and plain roof hips" />
+      <h4>Before — v6.0</h4>
+      <p>Upper arcade too wide for the lower storey; roof hips carried simplified ornaments.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/shots/v6.1/thap-rua-after-v6.1.jpg" alt="Tháp Rùa after the v6.1.0 rebuild: proportional tiers, clean plaster and dragons on all four hips" />
+      <h4>After — v6.1.0</h4>
+      <p>Proportional tier rebuild, softened plaster and quoins, capped skirt roof, four sculpted roof dragons.</p>
+    </td>
+  </tr>
+</table>
 
+![Close-up of the four sculpted cobalt-blue ceramic-mosaic roof dragons seated on the Tháp Rùa roof hips](docs/shots/v6.1/thap-rua-dragons-closeup.jpg)
+
+- **`apertureGate` 32/32 PASS** — window apertures measured from two oblique reference photographs against the rendered arcades: width, centre, crown, and upper-to-lower storey ratio, per opening.
+- **Tier 2 proportional rebuild** — the upper arcade was resized against the traced reference proportions, with pointed arches, cleaner plaster and quoins.
+- **Capped Tier 3 skirt roof** — roof ribs were capped so the skirt reads as a continuous tiled band rather than an open comb.
+- **Four Meshy roof dragons** — `roofDragon.glb` (439 KB, 5,000 triangles), cobalt-blue and white ceramic-mosaic texture, instanced on all four hips at `castShadow: false` and tucked into the hip band.
+
+## System Architecture
+
+### 10-Stage Closed-Loop Agentic Pipeline & Escalation Router
+
+```mermaid
+flowchart LR
+  R["research (Stage 0)"] --> I["init"] --> E["extract"] --> C["cad (Stage 3)"] --> G["silhouette_gate (Stage 3.5)"] --> T["texture (Stage 5)"] --> S["sculpts"] --> D["detail (Stage 6.5)"] --> V["vlm_review (Stage 8)"] --> VF["verify (Stage 9)"]
+  V -- "evidence gap" --> ER{"Escalation Router"}
+  D -- "D0..D8 defect" --> ER
+  ER -- "re-research" --> R
+  ER -- "D6 geometry blocker" --> C
+  ER -- "material defect" --> T
 ```
-research → init → extract → cad → silhouette_gate → texture → sculpts → detail → vlm_review → verify
+
+`STAGE_ORDER` runs all ten stages inside a sandbox, checkpointing state and artifacts at every stage. Failed reviews are not a dead end: the Escalation Router routes missing evidence back to Stage 0, geometry blockers (`D6_no_base_geometry_blocker`) to a Stage 3 CAD rebuild, and material defects to Stage 5. Defect fingerprints prevent oscillation between stages, every stage keeps a snapshot for rollback, and paid loops are bounded (`maxNanoBananaCalls = 6`, `maxDetailCostUsd = $0.60`, coverage re-research `maxRounds = 2`).
+
+### Build-Time vs. Zero-API-Key Runtime
+
+```mermaid
+flowchart LR
+  subgraph BUILD["Build time — API keys stay outside the repo"]
+    NX["Fireworks Nexus auto: coding agents, reviewers, VLM critic"] --> ART["Static assets: GLB + PBR WebP + JSON manifests"]
+    MS["Meshy: organic roof hero sculpts"] --> ART
+    NB["Nano Banana 3: modular heritage reliefs"] --> ART
+  end
+  ART -- "<= 5 MB per monument" --> APP["Next.js 16 + React Three Fiber viewer"]
+  APP --> CDN["Vercel CDN"]
+  CDN --> BR["Browser — 0 runtime API keys"]
 ```
 
-| Stage | What it does |
-| --- | --- |
-| `research` | Stage 0 source discovery, bilingual queries, authority and relevance judging, and a Yingxian photo quality + octant coverage screener that captures `entryAxis`, `columnLayout`, `clearanceNotes` and `gableClosure`. |
-| `init` | Scaffolds monument data, manifests and provenance records. |
-| `extract` | Extracts cited parameters from the collected sources with status and citations. |
-| `cad` | Generates the Sculta parts, hypergraph contacts, watertight checks and blueprint. |
-| `silhouette_gate` (Stage 3.5) | Deterministic EDT silhouette comparison plus a 3D GLB geometry audit before any texture spend. |
-| `texture` | CC0 fetch, calibration, packing and the six-gate quantitative PBR eval. |
-| `sculpts` | Budgeted Meshy hero sculpt normalization (freestanding silhouettes only). |
-| `detail` (Stage 6.5) | Nano Banana 3 modular reliefs, deterministic SVG calligraphy plaques, PBR baker, and the `D0..D8` component-coverage gates including `D6_no_base_geometry_blocker`. |
-| `vlm_review` (Stage 8) | Live Fireworks Nexus multimodal VLM critic and component-detail auditor. |
-| `verify` (Stage 9) | Final artifact, budget, manifest and contract checks. |
+Every model call happens at build time. The deployed site serves static GLBs, pre-baked PBR maps, blueprints and JSON manifests from `public/`; the browser makes no model calls and needs no API key.
 
-**Closed-loop escalation.** A failed review is not a dead end. The
-**Escalation Router** routes defects back to the stage that can actually fix
-them: `Stage 6.5 → Stage 0` for missing evidence, `Stage 6.5 → Stage 3 CAD
-Rebuild` for geometry blockers (`D6_no_base_geometry_blocker`), or `Stage 6.5 →
-Stage 5` for texture/material defects. Defect fingerprints prevent oscillation
-between stages, and every stage keeps a snapshot for rollback. Research and
-detail loops are bounded (for example `maxNanoBananaCalls = 6`,
-`maxDetailCostUsd = $0.60`, coverage re-research `maxRounds = 2`).
+## Core Technical Highlights
 
-## 3-Tier Epistemic Provenance
+- **Reusable double-curved Vietnamese roof kernel** — [`model-builder/src/roof-surface.ts`](model-builder/src/roof-surface.ts) builds monument-agnostic roofs on Sculta `sheet()` surfaces: asymmetric rational Bézier *jǔzhé* slope concavity, $C^2$ wing-corner *qǐqiào* lift and *chōngchū* flare, Darboux eave drip tiles, peaked *bờ chảy* hip ridges, $G^1$ tangential *đầu đao* seating, recessed timber soffit with `rui` rafters and `kẻ góc` framing, and upper *xiēshān* gables that close every roof end. Every part passes strict watertight evaluation (`evalStrict`).
+- **Declarative Stage 6.5 detail layer** — [`src/scene/ManifestDetailLayer.tsx`](src/scene/ManifestDetailLayer.tsx) renders plaques, relief panels, pierced friezes, instanced sculpts and couplet atlases from [`data/monuments/`](data/monuments/) `*.overlays.json`. Adding a detail is a data change, not new React or three.js code.
+- **Inspector Reconstruction Basis** — each selected part shows its epistemic tier (Observed Geometry `#2E4A2B`, Architectural Inference `#B48A44`, AI-Synthesized Detail `#8C4A5E`) and cited `[Fxx]` sources, mapped to Extended Matrix `US / USVs / USVn` and CIDOC-CRM / CRMdig.
+- **Wikimedia Archival Visual Proofs** — verified CC-licensed reference photographs with author, license and source link, shown beside the Reconstruction Basis in the Inspector.
+- **About sheet** — per-monument CAD Blueprint (inline SVG plus download) and the real archival front photograph with attribution.
+- **Performance and bundle discipline** — `≤ 5 MB` heritage payload per monument, instanced repeating elements (`castShadow: false`), 3-layer 25 mm pierced frieze, a single shared couplet atlas, pre-baked WebP PBR maps, one unclipped physical shadow per scene, and no eager heritage preloading on mount.
 
-Timber never pretends an inferred or generated detail is observed. Every
-geometry decision and mesh carries one of three provenance tiers, mapped to the
-Extended Matrix `US / USVs / USVn` model and CIDOC-CRM / CRMdig:
+## How Fireworks Nexus Is Used
 
-| Tier | Colour | Meaning |
+Fireworks Nexus is the single model router for every build-time AI call, always addressed as model **`auto`** (the Nexus Pro plan requires `auto`; named models return HTTP 403). One route serves open-weight and closed-weight models behind the same endpoint.
+
+| Where | File | Role |
 | --- | --- | --- |
-| **Observed Geometry** | `#2E4A2B` | Directly evidenced by cited sources or measured references |
-| **Architectural Inference** | `#B48A44` | Derived from structural logic and the documented record |
-| **AI-Synthesized Detail** | `#8C4A5E` | Craft detail synthesized in Stage 6.5 and grounded in cited reference photos |
+| Stage 8 multimodal critic | [`orchestrator/src/vlm-client.ts`](orchestrator/src/vlm-client.ts) | Renders and reference photos are sent to Nexus `auto` through the Anthropic-compatible `/messages` endpoint; the critic grades silhouettes, materials and contacts. |
+| Stage 0 planner and shared client | [`orchestrator/src/research/planner.ts`](orchestrator/src/research/planner.ts) | Decomposes a monument into parts, bilingual queries and target parameters, validated by `ResearchPlanSchema`. |
+| Stage 0 photo review | [`orchestrator/src/research/photo-review.ts`](orchestrator/src/research/photo-review.ts) | Vision review names each downloaded photo's camera angle and drops photos that do not show the monument. |
+| Scraper client | [`source-scraper/src/nexus.ts`](source-scraper/src/nexus.ts) | OpenAI-compatible Nexus client pinned to `auto` with retries, token accounting and latency logs. |
+| Parameter extraction | [`source-scraper/src/extract.ts`](source-scraper/src/extract.ts) | Extracts cited dimensions and facts from crawled text, marking estimates explicitly. |
+| Texture critic | [`texture-pipeline/src/vlm-eval.ts`](texture-pipeline/src/vlm-eval.ts) | Grades generated materials against real photo crops on a six-axis rubric. |
 
-Provenance shading is available in both the CAD view and the Stage 6.5 detail
-meshes, and every component audit record (`C1..C6`) is stored alongside the
-monument data.
+**Coding and review agents.** Product code, tests, reviews and visual-critique rounds were written by Claude Code agents working one issue per branch through a merge queue, routed through Nexus `auto`. Separate reviewer agents, also on `auto`, reviewed every merge with a fixed `VERDICT` format.
 
-## Performance & Bundle Discipline
-
-- Heritage payload budget: **`≤ 5 MB`** per monument (models + PBR maps).
-- Instanced `con tiện` balusters and other repeating elements stay
-  `InstancedMesh` with `castShadow={false}`.
-- The pierced frieze is built as a **3-layer 25 mm** relief rather than dense
-  geometry.
-- Calligraphy plaques share a **single couplet atlas** instead of one texture
-  per panel.
-- PBR maps ship pre-baked in calibrated WebP compression; the viewer performs
-  no runtime texture synthesis and no eager heritage preloading on mount.
-- Top-down shadow hygiene: exactly one unclipped physical shadow per scene, no
-  ghost shadows after switching monuments, and no frustum-cut shadow edges.
+**Zero runtime dependency.** The deployed app has no Nexus call, no API key, no server route and no network dependency on any model provider. If build-time keys are absent, the pipeline falls back to deterministic local checks and dry-runs make zero paid calls.
 
 ## Quick Start
 
-Prerequisites: **Node 24** (`engines: ">=24"`) and npm. Building and running
-the viewer needs no API key and no `.env` file.
+**Prerequisites:** Node 24+ (`engines.node >= 24`, `.nvmrc` pinned to 24) and npm. Running the viewer needs **no API key and no `.env` file**.
 
 ```bash
 git clone https://github.com/duongnq2798/timber.git
 cd timber
-make install          # npm ci for viewer, scraper, model-builder, texture-pipeline, orchestrator
-make viewer/dev       # Next.js dev server at http://localhost:3000
+npm ci
+npm run dev        # http://localhost:3000
 ```
 
-### Pipeline commands
+For the full pipeline, `make install` runs `npm ci` across every workspace and `make viewer/dev` starts the dev server.
 
-| Make target | What it does |
-| --- | --- |
-| `make install` | Install dependencies for the viewer and every workspace. |
-| `make monument/init MONUMENT=<slug>` | Scaffold a new monument's data and source templates without overwriting. |
-| `make monument/research MONUMENT=<slug>` | Run Stage 0 research only (discovery, extraction, judging, 7-gate eval). |
-| `make monument/auto-dry-run MONUMENT=<slug>` | Plan all ten stages and call no paid API. |
-| `make monument/auto MONUMENT=<slug>` | Run the full ten-stage sandboxed pipeline (paid stages need explicit approval flags). |
-| `make monument/detail/dry-run MONUMENT=<slug>` | Plan Stage 6.5 Nano Banana 3 calls and cost at $0. |
-| `make monument/detail MONUMENT=<slug>` | Generate Stage 6.5 details and bake PBR maps within the budget. |
-| `make monument/vlm-review/dry-run MONUMENT=<slug>` | List renders and references for Stage 8 with 0 API calls. |
-| `make monument/vlm-review MONUMENT=<slug>` | Run the live Fireworks Nexus multimodal review. |
-| `make monument/build MONUMENT=<slug>` | Run model + texture + sculpt builds and sync into `public/`. |
-| `make model/build MONUMENT=<slug>` | Generate, build and check CAD parts and sync GLBs + blueprint. |
-| `make texture/build MONUMENT=<slug>` | Fetch, calibrate, pack, evaluate and sync heritage PBR maps. |
-| `make sculpts/build MONUMENT=<slug>` | Normalize Meshy sculpts and sync heritage GLBs. |
-| `make viewer/dev` | Start the Next.js dev server (`PORT=3000` by default). |
-| `make viewer/build` | Production build. |
-| `make verify/all` | Lint, typecheck, unit tests, build, e2e, and every workspace lint/test suite. |
+## Configuration
 
-Viewer scripts: `npm run dev`, `npm run build`, `npm run start`, `npm run lint`,
-`npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run shot`,
-`npm run sync:models`.
-
-## Optional GPU Helpers
-
-Two parameterized local-GPU accelerators live in [`scripts/gpu/`](scripts/gpu/README.md).
-They are optional authoring tools: the committed CI pipeline is 100%
-deterministic on CPU and never imports them.
-
-- **`scripts/gpu/neural-depth-relief.py`** — Depth-Anything-V2-Large on
-  CUDA/MPS/CPU for depth-banded monument silhouettes and neural OpenGL `+Y`
-  tangent-space normal maps plus multi-radius local AO.
-- **`scripts/gpu/blender-cycles-bake.py`** — headless Blender 4.2+ Cycles CUDA
-  (CPU fallback) high-to-low normal + AO bake with `remove_doubles`,
-  `smart_project`, decimation and GLB export with `export_tangents=True`.
-
-Verified timings on RTX 3090 24 GB: **0.16–0.34 s/image** for
-Depth-Anything-V2-Large and **3–7 s** per Blender Cycles bake. See
-[`scripts/gpu/README.md`](scripts/gpu/README.md) for every flag and output.
-
-## Architecture
-
-```
-data/                 monuments.json + per-monument parameters, facts, timelines, manifests
-source-scraper/       crawl → clean-text → extract → validate → report
-model-builder/        Sculta CAD kernel, roof-surface.ts, parts, hypergraph, strict eval
-texture-pipeline/     CC0 fetch, calibrate, pack, 6-gate eval, sculpt normalize, sync
-orchestrator/         ten-stage pipeline: research, silhouette gate, detail, VLM review, escalation
-src/                  Next.js App Router + React Three Fiber atlas and viewer
-scripts/              asset builders, capture contracts, new-monument scaffolder, gpu/ helpers
-public/               synced GLBs, heritage sculpts/details, PBR maps, blueprints, OG images
-docs/                 submission notes, specs, research, real-GPU captures
-tests/                Vitest unit tests and Playwright e2e tests
-```
-
-- **Data** — `data/monuments.json` is the monument registry; each monument has
-  parameters, sources, fact lines, timeline and a manifest validated against
-  `MonumentManifestSchema`.
-- **Model builder** — procedural Sculta parts with semantic material slots,
-  hypergraph contact lint and strict watertight evaluation.
-- **Texture pipeline** — seven semantic PBR slots, calibrated maps and a
-  six-gate quantitative eval (`albedo_luminance`, `seamless_tiling`,
-  `physical_roughness`, `normal_opengl`, `color_delta_e`, `pot_budget`).
-- **Viewer** — Next.js App Router + React Three Fiber. The atlas projects the
-  real VN-2000 geometry; the viewer swaps parts and materials from a Zustand
-  store, supports click-to-inspect with `[Fxx]` citations, assembly, exploded
-  view and provenance shading.
-- **Orchestrator** — typed stage runner with budgets, HITL gates, snapshots,
-  Sentry tracing, closed-loop escalation and anti-oscillation halt.
-
-## Environment Variables
-
-The deployed viewer uses **no environment variables and no API key**. Keys are
-only needed for build-time agentic stages and are never committed:
+The deployed viewer uses **no environment variables and no API key**. Keys are only needed for build-time agentic stages and are never committed.
 
 | Variable | Used by |
 | --- | --- |
@@ -237,41 +204,86 @@ only needed for build-time agentic stages and are never committed:
 | `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE` | Optional orchestrator tracing |
 | `SHOT_BASE_URL`, `SHOT_PORT` | `npm run shot` capture contract |
 
-## Testing & CI
+## Scripts
 
-```bash
-make verify/all                  # every check in one target
-npm test                         # Vitest unit tests (node + jsdom)
-npx playwright install chromium  # one-time before e2e
-npm run test:e2e                 # Playwright smoke, mobile 375×667 and axe checks
-cd orchestrator && npm run lint && npm test
+| Script | Command | Purpose |
+| --- | --- | --- |
+| `npm run dev` | `next dev` | Start the Next.js dev server |
+| `npm run build` | `next build` | Production build |
+| `npm run start` | `next start` | Serve the production build |
+| `npm run lint` | `eslint` | Lint the viewer and tests |
+| `npm run typecheck` | `tsc --noEmit` | Type-check the root project |
+| `npm test` | `vitest run` | Root Vitest unit suite |
+| `npm run test:e2e` | `playwright test` | Playwright smoke, mobile and axe checks |
+| `npm run shot` | `node scripts/capture.mjs` | Real-GPU screenshot capture |
+| `npm run sync:models` | `make -C model-builder sync` | Sync built GLBs and blueprints into `public/` |
+
+Workspace suites run with `npm --workspace <name> run lint && npm --workspace <name> test` for `source-scraper`, `model-builder`, `texture-pipeline` and `orchestrator`. Pipeline Make targets (`make monument/auto-dry-run MONUMENT=<slug>`, `make monument/evidence MONUMENT=<slug>`, `make monument/check-all`, `make verify/all`) are defined in [`Makefile`](Makefile).
+
+## Project Structure
+
+```
+data/                 monuments.json, per-monument manifests, overlays, detail, research
+source-scraper/       crawl → clean-text → extract → validate → report
+model-builder/        Sculta CAD kernel, roof-surface.ts, parts, hypergraph, strict eval
+texture-pipeline/     CC0 fetch, calibrate, pack, 6-gate eval, sculpt normalize, sync
+orchestrator/         ten-stage pipeline: research, silhouette gate, detail, VLM review
+src/                  Next.js App Router + React Three Fiber atlas, viewer and Inspector
+scripts/              asset builders, capture contracts, new-monument scaffolder, gpu/
+public/               synced GLBs, sculpts, PBR maps, blueprints, proofs, OG images, thumbs
+docs/                 submission notes, component-review process, specs, shots
+tests/                Vitest unit tests and Playwright e2e tests
 ```
 
-`make verify/all` runs viewer lint, typecheck, unit tests, production build and
-Playwright e2e, plus lint and tests for `source-scraper`, `model-builder`,
-`texture-pipeline` and `orchestrator`. CI installs every workspace in one root
-`npm ci`, runs the workspace lint and test suites, then caches Playwright
-Chromium so the e2e job skips re-downloading the browser on repeat runs. CI
-runs on every push and pull request with no GPU and no paid API calls.
+## Testing
+
+| Suite | Tests |
+| --- | --- |
+| Root viewer (`npm test`) | 582 |
+| `orchestrator` | 610 |
+| `texture-pipeline` | 124 |
+| `model-builder` | 95 |
+| `source-scraper` | 32 |
+| **Total** | **1,443 passing** |
+
+CI runs on every push to `main` and every pull request: one root `npm ci`, lint and tests for all four workspaces, `make monument/check-all`, root lint, typecheck and production build, root unit tests, then Playwright e2e with cached Chromium. CI uses no GPU and makes no paid API calls. The per-component evidence process is documented in [`docs/component-review.md`](docs/component-review.md).
 
 ## Deployment
 
 1. Push the repository to GitHub.
 2. Import it into Vercel; the Next.js preset is detected.
-3. Deploy. There are no runtime environment variables; models, textures,
-   blueprints and OG images ship as static assets under `public/`.
+3. Deploy. There are no runtime environment variables — models, textures, blueprints, proofs and OG images ship as static assets under `public/`.
 
 ## Troubleshooting
 
-- **Node < 24** — the workspace requires Node 24 (`.nvmrc` is checked in).
-- **A notice replaces the 3D scene** — the browser could not create a WebGL
-  context; the atlas and `Thông tin` sheet still render.
-- **`npm run shot` refuses to save** — it detected a software renderer
-  (SwiftShader/llvmpipe). Run on a real GPU or pass `--allow-software`.
-- **A paid stage stops** — stages requiring `NEXUS_API_KEY`, `GEMINI_API_KEY`
-  or `MESHY_API_KEY` need the key and the explicit approval flag; dry-runs make
-  zero paid calls.
+<details>
+<summary>Common issues and fixes</summary>
+
+- **Node version** — the workspace requires Node 24+ (`engines.node >= 24`, `.nvmrc` pinned to 24).
+- **A notice replaces the 3D scene** — the browser could not create a WebGL context; the atlas and Info sheet still render.
+- **`npm run shot` refuses to save** — it detected a software renderer (SwiftShader/llvmpipe). Run on a real GPU or pass `--allow-software`.
+- **A paid stage stops** — stages needing `NEXUS_API_KEY`, `GEMINI_API_KEY` or `MESHY_API_KEY` require the key and the explicit approval flag; dry-runs make zero paid calls.
 - **Playwright fails to launch** — run `npx playwright install chromium` once.
-- **GPU helper import error** — install the optional Python dependencies listed
-  in [`scripts/gpu/README.md`](scripts/gpu/README.md); the CPU pipeline does not
-  need them.
+- **GPU helper import error** — install the optional Python dependencies in [`scripts/gpu/README.md`](scripts/gpu/README.md); the CPU pipeline does not need them.
+
+</details>
+
+## AI-Assistance Disclosure
+
+Timber is an AI-assisted project with a human owner in the loop for every product decision.
+
+| Contributor | What it did |
+| --- | --- |
+| **Fireworks Nexus `auto`** | Routed Claude Code coding agents and separate reviewer agents that wrote and reviewed the codebase, plus the Stage 8 multimodal VLM critic and Stage 0 research/photo judges that grade renders and reference photos. |
+| **Meshy** | Generated organic hero sculpts for roof ornaments, including the four cobalt-blue ceramic-mosaic Tháp Rùa roof dragons (`roofDragon.glb`), normalized and budgeted before shipping. |
+| **Nano Banana 3** | Generated modular heritage relief textures in Stage 6.5 within a six-call, $0.60 budget; flat plaques and calligraphy stay deterministic SVG. |
+| **Human (khanhtiet)** | Product direction, choice of monuments, visual review of every render, architectural corrections to geometry and proportions, source and license curation, and all release decisions. |
+
+Deterministic geometry, procedural CAD, manifest validation and the audit gates are plain TypeScript code; every inferred or synthesized element is labelled in the epistemic provenance system.
+
+## Credits & License
+
+- **License:** [MIT](LICENSE) © 2026 khanhtiet.
+- **Texture and photo credits:** [public/textures/CREDITS.md](public/textures/CREDITS.md).
+- **Process and specs:** [docs/component-review.md](docs/component-review.md), [docs/mvp-spec.md](docs/mvp-spec.md), [docs/texture-workflow.md](docs/texture-workflow.md), [docs/submission.md](docs/submission.md).
+- **Optional GPU helpers:** [scripts/gpu/README.md](scripts/gpu/README.md).

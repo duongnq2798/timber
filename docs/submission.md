@@ -1,4 +1,4 @@
-# HackerSquad submission — Timber · Mộc Bản (v6.0.0)
+# HackerSquad submission — Timber · Mộc Bản (v6.1.0)
 
 Draft answers for the submission form. The owner records the demo video in
 person; the outline below is speaking notes, not a generated script.
@@ -32,10 +32,30 @@ and switches the same CAD frame between three finish tabs:
   craft details.
 
 The interface is mobile responsive down to `375×667`, uses strict part-name
-camera presets, and supports click-to-inspect with `[Fxx]` citations, assembly,
-exploded view and provenance shading.
+camera presets, and supports click-to-inspect with `[Fxx]` citations, assembly
+and exploded view.
 
-## What is new in v6.0.0
+## What is new in v6.1.0
+
+- **Evidence-driven Tháp Rùa rebuild**: reference photos were re-measured and
+  the tower was rebuilt against them — Tier 2 arcade proportions corrected,
+  pointed arches, plaster and quoins softened, and the Tier 3 skirt roof capped
+  so it reads as a continuous tiled band. The release review is recorded in
+  `data/research/thap-rua/review.json`.
+- **`apertureGate` 32/32 PASS**: window apertures on the front and side
+  elevations are checked against traced reference photographs — width, centre,
+  crown, and the upper-to-lower storey ratio for every opening.
+- **Four Meshy roof dragons**: `roofDragon.glb` (439 KB, 5,000 triangles),
+  cobalt-blue and white ceramic-mosaic texture, instanced on all four hips of
+  the double-curved roof at `castShadow: false`.
+- **About sheet updates**: each monument's About sheet now shows its CAD
+  Blueprint (inline SVG plus download) and the real archival front photograph
+  with attribution.
+- **Hardened audit gates and review process**: stricter component evidence
+  checks and the per-part inspection process in
+  [`docs/component-review.md`](component-review.md).
+
+### Carried forward from v6.0.0
 
 - **Third live monument — Tháp Rùa (Turtle Tower, 1886)**: ten Sculta parts on
   Gò Rùa in Hoàn Kiếm Lake — oval lake sheet, mossy grass-and-stone islet,
@@ -145,9 +165,10 @@ Show `/`: the VN-2000 Lambert Conformal Conic map with the three live monuments
 entries.
 
 > "Timber is a bilingual heritage atlas. All three live monuments are generated
-> in code from cited parameters — no imported 3D assets — and I built the
-> pipeline with Claude Code agents routed through Fireworks Nexus `auto`,
-> including a live multimodal VLM review stage."
+> from procedural Sculta CAD geometry paired with budgeted Meshy hero sculpts
+> for organic roof ornaments — and I built the pipeline with Claude Code agents
+> routed through Fireworks Nexus `auto`, including a live multimodal VLM review
+> stage."
 
 ### 3. Working demo with a real monument — 0:50–2:20
 
@@ -157,19 +178,19 @@ Screen recording, no cuts inside the interactions:
    paper, the pagoda on its stone pillar in the lotus pond and the crisp shadow.
 2. **Three finish tabs** — switch `Woodblock` → `Materials` → `Finished`. Say
    that only `Finished` mounts the Stage 6 sculpts and Stage 6.5 details.
-3. **Inspect a part** — click a part or use the parts drawer. Read the inspector:
-   dimensions, provenance tier and `[Fxx]` citation links. Press `Esc`.
-4. **Provenance shading** — toggle it on to show the three tiers: Observed
-   Geometry (`#2E4A2B`), Architectural Inference (`#B48A44`), AI-Synthesized
-   Detail (`#8C4A5E`). Say the tiers are derived from the data, not hard-coded.
+3. **Inspect a part** — click a part in the 3D scene. Read the Inspector:
+   dimensions, Reconstruction Basis (provenance tier and `[Fxx]` citation
+   links) and the Wikimedia Archival Visual Proofs. Press `Esc`.
+4. **About sheet** — open `Thông tin` and show the monument introduction, the
+   archival front photograph and the CAD Blueprint.
 5. **Roof close-up** — orbit to the double-curved roof: *jǔzhé* slope
    concavity, *qǐqiào* corner lift, Darboux drip tiles, *bờ chảy* hip ridges,
    tangential *đầu đao* seating and recessed soffit with `rui` rafters.
 6. **Khuê Văn Các and Tháp Rùa** — return to the atlas and open the second and
-   third live monuments to show the reusable kernel on different plans, and the
-   zero-code detail layer reading `<slug>.overlays.json`. Open the Inspector's
-   Reconstruction Basis and Wikimedia Archival Visual Proofs. Switch language
-   and show the mobile layout if time allows.
+   third live monuments to show the reusable kernel on different plans, the
+   zero-code detail layer reading `<slug>.overlays.json`, and Tháp Rùa's four
+   ceramic-mosaic roof dragons added in v6.1.0. Switch language and show the
+   mobile layout if time allows.
 
 ### 4. Favorite thing about Fireworks Nexus — 2:20–2:50
 
@@ -185,9 +206,11 @@ Screen recording, no cuts inside the interactions:
 
 ## Links
 
-- Repository: TBD (owner adds the public URL)
+- Repository: https://github.com/duongnq2798/timber
 - Live demo: https://timber-pink.vercel.app
+- Release: v6.1.0
 - Screenshots: `docs/shots/`
 - GPU helper scripts: `scripts/gpu/README.md`
 - MVP spec: `docs/mvp-spec.md`
+- Component review process: `docs/component-review.md`
 - Texture credits: `public/textures/CREDITS.md`

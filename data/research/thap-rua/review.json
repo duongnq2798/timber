@@ -1,0 +1,115 @@
+{
+  "digest": "f610de0cf58ef7383eef56a74bccd781d8fd36c976250c27558e1a6eea517ff4",
+  "reviewer": "khanhtiet",
+  "renderer": "Apple M1 Pro ANGLE Metal",
+  "shots": {
+    "angle": "8153427b25d2c991dc03587221b7989846fb89b3bcc93b5f6f251b3da355aeaf",
+    "dragon0": "4e3993852b79613a473835632c5623ac8706318c1b183e63434c478b782deb22",
+    "dragon1": "7995173e1715a508f655e9325f8797eb51ec0321ffd1823b58669773e4e4053e",
+    "dragon2": "eb7cdfbc0549228e043efd849e54049a43302b29759d7a31275d41fd99014c6a",
+    "dragon3": "d8ffab488c9df613122467676b2b5f666b8b259bb3bc858caa834fa123ff5d3f",
+    "front": "5955b3817cb78ff9d9749b7da6fe9bc175825ca1e21c97daad4f33a9734a84e1",
+    "hero": "feb0903195356cb8a7ed6091ef2254662bfba07cd8a8fc85a9da1fb939f72801",
+    "high": "b060bca661266c86ca6c301714fd2f50c1d22014abfc47f5baeb796a34385003",
+    "roof": "7f5d8ea623fd21b80abdffb75db162b3c880688e38eebb070f8530f639d60181",
+    "shadow": "47bdb521b8c7212efb7712d6542737dd251ca0be4c8f6f732c2ef57151941040",
+    "side": "d69f10e9ecd3ca46f2e4e491969cf85becbf64b2498616f38c6e5fd102f190fb"
+  },
+  "references": {
+    "tr-angle": "5ed3e0b604d0f376610d099da55e162406545f6453a6b3694ae5c1ec32cc71ef",
+    "tr-crown": "407f2cb936344ee4a55d4d22248c5dc35ae646b00aacd5463ea8ea75839cc888",
+    "tr-front": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+    "tr-masonry": "82a7f24adf788710c489b1cd90489173179ca5e05fed76f9b0b043eb98385793",
+    "tr-setting": "d4827e9916e08cedd47626b741d8f03b5e7da763b036db65af49868ae1c6f394",
+    "tr-side": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3"
+  },
+  "parts": {
+    "lakeWater": {
+      "shot": "shadow",
+      "photo": "tr-setting",
+      "observation": "shadow.jpg shows the lake as a closed dark-green ring around the oval grass mound with a clean outer rim. tr-setting.jpg shows the same water as a reflective grey-green surface mirroring the sky and trees; the flat opaque ring is accepted as a stylized display base. The deepseek-v4p1-flash minor note about missing ripples and reflections is acknowledged but no real-lake reflection pass is shipped.",
+      "verdict": "accepted"
+    },
+    "turtleIslet": {
+      "shot": "high",
+      "photo": "tr-setting",
+      "observation": "high.jpg shows an oval grass mound with scattered grass blades and ochre patches, with the tower base seated centrally on it. tr-setting.jpg shows a low, flat islet with a reed fringe at the waterline; the raised grassy mound is accepted as the studio display base for the scale model.",
+      "verdict": "accepted"
+    },
+    "basePlinth": {
+      "shot": "front",
+      "photo": "tr-front",
+      "observation": "front.jpg shows a low grey stone plinth with a mottled dark texture and three central steps leading to the middle arch. tr-front.jpg shows a weathered lime plinth with a wider central stair and a stepped kerb; the modern ground floodlight fixtures at the foot of tr-front.jpg are temporary equipment and are deliberately excluded from the scale model.",
+      "verdict": "accepted"
+    },
+    "tier1Arcade": {
+      "shot": "front",
+      "photo": "tr-masonry",
+      "observation": "front.jpg shows three pointed arches on the long face and two on the short face with recessed arch frames and corner quoins. tr-masonry.jpg shows the same bay rhythm with heavier black staining; the altar objects visible inside the lower arch of tr-masonry.jpg are temporary interior clutter and are deliberately omitted from the exterior scale model.",
+      "verdict": "accepted"
+    },
+    "tier1Balustrade": {
+      "shot": "angle",
+      "photo": "tr-masonry",
+      "observation": "angle.jpg shows a continuous pale cornice band between tier 1 and tier 2 with a shallow ledge rather than open balusters. tr-masonry.jpg shows a parapet with brick-toned infill panels and raised corner piers; the simplified band is accepted for this release. The deepseek-v4p1-flash major finding on the missing brick panels is recorded as a known limitation, not a release blocker.",
+      "verdict": "accepted"
+    },
+    "tier2Arcade": {
+      "shot": "side",
+      "photo": "tr-side",
+      "observation": "side.jpg shows three pointed arches on the long face and two on the short face of the upper arcade with clean pale plaster and light mottling. tr-side.jpg shows the same opening layout with darker grime and a partially visible gable; the geometry matches and the lighter patina is accepted.",
+      "verdict": "accepted"
+    },
+    "tier2Balustrade": {
+      "shot": "hero",
+      "photo": "tr-front",
+      "observation": "hero.jpg shows the upper terrace railing with evenly spaced vertical balusters and raised corner posts around the roof deck. tr-front.jpg shows the same baluster railing and corner piers; spacing and silhouette agree, and the deepseek-v4p1-flash pass verdict is consistent with this inspection.",
+      "verdict": "accepted"
+    },
+    "tier3Chamber": {
+      "shot": "roof",
+      "photo": "tr-crown",
+      "observation": "roof.jpg shows the top chamber with a circular oculus, curved side gables and a raised gold plaque reading 龜山塔 above the oculus. The deepseek-v4p1-flash claim that the plaque glyphs are stylized or gibberish is rejected: the three characters 龜 山 塔 are legible in roof.jpg and front.jpg and match the plaque position in tr-front.jpg and tr-crown.jpg; the deterministic SVG calligraphy decal is accepted.",
+      "verdict": "accepted"
+    },
+    "curvedRoof": {
+      "shot": "roof",
+      "photo": "tr-crown",
+      "observation": "roof.jpg shows the dark tiled hip roof with concave slopes, upturned eave corners, a gourd finial at the apex and four ceramic dragons on the hips. tr-crown.jpg shows heavier moss, a lower curved gable rooflet and an undulating ridge crest; the clean tile courses are accepted as the heritage-PBR trade-off for this release.",
+      "verdict": "accepted"
+    },
+    "roofFinials": {
+      "shot": "dragon0",
+      "photo": "tr-crown",
+      "observation": "dragon0.jpg through dragon3.jpg show four instanced ceramic-mosaic dragons with blue-and-white scales, open jaws, dorsal crests and upturned tails seated on the four hip ridge slabs; all four captures were inspected and share the same hip contact. The deepseek-v4p1-flash major finding that the bodies are thin arched loops with gaps beneath the belly is rejected: dragon0.jpg-dragon3.jpg show the belly and feet resting on the ridge slab with the tail curling upward, matching the ceramic dragons in tr-crown.jpg in pose and mosaic palette.",
+      "verdict": "accepted"
+    }
+  },
+  "disagreements": [
+    {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "partId": "basePlinth",
+      "claim": "The plinth is missing the floodlight fixtures visible in tr-front.",
+      "resolution": "Modern ground floodlights are temporary equipment, not heritage fabric; they are deliberately excluded from the scale model."
+    },
+    {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "partId": "tier1Arcade",
+      "claim": "The arcade omits the interior altar clutter of tr-masonry.",
+      "resolution": "Altar objects are temporary interior furnishings visible through the arch; the exterior scale model deliberately omits them."
+    },
+    {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "partId": "tier3Chamber",
+      "claim": "The plaque glyphs are stylized/gibberish-like.",
+      "resolution": "roof.jpg and front.jpg render the three characters 龜山塔 legibly at the tr-front/tr-crown plaque position; the deterministic SVG calligraphy decal is accepted."
+    },
+    {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "partId": "roofFinials",
+      "claim": "The four dragons sit as thin arched loops with visible gaps beneath the belly.",
+      "resolution": "dragon0.jpg-dragon3.jpg show feet and belly seated on the hip ridge slab with the tail curling upward; the instanced Meshy ceramic-mosaic dragons are accepted."
+    }
+  ],
+  "limitations": "Studio scale model on a plain background, not a survey reconstruction. The lake and islet are stylized display bases; weathering, moss gradient and brick panel infill on tier1Balustrade are simplified for the heritage-PBR budget. Four ceramic dragons are instanced from one Meshy GLB and the 龜山塔 plaque is deterministic SVG calligraphy. Component-scan grades (deepseek-v4p1-flash, 4.5-6.2) stay honest in thap-rua.detail.json; disagreements with the VLM review are recorded above and accepted by the human reviewer."
+}

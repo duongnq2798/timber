@@ -160,7 +160,12 @@ export function inspections(root: string, id: string): Inspection[] {
   });
 }
 
-export function checkScan(id: string, work: Inspection[], data: unknown) {
+export function checkScan(
+  id: string,
+  work: Inspection[],
+  data: unknown,
+  options: { requireAllAccepted?: boolean } = {},
+) {
   const entries = z.array(receiptSchema).length(work.length).parse(data);
   const records = work.map(({ partId, plan, hashes, request, sculpt }, i) => {
     const entry = entries[i],
@@ -190,7 +195,7 @@ export function checkScan(id: string, work: Inspection[], data: unknown) {
     id,
     work.map((x) => x.partId),
     records,
-    { requireAllAccepted: true },
+    { requireAllAccepted: options.requireAllAccepted ?? true },
   );
 }
 

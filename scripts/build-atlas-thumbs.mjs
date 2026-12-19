@@ -1,19 +1,17 @@
 /**
- * Build the atlas card thumbnails (480x300 PNG) from clean studio hero shots.
+ * Build the atlas card thumbnails (480x300 RGBA PNG) from clean studio hero
+ * shots.
  *
  * Sources, in priority order:
- *   - `docs/shots/v6.0/<slug>-hero.png` when present (`chua-mot-cot-hero.png`
- *     ships in v6.0; `thap-rua-hero.png` is picked up once captured),
- *   - the clean studio hero shots under `docs/shots/` for Khuê Văn Các,
- *   - the legacy `public/thumbs/chua-mot-cot.png`, cleaned in place: its
- *     letterbox stripes are removed, its background is unified to pure
- *     `#EFE6D3` paper, and the 2px top/bottom UI artifacts are cropped out.
+ *   - `docs/shots/v6.0/<slug>-hero.png` when present (Chùa Một Cột, Tháp Rùa),
+ *   - the clean studio hero shot under `docs/shots/` (Khuê Văn Các).
  *
- * Studio hero captures carry a faint top-right UI overlay; the script paints
- * that band back to the sampled background before keying so the card shows
- * only the monument on `#EFE6D3` paper. Tháp Rùa is only written once
- * `docs/shots/v6.0/thap-rua-hero.png` exists. Re-running the script is
- * idempotent and takes about a second.
+ * Each thumbnail keeps only the monument on a transparent background so the
+ * card frame shows through with no visible box. Studio hero captures carry a
+ * faint top-right UI overlay; the script paints that band back to the sampled
+ * background before keying. Model edges get a soft alpha ramp, and the flat
+ * studio ground shadow is re-keyed as a subtle translucent shadow. Re-running
+ * the script is idempotent and takes about a second.
  */
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -30,20 +28,39 @@ const WIDTH = 480;
 const HEIGHT = 300;
 const ASPECT = WIDTH / HEIGHT;
 
-const PAPER_RGB = { r: 239, g: 230, b: 211 };
-
 /** Content detection threshold (RGB Euclidean distance from the background). */
 const CONTENT_THRESHOLD = 22;
-/** Pixels within this distance of paper after recomb are snapped to paper. */
-const PAPER_SNAP_DISTANCE = 12;
-/** Crop the legacy thumbnail's top/bottom UI artifact rows. */
-const LEGACY_ARTIFACT_ROWS = 2;
+/** Exterior flood fill: pixels within this distance of the background are paper. */
+const BG_TOLERANCE = 20;
+/** Soft edge ramp on silhouette pixels: alpha 0 at TOLERANCE, 1 at EDGE_OPAQUE. */
+const EDGE_OPAQUE = 110;
+/** Pixels within this many px of the exterior get the soft edge ramp. */
+const EDGE_BAND = 2;
+/** Ground shadow keying: channel-ratio spread allowed for a flat shadow pixel. */
+const SHADOW_RATIO_SPREAD = 0.06;
+/** Ground shadow keying: luminance ratio range (studio shadow is ~0.5 of paper). */
+const SHADOW_RATIO_MIN = 0.42;
+const SHADOW_RATIO_MAX = 0.62;
+/** How strongly a keyed shadow is kept (1 = as dark as the studio shot). */
+const SHADOW_STRENGTH = 0.5;
+/** Maximum shadow alpha so the ground shadow stays subtle on the card. */
+const SHADOW_MAX_ALPHA = 0.3;
+const SHADOW_RGB = { r: 46, g: 36, b: 24 };
 
 /** Top-right UI overlay band of studio hero captures (fractions of the frame). */
 const STUDIO_UI_BAND = { left: 0.7, bottom: 0.07 };
 
 function rgbDistance(r, g, b, bg) {
   return Math.hypot(r - bg.r, g - bg.g, b - bg.b);
+}
+
+function clamp01(value) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function smoothstep(t) {
+  const c = clamp01(t);
+  return c * c * (3 - 2 * c);
 }
 
 function cornerBackground(data, width, height) {
@@ -114,43 +131,6 @@ function fitAspect(crop, width, height, margin) {
   };
 }
 
-/**
- * Recombine channels so the sampled background maps exactly onto pure
- * `#EFE6D3`, then snap near-paper pixels to paper so no faint banding or
- * studio glow survives.
- */
-function unifyBackground(data, bg) {
-  const gain = [
-    PAPER_RGB.r / bg.r,
-    PAPER_RGB.g / bg.g,
-    PAPER_RGB.b / bg.b,
-  ];
-  for (let i = 0; i < data.length; i += 3) {
-    const r = Math.min(255, Math.round(data[i] * gain[0]));
-    const g = Math.min(255, Math.round(data[i + 1] * gain[1]));
-    const b = Math.min(255, Math.round(data[i + 2] * gain[2]));
-    const dist = rgbDistance(r, g, b, PAPER_RGB);
-    if (dist < PAPER_SNAP_DISTANCE) {
-      const t = (PAPER_SNAP_DISTANCE - dist) / PAPER_SNAP_DISTANCE;
-      data[i] = Math.round(r + (PAPER_RGB.r - r) * t);
-      data[i + 1] = Math.round(g + (PAPER_RGB.g - g) * t);
-      data[i + 2] = Math.round(b + (PAPER_RGB.b - b) * t);
-    } else {
-      data[i] = r;
-      data[i + 1] = g;
-      data[i + 2] = b;
-    }
-  }
-  return data;
-}
-
-async function encodeThumb(sharpImage) {
-  return sharpImage
-    .resize(WIDTH, HEIGHT, { fit: "cover", position: "centre" })
-    .png({ compressionLevel: 9, palette: true, colours: 256, dither: 0 })
-    .toBuffer();
-}
-
 /** Paint the faint top-right UI overlay band of a studio capture to `bg`. */
 function cleanStudioUiArtifacts(data, width, height, bg) {
   const x0 = Math.floor(width * STUDIO_UI_BAND.left);
@@ -165,7 +145,142 @@ function cleanStudioUiArtifacts(data, width, height, bg) {
   }
 }
 
-/** Build a 480x300 thumb from a clean studio hero shot. */
+/** True when a pixel is the background darkened evenly, i.e. a flat shadow. */
+function isFlatShadow(r, g, b, bg) {
+  const rr = r / bg.r;
+  const rg = g / bg.g;
+  const rb = b / bg.b;
+  const spread = Math.max(rr, rg, rb) - Math.min(rr, rg, rb);
+  const ratio = (rr + rg + rb) / 3;
+  return (
+    spread < SHADOW_RATIO_SPREAD &&
+    ratio >= SHADOW_RATIO_MIN &&
+    ratio <= SHADOW_RATIO_MAX
+  );
+}
+
+/**
+ * Flood fill from the image border through background and flat-shadow pixels.
+ * Returns a mask of exterior pixels (1 = background or ground shadow).
+ */
+function exteriorMask(data, width, height, bg) {
+  const mask = new Uint8Array(width * height);
+  const queue = new Int32Array(width * height);
+  let head = 0;
+  let tail = 0;
+  const isExterior = (x, y) => {
+    const idx = y * width + x;
+    if (mask[idx] === 1) {
+      return false;
+    }
+    const i = idx * 3;
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const dist = rgbDistance(r, g, b, bg);
+    return dist <= BG_TOLERANCE || isFlatShadow(r, g, b, bg);
+  };
+  const push = (x, y) => {
+    if (!isExterior(x, y)) {
+      return;
+    }
+    mask[y * width + x] = 1;
+    queue[tail] = y * width + x;
+    tail += 1;
+  };
+  for (let x = 0; x < width; x += 1) {
+    push(x, 0);
+    push(x, height - 1);
+  }
+  for (let y = 0; y < height; y += 1) {
+    push(0, y);
+    push(width - 1, y);
+  }
+  while (head < tail) {
+    const idx = queue[head];
+    head += 1;
+    const x = idx % width;
+    const y = (idx - x) / width;
+    if (x > 0) push(x - 1, y);
+    if (x < width - 1) push(x + 1, y);
+    if (y > 0) push(x, y - 1);
+    if (y < height - 1) push(x, y + 1);
+  }
+  return mask;
+}
+
+/** True when any pixel within EDGE_BAND of (x, y) is exterior. */
+function nearExterior(mask, width, height, x, y) {
+  for (let dy = -EDGE_BAND; dy <= EDGE_BAND; dy += 1) {
+    for (let dx = -EDGE_BAND; dx <= EDGE_BAND; dx += 1) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
+        continue;
+      }
+      if (mask[ny * width + nx] === 1) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Key a studio capture to RGBA: exterior background becomes transparent, the
+ * exterior flat studio shadow becomes a subtle translucent shadow, and
+ * silhouette pixels fade via a soft alpha ramp.
+ */
+function keyToAlpha(data, width, height, bg) {
+  const rgba = Buffer.alloc(width * height * 4);
+  const mask = exteriorMask(data, width, height, bg);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const idx = y * width + x;
+      const i = idx * 3;
+      const p = idx * 4;
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      if (mask[idx] === 1) {
+        const dist = rgbDistance(r, g, b, bg);
+        if (dist <= BG_TOLERANCE || !isFlatShadow(r, g, b, bg)) {
+          continue;
+        }
+        const ratio = (r / bg.r + g / bg.g + b / bg.b) / 3;
+        const strength = clamp01((1 - ratio) * SHADOW_STRENGTH);
+        rgba[p] = SHADOW_RGB.r;
+        rgba[p + 1] = SHADOW_RGB.g;
+        rgba[p + 2] = SHADOW_RGB.b;
+        rgba[p + 3] = Math.round(Math.min(SHADOW_MAX_ALPHA, strength) * 255);
+        continue;
+      }
+      let alpha = 1;
+      if (nearExterior(mask, width, height, x, y)) {
+        const dist = rgbDistance(r, g, b, bg);
+        alpha = smoothstep((dist - BG_TOLERANCE) / (EDGE_OPAQUE - BG_TOLERANCE));
+      }
+      rgba[p] = r;
+      rgba[p + 1] = g;
+      rgba[p + 2] = b;
+      rgba[p + 3] = Math.round(alpha * 255);
+    }
+  }
+  return rgba;
+}
+
+async function encodeThumb(sharpImage) {
+  return sharpImage
+    .resize(WIDTH, HEIGHT, {
+      fit: "cover",
+      position: "centre",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .png({ compressionLevel: 9, palette: true, colours: 256, dither: 0 })
+    .toBuffer();
+}
+
+/** Build a 480x300 transparent thumb from a clean studio hero shot. */
 async function buildFromStudioShot(file) {
   const raw = await sharp(path.join(ROOT, file))
     .removeAlpha()
@@ -178,9 +293,9 @@ async function buildFromStudioShot(file) {
   const box = contentBox(data, width, height, bg);
   const margin = Math.round(Math.max(box.width, box.height) * 0.05);
   const crop = fitAspect(box, width, height, margin);
-  const unified = unifyBackground(data, bg);
-  const cropped = await sharp(unified, {
-    raw: { width, height, channels: 3 },
+  const rgba = keyToAlpha(data, width, height, bg);
+  const cropped = await sharp(rgba, {
+    raw: { width, height, channels: 4 },
   })
     .extract(crop)
     .png()
@@ -188,111 +303,13 @@ async function buildFromStudioShot(file) {
   return encodeThumb(sharp(cropped));
 }
 
-/** True when the legacy thumbnail has already been cleaned. */
-function legacyThumbIsClean(data, width, height) {
-  const paper = { r: PAPER_RGB.r, g: PAPER_RGB.g, b: PAPER_RGB.b };
-  const box = contentBox(data, width, height, paper, 1);
-  const sample = (x, y) => {
-    const i = (y * width + x) * 3;
-    return { r: data[i], g: data[i + 1], b: data[i + 2] };
-  };
-  const probes = [
-    sample(Math.floor(width / 2), 0),
-    sample(Math.min(width - 1, box.left + 40), 8),
-    sample(Math.max(0, width - 60), 8),
-  ];
-  return (
-    probes.every(
-      (p) => rgbDistance(p.r, p.g, p.b, PAPER_RGB) <= 3,
-    ) &&
-    box.left > 0 &&
-    box.left + box.width < width
-  );
-}
-
-/** Soft edge feather (pixels) that melts the cropped model edges into paper. */
-const LEGACY_FEATHER = 22;
-
-/**
- * Clean the legacy `public/thumbs/chua-mot-cot.png` in place: crop out the
- * letterbox bands and the 2px top/bottom UI artifacts, unify the inner studio
- * background to pure paper, feather the cropped left/right/bottom model edges
- * into the paper, and re-centre the result on a 480x300 paper card.
- */
-async function cleanLegacyThumb(file) {
-  const raw = await sharp(file)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const { width, height } = raw.info;
-  const data = Buffer.from(raw.data);
-  if (legacyThumbIsClean(data, width, height)) {
-    return null;
-  }
-  const paper = { r: PAPER_RGB.r, g: PAPER_RGB.g, b: PAPER_RGB.b };
-  const box = contentBox(data, width, height, paper, 1);
-  const innerX = Math.min(width - 1, box.left + 6);
-  const innerY = Math.min(height - 1, LEGACY_ARTIFACT_ROWS + 4);
-  const i = (innerY * width + innerX) * 3;
-  const innerBg = { r: data[i], g: data[i + 1], b: data[i + 2] };
-  const unified = unifyBackground(data, innerBg);
-  const crop = {
-    left: box.left,
-    top: LEGACY_ARTIFACT_ROWS,
-    width: box.width,
-    height: height - LEGACY_ARTIFACT_ROWS * 2,
-  };
-  const inner = await sharp(unified, {
-    raw: { width, height, channels: 3 },
-  })
-    .extract(crop)
-    .raw()
-    .toBuffer();
-  // Alpha ramp on the three cropped model edges; the top edge is background.
-  const rgba = Buffer.alloc(crop.width * crop.height * 4);
-  for (let y = 0; y < crop.height; y += 1) {
-    for (let x = 0; x < crop.width; x += 1) {
-      const src = (y * crop.width + x) * 3;
-      const dst = (y * crop.width + x) * 4;
-      const edge = Math.min(
-        x / LEGACY_FEATHER,
-        (crop.width - 1 - x) / LEGACY_FEATHER,
-        (crop.height - 1 - y) / LEGACY_FEATHER,
-        1,
-      );
-      const smooth = edge * edge * (3 - 2 * edge);
-      rgba[dst] = inner[src];
-      rgba[dst + 1] = inner[src + 1];
-      rgba[dst + 2] = inner[src + 2];
-      rgba[dst + 3] = Math.round(smooth * 255);
-    }
-  }
-  const feathered = await sharp(rgba, {
-    raw: { width: crop.width, height: crop.height, channels: 4 },
-  })
-    .resize(WIDTH, HEIGHT, { fit: "contain", background: { ...PAPER_RGB, alpha: 0 } })
-    .png()
-    .toBuffer();
-  return sharp({
-    create: { width: WIDTH, height: HEIGHT, channels: 3, background: PAPER_RGB },
-  })
-    .composite([{ input: feathered, gravity: "center" }])
-    .png({ compressionLevel: 9, palette: true, colours: 256, dither: 0 })
-    .toBuffer();
-}
-
 const SLUGS = [
   {
     slug: "khue-van-cac",
     studioShot: "docs/shots/v5.0/01-kvc-heritage-hero-clean.png",
   },
-  {
-    slug: "chua-mot-cot",
-    legacyThumb: "public/thumbs/chua-mot-cot.png",
-  },
-  {
-    slug: "thap-rua",
-  },
+  { slug: "chua-mot-cot" },
+  { slug: "thap-rua" },
 ];
 
 async function main() {
@@ -300,42 +317,27 @@ async function main() {
   for (const entry of SLUGS) {
     const out = path.join(THUMB_DIR, `${entry.slug}.png`);
     const heroShot = path.join(ROOT, "docs/shots/v6.0", `${entry.slug}-hero.png`);
-    let png = null;
     let source = null;
-    let alreadyClean = false;
+    let png = null;
     if (existsSync(heroShot)) {
-      png = await buildFromStudioShot(path.relative(ROOT, heroShot));
       source = path.relative(ROOT, heroShot);
+      png = await buildFromStudioShot(source);
     } else if (entry.studioShot !== undefined) {
       const studioFile = path.join(ROOT, entry.studioShot);
       if (existsSync(studioFile)) {
-        png = await buildFromStudioShot(entry.studioShot);
         source = entry.studioShot;
-      }
-    } else if (entry.legacyThumb !== undefined) {
-      const legacyFile = path.join(ROOT, entry.legacyThumb);
-      if (existsSync(legacyFile)) {
-        png = await cleanLegacyThumb(legacyFile);
-        if (png === null) {
-          alreadyClean = true;
-          source = `${entry.legacyThumb} (already clean)`;
-        } else {
-          source = entry.legacyThumb;
-        }
+        png = await buildFromStudioShot(source);
       }
     }
     if (png === null) {
-      console.log(
-        alreadyClean
-          ? `keep ${entry.slug}: ${source}`
-          : `skip ${entry.slug}: no source shot yet`,
-      );
+      console.log(`skip ${entry.slug}: no source shot yet`);
       continue;
     }
     await writeFile(out, png);
     const meta = await sharp(png).metadata();
     console.log(
-      `wrote public/thumbs/${entry.slug}.png: ${meta.width}x${meta.height}, ${(png.length / 1024).toFixed(1)} KB (from ${source})`,
+      `wrote public/thumbs/${entry.slug}.png: ${meta.width}x${meta.height}, ` +
+        `${(png.length / 1024).toFixed(1)} KB (from ${source})`,
     );
   }
 }

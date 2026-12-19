@@ -56,7 +56,8 @@ exploded view and provenance shading.
 - **Per-monument OG social cards and atlas thumbs**: `scripts/build-og-card.mjs`
   builds 1200×630 `public/og-<slug>.png` cards for Chùa Một Cột, Khuê Văn Các
   and Tháp Rùa (under 250 KB each), and `scripts/build-atlas-thumbs.mjs` keys
-  clean studio hero shots onto `#EFE6D3` paper for `public/thumbs/<slug>.png`.
+  clean studio hero shots onto a transparent background (soft feathered edges,
+  subtle ground shadow, under 70 KB each) for `public/thumbs/<slug>.png`.
 - **Optimized CI**: a single root `npm ci` installs every workspace, workspace
   lint and test suites run in order, and Playwright Chromium is cached between
   runs.

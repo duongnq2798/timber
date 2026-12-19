@@ -28,8 +28,8 @@ Switching monuments happens through the atlas — there is no tab bar or toggle
 clutter in the viewer. Every page ships its own SEO/OG metadata with a
 `summary_large_image` Twitter card and a per-monument `public/og-<slug>.png`
 card (1200×630, built by `scripts/build-og-card.mjs`); atlas thumbnails
-`public/thumbs/<slug>.png` are keyed onto `#EFE6D3` paper by
-`scripts/build-atlas-thumbs.mjs`.
+`public/thumbs/<slug>.png` are transparent-background RGBA PNGs keyed from the
+studio hero shots by `scripts/build-atlas-thumbs.mjs`.
 
 ### Declarative Stage 6.5 detail layer
 

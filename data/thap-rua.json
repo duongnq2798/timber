@@ -6,20 +6,21 @@
   },
   "params": {
     "lake.side": {
-      "value": 22.0,
+      "value": 22,
       "unit": "m",
       "sourceIds": [
         "commons-tr-hoankiem-2012",
-        "vi-wiki-thap-rua"
+        "vi-wiki-thap-rua",
+        "commons-tr-setting"
       ],
       "status": "estimated",
       "note": {
-        "vi": "Mặt nước bầu dục đồng tâm 22,0 m × 17,5 m quanh Gò Rùa (chừa đều 1,5 m mép nước mỗi phía); chưa đo thực địa. Sai số ±4 m.",
-        "en": "A concentric oval water basin 22.0 m × 17.5 m around Turtle Islet (a uniform 1.5 m water margin on every side); not surveyed. Uncertainty ±4 m."
+        "vi": "Mặt nước bầu dục đồng tâm 22,0 m × 17,5 m quanh Gò Rùa; là ước lượng bối cảnh cho mô hình, chưa đo thực địa. Sai số ±4 m.",
+        "en": "A concentric oval water setting 22.0 m × 17.5 m around Turtle Islet; an estimated model context, not surveyed. Uncertainty ±4 m."
       }
     },
     "islet.length": {
-      "value": 19.0,
+      "value": 19,
       "unit": "m",
       "sourceIds": [
         "vi-wiki-thap-rua",
@@ -86,12 +87,18 @@
       "status": "sourced"
     },
     "tier1.height": {
-      "value": 3.0,
+      "value": 2.2,
       "unit": "m",
       "sourceIds": [
-        "vi-wiki-thap-rua"
+        "vi-wiki-thap-rua",
+        "commons-tr-front",
+        "commons-tr-jarvis-2009"
       ],
-      "status": "sourced"
+      "status": "estimated",
+      "note": {
+        "vi": "Chiều cao tầng một 2,20 m ước lượng từ ảnh tr-front và tr-side. Sai số ±0,10 m.",
+        "en": "First-storey height 2.20 m, estimated from photos tr-front and tr-side. Uncertainty ±0.10 m."
+      }
     },
     "tier1.archCountLong": {
       "value": 3,
@@ -102,8 +109,8 @@
       ],
       "status": "sourced",
       "note": {
-        "vi": "Mỗi cạnh dài tầng một có 3 cửa vòm nhọn kiểu Gothic; tổng cộng 10 vòm cho cả hai tầng.",
-        "en": "Each long face of the first storey carries 3 pointed Gothic arch portals; 10 portals across both faces of the storey."
+        "vi": "Mỗi cạnh dài tầng một có 3 cửa vòm nhọn kiểu Gothic; mỗi tầng có 10 cửa vòm (3 vòm cạnh dài, 2 vòm cạnh ngắn ở cả hai phía).",
+        "en": "Each long face of the first storey has 3 Gothic pointed arches; each storey has 10 arches in all (3 on each long face, 2 on each short face)."
       }
     },
     "tier1.archCountShort": {
@@ -119,37 +126,56 @@
       "value": 0.48,
       "unit": "m",
       "sourceIds": [
+        "commons-tr-jarvis-2009",
+        "commons-tr-front"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Lan can tầng một là vữa vôi xám phong hóa đúc nổi khung chìm giữa các dải vữa và trụ vuông có đỉnh bậc, cao khoảng 0,48 m ước lượng từ ảnh tr-front và tr-side. Sai số ±0,08 m.",
+        "en": "The first-storey parapet is weathered grey lime-plaster with recessed moulded frames between plaster rails and stepped, capped square posts, about 0.48 m high, estimated from photos tr-front and tr-side. Uncertainty ±0.08 m."
+      }
+    },
+    "tier2.length": {
+      "value": 5.74,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-front",
+        "commons-tr-jarvis-2009",
+        "vi-wiki-thap-rua"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Chiều dài mặt ngoài tầng hai đọc theo tỷ lệ ảnh tr-front (tỷ lệ mặt trên/dưới ≈ 0,91) cho khoảng 5,74 m; các tóm tắt web thứ cấp ghi 4,80 m nhưng không nêu điểm đo (có thể là khẩu độ lòng trong). Sai số ±0,25 m.",
+        "en": "Exterior tier-2 length read from the photo elevation ratio on tr-front (upper/lower ≈ 0.91), about 5.74 m; secondary web summaries cite 4.80 m with no stated measurement endpoints (likely the interior span). Uncertainty ±0.25 m."
+      }
+    },
+    "tier2.width": {
+      "value": 4.04,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-angle",
+        "commons-tr-jarvis-2009",
+        "vi-wiki-thap-rua"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Chiều rộng mặt ngoài tầng hai đọc theo tỷ lệ ảnh tr-side (tỷ lệch ≈ 0,89) cho khoảng 4,04 m; tóm tắt web thứ cấp ghi 3,64 m không nêu điểm đo. Sai số ±0,25 m.",
+        "en": "Exterior tier-2 width read from the photo elevation ratio on tr-side (≈ 0.89), about 4.04 m; secondary web summaries cite 3.64 m with no stated endpoints. Uncertainty ±0.25 m."
+      }
+    },
+    "tier2.height": {
+      "value": 2.16,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "commons-tr-front",
         "commons-tr-jarvis-2009"
       ],
       "status": "estimated",
       "note": {
-        "vi": "Lan can gạch vữa có lỗ thủng quanh sân thượng tầng một, cao khoảng 0,48 m đọc theo tỉ lệ ảnh tr-4. Sai số ±0,08 m.",
-        "en": "A pierced brick-and-plaster balustrade rounds the first-storey terrace, about 0.48 m high read from photo tr-4. Uncertainty ±0.08 m."
+        "vi": "Chiều cao tầng hai 2,16 m ước lượng từ ảnh tr-front và tr-side. Sai số ±0,10 m.",
+        "en": "Second-storey height 2.16 m, estimated from photos tr-front and tr-side. Uncertainty ±0.10 m."
       }
-    },
-    "tier2.length": {
-      "value": 4.8,
-      "unit": "m",
-      "sourceIds": [
-        "vi-wiki-thap-rua"
-      ],
-      "status": "sourced"
-    },
-    "tier2.width": {
-      "value": 3.64,
-      "unit": "m",
-      "sourceIds": [
-        "vi-wiki-thap-rua"
-      ],
-      "status": "sourced"
-    },
-    "tier2.height": {
-      "value": 2.35,
-      "unit": "m",
-      "sourceIds": [
-        "vi-wiki-thap-rua"
-      ],
-      "status": "sourced"
     },
     "tier2.archCountLong": {
       "value": 3,
@@ -173,12 +199,13 @@
       "value": 0.44,
       "unit": "m",
       "sourceIds": [
-        "commons-tr-jarvis-2009"
+        "commons-tr-jarvis-2009",
+        "commons-tr-front"
       ],
       "status": "estimated",
       "note": {
-        "vi": "Lan can con tiện dựng đứng quanh sân thượng tầng hai, cao khoảng 0,44 m theo ảnh tr-4. Sai số ±0,08 m.",
-        "en": "A pierced vertical-slat balustrade rounds the second-storey terrace, about 0.44 m high from photo tr-4. Uncertainty ±0.08 m."
+        "vi": "Lan can tầng hai gồm các con tiện đứng mảnh và trụ vuông có đỉnh bậc, cao khoảng 0,44 m ước lượng từ ảnh tr-front và tr-side. Sai số ±0,08 m.",
+        "en": "The second-storey parapet carries slender upright balusters (con tiện đứng) and capped square posts, about 0.44 m high, estimated from photos tr-front and tr-side. Uncertainty ±0.08 m."
       }
     },
     "tier3.length": {
@@ -198,15 +225,17 @@
       "status": "sourced"
     },
     "tier3.height": {
-      "value": 1.55,
+      "value": 2.38,
       "unit": "m",
       "sourceIds": [
-        "vi-wiki-thap-rua"
+        "vi-wiki-thap-rua",
+        "commons-tr-front",
+        "commons-tr-jarvis-2009"
       ],
-      "status": "sourced",
+      "status": "estimated",
       "note": {
-        "vi": "Tầng ba gồm chính điện 2,97 × 1,90 m và vọng lâu vuông 2,00 × 2,00 m đỡ mái, tổng cao 1,55 m.",
-        "en": "The third storey combines the 2.97 × 1.90 m sanctuary chamber and the 2.00 × 2.00 m square belvedere drum carrying the roof, 1.55 m in all."
+        "vi": "Chiều cao tầng ba 2,38 m, tính từ sân thượng tầng hai đến diềm mái, ước lượng từ ảnh tr-front và tr-side. Sai số ±0,10 m.",
+        "en": "Third-storey height 2.38 m, from the second-storey terrace to the eave, estimated from photos tr-front and tr-side. Uncertainty ±0.10 m."
       }
     },
     "tier3.oculusDiameter": {
@@ -218,56 +247,64 @@
       ],
       "status": "sourced",
       "note": {
-        "vi": "Cửa sổ tròn (oculus) đường kính 0,68 m trên mặt phía đông tầng ba, phía trên có biển \"龜山塔\".",
-        "en": "A circular oculus 0.68 m across pierces the east face of the third storey beneath the \"龜山塔\" plaque."
+        "vi": "Cửa sổ tròn (oculus) đường kính 0,68 m ở giữa mặt hướng đông của tầng ba, phía trên là biển \"龜山塔\" (Quy Sơn Tháp) trên mặt vọng lâu.",
+        "en": "A circular oculus 0.68 m across sits at the centre of the east face of the third storey, with the \"龜山塔\" (Quy Sơn Tháp) plaque on the belvedere face above it."
       }
     },
     "roof.eaveLength": {
       "value": 2.85,
       "unit": "m",
       "sourceIds": [
-        "commons-tr-jarvis-2009"
+        "commons-tr-jarvis-2009",
+        "commons-tr-crown",
+        "commons-tr-front"
       ],
       "status": "estimated",
       "note": {
-        "vi": "Diềm mái theo trục dài 2,85 m, vươn ra khỏi vọng lâu 2,00 m; đọc theo tỉ lệ ảnh tr-4. Sai số ±0,15 m.",
-        "en": "The eave measures 2.85 m along the long axis, overhanging the 2.00 m belvedere drum; read from photo tr-4. Uncertainty ±0.15 m."
+        "vi": "Diềm mái theo trục dài 2,85 m, vươn ra khỏi vọng lâu 2,00 m; ước lượng từ ảnh tr-front, tr-side và tr-crown. Sai số ±0,15 m.",
+        "en": "The eave measures 2.85 m along the long axis, overhanging the 2.00 m belvedere drum; estimated from photos tr-front, tr-side and tr-crown. Uncertainty ±0.15 m."
       }
     },
     "roof.eaveWidth": {
       "value": 2.45,
       "unit": "m",
       "sourceIds": [
-        "commons-tr-jarvis-2009"
+        "commons-tr-jarvis-2009",
+        "commons-tr-crown",
+        "commons-tr-front"
       ],
       "status": "estimated",
       "note": {
-        "vi": "Diềm mái theo trục ngắn 2,45 m; đọc theo tỉ lệ ảnh tr-4. Sai số ±0,15 m.",
-        "en": "The eave measures 2.45 m along the short axis; read from photo tr-4. Uncertainty ±0.15 m."
+        "vi": "Diềm mái theo trục ngắn 2,45 m; ước lượng từ ảnh tr-front, tr-side và tr-crown. Sai số ±0,15 m.",
+        "en": "The eave measures 2.45 m along the short axis; estimated from photos tr-front, tr-side and tr-crown. Uncertainty ±0.15 m."
       }
     },
     "roof.height": {
-      "value": 1.05,
+      "value": 0.68,
       "unit": "m",
       "sourceIds": [
-        "commons-tr-jarvis-2009"
+        "commons-tr-jarvis-2009",
+        "commons-tr-crown",
+        "commons-tr-front"
       ],
       "status": "estimated",
       "note": {
-        "vi": "Mái cong bốn góc kiểu đầu đao cao 1,05 m từ diềm mái đến đỉnh nóc; đọc theo tỉ lệ ảnh tr-4. Sai số ±0,12 m.",
-        "en": "The four-corner double-curved roof rises 1.05 m from eave to ridge top; read from photo tr-4. Uncertainty ±0.12 m."
+        "vi": "Mái cong bốn góc cao 0,68 m từ diềm mái tới nóc, ước lượng từ ảnh tr-front và tr-side. Đỉnh trang trí đạt chiều cao toàn tháp 8,80 m theo tư liệu. Sai số ±0,10 m.",
+        "en": "The four-sided curved roof rises 0.68 m from eave to ridge, estimated from photos tr-front and tr-side. The top ornament reaches the documented full height of 8.80 m. Uncertainty ±0.10 m."
       }
     },
     "roof.cornerLift": {
       "value": 0.22,
       "unit": "m",
       "sourceIds": [
-        "commons-tr-jarvis-2009"
+        "commons-tr-jarvis-2009",
+        "commons-tr-crown",
+        "commons-tr-front"
       ],
       "status": "estimated",
       "note": {
-        "vi": "Độ vút cong của bốn góc mái (qǐqiào / đao mái) khoảng 0,22 m theo ảnh tr-4. Sai số ±0,05 m.",
-        "en": "The upturned corner lift (qǐqiào) of the four eave corners is about 0.22 m from photo tr-4. Uncertainty ±0.05 m."
+        "vi": "Độ vút lên của bốn góc mái khoảng 0,22 m, ước lượng từ ảnh tr-front, tr-side và tr-crown. Sai số ±0,05 m.",
+        "en": "The upward sweep of the four eave corners is about 0.22 m, estimated from photos tr-front, tr-side and tr-crown. Uncertainty ±0.05 m."
       }
     },
     "overall.height": {
@@ -279,8 +316,8 @@
       ],
       "status": "sourced",
       "note": {
-        "vi": "Chiều cao toàn tháp 8,8 m tính từ mặt đất Gò Rùa (đỉnh nền móng) đến đỉnh nóc.",
-        "en": "The tower stands 8.8 m in all from the islet ground datum at the plinth base to the roof pinnacle."
+        "vi": "Chiều cao toàn tháp 8,8 m tính từ mặt đất Gò Rùa đến đỉnh trang trí trên nóc.",
+        "en": "The tower stands 8.8 m in all from the islet ground to the ornament at the top of the roof."
       }
     }
   }

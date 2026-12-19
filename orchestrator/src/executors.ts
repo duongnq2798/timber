@@ -90,7 +90,13 @@ export function createDefaultExecutors(runMake: MakeRunner = spawnMake): StageEx
     sculpts: sculptsStage(runMake),
     detail: detailStage(runMake),
     vlm_review: vlmReviewStage(runMake),
-    verify: makeStage("verify", runMake),
+    verify: async (ctx) => {
+      if (!ctx.dryRun) {
+        const review = await runTarget(ctx, "monument/review", runMake);
+        if (review.exitCode !== 0) return makeFailure("monument/review", review, tail(review.output));
+      }
+      return makeStage("verify", runMake)(ctx);
+    },
   };
 }
 
@@ -262,9 +268,8 @@ function detailGate6Defects(manifestPath: string): CadRebuildPartDefect[] {
 }
 
 /**
- * Stage 3.5 silhouette gate: in-process, deterministic and free ($0). Skips
- * in a dry run and when no exported CAD parts exist; a `fail` verdict fails
- * the stage with structured defects for the escalation router.
+ * Only dry runs may skip this gate. Missing exports and incomplete
+ * evidence must stop the build before textures or paid work.
  */
 function silhouetteGateStage(): StageExecutor {
   return async (ctx) => {
@@ -283,8 +288,8 @@ function silhouetteGateStage(): StageExecutor {
     );
     if (!existsSync(partsDir)) {
       return {
-        status: "skipped",
-        summary: `No exported CAD parts for ${ctx.monument}; skipping Stage 3.5`,
+        status: "failed",
+        error: `No exported CAD parts for ${ctx.monument}`,
       };
     }
     try {
@@ -300,11 +305,11 @@ function silhouetteGateStage(): StageExecutor {
           "silhouette",
         ),
       });
-      if (report.verdict === "fail") {
+      if (report.verdict !== "pass") {
         return {
           status: "failed",
           error:
-            `Silhouette gate failed: ${report.defects
+            `Silhouette gate ${report.verdict} (${report.poses.length}/2 references): ${report.defects
               .map((defect) => `${defect.partId}:${defect.kind}`)
               .join(", ")}`,
           defects: report.defects,
@@ -348,6 +353,8 @@ function vlmReviewStage(runMake: MakeRunner): StageExecutor {
           `${plan.missingViews} missing view(s), 0 API calls`,
       };
     }
+    const scan = await runTarget(ctx, "monument/component-scan", runMake);
+    if (scan.exitCode !== 0) return makeFailure("monument/component-scan", scan, tail(scan.output));
     const target = STAGE_MAKE_TARGETS.vlm_review;
     const result = await runTarget(ctx, target, runMake);
     if (result.exitCode !== 0) return makeFailure(target, result, tail(result.output));

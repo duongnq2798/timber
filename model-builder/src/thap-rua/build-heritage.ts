@@ -4,6 +4,7 @@ import { loadSculta } from "sculta-3d";
 import { evalStrict } from "../build";
 import { loadThapRuaData } from "./data";
 import { roofFinialsHeritageScript } from "./heritage";
+import { compactGlbWithUv, stripUnwrapOps } from "./roof-uv";
 import { isMainModule, PROJECT_ROOT } from "../paths";
 
 /** Write public/models/thap-rua/heritage/roofFinials.glb from the high-detail script. */
@@ -14,7 +15,7 @@ export async function buildThapRuaHeritage(): Promise<{ file: string; bytes: num
   try {
     const observation = evalStrict(
       session,
-      roofFinialsHeritageScript(data),
+      stripUnwrapOps(roofFinialsHeritageScript(data)),
       "roofFinials-heritage",
     );
     const part = observation.parts.roofFinials;
@@ -24,7 +25,9 @@ export async function buildThapRuaHeritage(): Promise<{ file: string; bytes: num
     const dir = path.join(PROJECT_ROOT, "../public/models/thap-rua/heritage");
     mkdirSync(dir, { recursive: true });
     const file = path.join(dir, "roofFinials.glb");
-    const bytes = Buffer.from(session.exportSceneBytes("glb"));
+    const bytes = Buffer.from(
+      compactGlbWithUv(session.exportSceneBytes("glb"), { tangents: false }),
+    );
     writeFileSync(file, bytes);
     return { file, bytes: bytes.length };
   } finally {

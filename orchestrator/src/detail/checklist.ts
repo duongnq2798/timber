@@ -244,7 +244,7 @@ function checkRecordCriteria(
     }
   }
   checkStructuralRouting(record, issues);
-  if (record.coverageStatus === "accepted") {
+  if (record.coverageStatus === "accepted" || record.coverageStatus === "no_detail_needed") {
     const failing = record.criteria.filter((criterion) => criterion.status === "fail");
     if (failing.length > 0) {
       issues.push(
@@ -319,7 +319,7 @@ function checkCategoryChecks(record: ComponentAuditRecord, issues: string[]): vo
       issues.push(`${record.partId}: duplicate categoryChecks entries`);
     }
   }
-  if (record.coverageStatus === "accepted") {
+  if (record.coverageStatus === "accepted" || record.coverageStatus === "no_detail_needed") {
     const failing = checks.filter((check) => check.status === "fail");
     if (failing.length > 0) {
       issues.push(

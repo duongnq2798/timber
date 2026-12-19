@@ -412,9 +412,30 @@ function GlbGroup({
   provenance: boolean;
 }): JSX.Element {
   const gltf = useGLTF(group.modelUrl);
-  const material = provenance
-    ? epistemicMaterial(groupEpistemicTier(group))
-    : heritageMaterial(group.heritageSlot, monumentId);
+  const embeddedMaterial = useMemo<THREE.Material | null>(() => {
+    let found: THREE.Material | null = null;
+    gltf.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (found === null && mesh.isMesh) {
+        found = Array.isArray(mesh.material)
+          ? (mesh.material[0] ?? null)
+          : mesh.material;
+      }
+    });
+    return found;
+  }, [gltf]);
+  const material = useMemo(() => {
+    if (provenance) {
+      return epistemicMaterial(groupEpistemicTier(group));
+    }
+    if (group.preserveEmbeddedMaterials === true) {
+      if (embeddedMaterial === null) {
+        throw new Error(`${group.modelUrl} contains no material`);
+      }
+      return embeddedMaterial;
+    }
+    return heritageMaterial(group.heritageSlot, monumentId);
+  }, [provenance, embeddedMaterial, group, monumentId]);
   const geometry = useMemo(() => {
     const meshes: THREE.Mesh[] = [];
     gltf.scene.traverse((object) => {

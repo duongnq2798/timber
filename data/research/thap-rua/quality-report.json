@@ -2,77 +2,127 @@
   "monument": "thap-rua",
   "photos": [
     {
-      "id": "tr-4",
-      "localPath": "/mnt/e/2026/Timber/inputs/proofs/tr-4.webp",
-      "angle": "hero_3_4",
-      "octant": "hero_3_4",
-      "width": 480,
-      "height": 320,
-      "metrics": {
-        "lapVar": 1810.43,
-        "sharpPass": true,
-        "foliagePct": 3.48,
-        "skyPct": 0.1,
-        "architecturalPct": 86.62
-      },
-      "warnings": [],
-      "soleInOctant": true,
-      "recommendedAction": "keep"
-    },
-    {
-      "id": "tr-3",
-      "localPath": "/mnt/e/2026/Timber/inputs/proofs/tr-3.webp",
-      "angle": "context",
-      "octant": "context",
-      "width": 480,
-      "height": 320,
-      "metrics": {
-        "lapVar": 810.67,
-        "sharpPass": true,
-        "foliagePct": 2.56,
-        "skyPct": 0,
-        "architecturalPct": 85.33
-      },
-      "warnings": [],
-      "soleInOctant": true,
-      "recommendedAction": "keep"
-    },
-    {
-      "id": "tr-1",
-      "localPath": "/mnt/e/2026/Timber/inputs/proofs/tr-1.webp",
+      "id": "tr-front",
+      "localPath": "data/research/thap-rua/photos/tr-front.webp",
       "angle": "front_elevation",
       "octant": "front_elevation",
-      "width": 480,
-      "height": 320,
+      "width": 1350,
+      "height": 1477,
       "metrics": {
-        "lapVar": 351.68,
+        "lapVar": 2840.17,
         "sharpPass": true,
-        "foliagePct": 5.37,
+        "foliagePct": 6.73,
         "skyPct": 0.02,
-        "architecturalPct": 83.08
+        "architecturalPct": 61.18
       },
       "warnings": [],
       "soleInOctant": true,
+      "recommendedAction": "keep"
+    },
+    {
+      "id": "tr-side",
+      "localPath": "data/research/thap-rua/photos/tr-side.webp",
+      "angle": "hero_3_4",
+      "octant": "side_or_back",
+      "width": 1103,
+      "height": 1650,
+      "metrics": {
+        "lapVar": 2922.18,
+        "sharpPass": true,
+        "foliagePct": 3.29,
+        "skyPct": 0.22,
+        "architecturalPct": 80.06
+      },
+      "warnings": [],
+      "soleInOctant": true,
+      "recommendedAction": "keep"
+    },
+    {
+      "id": "tr-angle",
+      "localPath": "data/research/thap-rua/photos/tr-angle.webp",
+      "angle": "hero_3_4",
+      "octant": "hero_3_4",
+      "width": 1350,
+      "height": 1381,
+      "metrics": {
+        "lapVar": 654.49,
+        "sharpPass": true,
+        "foliagePct": 9.08,
+        "skyPct": 0.09,
+        "architecturalPct": 90.84
+      },
+      "warnings": [],
+      "soleInOctant": true,
+      "recommendedAction": "keep"
+    },
+    {
+      "id": "tr-crown",
+      "localPath": "data/research/thap-rua/photos/tr-crown.webp",
+      "angle": "roof_detail",
+      "octant": "closeup_detail",
+      "width": 1350,
+      "height": 743,
+      "metrics": {
+        "lapVar": 1243.39,
+        "sharpPass": true,
+        "foliagePct": 1.39,
+        "skyPct": 0.12,
+        "architecturalPct": 78.19
+      },
+      "warnings": [],
+      "soleInOctant": false,
+      "recommendedAction": "keep"
+    },
+    {
+      "id": "tr-setting",
+      "localPath": "data/research/thap-rua/photos/tr-setting.webp",
+      "angle": "context",
+      "octant": "context",
+      "width": 1350,
+      "height": 908,
+      "metrics": {
+        "lapVar": 1951.81,
+        "sharpPass": true,
+        "foliagePct": 9.25,
+        "skyPct": 6.67,
+        "architecturalPct": 73.99
+      },
+      "warnings": [],
+      "soleInOctant": true,
+      "recommendedAction": "keep"
+    },
+    {
+      "id": "tr-masonry",
+      "localPath": "data/research/thap-rua/photos/tr-masonry.webp",
+      "angle": "material_closeup",
+      "octant": "closeup_detail",
+      "width": 1350,
+      "height": 1254,
+      "metrics": {
+        "lapVar": 1754.68,
+        "sharpPass": true,
+        "foliagePct": 6,
+        "skyPct": 0,
+        "architecturalPct": 82.92
+      },
+      "warnings": [],
+      "soleInOctant": false,
       "recommendedAction": "keep"
     }
   ],
   "octantCounts": {
     "front_elevation": 1,
     "hero_3_4": 1,
-    "side_or_back": 0,
-    "closeup_detail": 0,
+    "side_or_back": 1,
+    "closeup_detail": 2,
     "context": 1
   },
-  "missingOctants": [
-    "side_or_back",
-    "closeup_detail"
-  ],
+  "missingOctants": [],
   "warnings": [
-    "missing octant \"side_or_back\": 0 photos",
-    "missing octant \"closeup_detail\": 0 photos",
     "sparse octant \"front_elevation\": only 1 photo; do not drop the last view",
     "sparse octant \"hero_3_4\": only 1 photo; do not drop the last view",
+    "sparse octant \"side_or_back\": only 1 photo; do not drop the last view",
     "sparse octant \"context\": only 1 photo; do not drop the last view"
   ],
-  "ok": false
+  "ok": true
 }

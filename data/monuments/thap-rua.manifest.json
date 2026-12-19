@@ -8,8 +8,8 @@
         "en": "Hoàn Kiếm Lake"
       },
       "description": {
-        "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc tĩnh lặng, mặt nước bầu dục đồng tâm 22 m × 17,5 m quanh Gò Rùa.",
-        "en": "The calm jade-green water of Hoàn Kiếm Lake in a concentric 22 m × 17.5 m oval around Turtle Islet."
+        "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc tĩnh lặng, trải thành mặt bầu dục 22 m × 17,5 m quanh Gò Rùa (ước lượng bối cảnh).",
+        "en": "The calm jade-green water of Hoàn Kiếm Lake, laid out as a 22 m × 17.5 m oval around Turtle Islet (estimated context)."
       },
       "paramKeys": [
         "lake.side"
@@ -57,9 +57,9 @@
         "crmDig": "D11",
         "confidence": 0.86,
         "evidencePhotoIds": [
-          "tr-4",
-          "tr-3",
-          "tr-1"
+          "tr-setting",
+          "tr-angle",
+          "tr-front"
         ]
       }
     },
@@ -71,7 +71,7 @@
       },
       "description": {
         "vi": "Nền móng gạch đá nhiều bậc cao 0,80 m, vươn rộng hơn tầng một tạo bậc đi quanh tháp.",
-        "en": "A 0.80 m stepped brick-and-stone foundation plinth projecting past the first storey as a surrounding ledge."
+        "en": "A stepped brick-and-stone foundation plinth 0.80 m high, projecting past the first storey as a ledge around the tower."
       },
       "paramKeys": [
         "plinth.height"
@@ -97,8 +97,8 @@
         "en": "First-storey pointed arcade"
       },
       "description": {
-        "vi": "Tầng một 6,28 × 4,54 × 3,00 m với 10 cửa vòm nhọn Gothic (3 cạnh dài, 2 cạnh ngắn), lòng rỗng ba gian vòm, trụ ốp và diềm mái đắp nổi.",
-        "en": "The 6.28 × 4.54 × 3.00 m first storey with 10 Gothic pointed-arch portals (3 on each long face, 2 on each short face), a hollow three-bay vaulted interior, pilasters and a moulded cornice."
+        "vi": "Tầng một hình chữ nhật 6,28 × 4,54 m, có 10 cửa vòm nhọn kiểu Gothic (3 vòm mỗi cạnh dài, 2 vòm mỗi cạnh ngắn), lòng tháp để trống thông qua các vòm, mặt ngoài có trụ ốp và diềm mái đắp nổi. Chiều cao 2,20 m ước lượng từ ảnh tr-front và tr-side.",
+        "en": "The rectangular 6.28 × 4.54 m first storey has 10 Gothic pointed-arch openings (3 on each long face, 2 on each short face), an open interior reached through the arches, pilasters and a moulded cornice. Its 2.20 m height is estimated from photos tr-front and tr-side."
       },
       "paramKeys": [
         "tier1.length",
@@ -121,8 +121,8 @@
         "crmDig": "D11",
         "confidence": 0.93,
         "evidencePhotoIds": [
-          "tr-4",
-          "tr-1"
+          "tr-front",
+          "tr-side"
         ]
       }
     },
@@ -133,8 +133,8 @@
         "en": "First-storey balustrade"
       },
       "description": {
-        "vi": "Lan can gạch vữa có lỗ thủng cao 0,48 m quanh sân thượng tầng một, bốn góc có trụ vuông vượt cao.",
-        "en": "A 0.48 m pierced brick-and-plaster parapet around the first-storey terrace, with four taller square corner pedestals."
+        "vi": "Lan can vữa vôi xám phong hóa đúc khung chìm, cao khoảng 0,48 m, chèn giữa các trụ vữa vuông vượt cao có đỉnh nụ ở góc và nhịp quanh sân thượng tầng một.",
+        "en": "A weathered grey lime-plaster parapet with recessed moulded frames about 0.48 m high, held between taller square plaster posts with bud caps at the corners and bays around the first-storey terrace."
       },
       "paramKeys": [
         "tier1.parapetHeight"
@@ -151,8 +151,9 @@
         "crmDig": "D11",
         "confidence": 0.82,
         "evidencePhotoIds": [
-          "tr-4",
-          "tr-1"
+          "tr-front",
+          "tr-side",
+          "tr-masonry"
         ]
       }
     },
@@ -163,8 +164,8 @@
         "en": "Second-storey pointed arcade"
       },
       "description": {
-        "vi": "Tầng hai 4,80 × 3,64 × 2,35 m lùi vào trong sân thượng tầng một, cũng 10 cửa vòm nhọn Gothic, lòng rỗng, trụ ốp và diềm mái.",
-        "en": "The 4.80 × 3.64 × 2.35 m second storey set back inside the first terrace, with 10 Gothic pointed-arch portals, a hollow arcade, pilasters and a moulded cornice."
+        "vi": "Tầng hai lùi vào trong sân thượng tầng một, kích thước mặt ngoài 5,74 × 4,04 m ước lượng theo tỷ lệ ảnh tr-front và tr-side, cũng có 10 cửa vòm nhọn kiểu Gothic (3 vòm cạnh dài, 2 vòm cạnh ngắn), lòng tháp để trống thông qua các vòm, có trụ ốp và diềm mái đắp nổi. Chiều cao 2,16 m ước lượng từ ảnh tr-front và tr-side.",
+        "en": "The second storey is set back inside the first terrace, with an exterior extent of 5.74 × 4.04 m estimated from the tr-front and tr-side photo ratios, and 10 Gothic pointed-arch openings (3 on each long face, 2 on each short face), an open interior reached through the arches, pilasters and a moulded cornice. Its 2.16 m height is estimated from photos tr-front and tr-side."
       },
       "paramKeys": [
         "tier2.length",
@@ -187,8 +188,8 @@
         "crmDig": "D11",
         "confidence": 0.92,
         "evidencePhotoIds": [
-          "tr-4",
-          "tr-1"
+          "tr-front",
+          "tr-side"
         ]
       }
     },
@@ -199,8 +200,8 @@
         "en": "Second-storey balustrade"
       },
       "description": {
-        "vi": "Lan can con tiện dựng đứng có lỗ thoáng cao 0,44 m quanh sân thượng tầng hai, bốn góc có trụ vuông.",
-        "en": "A 0.44 m pierced vertical-slat balustrade around the second-storey terrace, with four square corner pedestals."
+        "vi": "Lan can con tiện đứng có khe thoáng, cao khoảng 0,44 m, quanh sân thượng tầng hai, bốn góc có trụ vuông.",
+        "en": "A railing of upright balusters (con tiện đứng) with open gaps, about 0.44 m high, around the second-storey terrace, with four square corner posts."
       },
       "paramKeys": [
         "tier2.parapetHeight"
@@ -217,7 +218,8 @@
         "crmDig": "D11",
         "confidence": 0.8,
         "evidencePhotoIds": [
-          "tr-4"
+          "tr-front",
+          "tr-angle"
         ]
       }
     },
@@ -228,8 +230,8 @@
         "en": "Third storey and belvedere"
       },
       "description": {
-        "vi": "Chính điện tầng ba 2,97 × 1,90 m có cửa vòm lệch bên và cửa sổ tròn Ø 0,68 m phía đông, trên là vọng lâu vuông 2,00 × 2,00 m khắc huy hiệu tròn.",
-        "en": "The 2.97 × 1.90 m third-storey sanctuary with its offset arched doorway and Ø 0.68 m east oculus, crowned by the 2.00 × 2.00 m square belvedere drum with circular medallions."
+        "vi": "Chính điện tầng ba 2,97 × 1,90 m, quanh chân tường có mái dốc ngói ống thấp; mặt hướng đông có cửa sổ tròn đường kính 0,68 m, trên mặt cạnh ngắn cửa vòm mở lệch sang một bên. Phía trên là vọng lâu vuông 2,00 × 2,00 m mang biển \"龜山塔\" (Quy Sơn Tháp) trên mặt hướng đông và huy hiệu tròn trên ba mặt còn lại. Chiều cao tầng ba 2,38 m ước lượng từ ảnh tr-front và tr-side.",
+        "en": "The 2.97 × 1.90 m third-storey sanctuary, with low ribbed tiled lean-to roofs around the base of its walls; the east face has a 0.68 m circular oculus, and on the short face the arched doorway is set off-centre. Above it sits the 2.00 × 2.00 m square belvedere drum, carrying the \"龜山塔\" (Quy Sơn Tháp) plaque on the east face and circular medallions on the other three faces. Its 2.38 m height is estimated from photos tr-front and tr-side."
       },
       "paramKeys": [
         "tier3.length",
@@ -251,8 +253,9 @@
         "crmDig": "D11",
         "confidence": 0.88,
         "evidencePhotoIds": [
-          "tr-4",
-          "tr-1"
+          "tr-front",
+          "tr-side",
+          "tr-crown"
         ]
       }
     },
@@ -263,8 +266,8 @@
         "en": "Double-curved roof"
       },
       "description": {
-        "vi": "Mái bốn góc cong lõm kiểu jǔzhé, bốn góc vút qǐqiào cao 0,22 m, diềm mái 2,85 × 2,45 m, bờ chảy đắp nổi và nóc ngắn.",
-        "en": "A four-hipped double-curved roof with jǔzhé concave sag, qǐqiào corner lift of 0.22 m, 2.85 × 2.45 m eave, peaked plaster hip bands and a short ridge."
+        "vi": "Mái bốn góc cong lõm hai chiều, bốn góc vút lên khoảng 0,22 m; diềm mái rộng 2,85 × 2,45 m, mái dốc lên 0,68 m tới nóc, bờ chảy đắp nổi và nóc ngắn. Các kích thước ước lượng từ ảnh tr-front, tr-side và tr-crown.",
+        "en": "A four-sided double-curved roof with concave slopes and corners that sweep upward about 0.22 m; the eave measures 2.85 × 2.45 m and rises 0.68 m to the ridge, with moulded hip bands and a short ridge. These dimensions are estimated from photos tr-front, tr-side and tr-crown."
       },
       "paramKeys": [
         "roof.eaveLength",
@@ -284,8 +287,9 @@
         "crmDig": "D11",
         "confidence": 0.9,
         "evidencePhotoIds": [
-          "tr-4",
-          "tr-3"
+          "tr-front",
+          "tr-side",
+          "tr-crown"
         ]
       }
     },
@@ -296,8 +300,8 @@
         "en": "Corner finials and apex"
       },
       "description": {
-        "vi": "Bốn đầu đao cuộn rồng mây vươn khỏi bốn góc mái và đỉnh nóc trung tâm chạm mây đạt chiều cao toàn tháp 8,80 m.",
-        "en": "Four sweeping dragon-cloud scroll đầu đao finials spring from the roof corners, with a central cloud-scroll apex ornament bringing the tower to 8.80 m."
+        "vi": "Tượng rồng uốn cong vươn lên ở bốn góc mái (đầu đao) và tượng trang trí nhỏ trên đỉnh nóc; mô hình hiểu tượng đỉnh nóc là linh vật cách điệu, chưa xác nhận là hoa sen hay ngôi sao cụ thể. Chiều cao toàn tháp theo tư liệu là 8,80 m.",
+        "en": "Curving dragon figures rise from the four roof corners as đầu đao finials, with a small sculpted ornament at the apex; the model treats this apex ornament as an artistic interpretation, not a confirmed lotus species or star. Sources give the tower's full height as 8.80 m."
       },
       "paramKeys": [
         "overall.height"
@@ -314,7 +318,8 @@
         "crmDig": "D11",
         "confidence": 0.82,
         "evidencePhotoIds": [
-          "tr-4"
+          "tr-crown",
+          "tr-side"
         ]
       }
     }
@@ -335,8 +340,8 @@
           "en": "Lake water"
         },
         "caption": {
-          "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc trải thành mặt bầu dục quanh Gò Rùa.",
-          "en": "The jade-green sheet of Hoàn Kiếm Lake spreads as an oval around Turtle Islet."
+          "vi": "Mặt nước hồ Hoàn Kiếm xanh ngọc trải thành mặt bầu dục quanh Gò Rùa (ước lượng bối cảnh).",
+          "en": "The jade-green water of Hoàn Kiếm Lake spreads as an oval around Turtle Islet (estimated context)."
         }
       },
       {
@@ -365,8 +370,8 @@
           "en": "Laying the plinth"
         },
         "caption": {
-          "vi": "Nền móng gạch đá nhiều bậc cao 0,80 m làm bệ cho tầng một.",
-          "en": "A stepped 0.80 m brick-and-stone foundation plinth carries the first storey."
+          "vi": "Nền móng gạch đá nhiều bậc cao 0,80 m làm bệ đỡ tầng một.",
+          "en": "A stepped brick-and-stone foundation plinth 0.80 m high carries the first storey."
         }
       },
       {
@@ -380,8 +385,8 @@
           "en": "Raising the first storey"
         },
         "caption": {
-          "vi": "Tầng một 6,28 × 4,54 m với 10 vòm nhọn Gothic và lòng vòm thông thoáng.",
-          "en": "The 6.28 × 4.54 m first storey opens through 10 Gothic pointed arches into a vaulted hall."
+          "vi": "Tầng một 6,28 × 4,54 m mở qua 10 cửa vòm nhọn kiểu Gothic vào lòng tháp để trống.",
+          "en": "The 6.28 × 4.54 m first storey opens through 10 Gothic pointed arches into an empty interior."
         }
       },
       {
@@ -395,8 +400,8 @@
           "en": "First-storey balustrade"
         },
         "caption": {
-          "vi": "Lan can gạch vữa có lỗ thủng và bốn trụ góc vuông quanh sân thượng.",
-          "en": "A pierced brick-and-plaster parapet with four square corner pedestals rings the terrace."
+          "vi": "Lan can vữa vôi xám phong hóa đúc khung chìm, chèn giữa các trụ vữa vuông có đỉnh nụ quanh sân thượng tầng một.",
+          "en": "A weathered grey lime-plaster parapet with recessed moulded frames held between square plaster posts with bud caps rings the first-storey terrace."
         }
       },
       {
@@ -410,8 +415,8 @@
           "en": "Raising the second storey"
         },
         "caption": {
-          "vi": "Tầng hai 4,80 × 3,64 m lùi vào trong, tiếp tục 10 vòm nhọn Gothic.",
-          "en": "Set back inside the terrace, the 4.80 × 3.64 m second storey repeats 10 Gothic pointed arches."
+          "vi": "Tầng hai 5,74 × 4,04 m lùi vào trong sân thượng, tiếp tục 10 cửa vòm nhọn kiểu Gothic.",
+          "en": "Set back inside the terrace, the 5.74 × 4.04 m second storey repeats 10 Gothic pointed arches."
         }
       },
       {
@@ -425,8 +430,8 @@
           "en": "Second-storey balustrade"
         },
         "caption": {
-          "vi": "Lan can con tiện dựng đứng có lỗ thoáng quanh sân thượng tầng hai.",
-          "en": "A pierced vertical-slat balustrade with square corner pedestals rings the second terrace."
+          "vi": "Lan can con tiện đứng có khe thoáng, bốn góc có trụ vuông, quanh sân thượng tầng hai.",
+          "en": "A railing of upright balusters (con tiện đứng) with open gaps and square corner posts rings the second-storey terrace."
         }
       },
       {
@@ -440,8 +445,8 @@
           "en": "Raising the sanctuary"
         },
         "caption": {
-          "vi": "Chính điện 2,97 × 1,90 m với cửa vòm lệch bên, cửa sổ tròn Ø 0,68 m và vọng lâu vuông 2,00 m.",
-          "en": "The 2.97 × 1.90 m sanctuary with its offset arched doorway, Ø 0.68 m oculus and 2.00 m square belvedere."
+          "vi": "Chính điện 2,97 × 1,90 m với mái ngói ống thấp, cửa sổ tròn đường kính 0,68 m trên mặt hướng đông, cửa vòm lệch một bên trên mặt cạnh ngắn và vọng lâu vuông 2,00 m.",
+          "en": "The 2.97 × 1.90 m sanctuary with low ribbed tiled roofs, the 0.68 m circular oculus on the east face, an off-centre arched doorway on the short face and the 2.00 m square belvedere."
         }
       },
       {
@@ -455,8 +460,8 @@
           "en": "Laying the curved roof"
         },
         "caption": {
-          "vi": "Mái bốn góc cong lõm jǔzhé với bốn góc vút qǐqiào cao 0,22 m và bờ chảy đắp nổi.",
-          "en": "A four-hipped double-curved roof with jǔzhé sag, 0.22 m qǐqiào corner lift and peaked hip bands."
+          "vi": "Mái bốn góc cong lõm hai chiều, dốc lên 0,68 m từ diềm mái tới nóc, bốn góc vút lên khoảng 0,22 m.",
+          "en": "A four-sided double-curved roof with concave slopes, rising 0.68 m from eave to ridge, with corners that sweep upward about 0.22 m."
         }
       },
       {
@@ -470,8 +475,8 @@
           "en": "Crowning the finials"
         },
         "caption": {
-          "vi": "Bốn đầu đao cuộn rồng mây và đỉnh nóc trung tâm nâng tháp lên 8,80 m.",
-          "en": "Four dragon-cloud scroll đầu đao finials and the central apex crown the tower at 8.80 m."
+          "vi": "Tượng rồng uốn cong ở bốn góc mái (đầu đao) và tượng trang trí nhỏ trên đỉnh nóc hoàn thiện tháp cao 8,80 m theo tư liệu.",
+          "en": "Curving dragon đầu đao figures at the four roof corners and a small apex ornament complete the tower at its documented 8.80 m height."
         }
       }
     ]
@@ -487,13 +492,13 @@
       "framingMode": "fixed",
       "fixedPose": {
         "position": [
-          -12.57,
-          6.56,
-          -23.6
+          -11.2,
+          5.6,
+          -21.8
         ],
         "target": [
           0,
-          2.8,
+          3.4,
           0
         ],
         "fov": 38
@@ -516,7 +521,7 @@
         ],
         "target": [
           0,
-          8.2,
+          8.3,
           0
         ],
         "fov": 36
@@ -539,7 +544,7 @@
         ],
         "target": [
           0,
-          2.35,
+          2.0,
           0
         ],
         "fov": 38
@@ -556,13 +561,13 @@
       "framingMode": "fixed",
       "fixedPose": {
         "position": [
-          -5.5,
-          7.65,
-          -2.15
+          -2.6,
+          6.8,
+          -8.8
         ],
         "target": [
           0,
-          7.25,
+          6.5,
           0
         ],
         "fov": 34

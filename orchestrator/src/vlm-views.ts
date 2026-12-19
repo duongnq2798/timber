@@ -281,6 +281,22 @@ export function discoverMonumentVlmInputs(
   baseDir: string,
   monument: string,
 ): DiscoveredVlmInputs {
+  // A reviewed capture set is atomic: never fill its missing angles with older releases.
+  const dir=path.join(baseDir,"data/research",monument);
+  if (isFile(path.join(dir,"photos.json"))) {
+    const labels: Record<string,string> = {
+      "angle.jpg":"hero_3_4","front.jpg":"front_doorway","roof.jpg":"roof_gable_closeup",
+      "hero.jpg":"heritage_pbr","shadow.jpg":"topdown_shadow","side.jpg":"side","high.jpg":"high",
+    };
+    const renders:VlmImageInput[]=listImages(path.join(dir,"renders")).map(file=>({
+      kind:"render",path:file,label:labels[path.basename(file)]??path.parse(file).name,
+    }));
+    const references:VlmImageInput[]=listImages(path.join(dir,"photos")).map(file=>({
+      kind:"reference",path:file,label:path.parse(file).name,
+    }));
+    const renderedLabels=renders.map(r=>r.label);
+    return {renders,references,images:[...renders,...references],renderedLabels,missingViews:missingRequiredVlmViews(renderedLabels)};
+  }
   const shots = discoverRenders(baseDir, monument);
   const renders = shots.map((shot) => shot.image);
   const references = discoverReferences(baseDir, monument);

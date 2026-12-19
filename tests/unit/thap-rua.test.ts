@@ -25,6 +25,7 @@ const root = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 function parseGlb(file: string): {
   json: {
     materials?: { name?: string }[];
+    images?: { mimeType?: string }[];
     nodes?: unknown[];
     meshes?: { primitives: { attributes: Record<string, number> }[] }[];
   };
@@ -43,6 +44,10 @@ describe("Tháp Rùa integration", () => {
     const building = getBuilding("thap-rua");
     expect(building.id).toBe("thap-rua");
     expect(building.params["tier1.length"].value).toBe(6.28);
+    expect(building.params["tier1.height"].value).toBe(2.2);
+    expect(building.params["tier2.height"].value).toBe(2.16);
+    expect(building.params["tier3.height"].value).toBe(2.38);
+    expect(building.params["roof.height"].value).toBe(0.68);
     expect(building.params["overall.height"].value).toBe(8.8);
 
     const manifest = getMonumentManifest("thap-rua");
@@ -112,6 +117,18 @@ describe("Tháp Rùa integration", () => {
     const target = landscape.target;
     const dist = (p: number[]) => Math.hypot(p[0] - target[0], p[1] - target[1], p[2] - target[2]);
     expect(dist(portrait.position)).toBeGreaterThan(dist(landscape.position));
+
+    // Hero frames the -Z long face (plaque + oculus) with the -X side door in view.
+    const hero = presetFraming("hero", 1440 / 900, { monumentId: "thap-rua" });
+    expect(hero.position[0]).toBeLessThan(0);
+    expect(hero.position[2]).toBeLessThan(-1);
+    expect(Math.abs(hero.target[0])).toBeLessThan(0.5);
+    expect(Math.abs(hero.target[2])).toBeLessThan(0.5);
+    const heroViewAngleFromMinusZ = Math.atan2(
+      hero.target[0] - hero.position[0],
+      hero.target[2] - hero.position[2],
+    );
+    expect(Math.abs(heroViewAngleFromMinusZ)).toBeLessThan(Math.PI / 4);
   });
 
   it("ships all ten CAD GLBs, the blueprint, the heritage sculpt and PBR maps", () => {
@@ -122,10 +139,10 @@ describe("Tháp Rùa integration", () => {
       turtleIslet: ["glazed_green"],
       basePlinth: ["limestone"],
       tier1Arcade: ["lime_plaster"],
-      tier1Balustrade: ["brick_tread"],
+      tier1Balustrade: ["lime_plaster"],
       tier2Arcade: ["lime_plaster"],
       tier2Balustrade: ["lime_plaster"],
-      tier3Chamber: ["lime_plaster"],
+      tier3Chamber: ["lime_plaster", "terracotta_tile"],
       curvedRoof: ["lime_plaster", "terracotta_tile"],
       roofFinials: ["limestone"],
     };
@@ -148,9 +165,19 @@ describe("Tháp Rùa integration", () => {
     expect(readFileSync(path.join(modelsDir, "blueprint.svg"), "utf8")).toContain("<svg");
     const heritage = path.join(modelsDir, "heritage", "roofFinials.glb");
     expect(existsSync(heritage)).toBe(true);
-    expect(statSync(heritage).size).toBeLessThanOrEqual(500 * 1024);
+    expect(statSync(heritage).size).toBeLessThanOrEqual(120 * 1024);
     const heritageJson = parseGlb(heritage).json;
     expect((heritageJson.materials ?? []).map((m) => m.name)).toEqual(["limestone"]);
+    const dragon = path.join(modelsDir, "heritage", "roofDragon.glb");
+    expect(existsSync(dragon)).toBe(true);
+    expect(statSync(dragon).size).toBeLessThanOrEqual(450 * 1024);
+    const dragonJson = parseGlb(dragon).json;
+    expect((dragonJson.materials ?? []).map((m) => m.name)).toEqual(["Material_0"]);
+    expect(dragonJson.images?.map((image) => image.mimeType)).toEqual([
+      "image/jpeg",
+      "image/jpeg",
+      "image/jpeg",
+    ]);
   });
 
   it("keeps the total Tháp Rùa heritage payload within 5.0 MB", () => {
@@ -161,6 +188,7 @@ describe("Tháp Rùa integration", () => {
       total += statSync(path.join(modelsDir, `${entry}.glb`)).size;
     }
     total += statSync(path.join(modelsDir, "heritage", "roofFinials.glb")).size;
+    total += statSync(path.join(modelsDir, "heritage", "roofDragon.glb")).size;
     for (const name of readdirSync(textureDir)) {
       if (name.endsWith(".webp")) total += statSync(path.join(textureDir, name)).size;
     }
@@ -171,34 +199,93 @@ describe("Tháp Rùa integration", () => {
     expect(total).toBeGreaterThan(500_000);
   });
 
-  it("ships the detail manifest and declarative overlays for the plaque and reliefs", () => {
+  it("ships the detail manifest and declarative overlay for the -Z plaque only", () => {
+    const photos = JSON.parse(
+      readFileSync(path.join(root, "data", "research", "thap-rua", "photos.json"), "utf8"),
+    ) as { photos: { id: string }[] };
+    const photoIds = new Set(photos.photos.map((photo) => photo.id));
+
     const detail = JSON.parse(
       readFileSync(path.join(root, "data", "monuments", "thap-rua.detail.json"), "utf8"),
     ) as {
       monument: string;
       finishTab: string;
-      items: { id: string; partId: string; tier: string }[];
-      componentCoverage: { partId: string }[];
+      items: { id: string; partId: string; tier: string; referencePhotoIds: string[] }[];
+      componentCoverage: {
+        partId: string;
+        referencePhotoIds: string[];
+        coverageStatus: string;
+        criteria: { criterion: string; status: string; score: number }[];
+      }[];
     };
     expect(detail.monument).toBe("thap-rua");
     expect(detail.finishTab).toBe("heritage");
     expect(detail.componentCoverage.map((record) => record.partId).sort()).toEqual(
       Object.keys(expectedParts).sort(),
     );
-    expect(detail.items.map((item) => item.id)).toContain("quy-son-thap-plaque");
+    expect(detail.items.map((item) => item.id)).toEqual([
+      "quy-son-thap-plaque",
+      "roof-finials-ceramic-dragons",
+    ]);
+    for (const item of detail.items) {
+      expect(item.referencePhotoIds.length).toBeGreaterThan(0);
+      for (const id of item.referencePhotoIds) expect(photoIds.has(id), id).toBe(true);
+    }
+    for (const record of detail.componentCoverage) {
+      expect(record.referencePhotoIds.length, record.partId).toBeGreaterThan(0);
+      for (const id of record.referencePhotoIds) expect(photoIds.has(id), id).toBe(true);
+      expect(record.criteria).toHaveLength(6);
+    }
+
+    const manifest = getMonumentManifest("thap-rua");
+    for (const part of manifest.parts) {
+      for (const id of part.epistemicProvenance?.evidencePhotoIds ?? []) {
+        expect(photoIds.has(id), `${part.id}: ${id}`).toBe(true);
+      }
+    }
+    const serialized = JSON.stringify({ detail, manifest });
+    for (const stale of ["tr-1", "tr-3", "tr-4", "gothic-arch-relief"]) {
+      expect(serialized, stale).not.toContain(stale);
+    }
 
     const overlays = JSON.parse(
       readFileSync(path.join(root, "data", "monuments", "thap-rua.overlays.json"), "utf8"),
     ) as {
       monument: string;
-      overlays: { id: string; placements: { id: string; position: number[] }[] }[];
+      overlays: {
+        id: string;
+        placements: {
+          id: string;
+          position: number[];
+          rotation: number[];
+          normal: number[];
+          width: number;
+          height: number;
+        }[];
+      }[];
     };
     expect(overlays.monument).toBe("thap-rua");
-    const plaque = overlays.overlays.find((overlay) => overlay.id === "quy-son-thap-plaque");
+    expect(overlays.overlays.map((overlay) => overlay.id)).toEqual([
+      "quy-son-thap-plaque",
+      "roof-finials-ceramic-dragons",
+    ]);
+    const plaque = overlays.overlays[0];
     expect(plaque?.placements).toHaveLength(1);
-    expect(plaque?.placements[0]?.position[0]).toBeCloseTo(-1.002, 3);
-    const reliefs = overlays.overlays.find((overlay) => overlay.id === "gothic-arch-relief-panels");
-    expect(reliefs?.placements).toHaveLength(20);
+    const placement = plaque?.placements[0];
+    expect(placement?.position).toEqual([0, 7.165, -1.002]);
+    expect(placement?.normal).toEqual([0, 0, -1]);
+    expect(placement?.rotation[0]).toBeCloseTo(0, 9);
+    expect(placement?.rotation[1]).toBeCloseTo(Math.PI, 5);
+    expect(placement?.rotation[2]).toBeCloseTo(0, 9);
+    // Centred on the -Z belvedere drum face (2.00 m wide, y 6.79–7.54), 2 mm proud,
+    // directly above the oculus at y = 5.84.
+    expect(Math.abs(placement?.position[0] ?? 1)).toBeLessThan(0.01);
+    expect(placement?.position[1] ?? 0).toBeGreaterThan(6.79);
+    expect(placement?.position[1] ?? 0).toBeLessThan(7.54);
+    expect(placement?.position[1] ?? 0).toBeGreaterThan(5.84);
+    expect(placement?.position[2] ?? 0).toBeCloseTo(-1.002, 3);
+    expect(placement?.width ?? 0).toBeLessThanOrEqual(2);
+    expect((placement?.height ?? 0) <= 7.54 - 6.79).toBe(true);
   });
 });
 

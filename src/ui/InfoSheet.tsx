@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { getTimelineEvents } from "@/lib/data/timeline";
 import { nfc, t } from "@/lib/i18n/strings";
+import { getPhotoProofsForMonument } from "@/lib/photoProofs";
 import { getMonumentInfo } from "@/lib/monumentCopy";
 import { useTimber } from "@/lib/store";
 import { ACTIVE_MONUMENT, getMonument } from "@/lib/monument";
@@ -22,6 +23,7 @@ export function InfoSheet(): JSX.Element {
   const monumentId = useTimber((state) => state.monumentId);
   const monument = getMonument(monumentId);
   const copy = getMonumentInfo(monumentId, lang);
+  const photo = getPhotoProofsForMonument(monumentId).find((proof) => proof.isIntroPhoto);
   const events = useMemo(() => getTimelineEvents(monumentId), [monumentId]);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -76,6 +78,39 @@ export function InfoSheet(): JSX.Element {
           <p className="mt-3 font-text text-[15px] leading-relaxed text-muc">
             {copy.intro}
           </p>
+
+          {photo && (
+            <figure className="mt-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photo.imageUrl}
+                width={480}
+                height={320}
+                alt={photo.title[lang]}
+                className="block h-auto w-full rounded-[2px]"
+              />
+              <figcaption className="mt-1.5 font-ui text-[11px] leading-normal text-muc-nhat">
+                <a
+                  href={photo.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 hover:text-sen"
+                >
+                  {photo.credit}
+                </a>
+                {" · "}
+                <a
+                  href={photo.licenseUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 hover:text-sen"
+                >
+                  {photo.license}
+                </a>
+                {photo.cropped && (lang === "vi" ? " · Ảnh đã cắt" : " · Cropped")}
+              </figcaption>
+            </figure>
+          )}
 
           <section className="mt-4 border-t border-ke pt-3">
             <h3 className="font-ui text-[12px] font-medium text-sen">

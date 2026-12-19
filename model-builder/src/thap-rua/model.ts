@@ -22,12 +22,14 @@ import {
   turtleIsletPart,
 } from "./parts/base";
 import {
+  TIER1_PEDESTAL_RISE,
+  TIER2_PEDESTAL_RISE,
   tier1ArcadePart,
   tier1BalustradePart,
   tier2ArcadePart,
   tier2BalustradePart,
 } from "./parts/arcade";
-import { tier3ChamberPart } from "./parts/chamber";
+import { CHAMBER_ROOF_EAVE_HALF_Y, tier3ChamberPart } from "./parts/chamber";
 import {
   curvedRoofPart,
   finialPedestal,
@@ -42,10 +44,7 @@ import {
   type ThapRuaPart,
 } from "./script";
 
-/** Parapet pedestal rise above the rail on the first terrace (metres). */
-export const TIER1_PEDESTAL_RISE = 0.08;
-/** Parapet pedestal rise above the rail on the second terrace (metres). */
-export const TIER2_PEDESTAL_RISE = 0.06;
+export { TIER1_PEDESTAL_RISE, TIER2_PEDESTAL_RISE };
 
 const PART_BUILDERS: Record<ThapRuaPartName, (d: ThapRuaDimensions) => ThapRuaPart> = {
   lakeWater: lakeWaterPart,
@@ -99,16 +98,18 @@ export function thapRuaDatums(d: ThapRuaDimensions): Record<string, number> {
 
 /** Open vaulted halls inside the two arcaded storeys that no part may enter. */
 export function thapRuaEntryClearance(d: ThapRuaDimensions): ClearanceZone[] {
+  // Clear hall volumes sit inside one vaulted bay cell, clear of the interior
+  // partition walls, the ceiling ribs and the outer arcade shell.
   return [
     {
       id: "tier1-arcade-hall",
-      min: [-2.6, -1.72, 1.02],
-      max: [2.6, 1.72, 3.38],
+      min: [-1.0, 0.16, d.tier1.baseZ + 0.18],
+      max: [1.0, 1.6, d.tier1.topZ - 0.45],
     },
     {
       id: "tier2-arcade-hall",
-      min: [-1.92, -1.33, 3.98],
-      max: [1.92, 1.33, 5.7],
+      min: [-0.9, 0.14, d.tier2.baseZ + 0.18],
+      max: [0.9, 1.4, d.tier2.topZ - 0.44],
     },
   ];
 }
@@ -170,7 +171,11 @@ const PART_CHECKS: Record<ThapRuaPartName, PartCheck> = {
   ],
   tier3Chamber: (m, d) => [
     check("tier3Chamber.length (tier3.length)", d.tier3.length, m.sx),
-    check("tier3Chamber.width (belvedere drum side)", DRUM_SIDE, m.sy),
+    check(
+      "tier3Chamber.width (drum side / lower roof eave)",
+      Math.max(DRUM_SIDE, 2 * CHAMBER_ROOF_EAVE_HALF_Y),
+      m.sy,
+    ),
     check("tier3Chamber.base on tier2 terrace", d.tier3.baseZ, m.zMin),
     check("tier3Chamber.top (+ tier3.height)", d.tier3.topZ, m.zMax),
   ],
@@ -202,7 +207,7 @@ const PART_CHECKS: Record<ThapRuaPartName, PartCheck> = {
       check("roofFinials.apex (overall.height)", d.overallHeight, m.zMax, 1e-5),
       check(
         "roofFinials.span (corner scrolls)",
-        2 * (pedestal.x + 0.31 / Math.SQRT2 + 0.045),
+        2 * (pedestal.x + 0.34 / Math.SQRT2 + 0.035),
         m.sx,
         0.02,
       ),

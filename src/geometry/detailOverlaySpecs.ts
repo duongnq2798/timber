@@ -129,12 +129,21 @@ export type CoupletsAtlasGroup = GroupBase & {
 export type InstancedGlbGroup = GroupBase & {
   kind: "instanced_glb";
   modelUrl: string;
-  /** Heritage material slot resolved through `heritageMaterial(slot, monumentId)`. */
-  heritageSlot: SemanticMaterialId;
   matrices: () => THREE.Matrix4[];
   /** Optional per-instance host part id: each instance reveals with its own host. */
   instanceHostPartIds?: readonly string[];
-};
+} & (
+    | {
+        /** Keep the GLB's own embedded PBR materials (e.g. Meshy ceramic mosaic). */
+        preserveEmbeddedMaterials: true;
+        heritageSlot?: SemanticMaterialId;
+      }
+    | {
+        preserveEmbeddedMaterials?: false;
+        /** Heritage material slot resolved through `heritageMaterial(slot, monumentId)`. */
+        heritageSlot: SemanticMaterialId;
+      }
+  );
 
 /** Hanging lantern: brass rod, lacquered caps and ribs, glowing silk body. */
 export type ProceduralLanternGroup = GroupBase & {
@@ -381,48 +390,90 @@ export const MonumentOverlayPlacementSchema = z.object({
   normal: OverlayVec3Schema.optional(),
   width: z.number().positive().optional(),
   height: z.number().positive().optional(),
+  /** Uniform scale of an `instanced_glb` placement (defaults to 1). */
+  scale: z.number().positive().optional(),
   note: z.string().optional(),
   hostPartId: z.string().min(1).optional(),
 });
 
 /** One overlay entry inside `data/monuments/<slug>.overlays.json`. */
-export const MonumentOverlayEntrySchema = z.object({
-  id: z.string().min(1),
-  detailId: z.string().min(1).optional(),
-  hostPartId: z.string().min(1),
-  hostPartIds: z.array(z.string().min(1)).optional(),
-  kind: z.enum(["planar_panels", "framed_plaques", "couplets_atlas"]),
-  epistemicTier: EpistemicSourceTierSchema.optional(),
-  titleVi: z.string().optional(),
-  titleEn: z.string().optional(),
-  textures: z.object({
-    albedo: z.string().min(1),
-    normal: z.string().min(1),
-    orm: z.string().min(1),
-  }),
-  geometry: z.object({
-    width: z.number().positive(),
-    height: z.number().positive(),
-    thickness: z.number().positive(),
-  }),
-  frame: z
-    .object({
-      width: z.number().positive(),
-      height: z.number().positive(),
-      depth: z.number().positive(),
-      offsetZ: z.number().optional(),
-    })
-    .optional(),
-  normalScale: z.number().optional(),
-  roughness: z.number().optional(),
-  metalness: z.number().optional(),
-  emissive: z.string().optional(),
-  emissiveIntensity: z.number().optional(),
-  repeatU: z.number().positive().optional(),
-  instanced: z.boolean().optional(),
-  castShadow: z.boolean().optional(),
-  placements: z.array(MonumentOverlayPlacementSchema).min(1),
-});
+export const MonumentOverlayEntrySchema = z
+  .object({
+    id: z.string().min(1),
+    detailId: z.string().min(1).optional(),
+    hostPartId: z.string().min(1),
+    hostPartIds: z.array(z.string().min(1)).optional(),
+    kind: z.enum([
+      "planar_panels",
+      "framed_plaques",
+      "couplets_atlas",
+      "instanced_glb",
+    ]),
+    epistemicTier: EpistemicSourceTierSchema.optional(),
+    titleVi: z.string().optional(),
+    titleEn: z.string().optional(),
+    textures: z
+      .object({
+        albedo: z.string().min(1),
+        normal: z.string().min(1),
+        orm: z.string().min(1),
+      })
+      .optional(),
+    geometry: z
+      .object({
+        width: z.number().positive(),
+        height: z.number().positive(),
+        thickness: z.number().positive(),
+      })
+      .optional(),
+    /** GLB model URL of an `instanced_glb` overlay. */
+    modelUrl: z.string().min(1).optional(),
+    /** Render the GLB's own embedded PBR materials instead of a heritage slot. */
+    preserveEmbeddedMaterials: z.literal(true).optional(),
+    frame: z
+      .object({
+        width: z.number().positive(),
+        height: z.number().positive(),
+        depth: z.number().positive(),
+        offsetZ: z.number().optional(),
+      })
+      .optional(),
+    normalScale: z.number().optional(),
+    roughness: z.number().optional(),
+    metalness: z.number().optional(),
+    emissive: z.string().optional(),
+    emissiveIntensity: z.number().optional(),
+    repeatU: z.number().positive().optional(),
+    instanced: z.boolean().optional(),
+    castShadow: z.boolean().optional(),
+    placements: z.array(MonumentOverlayPlacementSchema).min(1),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.kind === "instanced_glb") {
+      if (entry.modelUrl === undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["modelUrl"],
+          message: "instanced_glb overlay requires modelUrl",
+        });
+      }
+      return;
+    }
+    if (entry.textures === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["textures"],
+        message: `${entry.kind} overlay requires textures`,
+      });
+    }
+    if (entry.geometry === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["geometry"],
+        message: `${entry.kind} overlay requires geometry`,
+      });
+    }
+  });
 
 /** Full `data/monuments/<slug>.overlays.json` file. */
 export const MonumentOverlaysFileSchema = z.object({
@@ -469,15 +520,50 @@ export function monumentOverlayEntryToGroup(
   entry: MonumentOverlayEntry,
   modelRotationY: number,
 ): DetailOverlayGroup {
+  const base: GroupBase = {
+    id: entry.id,
+    hostPartId: entry.hostPartId,
+    ...(entry.epistemicTier === undefined
+      ? {}
+      : { epistemicTier: entry.epistemicTier }),
+  };
+  if (entry.kind === "instanced_glb") {
+    if (entry.modelUrl === undefined) {
+      throw new Error(`instanced_glb overlay "${entry.id}" has no modelUrl`);
+    }
+    const modelUrl = detailTextureUrl(entry.modelUrl);
+    const matrices = entry.placements.map((placement) => {
+      const local = worldToScultaPlacement(placement, modelRotationY);
+      const scale = placement.scale ?? 1;
+      return new THREE.Matrix4().compose(
+        new THREE.Vector3(...local.position),
+        eulerQuaternion(local.rotation),
+        new THREE.Vector3(scale, scale, scale),
+      );
+    });
+    return {
+      ...base,
+      kind: "instanced_glb",
+      modelUrl,
+      preserveEmbeddedMaterials: true,
+      matrices: () => matrices,
+    };
+  }
+  if (entry.textures === undefined || entry.geometry === undefined) {
+    throw new Error(
+      `${entry.kind} overlay "${entry.id}" requires textures and geometry`,
+    );
+  }
+  const geometry = entry.geometry;
   const placements: SceneOverlayPlacementJson[] = entry.placements.map(
     (placement) => {
       const local = worldToScultaPlacement(placement, modelRotationY);
-      const width = placement.width ?? entry.geometry.width;
-      const height = placement.height ?? entry.geometry.height;
+      const width = placement.width ?? geometry.width;
+      const height = placement.height ?? geometry.height;
       const size: [number, number, number] =
         entry.kind === "planar_panels"
           ? [width, height, 1]
-          : [entry.geometry.width, entry.geometry.height, entry.geometry.thickness];
+          : [geometry.width, geometry.height, geometry.thickness];
       return { position: local.position, rotation: local.rotation, size };
     },
   );
@@ -489,15 +575,15 @@ export function monumentOverlayEntryToGroup(
           depth: entry.frame.depth,
           offsetZ:
             entry.frame.offsetZ ??
-            -(entry.geometry.thickness + entry.frame.depth) / 2 + 0.01,
+            -(geometry.thickness + entry.frame.depth) / 2 + 0.01,
         }
       : entry.kind === "framed_plaques"
         ? {
             // Unframed plaque: a thin flush backing slab behind the board.
-            width: entry.geometry.width,
-            height: entry.geometry.height,
+            width: geometry.width,
+            height: geometry.height,
             depth: 0.006,
-            offsetZ: -(entry.geometry.thickness + 0.006) / 2 + 0.002,
+            offsetZ: -(geometry.thickness + 0.006) / 2 + 0.002,
           }
         : undefined;
   const overlay: SceneOverlayJson = {

@@ -7,6 +7,7 @@
  * `data/monuments/<monument>.detail.json`. A dry run only lists what was discovered
  * and makes zero API calls.
  */
+import { digest } from "./research/evidence.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -105,7 +106,9 @@ export function buildComponentDetailAuditPrompt(
     "piercing decorations, and text rendered as gibberish glyphs.",
     "Severity: pass = present and correct; minor = small polish issue; major = a clear",
     "visible omission or error; blocker = structurally broken.",
-    "Do not invent findings. If a component looks right, report it as pass.",
+    "Return one finding per listed ID, exactly once. Cite a visible feature in each note.",
+    "Mark missing evidence as major. A silhouette alone cannot validate sculpted faces.",
+    "For roofFinials inspect all four heads, jaws, crests, curved bodies and contact with the hips.",
     "",
     "Respond with ONE JSON object and nothing else (no markdown fence, no commentary):",
     "{",
@@ -166,31 +169,31 @@ export function parseComponentFindingsResponse(rawText: string): VlmComponentFin
   return findings.data;
 }
 
-/**
- * Resolve the components to audit from the monument's detail manifest part ids.
- *
- * @param baseDir - Repository root.
- * @param monument - Monument slug.
- * @returns Unique part ids from `data/monuments/<monument>.detail.json`, or the
- *   default components when no manifest exists.
- */
+/** The full assembly owns the audit scope. Detail items only describe additions. */
 export function auditComponentsFor(baseDir: string, monument: string): string[] {
-  const manifestPath = path.join(baseDir, "data", "monuments", `${monument}.detail.json`);
-  if (!existsSync(manifestPath)) return [...DEFAULT_AUDIT_COMPONENTS];
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
-    const items =
-      typeof parsed === "object" && parsed !== null && Array.isArray((parsed as Record<string, unknown>)["items"])
-        ? ((parsed as Record<string, unknown>)["items"] as Array<Record<string, unknown>>)
-        : [];
-    const partIds = items
-      .map((item) => (typeof item["partId"] === "string" ? item["partId"] : undefined))
-      .filter((partId): partId is string => partId !== undefined);
-    const unique = [...new Set(partIds)];
-    return unique.length > 0 ? unique : [...DEFAULT_AUDIT_COMPONENTS];
-  } catch {
-    return [...DEFAULT_AUDIT_COMPONENTS];
+  const file = (suffix:string) => path.join(baseDir,"data","monuments",monument+"."+suffix+".json");
+  if (existsSync(file("manifest"))) {
+    const manifest=z.object({parts:z.array(z.object({id:z.string().min(1)})).min(1)}).parse(
+      JSON.parse(readFileSync(file("manifest"),"utf8")));
+    return [...new Set(manifest.parts.map(p=>p.id))];
   }
+  if (!existsSync(file("detail"))) return [...DEFAULT_AUDIT_COMPONENTS];
+  const entries=z.array(z.object({partId:z.string().min(1)})).default([]);
+  const d=z.object({componentCoverage:entries,items:entries}).parse(JSON.parse(readFileSync(file("detail"),"utf8")));
+  const ids=[...new Set([...d.componentCoverage,...d.items].map(p=>p.partId))];
+  if (!ids.length) throw Error("No components to audit");
+  return ids;
+}
+
+export function auditProblem(expected: string[], findings: VlmComponentFinding[]) {
+  const seen=new Set<string>();
+  for (const f of findings) {
+    if (!expected.includes(f.component)||seen.has(f.component))return "Unexpected or duplicate component: "+f.component;
+    if (!f.note.trim()||f.status==="major"||f.status==="blocker")return f.component+": "+f.status+" "+f.note;
+    seen.add(f.component);
+  }
+  const missing=expected.filter(id=>!seen.has(id));
+  return missing.length ? "Missing findings: "+missing.join(", ") : undefined;
 }
 
 interface ResolvedInputs {
@@ -233,7 +236,7 @@ function shouldRunComponentAudit(
 
 function pass2WarningText(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
-  return `Pass 2 component audit failed; keeping the Pass 1 verdict: ${message}`;
+  return `Pass 2 component audit failed: ${message}`;
 }
 
 interface UsageTracker {
@@ -289,7 +292,9 @@ async function runPass2(
       images: [...inputs.renders, ...inputs.references],
     });
     trackUsage(tracker, response);
-    return { findings: parseComponentFindingsResponse(response.text) };
+    const findings=parseComponentFindingsResponse(response.text);
+    const warning=auditProblem(components,findings);
+    return warning ? {findings,warning} : {findings};
   } catch (error) {
     return { findings: [], warning: pass2WarningText(error) };
   }
@@ -345,14 +350,19 @@ export async function runLiveVlmReview(
 
   const critique = await runPass1(options.monument, inputs, client, tracer, tracker);
   let componentFindings: VlmComponentFinding[] = [];
-  if (shouldRunComponentAudit(options, inputs.views)) {
+  const required = options.includeComponentAudit !== false || options.strictViews === true;
+  if (required && !inputs.references.length) {
+    warnings.push("No reference photographs available for component audit");
+  } else if (shouldRunComponentAudit(options, inputs.views)) {
     const pass2 = await runPass2(options, inputs, client, tracker);
     componentFindings = pass2.findings;
     if (pass2.warning !== undefined) warnings.push(pass2.warning);
+  } else if (required) {
+    warnings.push("Missing close-up or component audit disabled");
   }
 
   const strictFailure = options.strictViews === true && inputs.missingViews.length > 0;
-  const passed = strictFailure ? false : !hasBlockingDefects(critique);
+  const passed = !strictFailure && warnings.length === 0 && !hasBlockingDefects(critique);
   const result: LiveVlmReviewResult = {
     passed,
     dryRun: false,
@@ -378,7 +388,11 @@ export async function runLiveVlmReview(
   if (options.outPath !== undefined) {
     const reportPath = path.resolve(options.outPath);
     mkdirSync(path.dirname(reportPath), { recursive: true });
-    writeFileSync(reportPath, `${JSON.stringify(result, null, 2)}\n`);
+    const relative=(file:string)=>path.relative(options.baseDir,file);
+    const inputHashes=Object.fromEntries([...result.renders,...result.references]
+      .filter(file=>existsSync(file)).map(file=>[relative(file),digest(readFileSync(file))]));
+    const stored={...result,renders:result.renders.map(relative),references:result.references.map(relative),inputHashes};
+    writeFileSync(reportPath, `${JSON.stringify(stored, null, 2)}\n`);
     return { ...result, reportPath };
   }
   return result;

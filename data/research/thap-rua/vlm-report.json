@@ -1,0 +1,149 @@
+{
+  "passed": false,
+  "dryRun": false,
+  "monument": "thap-rua",
+  "model": "deepseek-v4p1-flash-1214-ultrafast",
+  "critique": {
+    "pass": false,
+    "score": 6.5,
+    "summary": "The 3D model captures the overall three-tier silhouette, pointed-arch arcades, balustrade, and dragon-crested crown of Thap Rua, and the required views are free of UI clutter. However, it fails heritage PBR fidelity: the weathered, mottled concrete/plaster and dark stained masonry of the reference are replaced by clean, uniform beige stone, and the roof dragons sit awkwardly on the eaves rather than forming the continuous undulating ridge crest seen in the references. Minor structural and contact issues also appear around the roof gable and dragon bases.",
+    "defects": [
+      {
+        "part": "heritage_pbr / masonry walls",
+        "severity": "major",
+        "issue": "The weathered, mottled grey-white plaster and dark water-stained concrete of the reference monument are replaced with a clean, uniform beige stone material, losing the heritage PBR fidelity and aged patina.",
+        "fix": "Apply a weathered concrete/plaster PBR texture with dark vertical staining, moss/lichen variation, and exposed brick/stone accents on the tier ledges to match the reference."
+      },
+      {
+        "part": "roof_gable_closeup / crown dragons",
+        "severity": "major",
+        "issue": "The blue-and-white ceramic dragons are modeled as isolated figures perched on the outer eave corners rather than continuous undulating ridge dragons spanning the roof crest as in the reference crown.",
+        "fix": "Extend and connect the dragon bodies along the roof ridges so they form the continuous sinuous crest silhouette seen in tr-crown and tr-front."
+      },
+      {
+        "part": "roof_gable_closeup / upper gable",
+        "severity": "minor",
+        "issue": "The upper gable wall and small tiled awning junction appear overly simplified and slightly detached from the main roof mass compared to the stepped, curved gable profile in the reference.",
+        "fix": "Refine the gable closure geometry and ensure the small tiled awning sits flush against the upper wall without gaps."
+      },
+      {
+        "part": "dragon0-dragon3 / dragon bases",
+        "severity": "minor",
+        "issue": "The dragon feet and tail rest on a flat ledge that protrudes past the roof eave, creating a slightly floating/unsupported contact at the corner tip.",
+        "fix": "Seat the dragon bases directly onto the roof ridge/eave tiles and trim the protruding support ledge."
+      }
+    ]
+  },
+  "componentFindings": [
+    {
+      "component": "lakeWater",
+      "status": "minor",
+      "note": "The circular dark-green water ring in heritage_pbr and topdown_shadow is flat and opaque with no ripples or reflections, unlike the reflective lake surface in tr-setting."
+    },
+    {
+      "component": "turtleIslet",
+      "status": "minor",
+      "note": "The grassy mound in heritage_pbr and high has sparse grass blades and flat ochre patches, lacking the dense reed fringe and turtle-islet shoreline profile seen in tr-setting."
+    },
+    {
+      "component": "basePlinth",
+      "status": "minor",
+      "note": "The stone-textured plinth and central steps in front_doorway are clean and regular, missing the heavy dark weathering, moss, and floodlight fixtures visible in tr-front."
+    },
+    {
+      "component": "tier1Arcade",
+      "status": "minor",
+      "note": "The pointed arches in front_doorway and side are cleanly cut with smooth pale walls, omitting the mottled black staining, recessed arch frames, and interior altar clutter of tr-masonry."
+    },
+    {
+      "component": "tier1Balustrade",
+      "status": "major",
+      "note": "The tier1 ledge in front_doorway and tr-masonry reference shows a low parapet with brick-toned panels and corner piers, whereas the render has a plain smooth cornice band with no balustrade or relief panels."
+    },
+    {
+      "component": "tier2Arcade",
+      "status": "minor",
+      "note": "The tier2 pointed arches in hero_3_4 and side are clean and uniform, lacking the recessed rectangular spandrel panels and heavy vertical grime streaks seen in tr-masonry."
+    },
+    {
+      "component": "tier2Balustrade",
+      "status": "pass",
+      "note": "The upper terrace balustrade in hero_3_4 and front_doorway shows vertical balusters and corner posts matching the railing structure in tr-front."
+    },
+    {
+      "component": "tier3Chamber",
+      "status": "minor",
+      "note": "The tier3 chamber in roof_gable_closeup includes the circular oculus and plaque, but the plaque glyphs are stylized/gibberish-like and the side gables lack the circular relief medallion seen in tr-side."
+    },
+    {
+      "component": "curvedRoof",
+      "status": "minor",
+      "note": "The dark tiled hip roof in roof_gable_closeup has clean ridges and eaves, missing the weathered moss, sagging tile lines, and lower curved gable rooflets of tr-crown."
+    },
+    {
+      "component": "roofFinials",
+      "status": "major",
+      "note": "In dragon0 through dragon3 and roof_gable_closeup, the four ridge dragons have blue-accented scales and open jaws, but their bodies sit as thin arched loops with visible gaps beneath the belly and lack the thick upturned tail plumes and solid hip contact of tr-crown."
+    }
+  ],
+  "views": [
+    "hero_3_4",
+    "dragon0",
+    "dragon1",
+    "dragon2",
+    "dragon3",
+    "front_doorway",
+    "heritage_pbr",
+    "high",
+    "roof_gable_closeup",
+    "topdown_shadow",
+    "side"
+  ],
+  "missingViews": [],
+  "renders": [
+    "data/research/thap-rua/renders/angle.jpg",
+    "data/research/thap-rua/renders/dragon0.jpg",
+    "data/research/thap-rua/renders/dragon1.jpg",
+    "data/research/thap-rua/renders/dragon2.jpg",
+    "data/research/thap-rua/renders/dragon3.jpg",
+    "data/research/thap-rua/renders/front.jpg",
+    "data/research/thap-rua/renders/hero.jpg",
+    "data/research/thap-rua/renders/high.jpg",
+    "data/research/thap-rua/renders/roof.jpg",
+    "data/research/thap-rua/renders/shadow.jpg",
+    "data/research/thap-rua/renders/side.jpg"
+  ],
+  "references": [
+    "data/research/thap-rua/photos/tr-angle.webp",
+    "data/research/thap-rua/photos/tr-crown.webp",
+    "data/research/thap-rua/photos/tr-front.webp",
+    "data/research/thap-rua/photos/tr-masonry.webp",
+    "data/research/thap-rua/photos/tr-setting.webp",
+    "data/research/thap-rua/photos/tr-side.webp"
+  ],
+  "calls": 2,
+  "inputTokens": 9504,
+  "outputTokens": 1246,
+  "warnings": [
+    "tier1Balustrade: major The tier1 ledge in front_doorway and tr-masonry reference shows a low parapet with brick-toned panels and corner piers, whereas the render has a plain smooth cornice band with no balustrade or relief panels."
+  ],
+  "inputHashes": {
+    "data/research/thap-rua/renders/angle.jpg": "8153427b25d2c991dc03587221b7989846fb89b3bcc93b5f6f251b3da355aeaf",
+    "data/research/thap-rua/renders/dragon0.jpg": "4e3993852b79613a473835632c5623ac8706318c1b183e63434c478b782deb22",
+    "data/research/thap-rua/renders/dragon1.jpg": "7995173e1715a508f655e9325f8797eb51ec0321ffd1823b58669773e4e4053e",
+    "data/research/thap-rua/renders/dragon2.jpg": "eb7cdfbc0549228e043efd849e54049a43302b29759d7a31275d41fd99014c6a",
+    "data/research/thap-rua/renders/dragon3.jpg": "d8ffab488c9df613122467676b2b5f666b8b259bb3bc858caa834fa123ff5d3f",
+    "data/research/thap-rua/renders/front.jpg": "5955b3817cb78ff9d9749b7da6fe9bc175825ca1e21c97daad4f33a9734a84e1",
+    "data/research/thap-rua/renders/hero.jpg": "feb0903195356cb8a7ed6091ef2254662bfba07cd8a8fc85a9da1fb939f72801",
+    "data/research/thap-rua/renders/high.jpg": "b060bca661266c86ca6c301714fd2f50c1d22014abfc47f5baeb796a34385003",
+    "data/research/thap-rua/renders/roof.jpg": "7f5d8ea623fd21b80abdffb75db162b3c880688e38eebb070f8530f639d60181",
+    "data/research/thap-rua/renders/shadow.jpg": "47bdb521b8c7212efb7712d6542737dd251ca0be4c8f6f732c2ef57151941040",
+    "data/research/thap-rua/renders/side.jpg": "d69f10e9ecd3ca46f2e4e491969cf85becbf64b2498616f38c6e5fd102f190fb",
+    "data/research/thap-rua/photos/tr-angle.webp": "5ed3e0b604d0f376610d099da55e162406545f6453a6b3694ae5c1ec32cc71ef",
+    "data/research/thap-rua/photos/tr-crown.webp": "407f2cb936344ee4a55d4d22248c5dc35ae646b00aacd5463ea8ea75839cc888",
+    "data/research/thap-rua/photos/tr-front.webp": "7b1b08394771fbec2b6936f3d9b119b7f9cc3847d97b1c1802025647ec111e23",
+    "data/research/thap-rua/photos/tr-masonry.webp": "82a7f24adf788710c489b1cd90489173179ca5e05fed76f9b0b043eb98385793",
+    "data/research/thap-rua/photos/tr-setting.webp": "d4827e9916e08cedd47626b741d8f03b5e7da763b036db65af49868ae1c6f394",
+    "data/research/thap-rua/photos/tr-side.webp": "238783b4deacc043fee13f835cdd1b9f001a95e5eeb23d36a9340c793bc689a3"
+  }
+}

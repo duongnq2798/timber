@@ -31,493 +31,108 @@
       "castShadow": false,
       "placements": [
         {
-          "id": "quy-son-thap-plaque-east",
+          "id": "quy-son-thap-plaque-long-face",
           "position": [
-            -1.002,
-            7.425,
-            0.0
+            0,
+            7.165,
+            -1.002
           ],
           "rotation": [
             0,
-            -1.570796,
+            3.141593,
             0
           ],
           "normal": [
-            -1,
             0,
-            0
+            0,
+            -1
           ],
           "width": 0.96,
           "height": 0.427,
-          "note": "East face (world -X) of the 2.00 m belvedere drum, centred at Y = 7.425 m directly above the Ø 0.68 m oculus; 2 mm proud of the stucco face.",
+          "note": "Long face (world -Z) of the 2.00 m belvedere drum (y 6.79–7.54 m), centred at (0, 7.165, -1.002) directly above the oculus at y = 5.84 m; 2 mm proud of the stucco face and rotated Y = PI so it faces -Z.",
           "hostPartId": "tier3Chamber"
         }
       ]
     },
     {
-      "id": "gothic-arch-relief-panels",
-      "detailId": "gothic-arch-relief-panels",
-      "hostPartId": "tier1Arcade",
+      "id": "roof-finials-ceramic-dragons",
+      "detailId": "roof-finials-ceramic-dragons",
+      "hostPartId": "roofFinials",
       "hostPartIds": [
-        "tier1Arcade",
-        "tier2Arcade"
+        "roofFinials"
       ],
-      "kind": "planar_panels",
+      "kind": "instanced_glb",
       "epistemicTier": "ai_detail",
-      "titleVi": "Phù điêu vòm nhọn Gothic và đá đỉnh vòm",
-      "titleEn": "Gothic pointed-arch keystone relief panels",
-      "textures": {
-        "albedo": "/textures/heritage/thap-rua/details/gothic-arch-relief-albedo.webp",
-        "normal": "/textures/heritage/thap-rua/details/gothic-arch-relief-normal.webp",
-        "orm": "/textures/heritage/thap-rua/details/gothic-arch-relief-orm.webp"
-      },
-      "geometry": {
-        "width": 0.48,
-        "height": 0.21,
-        "thickness": 0.004
-      },
+      "titleVi": "Tượng rồng sành sứ men lam trắng trên bốn góc mái",
+      "titleEn": "Cobalt-blue and white ceramic-mosaic roof dragons on the four roof hips",
+      "modelUrl": "public/models/thap-rua/heritage/roofDragon.glb",
+      "preserveEmbeddedMaterials": true,
       "instanced": true,
       "castShadow": false,
       "placements": [
         {
-          "id": "tier1-long-p1",
+          "id": "dragon0",
           "position": [
-            1.7,
-            3.485,
-            2.182
+            1.141,
+            8.0463,
+            -0.9531
           ],
           "rotation": [
-            0,
-            0,
-            0
+            -3.14159,
+            -0.77078,
+            -3.01431
           ],
-          "normal": [
-            0,
-            0,
-            1
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 long face +Y spandrel panel above arch 1 at X = -1.7 m.",
-          "hostPartId": "tier1Arcade"
+          "scale": 0.59,
+          "note": "Hip corner (+X, -Y in Sculta plan): 1.12 m dragon from the eave corner (v 0.009) toward the summit (v 0.617), head outward at -X local; tucked 4.5 cm inward along the hip axis and dropped 2.5 cm so the saddle base embeds into the peaked hip band with no overhang past the eave corner, pitched 7.3° along the fitted hip band top.",
+          "hostPartId": "roofFinials"
         },
         {
-          "id": "tier1-long-n1",
+          "id": "dragon1",
           "position": [
-            1.7,
-            3.485,
-            -2.182
+            -1.141,
+            8.0463,
+            -0.9531
           ],
           "rotation": [
             0,
-            3.141593,
-            0
+            -0.77078,
+            0.12728
           ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 long face -Y spandrel panel above arch 1 at X = -1.7 m.",
-          "hostPartId": "tier1Arcade"
+          "scale": 0.59,
+          "note": "Hip corner (-X, -Y in Sculta plan): 1.12 m dragon from the eave corner toward the summit, head outward at -X local; tucked 4.5 cm inward along the hip axis and dropped 2.5 cm so the saddle base embeds into the peaked hip band with no overhang past the eave corner, pitched 7.3° along the fitted hip band top.",
+          "hostPartId": "roofFinials"
         },
         {
-          "id": "tier1-long-p2",
+          "id": "dragon2",
           "position": [
-            -0.0,
-            3.485,
-            2.182
+            -1.141,
+            8.0463,
+            0.9531
           ],
           "rotation": [
             0,
-            0,
-            0
+            0.77078,
+            0.12728
           ],
-          "normal": [
-            0,
-            0,
-            1
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 long face +Y spandrel panel above arch 2 at X = 0.0 m.",
-          "hostPartId": "tier1Arcade"
+          "scale": 0.59,
+          "note": "Hip corner (-X, +Y in Sculta plan): 1.12 m dragon from the eave corner toward the summit, head outward at -X local; tucked 4.5 cm inward along the hip axis and dropped 2.5 cm so the saddle base embeds into the peaked hip band with no overhang past the eave corner, pitched 7.3° along the fitted hip band top.",
+          "hostPartId": "roofFinials"
         },
         {
-          "id": "tier1-long-n2",
+          "id": "dragon3",
           "position": [
-            -0.0,
-            3.485,
-            -2.182
+            1.141,
+            8.0463,
+            0.9531
           ],
           "rotation": [
-            0,
-            3.141593,
-            0
+            -3.14159,
+            0.77078,
+            -3.01431
           ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 long face -Y spandrel panel above arch 2 at X = 0.0 m.",
-          "hostPartId": "tier1Arcade"
-        },
-        {
-          "id": "tier1-long-p3",
-          "position": [
-            -1.7,
-            3.485,
-            2.182
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "normal": [
-            0,
-            0,
-            1
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 long face +Y spandrel panel above arch 3 at X = 1.7 m.",
-          "hostPartId": "tier1Arcade"
-        },
-        {
-          "id": "tier1-long-n3",
-          "position": [
-            -1.7,
-            3.485,
-            -2.182
-          ],
-          "rotation": [
-            0,
-            3.141593,
-            0
-          ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 long face -Y spandrel panel above arch 3 at X = 1.7 m.",
-          "hostPartId": "tier1Arcade"
-        },
-        {
-          "id": "tier1-short-p1",
-          "position": [
-            -3.048,
-            3.46,
-            -0.85
-          ],
-          "rotation": [
-            0,
-            -1.570796,
-            0
-          ],
-          "normal": [
-            -1,
-            0,
-            0
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 short face +X spandrel panel above arch 1 at Y = -0.85 m.",
-          "hostPartId": "tier1Arcade"
-        },
-        {
-          "id": "tier1-short-n1",
-          "position": [
-            3.048,
-            3.46,
-            -0.85
-          ],
-          "rotation": [
-            0,
-            1.570796,
-            0
-          ],
-          "normal": [
-            1,
-            0,
-            0
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 short face -X spandrel panel above arch 1 at Y = -0.85 m.",
-          "hostPartId": "tier1Arcade"
-        },
-        {
-          "id": "tier1-short-p2",
-          "position": [
-            -3.048,
-            3.46,
-            0.85
-          ],
-          "rotation": [
-            0,
-            -1.570796,
-            0
-          ],
-          "normal": [
-            -1,
-            0,
-            0
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 short face +X spandrel panel above arch 2 at Y = 0.85 m.",
-          "hostPartId": "tier1Arcade"
-        },
-        {
-          "id": "tier1-short-n2",
-          "position": [
-            3.048,
-            3.46,
-            0.85
-          ],
-          "rotation": [
-            0,
-            1.570796,
-            0
-          ],
-          "normal": [
-            1,
-            0,
-            0
-          ],
-          "width": 0.48,
-          "height": 0.21,
-          "note": "Tier 1 short face -X spandrel panel above arch 2 at Y = 0.85 m.",
-          "hostPartId": "tier1Arcade"
-        },
-        {
-          "id": "tier2-long-p1",
-          "position": [
-            1.3,
-            5.836,
-            1.732
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "normal": [
-            0,
-            0,
-            1
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 long face +Y spandrel panel above arch 1 at X = -1.3 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-long-n1",
-          "position": [
-            1.3,
-            5.836,
-            -1.732
-          ],
-          "rotation": [
-            0,
-            3.141593,
-            0
-          ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 long face -Y spandrel panel above arch 1 at X = -1.3 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-long-p2",
-          "position": [
-            -0.0,
-            5.836,
-            1.732
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "normal": [
-            0,
-            0,
-            1
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 long face +Y spandrel panel above arch 2 at X = 0.0 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-long-n2",
-          "position": [
-            -0.0,
-            5.836,
-            -1.732
-          ],
-          "rotation": [
-            0,
-            3.141593,
-            0
-          ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 long face -Y spandrel panel above arch 2 at X = 0.0 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-long-p3",
-          "position": [
-            -1.3,
-            5.836,
-            1.732
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "normal": [
-            0,
-            0,
-            1
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 long face +Y spandrel panel above arch 3 at X = 1.3 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-long-n3",
-          "position": [
-            -1.3,
-            5.836,
-            -1.732
-          ],
-          "rotation": [
-            0,
-            3.141593,
-            0
-          ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 long face -Y spandrel panel above arch 3 at X = 1.3 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-short-p1",
-          "position": [
-            -2.308,
-            5.82,
-            -0.62
-          ],
-          "rotation": [
-            0,
-            -1.570796,
-            0
-          ],
-          "normal": [
-            -1,
-            0,
-            0
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 short face +X spandrel panel above arch 1 at Y = -0.62 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-short-n1",
-          "position": [
-            2.308,
-            5.82,
-            -0.62
-          ],
-          "rotation": [
-            0,
-            1.570796,
-            0
-          ],
-          "normal": [
-            1,
-            0,
-            0
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 short face -X spandrel panel above arch 1 at Y = -0.62 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-short-p2",
-          "position": [
-            -2.308,
-            5.82,
-            0.62
-          ],
-          "rotation": [
-            0,
-            -1.570796,
-            0
-          ],
-          "normal": [
-            -1,
-            0,
-            0
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 short face +X spandrel panel above arch 2 at Y = 0.62 m.",
-          "hostPartId": "tier2Arcade"
-        },
-        {
-          "id": "tier2-short-n2",
-          "position": [
-            2.308,
-            5.82,
-            0.62
-          ],
-          "rotation": [
-            0,
-            1.570796,
-            0
-          ],
-          "normal": [
-            1,
-            0,
-            0
-          ],
-          "width": 0.42,
-          "height": 0.184,
-          "note": "Tier 2 short face -X spandrel panel above arch 2 at Y = 0.62 m.",
-          "hostPartId": "tier2Arcade"
+          "scale": 0.59,
+          "note": "Hip corner (+X, +Y in Sculta plan): 1.12 m dragon from the eave corner toward the summit, head outward at -X local; tucked 4.5 cm inward along the hip axis and dropped 2.5 cm so the saddle base embeds into the peaked hip band with no overhang past the eave corner, pitched 7.3° along the fitted hip band top.",
+          "hostPartId": "roofFinials"
         }
       ]
     }

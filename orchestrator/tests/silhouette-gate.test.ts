@@ -364,6 +364,16 @@ describe("runSilhouetteGate", () => {
     expect(worstIou).toBeLessThan(0.75);
   });
 
+  it("rejects sound geometry when a real elevation is missing", async () => {
+    const fixture = referenceMasks(Object.values(BASE_GLBS));
+    for (const reference of [{}, {front: fixture.reference.front}]) {
+      const report = await runSilhouetteGate({...GATE_BASE, glbBytes:kvcBytes(), reference});
+      expect(report.referenceAvailable).toBe(false);
+      expect(report.verdict).toBe("fail");
+    }
+    await expect(runSilhouetteGate({...GATE_BASE, glbBytes:()=>undefined})).rejects.toThrow("Missing GLB");
+  });
+
   it("catches the 3D roof flatness even with no reference mask (geometry audit alone)", async () => {
     const report = await runSilhouetteGate({
       ...GATE_BASE,

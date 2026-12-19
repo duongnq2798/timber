@@ -1,6 +1,7 @@
 import { fmt, materialOp, type WoodTone } from "../load-data";
 import { semanticMaterialOp, type SemanticMaterialId } from "../semantic";
 import type { Vec3 } from "../monument";
+import { usesGeneratedRoofUv } from "./roof-uv";
 
 /** One group of Sculta-Pipe mesh expressions sharing a semantic material. */
 export type PartPiece = {
@@ -90,9 +91,10 @@ export function semanticPartScript(part: ThapRuaPart): string {
   part.pieces.forEach((piece, index) => {
     groups.set(piece.material, [...(groups.get(piece.material) ?? []), listName(part.name, index)]);
   });
+  const generatedUv = usesGeneratedRoofUv(part.name);
   const subParts = [...groups.entries()].flatMap(([material, lists]) => [
     `${part.name}__${material} = ${unionExpression(lists)}`,
-    "  | unwrap()",
+    ...(generatedUv ? [] : ["  | unwrap()"]),
     semanticMaterialOp(material),
     "",
   ]);

@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe("archival photo proofs catalogue", () => {
-  it("maps all three monuments with the seven verified Wikimedia plates", () => {
+  it("maps all three monuments with the eight verified Wikimedia plates", () => {
     expect(ARCHIVAL_PHOTO_PROOFS.map((proof) => proof.id)).toEqual([
       "cmc-3",
       "cmc-2",
@@ -31,6 +31,7 @@ describe("archival photo proofs catalogue", () => {
       "kvc-1",
       "tr-4",
       "tr-3",
+      "tr-front",
       "tr-1",
     ]);
     expect(getPhotoProofsForMonument("chua-mot-cot").map((p) => p.id)).toEqual([
@@ -44,6 +45,7 @@ describe("archival photo proofs catalogue", () => {
     expect(getPhotoProofsForMonument("thap-rua").map((p) => p.id)).toEqual([
       "tr-4",
       "tr-3",
+      "tr-front",
       "tr-1",
     ]);
   });

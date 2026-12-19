@@ -99,7 +99,7 @@
   "componentCoverage": [
     {
       "partId": "lakeWater",
-      "coverageStatus": "no_detail_needed",
+      "coverageStatus": "needs_retexture",
       "referencePhotoIds": [
         "tr-setting",
         "tr-angle"
@@ -108,63 +108,69 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 9,
-          "evidence": "tr-setting and tr-angle show the calm jade Hoàn Kiếm water sheet around the islet."
+          "score": 7,
+          "evidence": "Ảnh tr-setting cho thấy toàn cảnh mặt hồ và dải nước bao quanh đảo cỏ; ảnh tr-angle cho thấy mép nước sát bờ cỏ phía trước công trình, đủ để đánh giá màu sắc và tương tác bờ nước dù không có cận cảnh riêng của mặt nước.",
+          "fix": "Bổ sung ảnh cận cảnh chụp ngang mép bờ cỏ tiếp giáp mặt nước để kiểm tra chi tiết gợn sóng và phản xạ."
         },
         {
           "criterion": "C2_silhouette_fidelity",
           "status": "pass",
-          "score": 9,
-          "evidence": "The concentric 22 m × 17.5 m oval water basin matches the calm lake framing in tr-setting."
+          "score": 7,
+          "evidence": "Trong render hero và shadow, mặt nước tạo thành một vành đĩa phẳng bao quanh đảo cỏ, giữ đúng giới hạn footprint của mô hình trưng bày và tương ứng với dải hồ bao quanh đảo trong tr-setting.",
+          "fix": "Làm mềm đường viền ngoài của đĩa nước để tránh cảm giác cắt gọt quá đều so với mặt hồ tự nhiên."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Procedural pond_water PBR carries jade albedo, gentle ripple normals and low roughness."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Mặt nước trong render có màu xanh lục đậm gần như đặc và trơn phẳng, thiếu các gợn sóng nhỏ, biến thiên phản xạ và chuyển sắc nhạt hơn ở sát mép bờ cỏ như thấy trong tr-setting và tr-angle.",
+          "fix": "Chỉnh vật liệu nước sang xanh lục xám tự nhiên hơn, thêm normal map gợn sóng nhẹ và gradient độ đậm nhạt theo khoảng cách tới bờ cỏ."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "not_applicable",
-          "score": 10,
-          "evidence": "Open water carries no inscriptions or motifs."
+          "score": 0,
+          "evidence": "Thành phần mặt nước không mang chữ khắc, hoa văn hay mô típ trang trí.",
+          "fix": ""
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
           "status": "pass",
-          "score": 9,
-          "evidence": "Water sheet top sits flush at waterZ = -0.55 m beneath the islet contact."
+          "score": 8,
+          "evidence": "Vành nước tiếp xúc liền mạch với mép ngoài đảo cỏ ở cả góc hero và góc shadow, không thấy khoảng hở, nổi lơ lửng hay xuyên cắt rõ rệt.",
+          "fix": "Kiểm tra thêm đường tiếp giáp bờ cỏ ở các góc thấp để bảo đảm không lộ khe hở mảnh."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
           "score": 10,
-          "evidence": "Single box slab, 12 triangles, castShadow true as structural ground."
+          "evidence": "GLB 12452 bytes và 188 tam giác, thấp hơn nhiều so với ngưỡng overlay 25000 tam giác; không có overlay cho thành phần này.",
+          "fix": ""
         }
       ],
-      "overallScore": 9.0,
+      "overallScore": 6,
       "category": "base",
       "categoryChecks": [
         {
           "item": "plinth_tiering_and_steps",
           "status": "not_applicable",
-          "note": "Open lake surface has no plinth or steps."
+          "note": "Mặt nước không có bệ tầng hay bậc cấp; các bậc cấp thuộc phần chân tháp."
         },
         {
           "item": "paving_pattern_and_kerb",
           "status": "not_applicable",
-          "note": "Open water has no paving or kerb."
+          "note": "Mặt nước không có lát nền hay bó vỉa; mép ngoài chỉ là giới hạn của mô hình trưng bày."
         },
         {
           "item": "water_edge_or_ground_contact",
-          "status": "pass",
-          "note": "Islet base sits flush on the water sheet at z = -0.55 m."
+          "status": "fail",
+          "note": "Nước tiếp xúc với đảo cỏ nhưng sát bờ thiếu chuyển sắc và gợn nước tự nhiên; màu xanh đậm phẳng khác với mặt hồ xám xanh có phản xạ trong tr-setting và tr-angle."
         }
       ]
     },
     {
       "partId": "turtleIslet",
-      "coverageStatus": "no_detail_needed",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-setting",
         "tr-angle",
@@ -174,63 +180,69 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 9,
-          "evidence": "tr-setting, tr-angle and tr-front show the oval grassy Gò Rùa islet and its stone revetment."
+          "score": 8,
+          "evidence": "Ảnh tr-setting, tr-angle và tr-front cho thấy rõ gò cỏ nổi trên mặt nước, mép tiếp giáp nước và chân tháp đặt trên gò; tuy nhiên chưa có ảnh cận cảnh riêng phần chân gò và bậc đá.",
+          "fix": "Bổ sung ảnh cận cảnh chân gò và mép tiếp nước nếu cần tinh chỉnh vật liệu."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Lofted 19 × 14.5 m oval rises 0.55 m above the lake as in the photos."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong ảnh render, gò có dạng đĩa tròn dày, mép nước tối màu bao quanh như một vành đai riêng; ảnh tr-setting và tr-front cho thấy gò thực tế thấp, dẹt hơn, mép cỏ tiếp nước tự nhiên và không có vành nước dày bao quanh.",
+          "fix": "Hạ độ dày và làm dẹt gò, thu nhỏ hoặc bỏ vành nước bao quanh, tạo mép cỏ dốc thoải tiếp giáp mặt nước."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 8,
-          "evidence": "Weathered grey limestone PBR adds stone crag patina."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Bề mặt cỏ trong render khá đều và có các mảng nâu vàng lặp lại; ảnh tr-setting và tr-front cho thấy cỏ xanh tự nhiên hơn, có viền cỏ cao sát mép nước và nền đất ẩm tối màu.",
+          "fix": "Chỉnh màu cỏ sang xanh tự nhiên hơn, giảm mảng nâu lặp, thêm viền cỏ cao và patina đất ẩm ở mép gò."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "not_applicable",
-          "score": 10,
-          "evidence": "The islet carries no inscriptions or carved motifs."
+          "score": 0,
+          "evidence": "Gò cỏ không mang văn tự hoặc họa tiết chạm khắc theo các ảnh tham chiếu.",
+          "fix": ""
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Islet base is flush on the lake sheet and its top carries the plinth at z = 0."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Chân tháp tiếp xúc với mặt cỏ nhưng gò và vành nước tạo cảm giác nổi tách khỏi mặt nước; ảnh tr-setting cho thấy gò thấp, chân tháp đặt sát nền cỏ và mép gò tiếp nước liền mạch.",
+          "fix": "Căn chỉnh chân tháp sát mặt gò, hạ mép gò xuống sát mặt nước và loại bỏ khoảng hở hoặc vành nước dày bao quanh."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "Single lofted shell, 144 vertices, within budget."
+          "score": 9,
+          "evidence": "GLB 57.944 byte, 1.724 tam giác mesh, thấp hơn nhiều so với ngưỡng 25.000 tam giác overlay; không có overlay cho phần này.",
+          "fix": ""
         }
       ],
-      "overallScore": 8.9,
+      "overallScore": 5.2,
       "category": "base",
       "categoryChecks": [
         {
           "item": "plinth_tiering_and_steps",
-          "status": "not_applicable",
-          "note": "Natural islet bank has no stepped plinth."
+          "status": "fail",
+          "note": "Ảnh tr-front cho thấy chân tháp có bậc đá thấp và nền đá tiếp giáp cỏ; render có bậc nhưng chân gò và vành nước bao quanh làm sai cao độ và tương quan chân tháp với gò."
         },
         {
           "item": "paving_pattern_and_kerb",
-          "status": "pass",
-          "note": "Stone revetment and grassy crown follow the photo."
+          "status": "fail",
+          "note": "Gò thực tế là nền cỏ tự nhiên, không có kerb hoặc vành nước nhân tạo; render tạo vành nước tối màu dày bao quanh gò, không khớp ảnh tr-setting và tr-front."
         },
         {
           "item": "water_edge_or_ground_contact",
-          "status": "pass",
-          "note": "Islet base sits flush on the lake water at z = -0.55 m."
+          "status": "fail",
+          "note": "Mép gò trong render dày và tách khỏi mặt nước; ảnh tr-setting cho thấy gò thấp, mép cỏ tiếp nước tự nhiên, có viền cỏ cao và không có vành nước bao quanh."
         }
       ]
     },
     {
       "partId": "basePlinth",
-      "coverageStatus": "no_detail_needed",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-front",
         "tr-side"
@@ -240,62 +252,68 @@
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 8,
-          "evidence": "tr-front and tr-side show the stepped stone plinth below the first arcade."
+          "evidence": "Ảnh tr-front và tr-side cho thấy rõ chân bệ đá hình chữ nhật, các gờ chỉ ngang và bậc thềm trước cửa vòm giữa; phần tiếp đất bị cỏ và đèn chiếu sân che một phần nhưng đủ xác định hình khối tổng thể.",
+          "fix": "Bổ sung ảnh cận chân bệ ở góc 45 độ nếu cần kiểm tra chi tiết mạch đá và chân tiếp đất."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Two-tier stepped 7.20 × 5.46 × 0.80 m plinth matches the photo ledge and the y = 0.80 m first-storey datum."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render front/side/high, chân bệ là khối hộp đơn giản có bậc thềm nhỏ ở giữa; so với tr-front và tr-side, bệ thật có nhiều tầng gờ nhô ra, chân đế loe nhẹ và bậc thềm rộng hơn, tạo đường viền bậc thang rõ rệt.",
+          "fix": "Dựng lại tiết diện chân bệ theo ảnh tr-front/tr-side: thêm tầng đế dưới cùng nhô ra, gờ chỉ ngang và mở rộng bậc thềm trước cửa giữa."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 8,
-          "evidence": "Weathered grey limestone PBR with stone patina."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Render dùng texture đá vân mây xám loang đều, thiếu các mảng vữa bong tróc, rêu ẩm và vết ố đen ở chân bệ như thấy trong tr-front và tr-side; các gờ chỉ ngang bị làm phẳng.",
+          "fix": "Bổ sung gờ chỉ nổi và texture patina vôi vữa bong tróc, rêu tối ở chân tiếp đất theo ảnh tham chiếu."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "not_applicable",
-          "score": 10,
-          "evidence": "The plinth carries no inscriptions or carved motifs."
+          "score": 0,
+          "evidence": "Chân bệ không mang hoành phi, câu đối hay họa tiết chạm khắc chữ nghĩa theo ảnh tr-front và tr-side.",
+          "fix": ""
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Plinth base flush on islet top; tier1 sits flush on its 0.80 m top."
+          "status": "fail",
+          "score": 6,
+          "evidence": "Trong render high, chân bệ đặt trên mặt cỏ nhưng bậc thềm giữa chỉ là hai bậc hẹp, không khớp cao độ và bề rộng bậc thềm thật ở tr-front; khối bệ không có tầng đế loe tiếp đất nên tiếp xúc đất thiếu lớp chân đế.",
+          "fix": "Căn chỉnh lại chân bệ với mặt đất và mở rộng bậc thềm cho khớp vị trí cửa vòm giữa, bổ sung tầng đế tiếp đất liền mạch."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "Single welded shell, 2 boxes, within budget."
+          "score": 9,
+          "evidence": "GLB 11944 bytes, 128 tam giác mesh, nằm rất thấp so với ngân sách overlay 25000 tam giác; không có overlay cho part này.",
+          "fix": ""
         }
       ],
-      "overallScore": 8.8,
+      "overallScore": 5.3,
       "category": "base",
       "categoryChecks": [
         {
           "item": "plinth_tiering_and_steps",
-          "status": "pass",
-          "note": "Two stepped tiers total 0.80 m as sourced."
+          "status": "fail",
+          "note": "Bệ thật trong tr-front/tr-side có nhiều tầng gờ ngang và bậc thềm rộng trước cửa giữa; render chỉ có khối hộp với hai bậc hẹp, thiếu tầng đế và tỉ lệ bậc."
         },
         {
           "item": "paving_pattern_and_kerb",
-          "status": "pass",
-          "note": "Stone plinth ledge and kerb match tr-front and tr-side."
+          "status": "fail",
+          "note": "Render không thể hiện mạch đá lát hoặc bó vỉa quanh chân bệ; bề mặt chỉ là texture đá liền khối, trong khi ảnh tham chiếu cho thấy các khối đá và gờ chân bệ phân tầng."
         },
         {
           "item": "water_edge_or_ground_contact",
-          "status": "pass",
-          "note": "Plinth base sits flush on the islet top datum."
+          "status": "fail",
+          "note": "Chân bệ trong render tiếp cỏ trực tiếp bằng cạnh hộp phẳng, thiếu tầng đế loe và lớp chân tiếp đất như ở tr-front/tr-side; bậc thềm không ăn khớp mặt đất."
         }
       ]
     },
     {
       "partId": "tier1Arcade",
-      "coverageStatus": "accepted",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-front",
         "tr-side"
@@ -304,68 +322,74 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 9,
-          "evidence": "tr-front and tr-side close-ups show all ten first-storey Gothic portals clearly."
+          "score": 8,
+          "evidence": "Ảnh tr-front và tr-side chụp chính diện và góc cạnh đủ rõ để quan sát toàn bộ tầng dưới: ba cửa vòm mặt dài, hai cửa vòm mặt ngắn, các trụ góc và gờ tường; một phần chân tường bị thiết bị chiếu sáng che khuất nhẹ nhưng không ảnh hưởng cấu trúc chính.",
+          "fix": "Bổ sung ảnh cận cảnh chân tường và chân trụ để kiểm tra chi tiết gờ và tiếp giáp mặt đất."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Hollow 6.28 × 4.54 × 2.20 m arcade (y 0.80–3.00 m) with 3+2 pointed arches per face, tips at y = 2.70 m and 1.88 m / 1.49 m spacing matches tr-front and tr-side."
+          "status": "fail",
+          "score": 5,
+          "evidence": "So với tr-front và tr-side, bản render dựng khối tầng dưới quá vuông vức và đặc; các trụ góc nhô ra thành khối đá xếp lớp rõ rệt thay vì trụ tường phẳng mảnh với gờ đứng mảnh như thực tế. Đỉnh vòm trong render nhọn kiểu Gothic đều đặn, trong khi ảnh thực có vòm nhọn hơi cong mềm và khung cửa lõm sâu hơn. Mặt ngắn trong render chỉ có hai cửa nhưng bố cục trụ và bề dày tường chưa khớp tỷ lệ ảnh tr-side.",
+          "fix": "Dựng lại biên dạng tầng dưới theo đúng tỷ lệ ảnh tr-front/tr-side: làm mảnh trụ góc, giảm độ nhô của khối đá xếp lớp, chỉnh đường cong đỉnh vòm và độ sâu khung cửa."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 8,
-          "evidence": "Structural CAD pilasters and moulded cornice carry the weathered colonial stucco; no invented keystone panels."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Bề mặt render dùng vân đá cẩm thạch xám trắng loang đều, thiếu lớp vữa vôi bong tróc, rêu mốc và vết ố đen theo chân tường như trong tr-front và tr-side. Các gờ chỉ ngang và khung vòm trong render nhẵn, thiếu chi tiết vữa nứt và mảng trát sứt lộ nền.",
+          "fix": "Thay vật liệu bằng vữa vôi cũ có bản đồ bong tróc, rêu ẩm ở chân tường và vết ố đen; thêm relief nhẹ cho gờ chỉ và khung vòm."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "not_applicable",
-          "score": 10,
-          "evidence": "The first arcade carries no inscriptions."
+          "score": 0,
+          "evidence": "Tầng dưới (tier1Arcade) không mang hoành phi, câu đối hay họa tiết chữ khắc nào trong ảnh tr-front và tr-side; biển chữ nằm ở tầng trên cùng nên không thuộc phạm vi chi tiết này.",
+          "fix": ""
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Arcade base flush on the plinth at y = 0.80 m and its top carries the y = 3.00 m terrace."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render front và angle, khối bậc thềm trước tiếp giáp chân tường nhưng các khối trụ góc xếp lớp nhô ra khỏi mặt tường chính tạo cảm giác chồng khối và khe hở bóng đổ ở chân trụ. Gờ ngang giữa tầng dưới và tầng trên chưa ăn khớp phẳng với mặt tường thực tế.",
+          "fix": "Căn chỉnh lại trụ góc và gờ ngang cho phẳng mặt với tường chính, đảm bảo tiếp xúc kín với chân đế và bậc thềm, loại bỏ khoảng hở/khe bóng."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "Structural CAD shell only; 0 added detail triangles."
+          "score": 9,
+          "evidence": "GLB 264336 bytes, 5588 tam giác mesh, thấp hơn nhiều so với ngưỡng overlay 25000 tam giác; không có overlay nào cho part này. Cấu trúc lặp cửa vòm và trụ có thể dùng InstancedMesh, nhưng chưa thấy dấu hiệu vượt ngân sách.",
+          "fix": "Duy trì InstancedMesh cho các cửa vòm/trụ lặp và giữ castShadow false cho các panel tường mỏng."
         }
       ],
-      "overallScore": 9.0,
+      "overallScore": 5.2,
       "category": "wall",
       "categoryChecks": [
         {
           "item": "opening_proportions_and_framing",
-          "status": "pass",
-          "note": "Ten pointed Gothic portals with pilasters and corner piers."
+          "status": "fail",
+          "note": "Ảnh tr-front cho thấy ba cửa vòm mặt dài với cửa giữa lớn hơn hai cửa bên, khung vòm nhọn mềm và lõm sâu; render có ba cửa nhưng tỷ lệ cửa giữa chưa nổi bật đủ và đường vòm quá nhọn kiểu Gothic. Mặt ngắn tr-side có hai cửa vòm; render side có hai cửa nhưng bề rộng trụ và độ sâu khung chưa khớp."
         },
         {
           "item": "gable_closure_and_beam_junctions",
-          "status": "not_applicable",
-          "note": "The arcade has a flat terrace cornice, no gable."
+          "status": "fail",
+          "note": "Tầng dưới là khối tường vòm không có mái dốc/gable; tuy nhiên các điểm nối giữa trụ góc, gờ ngang và tường trong render bị chồng khối, trụ góc nhô quá mức so với ảnh thực nơi trụ và gờ tường liền mạch, phẳng hơn."
         },
         {
           "item": "inscriptions_hoanh_phi_cau_doi",
           "status": "not_applicable",
-          "note": "No inscriptions on the first arcade."
+          "note": "Không có hoành phi hay câu đối trên tầng dưới theo ảnh tr-front và tr-side."
         },
         {
           "item": "woodwork_joinery_and_lacquer",
           "status": "not_applicable",
-          "note": "The storey is masonry and stucco, not timber."
+          "note": "Tầng dưới là kết cấu tường vữa/đá vôi, không có mộc công hay sơn mài trong phạm vi chi tiết này."
         }
       ]
     },
     {
       "partId": "tier1Balustrade",
-      "coverageStatus": "no_detail_needed",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-front",
         "tr-side",
@@ -375,63 +399,69 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 9,
-          "evidence": "tr-front, tr-side and tr-masonry show the solid inset brick parapet and plaster posts around the first terrace."
+          "score": 8,
+          "evidence": "Ảnh tr-front, tr-side và tr-masonry cho thấy rõ dải lan can/dải gạch đỏ giữa tầng 1 và tầng 2, gồm nhịp trụ, nẹp trên dưới và các ô gạch đỏ chạy quanh mặt đứng.",
+          "fix": "Bổ sung ảnh cận góc chéo để xác nhận chi tiết chân trụ và mối nối góc."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "0.48 m solid inset aged-brick parapet held between taller square plaster posts matches the photo."
+          "status": "fail",
+          "score": 3,
+          "evidence": "Trong render angle/front/side, dải giữa hai tầng chỉ là gờ đá liền khối mỏng, thiếu hệ trụ nhô cao ngắt nhịp và thiếu dải tường gạch đỏ thấp giữa các trụ như thấy ở tr-front và tr-masonry.",
+          "fix": "Dựng lại dải lan can giữa tầng 1–2 với các trụ đứng nhô cao theo nhịp, nẹp đá trên/dưới và tường gạch đỏ lùi vào giữa các trụ."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 8,
-          "evidence": "Weathered brick_tread PBR carries the aged brick and lime plaster patina."
+          "status": "fail",
+          "score": 3,
+          "evidence": "Bề mặt render đồng nhất đá xám loang, không có chất liệu gạch đỏ/đất nung, không có mạch vữa, rêu mốc và vết phong hóa đặc trưng ở tr-masonry.",
+          "fix": "Tách vật liệu gạch đỏ cho dải giữa, thêm nẹp vữa/đá bo cạnh, mạch gạch và patina rêu mốc theo ảnh tr-masonry."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "not_applicable",
-          "score": 10,
-          "evidence": "The parapet carries no inscriptions."
+          "score": 0,
+          "evidence": "Dải lan can giữa tầng không mang hoành phi, câu đối hay họa tiết chữ khắc theo các ảnh tham chiếu.",
+          "fix": ""
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Balustrade base sits flush on the y = 3.00 m tier1 terrace top."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Gờ giữa tầng trong render tiếp xúc đơn giản với khối tầng dưới nhưng không khớp cao độ và nhịp trụ với thân tầng trên; thiếu chân trụ đỡ lan can và các đoạn nhô ra tại góc như tr-front/tr-side.",
+          "fix": "Căn chỉnh cao độ nẹp dưới trùng mặt sàn tầng 2, đặt trụ tại các góc và nhịp tương ứng với vòm tầng dưới, đảm bảo tiếp xúc kín không nổi/lún."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "Single welded shell, within budget."
+          "score": 9,
+          "evidence": "GLB 117044 bytes, 1674 tam giác, thấp hơn nhiều so với ngưỡng overlay 25000 tam giác; không có overlay riêng cho bộ phận này.",
+          "fix": "Khi dựng lại nên dùng InstancedMesh cho các trụ lặp và tắt castShadow cho panel mỏng."
         }
       ],
-      "overallScore": 8.8,
+      "overallScore": 4.5,
       "category": "railing",
       "categoryChecks": [
         {
           "item": "baluster_profile_and_spacing",
-          "status": "pass",
-          "note": "Solid inset aged-brick parapet panels between square plaster posts."
+          "status": "fail",
+          "note": "Ảnh tr-front và tr-masonry cho thấy nhịp trụ đứng ngắt quãng dải gạch đỏ; render chỉ có gờ ngang liền, không có trụ và nhịp tương ứng."
         },
         {
           "item": "handrail_clearance_vs_inscriptions",
-          "status": "pass",
-          "note": "Parapet sits at the terrace edge clear of all inscriptions."
+          "status": "not_applicable",
+          "note": "Bộ phận không có tay vịn chữ khắc hay hoành phi cần kiểm tra khoảng hở."
         },
         {
           "item": "carved_frieze_and_fascia",
-          "status": "not_applicable",
-          "note": "Plain brick-and-plaster parapet, no carved frieze."
+          "status": "fail",
+          "note": "Thiếu dải gạch đỏ giữa hai tầng, thiếu nẹp trên/dưới và các khối trụ chuyển tiếp như tr-masonry; render chỉ có gờ đá phẳng."
         }
       ]
     },
     {
       "partId": "tier2Arcade",
-      "coverageStatus": "accepted",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-front",
         "tr-side"
@@ -440,68 +470,74 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 9,
-          "evidence": "tr-front and tr-side show the set-back second storey with its ten Gothic portals."
+          "score": 8,
+          "evidence": "Ảnh tr-front và tr-side chụp chính diện và góc cạnh đủ rõ để quan sát toàn bộ hành lang vòm tầng hai, gồm 3 nhịp mặt trước và 2 nhịp mặt bên, dù bị cây và thiết bị chiếu sáng che khuất một phần chân tường.",
+          "fix": "Bổ sung ảnh cận cảnh góc vòm và gờ chỉ tầng hai nếu cần kiểm tra chi tiết vữa."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Hollow 4.80 × 3.64 × 2.16 m arcade (y 3.00–5.16 m) with 3+2 pointed arches per face, tips at y = 4.88 m and 1.95 m / 1.52 m spacing matches tr-front and tr-side."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong ảnh render front/side/angle, tầng hai có 3 vòm nhọn cân đối ở mặt trước và 2 vòm ở mặt bên với trụ đứng thẳng, lan can phía trên liền mạch; ảnh tr-front và tr-side cho thấy vòm giữa lớn hơn rõ rệt, vòm bên hẹp và cao, các trụ góc có gờ nhô và lan can bị ngắt bởi trụ đá nhô cao tại các góc và nhịp.",
+          "fix": "Chỉnh lại tỷ lệ nhịp giữa lớn hơn hai nhịp bên, thu hẹp vòm bên, bổ sung trụ góc nhô và ngắt lan can theo đúng ảnh tr-front/tr-side."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 8,
-          "evidence": "Structural CAD pilasters and moulded cornice carry the weathered colonial stucco; no invented keystone panels."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Render dùng bề mặt đá vân mây xám xanh đồng nhất, ít gờ chỉ và không có dấu vết bong tróc; ảnh tr-front/tr-side thể hiện tường vữa trắng xám loang lổ, rêu đen, mảng vữa bong và gờ chỉ ngang dày dưới chân vòm cùng gờ đứng ở trụ.",
+          "fix": "Tạo lại texture vữa cũ loang lổ, thêm gờ chỉ ngang/đứng và patina rêu ẩm theo ảnh tham chiếu."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "not_applicable",
-          "score": 10,
-          "evidence": "The second arcade carries no inscriptions."
+          "score": 0,
+          "evidence": "Hành lang vòm tầng hai không mang hoành phi, câu đối hay họa tiết chữ khắc theo ảnh tr-front và tr-side.",
+          "fix": ""
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Arcade base flush on the y = 3.00 m tier1 terrace and its top carries the y = 5.16 m terrace."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render angle, khối tầng hai tiếp giáp tầng một và sàn lan can tầng trên nhưng các trụ góc không khớp với gờ nhô của tầng dưới; lan can phía trên chạy phẳng liên tục thay vì tựa vào trụ đá nhô như ảnh tr-front/tr-side.",
+          "fix": "Căn chỉnh trụ góc tầng hai trùng với trụ và gờ tầng một, tách lan can thành các đoạn kẹp giữa trụ đá nhô."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "Structural CAD shell only; 0 added detail triangles."
+          "score": 9,
+          "evidence": "GLB 263764 bytes, 5562 tam giác mesh, thấp hơn nhiều so với ngưỡng overlay 25000 tam giác; không có overlay cho part này.",
+          "fix": ""
         }
       ],
-      "overallScore": 9.0,
+      "overallScore": 5,
       "category": "wall",
       "categoryChecks": [
         {
           "item": "opening_proportions_and_framing",
-          "status": "pass",
-          "note": "Ten pointed Gothic portals with pilasters and corner piers."
+          "status": "fail",
+          "note": "Ảnh tr-front/tr-side cho thấy vòm giữa rộng và cao hơn hẳn hai vòm bên, vòm bên hẹp, đỉnh nhọn sâu; render lại làm ba vòm gần bằng nhau và khung vòm thiếu gờ chỉ bao quanh."
         },
         {
           "item": "gable_closure_and_beam_junctions",
-          "status": "not_applicable",
-          "note": "Flat terrace cornice, no gable."
+          "status": "fail",
+          "note": "Tầng hai là hành lang vòm có dầm ngang và lan can trên; render làm dầm và lan can phẳng liền mạch, thiếu trụ đá nhô tại góc và nhịp như ảnh tr-front/tr-side."
         },
         {
           "item": "inscriptions_hoanh_phi_cau_doi",
           "status": "not_applicable",
-          "note": "No inscriptions on the second arcade."
+          "note": "Không thấy hoành phi hay câu đối trên hành lang tầng hai trong ảnh tr-front và tr-side."
         },
         {
           "item": "woodwork_joinery_and_lacquer",
           "status": "not_applicable",
-          "note": "Masonry and stucco, not timber."
+          "note": "Cấu kiện tầng hai bằng vữa/đá xây, không có mộc gỗ hay sơn then theo ảnh tham chiếu."
         }
       ]
     },
     {
       "partId": "tier2Balustrade",
-      "coverageStatus": "no_detail_needed",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-front",
         "tr-angle"
@@ -511,62 +547,68 @@
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 8,
-          "evidence": "tr-front and tr-angle show the turned-baluster railing around the second terrace."
+          "evidence": "Ảnh tr-front và tr-angle cho thấy rõ lan can tầng 2 chạy dọc mép sân thượng phía trước và hai bên, đủ để đánh giá nhịp con tiện, trụ góc và tiếp xúc mặt sàn dù bị cây cối che khuất một phần nhỏ ở góc trái.",
+          "fix": "Bổ sung ảnh cận cảnh chính diện và góc 45 độ của đoạn lan can để kiểm tra tiết diện con tiện."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "0.44 m turned-slat balustrade with rails and corner posts matches the photo."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong render front và angle, lan can tầng 2 có dạng dải đặc thấp với các khe đứng nhỏ đều đặn và trụ góc thấp, thiếu các trụ đỉnh vuông cao nhô lên rõ rệt như trong tr-front và tr-angle; nhịp con tiện thưa và thấp hơn thực tế.",
+          "fix": "Dựng lại biên dạng lan can với trụ góc và trụ phân đoạn vuông cao hơn mặt tay vịn, bố trí lại số lượng và tỷ lệ con tiện theo ảnh tr-front."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 8,
-          "evidence": "Lime plaster PBR carries the weathered stucco patina."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Bề mặt lan can trong render là khối xám loang đơn điệu, thiếu gờ chỉ ngang dưới tay vịn, thiếu rãnh khắc và vết rêu mốc trắng-đen đặc trưng như thấy ở tr-front và tr-angle.",
+          "fix": "Bổ sung gờ chỉ ngang, tạo rãnh lõm giữa các con tiện và cập nhật texture patina rêu mốc theo ảnh tham chiếu."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "not_applicable",
           "score": 10,
-          "evidence": "The balustrade carries no inscriptions."
+          "evidence": "Lan can tầng 2 không mang hoành phi, câu đối hay họa tiết chữ khắc theo ảnh tr-front và tr-angle.",
+          "fix": ""
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Balustrade base sits flush on the y = 5.16 m tier2 terrace top."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Ở render angle, chân lan can và trụ góc tiếp xúc chưa khít với mặt sân thượng, có khe hở tối và bậc gờ không liên tục tại góc nối; một số đoạn con tiện bị lún hoặc hở so với mặt sàn.",
+          "fix": "Căn chỉnh chân lan can và trụ góc trùng khít mặt sân thượng, khắc phục khe hở và hiện tượng lún tại các góc nối."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "Single welded shell, within budget."
+          "score": 9,
+          "evidence": "GLB 298224 bytes, 4588 tam giác mesh, nằm trong ngân sách overlay 25000 tam giác; không có overlay riêng cho bộ phận này.",
+          "fix": "Duy trì InstancedMesh cho các con tiện lặp lại và castShadow false cho tấm panel khi tối ưu lại."
         }
       ],
-      "overallScore": 8.7,
+      "overallScore": 6.7,
       "category": "railing",
       "categoryChecks": [
         {
           "item": "baluster_profile_and_spacing",
-          "status": "pass",
-          "note": "Turned balusters at regular centres between top and bottom rails."
+          "status": "fail",
+          "note": "Con tiện trong render quá thấp, dạng khe đứng đơn giản và khoảng cách giữa các con tiện chưa khớp nhịp dày và cao của tr-front, tr-angle."
         },
         {
           "item": "handrail_clearance_vs_inscriptions",
           "status": "pass",
-          "note": "Balustrade sits at the terrace edge clear of all inscriptions."
+          "note": "Tay vịn không vướng hoành phi hay câu đối; khoảng hở phía trên lan can tầng 2 thông thoáng theo tr-front."
         },
         {
           "item": "carved_frieze_and_fascia",
-          "status": "not_applicable",
-          "note": "Plain turned-baluster railing, no carved frieze."
+          "status": "fail",
+          "note": "Thiếu diềm trang trí và gờ chỉ ngang dưới tay vịn; bề mặt đặc thiếu chi tiết chạm khắc và patina như ảnh tr-angle."
         }
       ]
     },
     {
       "partId": "tier3Chamber",
-      "coverageStatus": "accepted",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-front",
         "tr-side",
@@ -576,68 +618,74 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 9,
-          "evidence": "tr-front, tr-side and tr-crown show the third-storey sanctuary, long-face oculus, offset -X doorway and square belvedere."
+          "score": 8,
+          "evidence": "Ảnh tr-front, tr-side và tr-crown cho thấy rõ tầng trên cùng (tier3Chamber) từ chính diện, mặt bên và cận cảnh mái đỉnh, đủ để đánh giá khối tích, ô tròn, đầu hồi và biển chữ.",
+          "fix": "Bổ sung ảnh cận cảnh chính diện phần chân tường tiếp giáp lan can tầng 2 nếu cần kiểm tra kỹ mối nối."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "2.97 × 1.90 × 2.38 m chamber (y 5.16–7.54 m) with low ribbed tiled slopes, Ø 0.68 m oculus at y = 5.84 m on the -Z face, offset doorway on the -X face and 2.00 m drum (y 6.79–7.54 m) match the photos."
+          "status": "fail",
+          "score": 4,
+          "evidence": "So với tr-front và tr-side, thân tầng 3 thực tế có các đầu hồi uốn cong hai bên và mái ngói thấp bao quanh thân, còn bản render (front/side) lại là khối hộp đứng trơn với lan can răng cưa phía trước và mái chóp cao kiểu đình, sai lệch rõ rệt đường bao và tỷ lệ khối.",
+          "fix": "Dựng lại khối thân tầng 3 theo tr-front/tr-side: bổ sung hai đầu hồi cong nhô ra hai bên, hạ và mở rộng mái ngói bao quanh thân, bỏ lan can răng cưa giả ở mặt trước."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 8,
-          "evidence": "Embossed stucco \"龜山塔\" plaque adds the weathered plaque relief above the long-face oculus."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Bề mặt render dùng texture đá vân mây xám loang kiểu đá cẩm thạch, trong khi tr-front/tr-side/tr-crown cho thấy tường vôi vữa trắng xám phong hóa mạnh, ố đen rêu mốc, có gờ chỉ đứng và diềm mái ngói; các chi tiết rồng đắp nổi trên mái (dragon0) bị thay bằng tượng rồng rời đặt trên thanh phẳng.",
+          "fix": "Thay texture bằng vữa vôi phong hóa trắng xám loang rêu đen, thêm gờ chỉ đứng và diềm ngói, chỉnh rồng đắp nổi bám sát sống mái theo tr-crown."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
-          "status": "pass",
-          "score": 9,
-          "evidence": "The \"龜山塔\" inscription is documented and mounted above the long -Z oculus at (0, 7.165, -1.002)."
+          "status": "fail",
+          "score": 3,
+          "evidence": "Trong tr-front/tr-side/tr-crown không thấy biển chữ Hán '龜山塔' ở mặt trước tầng 3; bản render lại gắn biển chữ '龜山塔' (đọc ngược từ phải sang trái thành 塔山龜) trên mặt trước phía dưới mái, sai vị trí và sai chiều đọc so với tư liệu. Ô tròn thực tế nằm giữa mặt trước thân tầng 3, bản render đặt thấp hơn và có thêm lan can răng cưa không có thật.",
+          "fix": "Gỡ biển chữ khỏi vị trí hiện tại; kiểm tra tư liệu Dân trí về biển 龜山塔 để đặt đúng mặt và đúng chiều đọc, đồng thời đưa ô tròn về đúng cao độ giữa thân tầng 3."
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Chamber base flush on the y = 5.16 m tier2 terrace; plaque sits 2 mm proud of the drum -Z face."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render front/side, khối tầng 3 đặt lệch và không khớp với lan can tầng 2 bên dưới; lan can răng cưa phía trước và biển chữ nhô ra khỏi mặt tường, các tượng rồng trên mái (dragon0) đặt trên thanh phẳng không ăn khớp với sống mái ngói.",
+          "fix": "Căn chỉnh khối tầng 3 trùng khít mặt bằng lan can tầng 2, xóa lan can răng cưa thừa, gắn rồng trực tiếp lên sống mái không qua thanh đỡ phẳng."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "Plaque decal castShadow false; 2 added triangles."
+          "score": 9,
+          "evidence": "GLB 529388 bytes, 18210 tam giác mesh, dưới ngưỡng 25000 tam giác overlay; overlay cho part này chỉ 2 tam giác, castShadow false, không vượt ngân sách.",
+          "fix": "Không cần tối ưu thêm; khi dựng lại đầu hồi và mái cần giữ tổng tam giác dưới 25000."
         }
       ],
-      "overallScore": 9.1,
+      "overallScore": 5.5,
       "category": "wall",
       "categoryChecks": [
         {
           "item": "opening_proportions_and_framing",
-          "status": "pass",
-          "note": "Ø 0.68 m oculus at y = 5.84 m on the -Z long face and offset pointed doorway on the -X short face match tr-front and tr-side."
+          "status": "fail",
+          "note": "Tr-front/tr-side cho thấy ô tròn lớn ở giữa mặt trước thân tầng 3 và cửa vòm nhọn lệch ở mặt bên; bản render đặt ô tròn thấp hơn, thêm lan can răng cưa che mặt trước và cửa vòm mặt bên nhỏ, sai tỷ lệ và khung bao."
         },
         {
           "item": "gable_closure_and_beam_junctions",
-          "status": "not_applicable",
-          "note": "Flat drum top at y = 7.54 m carries the roof collar, no gable."
+          "status": "fail",
+          "note": "Thực tế có hai đầu hồi cong hai bên khép kín thân tầng 3 với diềm mái ngói thấp (tr-front, tr-side); render là khối hộp trơn không có đầu hồi, mái chóp cao tách rời thân, mối nối với lan can tầng 2 bị lệch."
         },
         {
           "item": "inscriptions_hoanh_phi_cau_doi",
-          "status": "pass",
-          "note": "\"龜山塔\" embossed plaque above the long -Z oculus."
+          "status": "fail",
+          "note": "Biển '龜山塔' trong render đặt sai mặt và đọc ngược (塔山龜); tư liệu tr-front/tr-side/tr-crown không xác nhận vị trí biển này ở mặt trước dưới mái, cần đối chiếu tư liệu Dân trí."
         },
         {
           "item": "woodwork_joinery_and_lacquer",
           "status": "not_applicable",
-          "note": "Masonry and stucco, not timber."
+          "note": "Tầng 3 là kết cấu tường vôi vữa và mái ngói, không có mộc gỗ hay sơn then trong phạm vi part này."
         }
       ]
     },
     {
       "partId": "curvedRoof",
-      "coverageStatus": "accepted",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-front",
         "tr-side",
@@ -647,78 +695,84 @@
         {
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
-          "score": 9,
-          "evidence": "tr-front, tr-side and tr-crown show the double-curved four-hipped summit roof clearly."
+          "score": 8,
+          "evidence": "Ảnh tr-crown và tr-front, tr-side cho thấy rõ cận cảnh mái cong tầng đỉnh, bờ nóc, gờ mái và các tượng rồng trang trí; đủ rõ để đánh giá hình khối và bề mặt mái.",
+          "fix": "Bổ sung ảnh chụp cận từ góc thấp lên để kiểm tra chi tiết diềm mái và mặt dưới mái nếu cần."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "2.85 × 2.45 m eave at y = 7.54 m with 0.22 m qǐqiào lift, jǔzhé sag, 0.68 m rise to the y = 8.22 m ridge and peaked hip bands match the photos."
+          "status": "fail",
+          "score": 4,
+          "evidence": "So với tr-crown và tr-front, mái trong render có độ võng và độ cong lên ở bốn góc còn nông, dạng mái gần như chóp thẳng hơn; bờ nóc và các góc mái không thể hiện rõ độ uốn cong mềm mại đặc trưng của mái thật. Các tượng rồng trên bờ nóc cũng đặt thấp và ngắn hơn so với dáng vươn cao ở tr-crown.",
+          "fix": "Chỉnh lại biên dạng mái cong lõm rõ hơn theo tr-crown, nâng và kéo dài đường cong bờ nóc, tăng độ vươn của bốn góc mái."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 9,
-          "evidence": "terracotta_tile PBR and eave drip row carry the aged dark tile patina."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Bề mặt ngói trong render có các rãnh dọc nhưng độ nổi và nhịp ngói đều đặn kiểu mô hình, thiếu vệt rêu mốc loang lổ và lớp vữa bong tróc như tr-front/tr-side. Các tượng rồng có màu xanh lam sẫm khá rõ nhưng bề mặt đá/ngói chưa tái hiện được patina phong hóa thực tế.",
+          "fix": "Tăng cường bản đồ rêu mốc, vệt nước chảy và độ nhám bề mặt ngói; làm rõ khe rãnh ngói và vữa bám quanh chân mái."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
           "status": "not_applicable",
-          "score": 10,
-          "evidence": "The roof surface carries no inscriptions."
+          "score": 0,
+          "evidence": "Bản thân mái cong không mang hoành phi hay câu đối; biển chữ '龜山塔' nằm trên thân tầng đỉnh phía dưới mái, không thuộc phạm vi partId curvedRoof.",
+          "fix": ""
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Roof core sits flush on the belvedere drum top at y = 7.54 m."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong render roof và high, chân mái tiếp giáp tường hồi tầng đỉnh nhưng các góc mái và tượng rồng có dấu hiệu hẫng nhẹ so với gờ tường; phần diềm mái chưa khớp sát với đỉnh tường hồi như ở tr-front.",
+          "fix": "Hạ và căn chỉnh chân mái sát mặt đỉnh tường hồi, kiểm tra không hở khe hoặc cắt xuyên qua tường."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "Single welded shell, within budget; silhouette gate pass."
+          "score": 9,
+          "evidence": "GLB 509300 bytes, 11580 tam giác mesh, nằm trong ngưỡng overlay-only 25000 tam giác bổ sung; không có overlay cho part này. Cấu trúc mái đơn lẻ, không cần InstancedMesh cho phần mái cong.",
+          "fix": "Giữ nguyên ngân sách tam giác khi tinh chỉnh độ cong và chi tiết rồng."
         }
       ],
-      "overallScore": 9.0,
+      "overallScore": 5.8,
       "category": "roof",
       "categoryChecks": [
         {
           "item": "roof_curvature_concavity",
-          "status": "pass",
-          "note": "jǔzhé sag ratio 0.255 exceeds the 0.03 minimum."
+          "status": "fail",
+          "note": "Mái render còn quá thẳng và độ võng nông so với độ cong lõm và vút lên ở góc của mái thật trong tr-crown."
         },
         {
           "item": "tile_type_and_laying_pattern",
           "status": "pass",
-          "note": "Overlapping curved tile rows in terracotta_tile PBR."
+          "note": "Có thể thấy hệ ngói ống xếp dọc theo dốc mái tương ứng loại ngói trên tr-crown, dù nhịp ngói còn đều và thiếu gồ ghề tự nhiên."
         },
         {
           "item": "eave_drip_edge_and_soffit",
-          "status": "pass",
-          "note": "Curved eave drip tile row along all four eaves."
+          "status": "fail",
+          "note": "Diềm mái và mặt dưới mái trong render mỏng, thiếu gờ nhô và cấu tạo đỡ mái rõ ràng như quan sát ở tr-front và tr-side."
         },
         {
           "item": "hip_ridge_and_dau_dao_profile",
-          "status": "pass",
-          "note": "Peaked plaster hip bands (bờ chảy) on all four hips."
+          "status": "fail",
+          "note": "Đường bờ nóc và góc mái chưa thể hiện rõ biên dạng uốn cong, đầu đao vươn cao và thanh thoát như tr-crown."
         },
         {
           "item": "ridge_crest_and_ornaments",
-          "status": "pass",
-          "note": "Short ridge cap at y = 8.22 m seats the central apex ornament."
+          "status": "fail",
+          "note": "Tượng rồng và bình báu trên đỉnh có hiện diện nhưng tỷ lệ thấp, dáng rồng ngắn và kém vươn so với cụm rồng uốn lượn cao ở tr-crown."
         },
         {
           "item": "moss_and_weathering_gradient",
-          "status": "pass",
-          "note": "Moss and weathering gradient in the tile albedo and ORM."
+          "status": "fail",
+          "note": "Bề mặt mái thiếu vệt rêu mốc, ố nước và lớp phong hóa loang lổ đặc trưng thấy rõ ở tr-front và tr-side."
         }
       ]
     },
     {
       "partId": "roofFinials",
-      "coverageStatus": "accepted",
+      "coverageStatus": "needs_cad_rebuild",
       "referencePhotoIds": [
         "tr-crown",
         "tr-side"
@@ -728,56 +782,62 @@
           "criterion": "C1_photo_sufficiency",
           "status": "pass",
           "score": 8,
-          "evidence": "tr-crown and tr-side show the four upturned corner finials and the apex ornament."
+          "evidence": "Ảnh tr-crown và tr-side cho thấy rõ cụm tượng rồng ở bốn góc mái và chóp giữa từ góc chính diện lẫn góc nghiêng, đủ để đối chiếu dáng đầu, mào, thân uốn và vị trí trên mái.",
+          "fix": "Bổ sung ảnh cận từng góc nếu cần kiểm tra chi tiết mảnh sành và chân đế."
         },
         {
           "criterion": "C2_silhouette_fidelity",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Four sweeping dragon-cloud scrolls plus central apex reach overall height 8.80 m above the 8.22 m ridge."
+          "status": "fail",
+          "score": 4,
+          "evidence": "Trong render roof và dragon0–dragon3, rồng góc có thân uốn vòm cao kiểu rồng Trung Hoa với mào lửa dựng đứng và đầu hướng ra ngoài; ảnh tr-crown/tr-side cho thấy rồng thực tế nằm thấp hơn, thân uốn dài theo sống mái, đuôi xòe cao ở góc và đầu hướng vào/ngang theo mái. Chóp giữa trong render là bình hồ lô tròn xếp tầng, khác với tượng chim/rùa đậm khối trên đỉnh trong ảnh tham chiếu. Bốn góc trong render lặp cùng một mô hình rồng, chưa thể hiện khác biệt góc nhìn và hướng đầu như ảnh thực.",
+          "fix": "Dựng lại silhouette rồng bốn góc theo ảnh tr-crown/tr-side: hạ thân, kéo dài sống lưng theo mái, chỉnh hướng đầu và đuôi xòe; thay chóp hồ lô bằng khối tượng đỉnh phù hợp ảnh tham chiếu."
         },
         {
           "criterion": "C3_surface_relief_and_patina",
-          "status": "pass",
-          "score": 8,
-          "evidence": "Weathered limestone PBR and heritage sculpt carry the stucco patina."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Render có vảy rồng, gờ sống lưng và mảng xanh lam cách điệu, nhưng bề mặt quá sạch và đồng nhất; thiếu vết rêu mốc, bong tróc vữa và mảnh sành ghép lộn xộn đặc trưng trong tr-crown/tr-side. Mái trong render có gân ngói đều nhưng patina tối phẳng, chưa tái hiện độ loang lổ và mảng trắng xám của mái thật.",
+          "fix": "Bổ sung texture patina loang mốc, vết nứt và mảnh sành màu xanh–trắng; giảm độ đều của vảy và tăng chi tiết ghép sành trên thân, mào, đuôi."
         },
         {
           "criterion": "C4_inscriptions_and_motifs",
-          "status": "not_applicable",
-          "score": 10,
-          "evidence": "The finials carry no inscriptions."
+          "status": "pass",
+          "score": 7,
+          "evidence": "Motif rồng bốn góc và chóp giữa đã được thể hiện trong render; không có văn bản khắc trên chính cụm trang trí này. Tuy nhiên motif rồng trong render mang dáng rồng cuộn cao và mào lửa khác với rồng thân dài bám mái trong ảnh tham chiếu, cần chỉnh khi dựng lại.",
+          "fix": "Giữ motif rồng nhưng chỉnh tỷ lệ thân, mào, hàm và đuôi theo ảnh tr-crown/tr-side; không thay bằng ống hoặc cầu."
         },
         {
           "criterion": "C5_cad_alignment_and_contacts",
-          "status": "pass",
-          "score": 9,
-          "evidence": "Finial base plates sit flush on the roof pedestals and ridge cap."
+          "status": "fail",
+          "score": 5,
+          "evidence": "Trong dragon0–dragon3, rồng đặt trên một tấm đế phẳng nhô ra khỏi mép mái; chân rồng và đế chưa ăn khớp tự nhiên với sống mái và mép ngói như ảnh tr-crown/tr-side. Ở roof, cụm rồng góc và chóp giữa có vẻ đặt lên mái nhưng tấm đế tạo khoảng hở/khối đỡ nhân tạo, chưa flush với mặt mái.",
+          "fix": "Hạ và gắn chân rồng trực tiếp lên sống mái/góc mái, bỏ tấm đế nhô; kiểm tra không floating/clipping ở cả bốn góc và chóp giữa."
         },
         {
           "criterion": "C6_budget_and_perf",
           "status": "pass",
-          "score": 10,
-          "evidence": "The strict builder checks five closed solids. The release test enforces the 500 KiB file limit."
+          "score": 8,
+          "evidence": "GLB 25.088 byte, 1.066 tam giác mesh, nằm trong ngân sách sculpt 512.000 byte và overlay 25.000 tam giác. Overlay ước 5.000 tam giác, instanceCount 4, instanced=true, castShadow=false, phù hợp cho bốn góc lặp.",
+          "fix": "Giữ instancing cho bốn góc; nếu dựng lại rồng khác nhau theo góc thì tách instance hoặc dùng biến thể trong cùng ngân sách."
         }
       ],
-      "overallScore": 8.8,
+      "overallScore": 6.2,
       "category": "ornament",
       "categoryChecks": [
         {
           "item": "silhouette_vs_closeup_photo",
-          "status": "pass",
-          "note": "Scroll profile matches the upturned corner finials in tr-crown."
+          "status": "fail",
+          "note": "Ảnh tr-crown/tr-side cho thấy rồng thân dài uốn thấp theo mái, đuôi xòe cao ở góc và chóp giữa là tượng đậm khối; render dragon0–dragon3 và roof lại có rồng vòm cao, mào lửa dựng và chóp hồ lô tròn, chưa khớp silhouette."
         },
         {
           "item": "base_seating_and_proportion",
-          "status": "pass",
-          "note": "Base plates flush on the corner pedestals and ridge cap."
+          "status": "fail",
+          "note": "Rồng trong render ngồi trên tấm đế phẳng nhô khỏi mép mái, tỷ lệ thân/đầu/đuôi chưa cân với ảnh thực; cần hạ chân bám sống mái và chỉnh tỷ lệ theo từng góc."
         },
         {
           "item": "weathering_and_poly_budget",
-          "status": "pass",
-          "note": "The GPU close-ups show the relief. Validate the exported sculpt against the file-size limit on every rebuild."
+          "status": "fail",
+          "note": "Ngân sách tam giác và byte đạt, instancing bốn góc đúng, nhưng bề mặt thiếu patina rêu mốc, bong tróc và mảnh sành ghép như tr-crown/tr-side; cần retexture và tăng chi tiết bề mặt trong ngân sách."
         }
       ]
     }

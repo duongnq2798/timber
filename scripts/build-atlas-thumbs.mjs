@@ -316,7 +316,7 @@ async function main() {
   await mkdir(THUMB_DIR, { recursive: true });
   for (const entry of SLUGS) {
     const out = path.join(THUMB_DIR, `${entry.slug}.png`);
-    const heroShot = path.join(ROOT, "docs/shots/v6.0", `${entry.slug}-hero.png`);
+    const heroShot = path.join(ROOT, entry.slug === "thap-rua" ? "docs/shots/v6.1" : "docs/shots/v6.0", `${entry.slug}-hero.png`);
     let source = null;
     let png = null;
     if (existsSync(heroShot)) {

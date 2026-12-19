@@ -4,7 +4,7 @@
 
 ![Timber · Mộc Bản: Khuê Văn Các reconstructed in 3D](docs/shots/v6.1/hero-khue-van-cac.jpg)
 
-Welcome to the **Timber · Mộc Bản** repository. Timber (known in Vietnamese as *Mộc Bản*, meaning woodblock) is a **Real-world Architecture Reconstruction Engine** powering a **3D Atlas of Vietnamese Heritage Architecture**. Starting from the name of a real monument in plain text, automated agents research historical records and photographs, measure real proportions, write parametric 3D CAD code, verify the structure against archival photos, and publish an interactive 3D room on the web.
+Welcome to the **Timber · Mộc Bản** repository. Timber (Mộc Bản) is a **Real-world Architecture Reconstruction Engine** powering a **3D Atlas of Vietnamese Heritage Architecture**. Starting from the name of a real monument in plain text, automated agents research historical records and photographs, measure real proportions, write parametric 3D CAD code, verify the structure against archival photos, and publish an interactive 3D room on the web.
 
 Generative AI excels at inventing new visuals, not faithfully rebuilding real places. Because generative models predict probabilities rather than copying physical reality, they hallucinate rare historical details (Kalai & Vempala, STOC 2024), smooth away distinctive craft over repeated passes (Shumailov et al., Nature 2024), distort real geometry under edits (Tov et al., SIGGRAPH 2021; Mokady et al., CVPR 2023), and converge toward generic sameness (Doshi & Hauser, Science Advances 2024). Timber takes the opposite path: deterministic parametric CAD defines the structure, automated geometric checks verify accuracy against real photographs, and AI handles research, code generation, visual review, and small decorative ornaments.
 

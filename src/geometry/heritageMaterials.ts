@@ -5,6 +5,12 @@ import {
   getMonument,
   getMonumentHeritageMaterials,
 } from "@/lib/monument";
+import {
+  applyThapRuaWeathering,
+  THAP_RUA_MATERIAL_SPEC_OVERRIDES,
+  THAP_RUA_MONUMENT_ID,
+  type ThapRuaWeatherSlot,
+} from "@/geometry/thapRuaWeathering";
 
 /**
  * Heritage PBR material slots (v1.4, extended with `lacquer_red` for Khuê Văn
@@ -57,7 +63,7 @@ export const HERITAGE_TEXTURE_DIR =
 
 export const HERITAGE_ANISOTROPY = 8;
 export const HERITAGE_AO_INTENSITY = 0.75;
-/** Soft pond reflection: the roughness map already sits in [0.12, 0.22]. */
+/** Soft pond reflection: the roughness map sits in [0.24, 0.30]. */
 export const POND_WATER_ENV_INTENSITY = 1.45;
 
 /** Per-slot texture and shading tuning. */
@@ -132,6 +138,30 @@ export const HERITAGE_MATERIAL_SPECS: Record<SemanticMaterialId, HeritageMateria
     envMapIntensity: 1,
   },
 };
+
+/**
+ * Effective material spec for one monument: the shared spec, with Tháp Rùa's
+ * per-monument repeats/strengths layered on top so the tower's 0..1-packed UVs
+ * get sensible texel density without changing any other building.
+ */
+export function heritageMaterialSpec(
+  id: SemanticMaterialId,
+  monumentId: string = ACTIVE_MONUMENT.id,
+): HeritageMaterialSpec {
+  const base = HERITAGE_MATERIAL_SPECS[id];
+  if (monumentId !== THAP_RUA_MONUMENT_ID) {
+    return base;
+  }
+  const override = THAP_RUA_MATERIAL_SPEC_OVERRIDES[id as ThapRuaWeatherSlot];
+  if (override === undefined) {
+    return base;
+  }
+  return {
+    ...base,
+    ...override,
+    repeat: override.repeat ?? base.repeat,
+  };
+}
 
 type TextureStatus = "loading" | "loaded" | "failed";
 
@@ -242,7 +272,7 @@ export function preloadHeritageMaterials(
   preloadedMonuments.add(monumentId);
   const dir = heritageTextureDir(monumentId);
   for (const id of SEMANTIC_MATERIAL_IDS) {
-    const spec = HERITAGE_MATERIAL_SPECS[id];
+    const spec = heritageMaterialSpec(id, monumentId);
     const base = `${dir}/${id}`;
     loadHeritageTexture(`${base}_albedo.webp`, THREE.SRGBColorSpace, spec.repeat);
     loadHeritageTexture(`${base}_normal.webp`, THREE.NoColorSpace, spec.repeat);
@@ -308,8 +338,9 @@ export function applyAntiTilingShader(material: THREE.MeshStandardMaterial): voi
 function createHeritageMaterial(
   id: SemanticMaterialId,
   dir: string,
+  monumentId: string,
 ): THREE.MeshStandardMaterial {
-  const spec = HERITAGE_MATERIAL_SPECS[id];
+  const spec = heritageMaterialSpec(id, monumentId);
   const base = `${dir}/${id}`;
   const material = new THREE.MeshStandardMaterial({
     name: `heritage-${id}`,
@@ -320,7 +351,13 @@ function createHeritageMaterial(
     metalness: 0,
     envMapIntensity: spec.envMapIntensity,
   });
-  if (spec.antiTiling) {
+  if (
+    monumentId === THAP_RUA_MONUMENT_ID &&
+    THAP_RUA_MATERIAL_SPEC_OVERRIDES[id as ThapRuaWeatherSlot] !== undefined
+  ) {
+    // Tháp Rùa only: object-space weathering (damp patches, runoff, recesses).
+    applyThapRuaWeathering(material, id as ThapRuaWeatherSlot);
+  } else if (spec.antiTiling) {
     applyAntiTilingShader(material);
   }
   // Assign each map only once it has decoded: until then the material keeps
@@ -397,7 +434,7 @@ export function getHeritageMaterials(
     const dir = heritageTextureDir(monumentId);
     const created = new Map<SemanticMaterialId, THREE.MeshStandardMaterial>();
     for (const slot of heritageSlotIds(monumentId)) {
-      created.set(slot, createHeritageMaterial(slot, dir));
+      created.set(slot, createHeritageMaterial(slot, dir, monumentId));
     }
     const materials = {} as Record<SemanticMaterialId, THREE.MeshStandardMaterial>;
     for (const slot of SEMANTIC_MATERIAL_IDS) {
@@ -412,7 +449,7 @@ export function getHeritageMaterials(
         get() {
           let material = created.get(slot);
           if (material === undefined) {
-            material = createHeritageMaterial(slot, dir);
+            material = createHeritageMaterial(slot, dir, monumentId);
             created.set(slot, material);
           }
           return material;
@@ -481,7 +518,7 @@ const FALLBACK_BY_PART: Readonly<Record<string, SemanticMaterialId>> = {
   turtleIslet: "glazed_green",
   basePlinth: "limestone",
   tier1Arcade: "lime_plaster",
-  tier1Balustrade: "brick_tread",
+  tier1Balustrade: "lime_plaster",
   tier2Arcade: "lime_plaster",
   tier2Balustrade: "lime_plaster",
   tier3Chamber: "lime_plaster",

@@ -4,6 +4,7 @@ import { loadSculta, type ScultaObservation, type ScultaSession } from "sculta-3
 import { writeModelScripts } from "./generate";
 import { type MonumentModel } from "./monument";
 import { loadMonumentModel } from "./monuments";
+import { applyThapRuaRoofUv } from "./thap-rua/roof-uv";
 import {
   blueprintsDir,
   isMainModule,
@@ -87,7 +88,9 @@ export async function buildMonument(
     if (subNames.length === 0 || invariants.some((entry) => entry === undefined)) {
       throw new Error(`part "${name}" exported no semantic sub-meshes`);
     }
-    const glb = Buffer.from(session.exportSceneBytes("glb"));
+    const glb = Buffer.from(
+      applyThapRuaRoofUv(monument, name, session.exportSceneBytes("glb")),
+    );
     writeFileSync(path.join(partsDir(monument), `${name}.glb`), glb);
     parts.push({
       name,

@@ -34,18 +34,19 @@ export function thapRuaParam(data: ThapRuaData, key: string): number {
   return entry.value;
 }
 
-/** Thickness of the Hoàn Kiếm water sheet (metres). */
-export const WATER_THICKNESS = 0.2;
+/** Thickness of the Hoàn Kiếm water sheet (metres); kept thin yet above the
+ *  Sculta lint wall-thickness floor (0.5% of the 28 m basin diagonal). */
+export const WATER_THICKNESS = 0.15;
 /** Step heights of the two-tier masonry foundation plinth (metres). */
 export const PLINTH_LOWER_STEP = 0.32;
 /** Plinth projection past the first-storey envelope on every side (metres). */
-export const PLINTH_MARGIN = 0.46;
+export const PLINTH_MARGIN = 0.10;
 /** Inset of the arcade wall shells behind the nominal plan envelope (metres). */
 export const ARCADE_INSET = 0.09;
 /** Inset of the sanctuary wall shell behind the third-storey envelope (metres). */
 export const CHAMBER_INSET = 0.06;
 /** Height of the square belvedere drum carrying the roof (metres). */
-export const DRUM_HEIGHT = 0.55;
+export const DRUM_HEIGHT = 0.75;
 /** Side of the square belvedere drum (metres). */
 export const DRUM_SIDE = 2.0;
 /** Height of the roof ridge cap above the roof surface top (metres). */
@@ -54,8 +55,8 @@ export const RIDGE_CAP_HEIGHT = 0.09;
 export const RIDGE_CAP_HALF_X = 0.32;
 export const RIDGE_CAP_HALF_Y = 0.15;
 /** Corner pedestals that seat the four roofFinials flush on the roof (metres). */
-export const FINIAL_PEDESTAL_SIZE = 0.34;
-export const FINIAL_PEDESTAL_RISE = 0.16;
+export const FINIAL_PEDESTAL_SIZE = 0.14;
+export const FINIAL_PEDESTAL_RISE = 0.05;
 
 /** Every height and plan size the ten parts need, derived from the data. */
 export type ThapRuaDimensions = {
@@ -84,7 +85,9 @@ export type ThapRuaDimensions = {
     topZ: number;
   };
   tier2: {
+    /** Exterior envelope along X that drives the upper arcade and railing (metres). */
     length: number;
+    /** Exterior envelope along Y that drives the upper arcade and railing (metres). */
     width: number;
     height: number;
     archLong: number;
@@ -134,8 +137,8 @@ function assertLayout(d: ThapRuaDimensions): void {
     d.roof.cornerLift <= 0 && "roof.cornerLift must be positive",
     d.overallHeight < d.roof.ridgeCapTopZ - 1e-9 &&
       "overall.height must reach the roof ridge cap",
-    d.overallHeight - d.roof.ridgeCapTopZ > 0.25 &&
-      "overall.height leaves more than 0.25 m of apex above the ridge cap",
+    d.overallHeight - d.roof.ridgeCapTopZ > 0.7 &&
+      "overall.height leaves more than 0.7 m of apex above the ridge cap",
     d.tier3.oculusDiameter >= d.tier3.width - 0.4 &&
       "tier3.oculusDiameter leaves no wall around the oculus",
     d.lakeLength <= d.isletLength &&

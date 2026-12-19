@@ -25,6 +25,7 @@ const root = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 function parseGlb(file: string): {
   json: {
     materials?: { name?: string }[];
+    images?: { mimeType?: string }[];
     nodes?: unknown[];
     meshes?: { primitives: { attributes: Record<string, number> }[] }[];
   };
@@ -164,9 +165,19 @@ describe("Tháp Rùa integration", () => {
     expect(readFileSync(path.join(modelsDir, "blueprint.svg"), "utf8")).toContain("<svg");
     const heritage = path.join(modelsDir, "heritage", "roofFinials.glb");
     expect(existsSync(heritage)).toBe(true);
-    expect(statSync(heritage).size).toBeLessThanOrEqual(500 * 1024);
+    expect(statSync(heritage).size).toBeLessThanOrEqual(120 * 1024);
     const heritageJson = parseGlb(heritage).json;
     expect((heritageJson.materials ?? []).map((m) => m.name)).toEqual(["limestone"]);
+    const dragon = path.join(modelsDir, "heritage", "roofDragon.glb");
+    expect(existsSync(dragon)).toBe(true);
+    expect(statSync(dragon).size).toBeLessThanOrEqual(450 * 1024);
+    const dragonJson = parseGlb(dragon).json;
+    expect((dragonJson.materials ?? []).map((m) => m.name)).toEqual(["Material_0"]);
+    expect(dragonJson.images?.map((image) => image.mimeType)).toEqual([
+      "image/jpeg",
+      "image/jpeg",
+      "image/jpeg",
+    ]);
   });
 
   it("keeps the total Tháp Rùa heritage payload within 5.0 MB", () => {
@@ -177,6 +188,7 @@ describe("Tháp Rùa integration", () => {
       total += statSync(path.join(modelsDir, `${entry}.glb`)).size;
     }
     total += statSync(path.join(modelsDir, "heritage", "roofFinials.glb")).size;
+    total += statSync(path.join(modelsDir, "heritage", "roofDragon.glb")).size;
     for (const name of readdirSync(textureDir)) {
       if (name.endsWith(".webp")) total += statSync(path.join(textureDir, name)).size;
     }
@@ -211,7 +223,10 @@ describe("Tháp Rùa integration", () => {
     expect(detail.componentCoverage.map((record) => record.partId).sort()).toEqual(
       Object.keys(expectedParts).sort(),
     );
-    expect(detail.items.map((item) => item.id)).toEqual(["quy-son-thap-plaque"]);
+    expect(detail.items.map((item) => item.id)).toEqual([
+      "quy-son-thap-plaque",
+      "roof-finials-ceramic-dragons",
+    ]);
     for (const item of detail.items) {
       expect(item.referencePhotoIds.length).toBeGreaterThan(0);
       for (const id of item.referencePhotoIds) expect(photoIds.has(id), id).toBe(true);
@@ -252,6 +267,7 @@ describe("Tháp Rùa integration", () => {
     expect(overlays.monument).toBe("thap-rua");
     expect(overlays.overlays.map((overlay) => overlay.id)).toEqual([
       "quy-son-thap-plaque",
+      "roof-finials-ceramic-dragons",
     ]);
     const plaque = overlays.overlays[0];
     expect(plaque?.placements).toHaveLength(1);

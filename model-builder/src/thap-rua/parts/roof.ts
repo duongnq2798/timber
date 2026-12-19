@@ -796,6 +796,11 @@ function apexFinial(d: ThapRuaDimensions, detail: FinialDetail): string[] {
   ];
 }
 
+/** Central bulbous lotus-pearl-bud finial members, for the heritage summit sculpt. */
+export function apexFinialMembers(d: ThapRuaDimensions, detail: FinialDetail): string[] {
+  return apexFinial(d, detail);
+}
+
 /** Shared dragon-finial generator used by the base part and the heritage sculpt. */
 export function roofFinialMembers(d: ThapRuaDimensions, detail: FinialDetail): string[] {
   const surface = thapRuaRoofSurface(d);

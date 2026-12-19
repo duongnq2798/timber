@@ -8,6 +8,7 @@ import {
   worldToScultaPlacement,
   type CoupletsAtlasGroup,
   type FramedPlaquesGroup,
+  type InstancedGlbGroup,
   type PlanarPanelsGroup,
 } from "@/geometry/detailOverlaySpecs";
 import { monumentHasHeritageDecor } from "@/geometry/heritageDecor";
@@ -107,12 +108,20 @@ describe("declarative overlays for all three live monuments", () => {
     expect(coupletPlacements.map((p) => p.atlasColumn)).toEqual([0, 1]);
   });
 
-  it("wires the Tháp Rùa overlays JSON into the single -Z plaque group", () => {
+  it("wires the Tháp Rùa overlays JSON into the plaque and dragon groups", () => {
     const spec = getMonumentDetailSpec("thap-rua");
     expect(spec?.groups.map((group) => group.id)).toEqual([
       "quy-son-thap-plaque",
+      "roof-finials-ceramic-dragons",
     ]);
-    const [plaque] = spec?.groups as [FramedPlaquesGroup];
+    expect(spec?.groups.map((group) => group.kind)).toEqual([
+      "framed_plaques",
+      "instanced_glb",
+    ]);
+    const [plaque, dragons] = spec?.groups as [
+      FramedPlaquesGroup,
+      InstancedGlbGroup,
+    ];
     expect(plaque.kind).toBe("framed_plaques");
     expect(plaque.board).toEqual({ width: 0.96, height: 0.427, depth: 0.012 });
     const [placement] = plaque.placements();
@@ -134,6 +143,14 @@ describe("declarative overlays for all three live monuments", () => {
     expect(normal.x).toBeCloseTo(0, 6);
     expect(normal.y).toBeCloseTo(0, 6);
     expect(normal.z).toBeCloseTo(-1, 6);
+
+    expect(dragons.kind).toBe("instanced_glb");
+    expect(dragons.hostPartId).toBe("roofFinials");
+    expect(dragons.epistemicTier).toBe("ai_detail");
+    expect(dragons.modelUrl).toBe("/models/thap-rua/heritage/roofDragon.glb");
+    expect(dragons.preserveEmbeddedMaterials).toBe(true);
+    expect(dragons.matrices()).toHaveLength(4);
+    expect(detailSpecTextureUrls(spec!)).toHaveLength(3);
   });
 
   it("converts world placements into the Sculta frame by inverse Y rotation", () => {
@@ -170,13 +187,19 @@ describe("Stage 6.5 detail manifests of all three monuments", () => {
 
   it("loads Tháp Rùa detail items and keeps ai_detail off Hán-Nôm plaques", () => {
     const items = detailEpistemicItems("thap-rua");
-    expect(items.map((item) => item.id)).toEqual(["quy-son-thap-plaque"]);
+    expect(items.map((item) => item.id)).toEqual([
+      "quy-son-thap-plaque",
+      "roof-finials-ceramic-dragons",
+    ]);
     for (const item of items) {
       if (item.tier === "plaque_decal") {
         expect(item.epistemicProvenance?.tier).not.toBe("ai_detail");
       }
       expect(item.titleEn, item.id).toBeTruthy();
     }
-    expect(epistemicTierCounts("thap-rua").observed_geometry).toBe(0);
+    const counts = epistemicTierCounts("thap-rua");
+    expect(counts.observed_geometry).toBe(0);
+    expect(counts.architectural_inference).toBe(1);
+    expect(counts.ai_detail).toBe(1);
   });
 });

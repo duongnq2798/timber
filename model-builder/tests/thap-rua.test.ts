@@ -229,7 +229,7 @@ describe("Tháp Rùa scripts", () => {
     const observation = session.eval(source, { strict: true });
     expect(observation.ok).toBe(true);
     expect(observation.parts.roofFinials?.watertight).toBe(true);
-    expect(observation.parts.roofFinials?.components).toBe(5);
+    expect(observation.parts.roofFinials?.components).toBe(1);
     expect(observation.parts.roofFinials?.non_manifold_edges).toBe(0);
     session.free();
     const file = path.join(PROJECT_ROOT, "../public/models/thap-rua/heritage/roofFinials.glb");

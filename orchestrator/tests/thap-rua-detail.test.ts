@@ -40,6 +40,7 @@ describe("Tháp Rùa Stage 6.5 detail manifest", () => {
     expect(overlays.modelRotationY).toBeCloseTo(Math.PI, 12);
     expect(overlays.overlays.map((overlay) => overlay.id)).toEqual([
       "quy-son-thap-plaque",
+      "roof-finials-ceramic-dragons",
     ]);
     const plaque = overlays.overlays[0]?.placements[0];
     expect(plaque?.position).toEqual([0, 7.165, -1.002]);

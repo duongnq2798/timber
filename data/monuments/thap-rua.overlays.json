@@ -53,6 +53,88 @@
           "hostPartId": "tier3Chamber"
         }
       ]
+    },
+    {
+      "id": "roof-finials-ceramic-dragons",
+      "detailId": "roof-finials-ceramic-dragons",
+      "hostPartId": "roofFinials",
+      "hostPartIds": [
+        "roofFinials"
+      ],
+      "kind": "instanced_glb",
+      "epistemicTier": "ai_detail",
+      "titleVi": "Tượng rồng sành sứ men lam trắng trên bốn góc mái",
+      "titleEn": "Cobalt-blue and white ceramic-mosaic roof dragons on the four roof hips",
+      "modelUrl": "public/models/thap-rua/heritage/roofDragon.glb",
+      "preserveEmbeddedMaterials": true,
+      "instanced": true,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "dragon0",
+          "position": [
+            1.1733,
+            8.0713,
+            -0.9845
+          ],
+          "rotation": [
+            -3.14159,
+            -0.77078,
+            -3.01431
+          ],
+          "scale": 0.59,
+          "note": "Hip corner (+X, -Y in Sculta plan): 1.12 m dragon from the eave corner (v 0.009) toward the summit (v 0.617), head outward at -X local; seated 2.5–6.5 cm into the peaked hip band, pitched 7.3° along the fitted hip band top.",
+          "hostPartId": "roofFinials"
+        },
+        {
+          "id": "dragon1",
+          "position": [
+            -1.1733,
+            8.0713,
+            -0.9845
+          ],
+          "rotation": [
+            0,
+            -0.77078,
+            0.12728
+          ],
+          "scale": 0.59,
+          "note": "Hip corner (-X, -Y in Sculta plan): 1.12 m dragon from the eave corner toward the summit, head outward at -X local; seated 2.5–6.5 cm into the peaked hip band, pitched 7.3° along the fitted hip band top.",
+          "hostPartId": "roofFinials"
+        },
+        {
+          "id": "dragon2",
+          "position": [
+            -1.1733,
+            8.0713,
+            0.9845
+          ],
+          "rotation": [
+            0,
+            0.77078,
+            0.12728
+          ],
+          "scale": 0.59,
+          "note": "Hip corner (-X, +Y in Sculta plan): 1.12 m dragon from the eave corner toward the summit, head outward at -X local; seated 2.5–6.5 cm into the peaked hip band, pitched 7.3° along the fitted hip band top.",
+          "hostPartId": "roofFinials"
+        },
+        {
+          "id": "dragon3",
+          "position": [
+            1.1733,
+            8.0713,
+            0.9845
+          ],
+          "rotation": [
+            -3.14159,
+            0.77078,
+            -3.01431
+          ],
+          "scale": 0.59,
+          "note": "Hip corner (+X, +Y in Sculta plan): 1.12 m dragon from the eave corner toward the summit, head outward at -X local; seated 2.5–6.5 cm into the peaked hip band, pitched 7.3° along the fitted hip band top.",
+          "hostPartId": "roofFinials"
+        }
+      ]
     }
   ]
 }

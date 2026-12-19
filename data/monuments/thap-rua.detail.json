@@ -44,6 +44,56 @@
           "deviationMm": 0
         }
       ]
+    },
+    {
+      "id": "roof-finials-ceramic-dragons",
+      "partId": "roofFinials",
+      "titleVi": "Tượng rồng sành sứ men lam trắng trên bốn góc mái",
+      "titleEn": "Cobalt-blue and white ceramic-mosaic roof dragons on the four roof hips",
+      "missingFromRef": "Stage 5 models the corner finials as smooth limestone scrolls; tr-crown shows four large dragons covered in cobalt-blue and white porcelain-shard mosaic, heads raised outward at the upturned eave corners and tails curling toward the summit gourd.",
+      "tier": "hero_sculpt",
+      "referencePhotoIds": [
+        "tr-crown",
+        "tr-side"
+      ],
+      "instanceCount": 4,
+      "instanced": true,
+      "castShadow": false,
+      "estimatedTriangles": 5000,
+      "targetFaceNotes": "Four corner hip ridges of curvedRoof from the eave corner (v ≈ 0.01) to the upper hip (v ≈ 0.62); Meshy image-to-3d GLB instanced 4× at scale 0.59 (1.12 m long, 0.55 m tall), head pointing outward at each upturned eave corner, saddle base embedded 2.5–6.5 cm into the peaked hip band.",
+      "textures": [],
+      "modelPath": "public/models/thap-rua/heritage/roofDragon.glb",
+      "triangles": 20000,
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "ai_detail",
+        "extendedMatrix": "USVn",
+        "crmDig": "D10",
+        "confidence": 0.78,
+        "evidencePhotoIds": []
+      },
+      "template": {
+        "id": "tpl-roof-dragon-ceramic",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "dragon0",
+          "deviationMm": 0
+        },
+        {
+          "id": "dragon1",
+          "deviationMm": 0
+        },
+        {
+          "id": "dragon2",
+          "deviationMm": 0
+        },
+        {
+          "id": "dragon3",
+          "deviationMm": 0
+        }
+      ]
     }
   ],
   "componentCoverage": [

@@ -6,14 +6,15 @@
  * lawn with tileable fractal maps calibrated to the tr-front, tr-side, tr-crown
  * and tr-angle reference photographs:
  *
- *   lime_plaster     cool grey off-white weathered lime plaster with pale
- *                    patches, soft fine broken-plaster grain, sparse seam moss
+ *   lime_plaster     soft weathered 1886 Hanoi lime plaster: warm-neutral
+ *                    aged ash-grey with gentle rain-streak patina and subtle
+ *                    moss accents (low-contrast, no marble veining)
  *   terracotta_tile  dark weathered charcoal-grey mossy tubular roof tiles
  *                    (ngói ống xám rêu mốc đậm; real ribs come from geometry)
  *   limestone        pale weathered grey plinth stone (~40% lighter) with
  *                    lichen and soft damp
- *   glazed_green     natural mottled Hanoi park turf: varied olive-green
- *                    blades with damp soil and moss patches near the edges
+ *   glazed_green     natural mottled Hanoi park turf: smooth multi-octave
+ *                    olive-green meadow mottling with subtle darker damp earth
  *   brick_tread      faded dusty panels, desaturated ~50% toward grey-rose
  *                    with lime bloom (kept for other monuments' plinths)
  *   pond_water       deep emerald-jade Hoàn Kiếm water with low-frequency
@@ -180,23 +181,23 @@ function ormBuffer(ao, roughness) {
 // Material recipes
 // ---------------------------------------------------------------------------
 
-/** Mottled near-white cool grey lime plaster with flaking charcoal damp patches. */
+/**
+ * Soft weathered 1886 Hanoi lime plaster: warm-neutral aged ash-grey with
+ * gentle rain-streak patina and subtle moss accents, kept low-contrast so the
+ * wall never reads as veined grey marble.
+ */
 function limePlaster() {
-  const macro = fbm(SIZE, 4, 4, 4, 101);
-  const mottle = fbm(SIZE, 12, 12, 4, 211);
-  const fine = fbm(SIZE, 52, 52, 3, 307);
+  const macro = fbm(SIZE, 3, 3, 4, 101);
+  const mottle = fbm(SIZE, 8, 8, 4, 211);
+  const fine = fbm(SIZE, 40, 40, 3, 307);
   const grain = valueNoise(SIZE, 128, 128, 401);
-  // Finer, vertically stretched damp streaks (3-5x the old macro blobs).
-  const damp = streaks(SIZE, 40, 7, 4, 503);
-  const patchField = fbm(SIZE, 15, 13, 4, 601);
-  const poreField = fbm(SIZE, 72, 72, 2, 701);
-  const mossField = fbm(SIZE, 22, 22, 3, 809);
-  const mossMacro = fbm(SIZE, 6, 6, 2, 907);
-  // Fine-scale broken plaster: fractured grain + warp that keeps every patch
-  // edge soft and irregular (no crisp repeated black blocks).
-  const broken = fbm(SIZE, 46, 40, 4, 617);
-  const brokenWarp = fbm(SIZE, 88, 76, 3, 631);
-  const stainTex = fbm(SIZE, 9, 9, 4, 641);
+  // Soft vertical rain-streak patina: gentle, low-amplitude runoff bands.
+  const streak = streaks(SIZE, 26, 5, 4, 503);
+  const streakWide = streaks(SIZE, 10, 4, 3, 517);
+  const weather = fbm(SIZE, 11, 9, 4, 601);
+  const poreField = fbm(SIZE, 64, 64, 2, 701);
+  const mossField = fbm(SIZE, 16, 16, 3, 809);
+  const mossMacro = fbm(SIZE, 5, 5, 2, 907);
 
   const rgb = new Float32Array(SIZE * SIZE * 3);
   const height = new Float32Array(SIZE * SIZE);
@@ -204,60 +205,63 @@ function limePlaster() {
   const rough = new Float32Array(SIZE * SIZE);
 
   for (let i = 0; i < SIZE * SIZE; i += 1) {
-    const m = mottle[i] * 0.62 + macro[i] * 0.38;
-    // Cool grey off-white weathered lime plaster (tr-front / tr-side patina).
+    const m = clamp01(0.55 * mottle[i] + 0.3 * macro[i] + 0.15 * weather[i]);
+    // Warm-neutral aged ash-grey lime palette with a narrow, soft tonal range.
     const base = palette(m, [
-      [0.0, [170, 175, 176]],
-      [0.35, [196, 201, 201]],
-      [0.62, [216, 221, 220]],
-      [0.82, [231, 235, 233]],
-      [1.0, [245, 247, 243]],
+      [0.0, [176, 171, 160]],
+      [0.35, [196, 191, 180]],
+      [0.62, [214, 209, 198]],
+      [0.82, [229, 224, 213]],
+      [1.0, [241, 237, 227]],
     ]);
-    const g = (grain[i] - 0.5) * 12 + (fine[i] - 0.5) * 22;
+    const g = (grain[i] - 0.5) * 5 + (fine[i] - 0.5) * 11;
     let r = base[0] + g;
     let gr = base[1] + g;
     let b = base[2] + g;
 
-    // Localised soft flaking damp clusters: warped, low-contrast cool grey
-    // (never near-black), concentrated in vertical runoff pockets.
-    const field = patchField[i] * 0.56 + damp[i] * 0.44 + (brokenWarp[i] - 0.5) * 0.18;
-    const flake = smoothstep(0.56, 0.8, field) * (0.45 + 0.55 * broken[i]);
-    const flakeRim = smoothstep(0.49, 0.59, field) * (1 - smoothstep(0.59, 0.72, field));
-    const dark = 1 - flake * 0.2 - flakeRim * 0.05;
+    // Gentle rain-streak patina: broad, soft vertical runoff with no hard edge.
+    const streakAmt =
+      smoothstep(0.42, 0.86, streak[i] * 0.6 + streakWide[i] * 0.4) * 0.09;
+    const dark = 1 - streakAmt;
     r *= dark;
     gr *= dark;
     b *= dark;
-    // Slight cool damp cast inside the flaking clusters.
-    gr += flake * 2;
-    b += flake * 3;
 
-    // Medium-scale grey damp staining (soft, fractal-edged) layered under the
-    // shader's object-space staining, plus fine broken plaster grain.
-    const stainAmt = smoothstep(0.52, 0.78, stainTex[i] * 0.65 + broken[i] * 0.35) * 0.24;
-    const breakFine = smoothstep(0.55, 0.82, broken[i] + (brokenWarp[i] - 0.5) * 0.22);
-    const crack = smoothstep(0.84, 0.95, poreField[i]) * 0.1;
-    const pit = smoothstep(0.76, 0.86, fine[i]) * 0.09;
-    const shade = 1 - crack - pit - breakFine * 0.15 - stainAmt;
-    r *= shade;
-    gr *= shade;
-    b *= shade;
+    // Soft weathered damp clouding: broad low-contrast mottling, no veins.
+    const weatherAmt = smoothstep(0.38, 0.86, weather[i]) * 0.07;
+    r = mix(r, 150, weatherAmt);
+    gr = mix(gr, 147, weatherAmt);
+    b = mix(b, 138, weatherAmt);
 
-    // Sparse moss in seams/crevices.
-    const moss = smoothstep(0.7, 0.8, mossField[i]) * smoothstep(0.46, 0.66, mossMacro[i]) * 0.5;
-    r = mix(r, 104, moss * 0.34);
-    gr = mix(gr, 122, moss * 0.34);
-    b = mix(b, 80, moss * 0.34);
+    // Subtle moss accents tucked into sparse damp pockets.
+    const moss =
+      smoothstep(0.62, 0.9, mossField[i]) * smoothstep(0.4, 0.78, mossMacro[i]) * 0.16;
+    r = mix(r, 128, moss);
+    gr = mix(gr, 136, moss);
+    b = mix(b, 108, moss);
+
+    // Very fine plaster pits, soft and sparse.
+    const pit = smoothstep(0.8, 0.95, poreField[i]) * 0.05;
+    r *= 1 - pit;
+    gr *= 1 - pit;
+    b *= 1 - pit;
 
     const k = i * 3;
     rgb[k] = r;
     rgb[k + 1] = gr;
     rgb[k + 2] = b;
 
-    height[i] = 0.4 * mottle[i] + 0.26 * fine[i] + 0.1 * grain[i] + 0.12 * broken[i] - 0.16 * flake - 0.14 * breakFine - 0.14 * crack - 0.12 * pit;
-    ao[i] = clamp01(1 - 0.14 * flake - 0.12 * breakFine - 0.14 * crack - 0.14 * pit - 0.05 * (1 - fine[i]));
-    rough[i] = clamp01(0.89 + 0.05 * fine[i] + 0.03 * flake + 0.02 * breakFine - 0.02 * macro[i]);
+    height[i] =
+      0.42 * mottle[i] +
+      0.26 * macro[i] +
+      0.18 * fine[i] +
+      0.08 * grain[i] +
+      0.06 * streak[i] -
+      0.1 * pit;
+    ao[i] = clamp01(1 - 0.08 * weatherAmt - 0.08 * moss - 0.08 * pit);
+    rough[i] = clamp01(0.9 + 0.04 * fine[i] + 0.03 * streakAmt + 0.03 * moss);
   }
-  return { rgb, height, ao, rough, normalStrength: 4.0 };
+  return { rgb, height, ao, rough, normalStrength: 2.2 };
 }
 
 /**
@@ -392,20 +396,21 @@ function limestone() {
 }
 
 /** Natural mottled Hanoi park turf (slot id `glazed_green` is reused as
- *  grass): varied olive-green blades with patches of darker damp soil and moss
- *  near the edges, no neon flat green. */
+ *  grass): soft multi-octave olive-green meadow mottling with subtle darker
+ *  damp earth blended through broad, warped gradients (no hard-edged patches). */
 function grassTurf() {
-  const macro = fbm(SIZE, 3, 3, 3, 3011);
+  const macro = fbm(SIZE, 3, 3, 4, 3011);
   const patch = fbm(SIZE, 5, 5, 4, 3023);
-  const clump = fbm(SIZE, 24, 24, 3, 3113);
-  const clumpFine = fbm(SIZE, 52, 52, 3, 3151);
-  const bladesA = valueNoise(SIZE, 224, 32, 3209);
-  const bladesB = valueNoise(SIZE, 128, 48, 3301);
-  const bladesC = valueNoise(SIZE, 256, 80, 3407);
-  const dry = fbm(SIZE, 20, 20, 3, 3511);
-  const mossField = fbm(SIZE, 16, 16, 3, 3533);
-  const soilField = fbm(SIZE, 36, 36, 3, 3613);
-  const fleckField = valueNoise(SIZE, 64, 64, 3701);
+  const mottle = fbm(SIZE, 9, 9, 4, 3041);
+  const clump = fbm(SIZE, 20, 20, 3, 3113);
+  const clumpFine = fbm(SIZE, 48, 48, 3, 3151);
+  const warp = fbm(SIZE, 14, 14, 3, 3173);
+  const bladesA = valueNoise(SIZE, 200, 36, 3209);
+  const bladesB = valueNoise(SIZE, 120, 48, 3301);
+  const bladesC = valueNoise(SIZE, 240, 80, 3407);
+  const earthField = fbm(SIZE, 4, 4, 5, 3613);
+  const earthFine = fbm(SIZE, 26, 26, 3, 3637);
+  const mossField = fbm(SIZE, 12, 12, 4, 3533);
 
   const rgb = new Float32Array(SIZE * SIZE * 3);
   const height = new Float32Array(SIZE * SIZE);
@@ -414,62 +419,70 @@ function grassTurf() {
 
   for (let i = 0; i < SIZE * SIZE; i += 1) {
     const blade = bladesA[i] * 0.4 + bladesB[i] * 0.35 + bladesC[i] * 0.25;
-    const t = clamp01(0.3 * blade + 0.2 * clump[i] + 0.18 * clumpFine[i] + 0.2 * macro[i] + 0.12 * dry[i]);
+    // Multi-octave meadow mottle: broad macro clouding + mid mottle + clumps.
+    const t = clamp01(
+      0.16 * blade +
+        0.16 * clump[i] +
+        0.14 * clumpFine[i] +
+        0.22 * macro[i] +
+        0.2 * patch[i] +
+        0.12 * mottle[i],
+    );
     // Varied olive-green palette (muted, never neon).
     const base = palette(t, [
-      [0.0, [46, 70, 34]],
-      [0.3, [62, 88, 42]],
-      [0.55, [78, 104, 50]],
-      [0.78, [96, 118, 60]],
-      [1.0, [122, 134, 78]],
+      [0.0, [52, 74, 38]],
+      [0.3, [66, 90, 46]],
+      [0.55, [80, 104, 52]],
+      [0.78, [94, 116, 60]],
+      [1.0, [112, 128, 72]],
     ]);
-    const bladeGain = 0.86 + 0.26 * blade;
+    const bladeGain = 0.93 + 0.14 * blade;
     let r = base[0] * bladeGain;
     let gr = base[1] * bladeGain;
     let b = base[2] * bladeGain;
 
-    const clumpShade = 0.88 + 0.22 * clumpFine[i];
+    const clumpShade = 0.93 + 0.12 * clumpFine[i];
     r *= clumpShade;
     gr *= clumpShade;
     b *= clumpShade;
 
-    // Darker damp soil/moss patches (large-scale mottling near the edges).
-    const damp = smoothstep(0.52, 0.74, patch[i] * 0.7 + macro[i] * 0.3);
-    r = mix(r, 62, damp * 0.42);
-    gr = mix(gr, 66, damp * 0.42);
-    b = mix(b, 42, damp * 0.42);
+    // Subtle darker damp earth: very broad warped gradient, low amplitude, so
+    // it reads as soft damp ground under the turf with no hard brown patch.
+    const earthFieldW = clamp01(earthField[i] * 0.7 + warp[i] * 0.3);
+    const earth = smoothstep(0.42, 0.92, earthFieldW) * (0.75 + 0.25 * earthFine[i]);
+    r = mix(r, 64, earth * 0.3);
+    gr = mix(gr, 62, earth * 0.3);
+    b = mix(b, 42, earth * 0.3);
 
-    const mossAmt = smoothstep(0.6, 0.8, mossField[i] * 0.65 + patch[i] * 0.35) * 0.34;
-    r = mix(r, 56, mossAmt);
-    gr = mix(gr, 78, mossAmt);
+    // Soft olive-moss mottling with wide transitions.
+    const mossAmt =
+      smoothstep(0.42, 0.9, mossField[i] * 0.65 + patch[i] * 0.35) * 0.14;
+    r = mix(r, 58, mossAmt);
+    gr = mix(gr, 80, mossAmt);
     b = mix(b, 44, mossAmt);
 
-    // Dry yellow-green flecks.
-    const dryAmt = smoothstep(0.62, 0.82, dry[i] * 0.5 + clumpFine[i] * 0.25 + bladesC[i] * 0.25) * 0.2;
-    r = mix(r, 146, dryAmt);
-    gr = mix(gr, 142, dryAmt);
-    b = mix(b, 84, dryAmt);
-
-    // Random pale flower/seed flecks and tiny dark soil specks.
-    const fleck = smoothstep(0.82, 0.9, fleckField[i]) * 0.2;
-    r = mix(r, 172, fleck);
-    gr = mix(gr, 168, fleck);
-    b = mix(b, 118, fleck);
-    const soil = smoothstep(0.78, 0.9, soilField[i] * 0.5 + bladesB[i] * 0.5) * 0.24;
-    r = mix(r, 72, soil);
-    gr = mix(gr, 64, soil);
-    b = mix(b, 42, soil);
+    // Gentle warm-olive sunlit variation (no mustard blobs).
+    const warmAmt = smoothstep(0.45, 0.9, clump[i] * 0.55 + macro[i] * 0.45) * 0.1;
+    r = mix(r, 112, warmAmt);
+    gr = mix(gr, 118, warmAmt);
+    b = mix(b, 68, warmAmt);
 
     const k = i * 3;
     rgb[k] = r;
     rgb[k + 1] = gr;
     rgb[k + 2] = b;
 
-    height[i] = blade * 0.62 + clumpFine[i] * 0.16 + clump[i] * 0.08 + macro[i] * 0.08 - soil * 0.2 - damp * 0.12;
-    ao[i] = clamp01(0.8 + 0.2 * blade - damp * 0.12 - soil * 0.15);
-    rough[i] = clamp01(0.9 + 0.04 * (blade - 0.5) + 0.03 * soil + 0.02 * damp);
+    height[i] =
+      blade * 0.5 +
+      clumpFine[i] * 0.16 +
+      clump[i] * 0.1 +
+      macro[i] * 0.12 +
+      mottle[i] * 0.06 -
+      earth * 0.08;
+    ao[i] = clamp01(0.86 + 0.14 * blade - earth * 0.06);
+    rough[i] = clamp01(0.9 + 0.03 * (blade - 0.5) + 0.02 * earth);
   }
-  return { rgb, height, ao, rough, normalStrength: 3.8 };
+  return { rgb, height, ao, rough, normalStrength: 2.8 };
 }
 
 /** Faded russet dusty balustrade panels with lime bloom and damp streaks. */

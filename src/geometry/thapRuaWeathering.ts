@@ -196,15 +196,15 @@ vec3 thapApply(vec3 p, vec3 n, out float roughMul) {
     thapFbm(vec2(w.x * 2.9, w.y * 1.55) + vec2(8.3, 2.1)) * 0.3 +
     thapFbm(vec2(w.x * 6.8, w.y * 3.1) + vec2(5.0, 3.0)) * 0.15;
   float clusterW = cluster + (thapFbm(w * 8.0 + vec2(7.7, 3.3)) - 0.5) * 0.12;
-  float flakeField = smoothstep(0.54, 0.66, clusterW) * (1.0 - upFacing * 0.85);
-  float flakeRim = smoothstep(0.50, 0.55, clusterW) * (1.0 - smoothstep(0.55, 0.61, clusterW)) * (1.0 - upFacing * 0.85);
-  float flakeCore = smoothstep(0.63, 0.78, clusterW) * (1.0 - upFacing * 0.85);
+  float flakeField = smoothstep(0.48, 0.74, clusterW) * (1.0 - upFacing * 0.85);
+  float flakeRim = smoothstep(0.44, 0.52, clusterW) * (1.0 - smoothstep(0.52, 0.68, clusterW)) * (1.0 - upFacing * 0.85);
+  float flakeCore = smoothstep(0.6, 0.86, clusterW) * (1.0 - upFacing * 0.85);
 
   // Secondary fine flaking pockets, sparser and clustered rather than a
   // uniform high-frequency veil.
   float breakNoise = thapFbm(vec2(w.x * 9.5, w.y * 6.5) + vec2(3.0, 6.0));
   float breakWarp = thapFbm(w * 19.0 + vec2(9.1, 2.7));
-  float breakField = smoothstep(0.62, 0.84, breakNoise + (breakWarp - 0.5) * 0.2) * (1.0 - upFacing * 0.85);
+  float breakField = smoothstep(0.56, 0.92, breakNoise + (breakWarp - 0.5) * 0.2) * (1.0 - upFacing * 0.85);
 
   // Sparse vertical runoff under the plinth cornice, both terraces, the
   // parapet caps and the eave.
@@ -322,41 +322,41 @@ vec3 thapApply(vec3 p, vec3 n, out float roughMul) {
     thapFbm(w * 4.4 + vec2(2.0, 11.0)) * 0.22;
   stainField += (thapFbm(w * 8.5 + vec2(6.0, 1.0)) - 0.5) * 0.14;
   stainField += upper * 0.1 + upperMid * 0.05 + underLedge * 0.15 + runoff * 0.14 + footing * 0.05;
-  float stainSoft = smoothstep(0.52, 0.66, stainField) * (1.0 - upFacing * 0.85);
-  float stainCore = smoothstep(0.62, 0.78, stainField) * (1.0 - upFacing * 0.85);
+  float stainSoft = smoothstep(0.46, 0.74, stainField) * (1.0 - upFacing * 0.85);
+  float stainCore = smoothstep(0.58, 0.86, stainField) * (1.0 - upFacing * 0.85);
 
-  // Uneven chalky whitewash: bright pale lime panels with broad, soft
-  // variation instead of fine uniform striping.
+  // Uneven chalky whitewash: warm-neutral aged ash-grey panels with broad,
+  // soft variation instead of fine uniform striping.
   float pale = smoothstep(0.38, 0.7, thapFbm(w * 0.85 + vec2(21.0, 7.0)));
-  vec3 tint = mix(vec3(0.82, 0.83, 0.825), vec3(0.97, 0.965, 0.945), macro * 0.4 + mid * 0.3 + pale * 0.3);
-  tint = mix(tint, vec3(1.08, 1.06, 1.0), pale * 0.55);
-  tint *= 0.94 + 0.12 * fine;
-  tint *= 0.985 + 0.03 * micro;
+  vec3 tint = mix(vec3(0.86, 0.84, 0.8), vec3(0.98, 0.96, 0.92), macro * 0.4 + mid * 0.3 + pale * 0.3);
+  tint = mix(tint, vec3(1.06, 1.04, 0.99), pale * 0.45);
+  tint *= 0.96 + 0.08 * fine;
+  tint *= 0.99 + 0.02 * micro;
 
-  // Flaking plaster: grey under-plaster core with a raised white plaster edge
-  // catching the light around each patch.
-  vec3 underPlaster = mix(vec3(0.6, 0.6, 0.59), vec3(0.4, 0.41, 0.41), flakeCore);
-  underPlaster *= 0.9 + 0.2 * thapFbm(w * 13.0 + vec2(4.0, 8.0));
-  tint = mix(tint, underPlaster, flakeField * 0.78 * ${charcoal.toFixed(2)});
-  tint = mix(tint, vec3(1.1, 1.09, 1.04), flakeRim * 0.8 * ${charcoal.toFixed(2)});
-  tint = mix(tint, vec3(0.55, 0.56, 0.56), breakField * 0.35 * ${charcoal.toFixed(2)});
+  // Flaking plaster: soft warm-grey under-plaster core with a raised pale
+  // plaster edge catching the light around each patch (kept gentle, no veins).
+  vec3 underPlaster = mix(vec3(0.62, 0.6, 0.56), vec3(0.48, 0.47, 0.45), flakeCore);
+  underPlaster *= 0.92 + 0.16 * thapFbm(w * 13.0 + vec2(4.0, 8.0));
+  tint = mix(tint, underPlaster, flakeField * 0.42 * ${charcoal.toFixed(2)});
+  tint = mix(tint, vec3(1.08, 1.06, 1.01), flakeRim * 0.45 * ${charcoal.toFixed(2)});
+  tint = mix(tint, vec3(0.68, 0.66, 0.63), breakField * 0.18 * ${charcoal.toFixed(2)});
 
-  // Charcoal patches with ragged fractal edges (large blotches, not stripes).
-  tint = mix(tint, vec3(0.44, 0.45, 0.46), stainSoft * 0.5 * ${charcoal.toFixed(2)});
-  tint = mix(tint, vec3(0.12, 0.13, 0.14), stainCore * 0.82 * ${charcoal.toFixed(2)});
+  // Soft weathered damp clouding with wide, gentle edges (no charcoal blotches).
+  tint = mix(tint, vec3(0.6, 0.58, 0.55), stainSoft * 0.26 * ${charcoal.toFixed(2)});
+  tint = mix(tint, vec3(0.36, 0.35, 0.33), stainCore * 0.3 * ${charcoal.toFixed(2)});
 
-  // Sparse dark damp trails and runoff fingers (kept off upward faces).
-  float dampMask = clamp(runoff * 0.85 + trail * 0.55, 0.0, 1.0) * (1.0 - upFacing * 0.92);
-  tint *= mix(vec3(1.0), vec3(0.32, 0.34, 0.35), dampMask);
+  // Gentle damp trails and runoff fingers (kept off upward faces).
+  float dampMask = clamp(runoff * 0.6 + trail * 0.35, 0.0, 1.0) * (1.0 - upFacing * 0.92);
+  tint *= mix(vec3(1.0), vec3(0.6, 0.58, 0.55), dampMask);
 
   // Warm grey mouldings: cap/cornice bands read warmer grey-brown.
-  tint *= mix(vec3(1.0), vec3(0.5, 0.45, 0.39), ledgeBand * 0.75);
+  tint *= mix(vec3(1.0), vec3(0.58, 0.53, 0.46), ledgeBand * 0.7);
 
   // Footing, under-cornice shadow and flaking under the ledges.
   float footAmt = clamp(footing * 0.55 + plinthBand * 0.3, 0.0, 0.85) * mix(1.0, 0.4, ${stone.toFixed(2)});
   tint *= mix(vec3(1.0), vec3(0.58, 0.56, 0.53), footAmt);
   float underFlake = smoothstep(0.4, 0.72, thapFbm(vec2(w.x * 4.6, p.y * 4.2) + vec2(19.0, 3.0)));
-  tint *= mix(vec3(1.0), vec3(0.27, 0.25, 0.22), underLedge * (0.72 + 0.2 * underFlake));
+  tint *= mix(vec3(1.0), vec3(0.36, 0.34, 0.31), underLedge * (0.62 + 0.18 * underFlake));
 
   // Sparse seam moss.
   tint = mix(tint, vec3(0.44, 0.6, 0.3), mossMask * 0.5);
@@ -520,23 +520,23 @@ vec3 thapApply(vec3 p, vec3 n, out float roughMul) {
   tint.g *= 1.0 + 0.05 * (blade2 - 0.5);
   tint.r *= 1.0 + 0.05 * (blade - 0.5);
 
-  // Organic sun-yellowed / dry grass patches with ragged, warped edges.
+  // Soft sun-warmed grass variation with broad, warped gradients (no blobs).
   float dryField = thapFbm(q * 0.62 + vec2(37.0, 11.0)) * 0.58 +
     thapFbm(q * 1.9 + vec2(9.0, 23.0)) * 0.42 +
     (thapFbm(q * 6.2 + vec2(4.0, 16.0)) - 0.5) * 0.2;
-  float dry = smoothstep(0.52, 0.72, dryField) * (0.55 + 0.45 * clump);
-  // Multiplicative hue shift turns the green albedo straw-yellow-olive.
-  tint = mix(tint, tint * vec3(1.28, 1.0, 0.56) + vec3(0.06, 0.04, 0.0), dry * 0.72);
+  float dry = smoothstep(0.42, 0.9, dryField) * (0.6 + 0.4 * clump);
+  // Gentle warm-olive shift on the green albedo (never mustard).
+  tint = mix(tint, tint * vec3(1.12, 1.0, 0.78), dry * 0.35);
 
-  // Irregular exposed soil / bare earth patches, mostly on the flat top.
+  // Subtle darker damp earth blended through a very broad warped gradient.
   float soilField = thapFbm(q * 0.92 + vec2(31.0, 7.0)) * 0.58 +
     thapFbm(q * 2.5 + vec2(4.0, 18.0)) * 0.42 +
     (thapFbm(q * 7.5 + vec2(2.0, 9.0)) - 0.5) * 0.24;
-  float soil = smoothstep(0.6, 0.73, soilField) * topFace;
+  float soil = smoothstep(0.52, 0.94, soilField) * topFace;
   float soilGrain = thapFbm(q * 11.0 + vec2(6.0, 3.0));
-  vec3 soilTint = mix(vec3(1.0, 0.54, 0.32), vec3(1.28, 0.74, 0.46), soilGrain);
-  soilTint *= 0.88 + 0.22 * clumpFine;
-  tint = mix(tint, soilTint, soil * 0.86);
+  vec3 soilTint = mix(vec3(0.78, 0.7, 0.56), vec3(0.92, 0.84, 0.68), soilGrain);
+  soilTint *= 0.92 + 0.14 * clumpFine;
+  tint = mix(tint, soilTint, soil * 0.42);
 
   // Random flecks: pale dry grass specks and tiny dark tufts.
   float fleckLight = smoothstep(0.72, 0.86, thapFbm(q * 23.0 + vec2(31.0, 9.0)));
@@ -578,7 +578,7 @@ vec3 thapApply(vec3 p, vec3 n, out float roughMul) {
   vec2 pb = abs(p.xz) - vec2(3.6, 2.73);
   float footDist = max(pb.x, pb.y);
   float footWear = (1.0 - smoothstep(0.0, 0.6, footDist + (thapFbm(q * 4.0 + vec2(2.0, 8.0)) - 0.5) * 0.35)) * topFace;
-  tint = mix(tint, vec3(0.72, 0.66, 0.46), footWear * 0.45);
+  tint = mix(tint, vec3(0.8, 0.76, 0.6), footWear * 0.3);
   float edgeDirt = (1.0 - smoothstep(-0.05, 0.16, footDist + (thapFbm(q * 7.0 + vec2(1.0, 5.0)) - 0.5) * 0.14)) * topFace;
   tint = mix(tint, vec3(0.46, 0.4, 0.3), edgeDirt * 0.6);
 

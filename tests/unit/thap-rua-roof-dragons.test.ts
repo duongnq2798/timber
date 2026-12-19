@@ -156,7 +156,8 @@ describe("Tháp Rùa ceramic-mosaic roof dragons", () => {
       expect(headTop.y).toBeGreaterThan(8.2);
       expect(headTop.y).toBeLessThan(8.6);
 
-      // Saddle base seated in the hip band: no floating gap, no deep burial.
+      // Saddle base seated in the hip band: no floating gap, no deep burial
+      // (the 2.5 cm deeper tuck allows up to ~9.4 cm embed at the up-slope tail).
       for (const localX of [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9]) {
         const bottom = new THREE.Vector3(localX, -0.464, 0).applyMatrix4(matrix);
         const scultaX = -bottom.x;
@@ -178,7 +179,7 @@ describe("Tháp Rùa ceramic-mosaic roof dragons", () => {
         const bandTop = hipBandTopWorld(cornerSx, cornerSy, bestV);
         const embed = bandTop.y - bottom.y;
         expect(embed, `localX ${localX} floating`).toBeGreaterThanOrEqual(-0.002);
-        expect(embed, `localX ${localX} buried`).toBeLessThan(0.085);
+        expect(embed, `localX ${localX} buried`).toBeLessThan(0.105);
       }
     }
   });

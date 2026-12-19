@@ -171,8 +171,8 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 2774,
-        "tris": 5588,
+        "verts": 2770,
+        "tris": 5580,
         "size": [
           6.28,
           4.54,
@@ -263,8 +263,8 @@
         "nonManifoldEdges": 0,
         "boundaryEdges": 0,
         "components": 1,
-        "verts": 8877,
-        "tris": 17866,
+        "verts": 8852,
+        "tris": 17816,
         "size": [
           2.97,
           2.54,
@@ -844,7 +844,7 @@
     },
     {
       "path": "out/thap-rua/parts/tier1Arcade.glb",
-      "bytes": 264336
+      "bytes": 264160
     },
     {
       "path": "out/thap-rua/parts/tier1Balustrade.glb",
@@ -860,7 +860,7 @@
     },
     {
       "path": "out/thap-rua/parts/tier3Chamber.glb",
-      "bytes": 529388
+      "bytes": 533304
     },
     {
       "path": "out/thap-rua/parts/curvedRoof.glb",
@@ -872,18 +872,18 @@
     },
     {
       "path": "out/thap-rua/previews/assembly-quad.png",
-      "bytes": 262250
+      "bytes": 261441
     },
     {
       "path": "out/thap-rua/previews/closeup-pavilion.png",
-      "bytes": 439442
+      "bytes": 439211
     },
     {
       "path": "out/thap-rua/blueprints/assembly.svg",
-      "bytes": 5363569
+      "bytes": 5324794
     }
   ],
-  "totalGlbBytes": 2529452,
+  "totalGlbBytes": 2533192,
   "maxGlbBytes": 2621440,
   "ok": true
 }

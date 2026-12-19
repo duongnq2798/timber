@@ -737,10 +737,13 @@ function arcadePart(spec: ArcadeSpec): ThapRuaPart {
   }
 
   // Quoined corner piers: recessed core, alternating flush and inset corner
-  // blocks, stepped base and double cap course.
+  // blocks, stepped base and double cap course. The quoin step is kept shallow
+  // (~45% of the old 8 cm projection) so the corner pilasters read sleek and
+  // architectural like tr-front.
   const cornerFoot = spec.cornerPier + 0.06;
-  const cornerCore = spec.cornerPier - 0.08;
-  const cornerInset = 0.08;
+  const cornerInset = 0.045;
+  const cornerOddInset = 0.017;
+  const cornerCore = spec.cornerPier - cornerInset;
   const quoinStart = spec.baseZ + 0.28;
   const quoinEnd = topBottom - 0.28;
   const quoinCount = Math.max(
@@ -796,7 +799,7 @@ function arcadePart(spec: ArcadeSpec): ThapRuaPart {
       const z1 = z0 + quoinHeight;
       const even = i % 2 === 0;
       const size = even ? spec.cornerPier : spec.cornerPier - 0.04;
-      const inset = even ? 0 : 0.03;
+      const inset = even ? 0 : cornerOddInset;
       members.push(
         slab(
           size,

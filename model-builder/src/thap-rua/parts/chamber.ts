@@ -48,7 +48,12 @@ export const CHAMBER_ROOF_RIB_SEAT = 0.018;
 export const CHAMBER_ROOF_RIB_SPACING = 0.2;
 export const CHAMBER_ROOF_RIB_HALF_SPAN = 1.24;
 export const CHAMBER_ROOF_RIB_START_V = 0.2;
-export const CHAMBER_ROOF_RIB_END_V = 0.97;
+/** Rib tops stop at v = 0.86 so they end under the skirt coping bar, not as sawtooth. */
+export const CHAMBER_ROOF_RIB_END_V = 0.86;
+/** Flush stucco coping bar (bờ nóc phụ) capping the skirt rib tops against the drum wall. */
+export const CHAMBER_ROOF_COPING_PROUD = 0.075;
+export const CHAMBER_ROOF_COPING_EMBED = 0.015;
+export const CHAMBER_ROOF_COPING_BOTTOM_Z = 6.78;
 /** Concave trough courses scooped between the round ridges (metres). */
 const CHAMBER_TILE_RIDGE_RADIUS = 0.055;
 const CHAMBER_TILE_RIDGE_HALF_WIDTH = 0.048;
@@ -228,6 +233,26 @@ function roofEaveRoll(sign: RoofSign): string {
   return (
     `tube([(${fmt(-xr)}, ${fmt(cy)}, ${fmt(cz)}), (${fmt(xr)}, ${fmt(cy)}, ${fmt(cz)})], ` +
     `r=${fmt(CHAMBER_ROOF_EAVE_ROLL_RADIUS)}, segs=10)`
+  );
+}
+
+/**
+ * Flush horizontal stucco coping bars (bờ nóc phụ) along both ±Y skirt slopes,
+ * seated tightly against the belvedere drum wall and embedded into the tile
+ * sheet at their outer foot so the trimmed rib tops terminate cleanly under them.
+ */
+function roofSkirtCopings(): string[] {
+  const depth = CHAMBER_ROOF_COPING_PROUD + CHAMBER_ROOF_COPING_EMBED;
+  const yCentre = DRUM_SIDE / 2 - CHAMBER_ROOF_COPING_EMBED + depth / 2;
+  return [1, -1].map((sign) =>
+    slab(
+      2 * CHAMBER_ROOF_SLOPE_HALF_X,
+      depth,
+      0,
+      sign * yCentre,
+      CHAMBER_ROOF_COPING_BOTTOM_Z,
+      CHAMBER_ROOF_TOP_Z,
+    ),
   );
 }
 
@@ -574,6 +599,7 @@ export function tier3ChamberPart(d: ThapRuaDimensions): ThapRuaPart {
     ...roofGableHorns(),
     ...roofGableRecessRims(),
     ...drumBands,
+    ...roofSkirtCopings(),
     roofRidgePlate(chamberTopZ),
     ...oculusTrim(oculusZ, -wallHalfY),
     ...drumMedallion(drumHalf, medallionZ, 1),
@@ -592,8 +618,9 @@ export function tier3ChamberPart(d: ThapRuaDimensions): ThapRuaPart {
           "trim bands framing circular relief medallions on both short ±X faces, paired small " +
           "smooth arched stucco gables on each short end of the lower roof (the +Y gable over the " +
           "tall arched entrance and the -Y gable with a framed small round recess, both dying " +
-          "smoothly into the adjacent roof) and a solid ridge collar seating the roof on the " +
-          "chamber top.",
+          "smoothly into the adjacent roof), flush horizontal stucco coping bars (bờ nóc phụ) " +
+          "seated against the drum wall capping both skirt slopes, and a solid ridge collar " +
+          "seating the roof on the chamber top.",
         members: [shell, ...jambs, ...pilasters, drum, ...stuccoTrim],
       },
       {

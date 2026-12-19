@@ -99,9 +99,44 @@ export const KHUE_VAN_CAC_PARAM_KEYS = [
   "overall.height",
 ] as const;
 
+/**
+ * Tháp Rùa (Turtle Tower) cites its own plan, islet and Gothic-arcade
+ * parameters. They live beside the other monuments' keys for the same
+ * non-breaking reason: legacy PARAM_KEYS tests stay untouched.
+ */
+export const THAP_RUA_PARAM_KEYS = [
+  "lake.side",
+  "islet.length",
+  "islet.width",
+  "islet.height",
+  "plinth.height",
+  "tier1.length",
+  "tier1.width",
+  "tier1.height",
+  "tier1.archCountLong",
+  "tier1.archCountShort",
+  "tier1.parapetHeight",
+  "tier2.length",
+  "tier2.width",
+  "tier2.height",
+  "tier2.archCountLong",
+  "tier2.archCountShort",
+  "tier2.parapetHeight",
+  "tier3.length",
+  "tier3.width",
+  "tier3.height",
+  "tier3.oculusDiameter",
+  "roof.eaveLength",
+  "roof.eaveWidth",
+  "roof.height",
+  "roof.cornerLift",
+  "overall.height",
+] as const;
+
 export const ALL_PARAM_KEYS = [
   ...PARAM_KEYS,
   ...KHUE_VAN_CAC_PARAM_KEYS,
+  ...THAP_RUA_PARAM_KEYS,
 ] as const;
 
 export type ParamKey = (typeof ALL_PARAM_KEYS)[number];

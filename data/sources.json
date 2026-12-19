@@ -161,5 +161,38 @@
     "title": "2003 ASEAN Para Games",
     "publisher": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/2003_ASEAN_Para_Games"
+  },
+  {
+    "id": "vi-wiki-thap-rua",
+    "title": "Tháp Rùa",
+    "publisher": "Wikipedia (tiếng Việt)",
+    "url": "https://vi.wikipedia.org/wiki/Th%C3%A1p_R%C3%B9a"
+  },
+  {
+    "id": "en-wiki-turtle-tower",
+    "title": "Turtle Tower",
+    "publisher": "Wikipedia (English)",
+    "url": "https://en.wikipedia.org/wiki/Turtle_Tower"
+  },
+  {
+    "id": "commons-tr-jarvis-2009",
+    "title": "File:DGJ 1873B - Turtle Tower, Sword Lake, Hanoi (3530561565).jpg",
+    "publisher": "Wikimedia Commons (Dennis G. Jarvis, CC BY-SA 2.0)",
+    "date": "2009-01-31",
+    "url": "https://commons.wikimedia.org/wiki/File:DGJ_1873B_-_Turtle_Tower,_Sword_Lake,_Hanoi_(3530561565).jpg"
+  },
+  {
+    "id": "commons-tr-hoankiem-2012",
+    "title": "File:HA NOI HOAN KIEN LAKE VIETNAM FEB 2012 (7024690117).jpg",
+    "publisher": "Wikimedia Commons (calflier001, CC BY-SA 2.0)",
+    "date": "2012-02-13",
+    "url": "https://commons.wikimedia.org/wiki/File:HA_NOI_HOAN_KIEN_LAKE_VIETNAM_FEB_2012_(7024690117).jpg"
+  },
+  {
+    "id": "commons-tr-balloons-2005",
+    "title": "File:Balloons over Hoan Kiem lake.jpg",
+    "publisher": "Wikimedia Commons (Alexis Lê-Quôc, CC BY 2.0)",
+    "date": "2005-12-20",
+    "url": "https://commons.wikimedia.org/wiki/File:Balloons_over_Hoan_Kiem_lake.jpg"
   }
 ]

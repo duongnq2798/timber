@@ -31,8 +31,9 @@ import { getBuilding } from "@/lib/data/load";
 import { AssembledPart, AssemblyScope } from "./AssemblyDriver";
 import { mergeStaticSubtree } from "./mergeStatic";
 import { ScultaPart } from "./ScultaPart";
+import { hasMonumentDetailSpec } from "@/geometry/detailOverlaySpecs";
 import { HeritageDecor } from "./HeritageDecor";
-import { KhueVanCacDetails } from "./KhueVanCacDetails";
+import { ManifestDetailLayer } from "./ManifestDetailLayer";
 import {
   applyFinish,
   applyProvenance,
@@ -210,9 +211,11 @@ export function ChuaMotCot(): JSX.Element {
         <HeritageDecor />
       </Suspense>
       {/* Stage 6.5 details load their maps behind their own boundary too. */}
-      <Suspense fallback={null}>
-        <KhueVanCacDetails />
-      </Suspense>
+      {hasMonumentDetailSpec(monumentId) ? (
+        <Suspense fallback={null}>
+          <ManifestDetailLayer monumentId={monumentId} />
+        </Suspense>
+      ) : null}
     </group>
   );
 }

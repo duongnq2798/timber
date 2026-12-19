@@ -95,6 +95,51 @@
         "brick_tread",
         "lim_wood"
       ]
+    },
+    {
+      "id": "thap-rua",
+      "slug": "thap-rua",
+      "name": {
+        "vi": "Tháp Rùa",
+        "en": "Turtle Tower"
+      },
+      "location": {
+        "vi": "Hà Nội",
+        "en": "Hà Nội"
+      },
+      "assets": {
+        "modelsBase": "/models/thap-rua",
+        "heritageModelsBase": "/models/thap-rua/heritage",
+        "heritageTexturesBase": "/textures/heritage/thap-rua",
+        "blueprintSvg": "/models/thap-rua/blueprint.svg",
+        "blueprintDownloadName": "thap-rua-blueprint.svg"
+      },
+      "modelRotationY": 3.141592653589793,
+      "partIds": [
+        "lakeWater",
+        "turtleIslet",
+        "basePlinth",
+        "tier1Arcade",
+        "tier1Balustrade",
+        "tier2Arcade",
+        "tier2Balustrade",
+        "tier3Chamber",
+        "curvedRoof",
+        "roofFinials"
+      ],
+      "heritageSculptPartIds": [
+        "roofFinials"
+      ],
+      "manifest": "monuments/thap-rua.manifest.json",
+      "groundY": -0.75,
+      "heritageMaterials": [
+        "lime_plaster",
+        "terracotta_tile",
+        "limestone",
+        "glazed_green",
+        "brick_tread",
+        "pond_water"
+      ]
     }
   ]
 }

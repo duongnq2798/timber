@@ -1,0 +1,1000 @@
+{
+  "monument": "chua-mot-cot",
+  "version": "1.0.0",
+  "finishTab": "heritage",
+  "modelRotationY": 3.141592653589793,
+  "coordinateSpace": "viewer-world-y-up-metres",
+  "coordinateNote": "World-space coordinates after the modelRotationY = PI turn of the Sculta GLBs: world = (-x_sculta, z_sculta, y_sculta). Rotation is Euler XYZ in radians; normal is the outward panel normal. The front stair entrance faces world -Z.",
+  "overlays": [
+    {
+      "id": "pond-hoa-chanh-panels",
+      "detailId": "pond-hoa-chanh-panels",
+      "hostPartId": "pond",
+      "hostPartIds": [
+        "pond"
+      ],
+      "kind": "planar_panels",
+      "epistemicTier": "observed_geometry",
+      "titleVi": "Lan can gạch hoa chanh men xanh quanh hồ Linh Chiểu",
+      "titleEn": "Green-glazed hoa chanh ceramic lattice panels around Linh Chiểu pond",
+      "textures": {
+        "albedo": "/textures/heritage/chua-mot-cot/details/hoa-chanh-albedo.webp",
+        "normal": "/textures/heritage/chua-mot-cot/details/hoa-chanh-normal.webp",
+        "orm": "/textures/heritage/chua-mot-cot/details/hoa-chanh-orm.webp"
+      },
+      "geometry": {
+        "width": 1.2622,
+        "height": 0.3,
+        "thickness": 0.004
+      },
+      "instanced": true,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "pond-hoa-chanh-posx-1",
+          "position": [
+            7.767,
+            1.3,
+            -6.8889
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 1/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = -6.8889 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-2",
+          "position": [
+            7.767,
+            1.3,
+            -5.1667
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 2/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = -5.1667 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-3",
+          "position": [
+            7.767,
+            1.3,
+            -3.4444
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 3/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = -3.4444 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-4",
+          "position": [
+            7.767,
+            1.3,
+            -1.7222
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 4/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = -1.7222 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-5",
+          "position": [
+            7.767,
+            1.3,
+            0.0
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 5/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 0.0000 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-6",
+          "position": [
+            7.767,
+            1.3,
+            1.7222
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 6/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 1.7222 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-7",
+          "position": [
+            7.767,
+            1.3,
+            3.4444
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 7/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 3.4444 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-8",
+          "position": [
+            7.767,
+            1.3,
+            5.1667
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 8/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 5.1667 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posx-9",
+          "position": [
+            7.767,
+            1.3,
+            6.8889
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "West (+X) parapet bay 9/9: recessed hoa chanh bay pocket, glazed plate face at world X = 7.765 m, panel 2 mm proud at X = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 6.8889 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-1",
+          "position": [
+            -7.767,
+            1.3,
+            -6.8889
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 1/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = -6.8889 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-2",
+          "position": [
+            -7.767,
+            1.3,
+            -5.1667
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 2/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = -5.1667 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-3",
+          "position": [
+            -7.767,
+            1.3,
+            -3.4444
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 3/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = -3.4444 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-4",
+          "position": [
+            -7.767,
+            1.3,
+            -1.7222
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 4/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = -1.7222 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-5",
+          "position": [
+            -7.767,
+            1.3,
+            0.0
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 5/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 0.0000 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-6",
+          "position": [
+            -7.767,
+            1.3,
+            1.7222
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 6/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 1.7222 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-7",
+          "position": [
+            -7.767,
+            1.3,
+            3.4444
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 7/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 3.4444 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-8",
+          "position": [
+            -7.767,
+            1.3,
+            5.1667
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 8/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 5.1667 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negx-9",
+          "position": [
+            -7.767,
+            1.3,
+            6.8889
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "East (-X) parapet bay 9/9: recessed hoa chanh bay pocket, glazed plate face at world X = -7.765 m, panel 2 mm proud at X = -7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world Z = 6.8889 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-1",
+          "position": [
+            -6.8889,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 1/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = -6.8889 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-2",
+          "position": [
+            -5.1667,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 2/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = -5.1667 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-3",
+          "position": [
+            -3.4444,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 3/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = -3.4444 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-4",
+          "position": [
+            -1.7222,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 4/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = -1.7222 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-5",
+          "position": [
+            -0.0,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 5/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = -0.0000 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-6",
+          "position": [
+            1.7222,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 6/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = 1.7222 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-7",
+          "position": [
+            3.4444,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 7/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = 3.4444 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-8",
+          "position": [
+            5.1667,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 8/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = 5.1667 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-posz-9",
+          "position": [
+            6.8889,
+            1.3,
+            7.767
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 1.2622,
+          "height": 0.3,
+          "note": "Back (+Z) parapet bay 9/9: recessed hoa chanh bay pocket, glazed plate face at world Z = 7.765 m, panel 2 mm proud at Z = 7.767 m, flush with the 1.2622 x 0.30 m opening, centred at world X = 6.8889 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-1",
+          "position": [
+            6.9063,
+            1.3,
+            -7.767
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2275,
+          "height": 0.3,
+          "note": "Front (-Z) parapet bay 1/8, clear of the central stair opening: recessed hoa chanh bay pocket, glazed plate face at world Z = -7.765 m, panel 2 mm proud at Z = -7.767 m, flush with the 1.2275 x 0.30 m opening, centred at world X = 6.9063 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-2",
+          "position": [
+            5.2188,
+            1.3,
+            -7.767
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2275,
+          "height": 0.3,
+          "note": "Front (-Z) parapet bay 2/8, clear of the central stair opening: recessed hoa chanh bay pocket, glazed plate face at world Z = -7.765 m, panel 2 mm proud at Z = -7.767 m, flush with the 1.2275 x 0.30 m opening, centred at world X = 5.2188 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-3",
+          "position": [
+            3.5313,
+            1.3,
+            -7.767
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2275,
+          "height": 0.3,
+          "note": "Front (-Z) parapet bay 3/8, clear of the central stair opening: recessed hoa chanh bay pocket, glazed plate face at world Z = -7.765 m, panel 2 mm proud at Z = -7.767 m, flush with the 1.2275 x 0.30 m opening, centred at world X = 3.5313 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-4",
+          "position": [
+            1.8438,
+            1.3,
+            -7.767
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2275,
+          "height": 0.3,
+          "note": "Front (-Z) parapet bay 4/8, clear of the central stair opening: recessed hoa chanh bay pocket, glazed plate face at world Z = -7.765 m, panel 2 mm proud at Z = -7.767 m, flush with the 1.2275 x 0.30 m opening, centred at world X = 1.8438 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-5",
+          "position": [
+            -1.8438,
+            1.3,
+            -7.767
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2275,
+          "height": 0.3,
+          "note": "Front (-Z) parapet bay 5/8, clear of the central stair opening: recessed hoa chanh bay pocket, glazed plate face at world Z = -7.765 m, panel 2 mm proud at Z = -7.767 m, flush with the 1.2275 x 0.30 m opening, centred at world X = -1.8438 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-6",
+          "position": [
+            -3.5313,
+            1.3,
+            -7.767
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2275,
+          "height": 0.3,
+          "note": "Front (-Z) parapet bay 6/8, clear of the central stair opening: recessed hoa chanh bay pocket, glazed plate face at world Z = -7.765 m, panel 2 mm proud at Z = -7.767 m, flush with the 1.2275 x 0.30 m opening, centred at world X = -3.5313 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-7",
+          "position": [
+            -5.2188,
+            1.3,
+            -7.767
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2275,
+          "height": 0.3,
+          "note": "Front (-Z) parapet bay 7/8, clear of the central stair opening: recessed hoa chanh bay pocket, glazed plate face at world Z = -7.765 m, panel 2 mm proud at Z = -7.767 m, flush with the 1.2275 x 0.30 m opening, centred at world X = -5.2188 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        },
+        {
+          "id": "pond-hoa-chanh-negz-8",
+          "position": [
+            -6.9063,
+            1.3,
+            -7.767
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2275,
+          "height": 0.3,
+          "note": "Front (-Z) parapet bay 8/8, clear of the central stair opening: recessed hoa chanh bay pocket, glazed plate face at world Z = -7.765 m, panel 2 mm proud at Z = -7.767 m, flush with the 1.2275 x 0.30 m opening, centred at world X = -6.9063 m, Y = 1.30 m.",
+          "hostPartId": "pond"
+        }
+      ]
+    },
+    {
+      "id": "stair-cheek-reliefs",
+      "detailId": "stair-cheek-reliefs",
+      "hostPartId": "steps",
+      "hostPartIds": [
+        "steps"
+      ],
+      "kind": "planar_panels",
+      "epistemicTier": "observed_geometry",
+      "titleVi": "Phù điêu mây sen vôi vữa trên hai vách bậc thang",
+      "titleEn": "Weathered lime-stucco cloud-and-lotus scroll reliefs on the two stair cheek walls",
+      "textures": {
+        "albedo": "/textures/heritage/chua-mot-cot/details/stair-relief-albedo.webp",
+        "normal": "/textures/heritage/chua-mot-cot/details/stair-relief-normal.webp",
+        "orm": "/textures/heritage/chua-mot-cot/details/stair-relief-orm.webp"
+      },
+      "geometry": {
+        "width": 0.58,
+        "height": 0.7,
+        "thickness": 0.004
+      },
+      "instanced": true,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "stair-cheek-relief-east",
+          "position": [
+            0.85,
+            3.5,
+            -2.01
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 0.58,
+          "height": 0.7,
+          "note": "East (+X) stair cheek relief pocket: 12 mm recess into the cheek outer face (world X = 0.860 m), floor at X = 0.848 m; panel sized 0.58 x 0.70 m flush to the pocket, 2 mm proud of the floor at X = 0.850 m, centred at world Z = -2.01 m, Y = 3.50 m over the upper landing.",
+          "hostPartId": "steps"
+        },
+        {
+          "id": "stair-cheek-relief-west",
+          "position": [
+            -0.85,
+            3.5,
+            -2.01
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 0.58,
+          "height": 0.7,
+          "note": "West (-X) stair cheek relief pocket: 12 mm recess into the cheek outer face (world X = -0.860 m), floor at X = -0.848 m; panel sized 0.58 x 0.70 m flush to the pocket, 2 mm proud of the floor at X = -0.850 m, centred at world Z = -2.01 m, Y = 3.50 m over the upper landing.",
+          "hostPartId": "steps"
+        }
+      ]
+    },
+    {
+      "id": "hoanh-phi-lien-hoa-dai",
+      "detailId": "hoanh-phi-lien-hoa-dai",
+      "hostPartId": "beams",
+      "hostPartIds": [
+        "beams"
+      ],
+      "kind": "framed_plaques",
+      "epistemicTier": "ai_detail",
+      "titleVi": "Hoành phi \"蓮花臺\" thếp vàng trên dầm cửa chính",
+      "titleEn": "Gilded \"蓮花臺\" (Liên Hoa Đài) plaque on the front entrance beam",
+      "textures": {
+        "albedo": "/textures/heritage/chua-mot-cot/details/hoanh-phi-albedo.webp",
+        "normal": "/textures/heritage/chua-mot-cot/details/hoanh-phi-normal.webp",
+        "orm": "/textures/heritage/chua-mot-cot/details/hoanh-phi-orm.webp"
+      },
+      "geometry": {
+        "width": 1.2,
+        "height": 0.375,
+        "thickness": 0.04
+      },
+      "frame": {
+        "width": 1.28,
+        "height": 0.435,
+        "depth": 0.03,
+        "offsetZ": -0.025
+      },
+      "instanced": false,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "hoanh-phi-lien-hoa-dai-front",
+          "position": [
+            0,
+            6.5,
+            -1.282
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 1.2,
+          "height": 0.375,
+          "note": "Centred on the front (-Z) outer ring beam at Z = -1.260 m (beam Y 6.40..6.56 m), 2 mm proud of the beam face, between the two front main columns at X = ±0.85 m.",
+          "hostPartId": "beams"
+        }
+      ]
+    },
+    {
+      "id": "cau-doi-front-columns",
+      "detailId": "cau-doi-front-columns",
+      "hostPartId": "columns",
+      "hostPartIds": [
+        "columns"
+      ],
+      "kind": "couplets_atlas",
+      "epistemicTier": "ai_detail",
+      "titleVi": "Câu đối thếp vàng trên hai cột cửa chính",
+      "titleEn": "Gilded vertical couplet boards on the two front entrance columns",
+      "textures": {
+        "albedo": "/textures/heritage/chua-mot-cot/details/cau-doi-atlas-albedo.webp",
+        "normal": "/textures/heritage/chua-mot-cot/details/cau-doi-atlas-normal.webp",
+        "orm": "/textures/heritage/chua-mot-cot/details/cau-doi-atlas-orm.webp"
+      },
+      "geometry": {
+        "width": 0.16,
+        "height": 1.02,
+        "thickness": 0.018
+      },
+      "instanced": false,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "cau-doi-front-column-right",
+          "position": [
+            -0.85,
+            5.55,
+            -0.971
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.16,
+          "height": 1.02,
+          "note": "Viewer-right (world -X) front main column at X = -0.85 m, Z = -0.85 m, Ø 0.22 m; board atlas column 0, first line, 2 mm proud of the column front face at Z = -0.960 m.",
+          "hostPartId": "columns"
+        },
+        {
+          "id": "cau-doi-front-column-left",
+          "position": [
+            0.85,
+            5.55,
+            -0.971
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.16,
+          "height": 1.02,
+          "note": "Viewer-left (world +X) front main column at X = +0.85 m, Z = -0.85 m, Ø 0.22 m; board atlas column 1, second line, 2 mm proud of the column front face at Z = -0.960 m.",
+          "hostPartId": "columns"
+        }
+      ]
+    }
+  ]
+}

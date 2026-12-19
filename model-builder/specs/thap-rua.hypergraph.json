@@ -1,0 +1,38 @@
+{
+  "id": "thap-rua",
+  "version": "5.0",
+  "root": "lakeWater",
+  "datums": {
+    "waterZ": -0.55,
+    "isletTopZ": 0,
+    "plinthTopZ": 0.8,
+    "tier1TopZ": 3.8,
+    "tier2TopZ": 6.15,
+    "tier3TopZ": 7.7,
+    "eaveZ": 7.7,
+    "ridgeCapTopZ": 8.75,
+    "topZ": 8.8
+  },
+  "requiredContacts": [
+    { "a": "turtleIslet", "b": "lakeWater" },
+    { "a": "basePlinth", "b": "turtleIslet" },
+    { "a": "tier1Arcade", "b": "basePlinth" },
+    { "a": "tier1Balustrade", "b": "tier1Arcade" },
+    { "a": "tier2Arcade", "b": "tier1Arcade" },
+    { "a": "tier2Balustrade", "b": "tier2Arcade" },
+    { "a": "tier3Chamber", "b": "tier2Arcade" },
+    { "a": "curvedRoof", "b": "tier3Chamber" },
+    { "a": "roofFinials", "b": "curvedRoof" }
+  ],
+  "forbiddenIntersections": [
+    { "a": "tier2Arcade", "b": "tier1Balustrade" },
+    { "a": "tier3Chamber", "b": "tier2Balustrade" },
+    { "a": "basePlinth", "b": "lakeWater" },
+    { "a": "tier1Arcade", "b": "curvedRoof" },
+    { "a": "roofFinials", "b": "tier3Chamber" }
+  ],
+  "entryClearance": [
+    { "id": "tier1-arcade-hall", "min": [-2.6, -1.72, 1.02], "max": [2.6, 1.72, 3.38] },
+    { "id": "tier2-arcade-hall", "min": [-1.92, -1.33, 3.98], "max": [1.92, 1.33, 5.7] }
+  ]
+}

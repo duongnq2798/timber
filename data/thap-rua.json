@@ -1,0 +1,287 @@
+{
+  "id": "thap-rua",
+  "name": {
+    "vi": "Tháp Rùa",
+    "en": "Turtle Tower"
+  },
+  "params": {
+    "lake.side": {
+      "value": 22.0,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-hoankiem-2012",
+        "vi-wiki-thap-rua"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Mặt nước bầu dục đồng tâm 22,0 m × 17,5 m quanh Gò Rùa (chừa đều 1,5 m mép nước mỗi phía); chưa đo thực địa. Sai số ±4 m.",
+        "en": "A concentric oval water basin 22.0 m × 17.5 m around Turtle Islet (a uniform 1.5 m water margin on every side); not surveyed. Uncertainty ±4 m."
+      }
+    },
+    "islet.length": {
+      "value": 19.0,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "en-wiki-turtle-tower"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Gò Rùa dạng bầu dục, kè đá, phủ cỏ, dài khoảng 19 m theo trục đông–tây.",
+        "en": "Gò Rùa is an oval stone-revetted grassy islet about 19 m long on its east–west axis."
+      }
+    },
+    "islet.width": {
+      "value": 14.5,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "en-wiki-turtle-tower"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Bề ngang Gò Rùa khoảng 14,5 m; diện tích khoảng 350 m² theo hồ sơ di tích.",
+        "en": "Turtle Islet is about 14.5 m wide; heritage records give an area of roughly 350 m²."
+      }
+    },
+    "islet.height": {
+      "value": 0.55,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "en-wiki-turtle-tower"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Bờ cỏ kè đá Gò Rùa nhô khoảng 0,55 m trên mặt hồ Hoàn Kiếm.",
+        "en": "The grassy stone-revetted bank of Turtle Islet rises about 0.55 m above Hoàn Kiếm Lake."
+      }
+    },
+    "plinth.height": {
+      "value": 0.8,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Nền móng gạch đá nhiều bậc cao 0,80 m, đặt trên đỉnh Gò Rùa.",
+        "en": "A stepped brick-and-stone foundation plinth 0.80 m high stands on the islet top."
+      }
+    },
+    "tier1.length": {
+      "value": 6.28,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced"
+    },
+    "tier1.width": {
+      "value": 4.54,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced"
+    },
+    "tier1.height": {
+      "value": 3.0,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced"
+    },
+    "tier1.archCountLong": {
+      "value": 3,
+      "unit": "count",
+      "sourceIds": [
+        "commons-tr-jarvis-2009",
+        "en-wiki-turtle-tower"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Mỗi cạnh dài tầng một có 3 cửa vòm nhọn kiểu Gothic; tổng cộng 10 vòm cho cả hai tầng.",
+        "en": "Each long face of the first storey carries 3 pointed Gothic arch portals; 10 portals across both faces of the storey."
+      }
+    },
+    "tier1.archCountShort": {
+      "value": 2,
+      "unit": "count",
+      "sourceIds": [
+        "commons-tr-jarvis-2009",
+        "en-wiki-turtle-tower"
+      ],
+      "status": "sourced"
+    },
+    "tier1.parapetHeight": {
+      "value": 0.48,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-jarvis-2009"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Lan can gạch vữa có lỗ thủng quanh sân thượng tầng một, cao khoảng 0,48 m đọc theo tỉ lệ ảnh tr-4. Sai số ±0,08 m.",
+        "en": "A pierced brick-and-plaster balustrade rounds the first-storey terrace, about 0.48 m high read from photo tr-4. Uncertainty ±0.08 m."
+      }
+    },
+    "tier2.length": {
+      "value": 4.8,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced"
+    },
+    "tier2.width": {
+      "value": 3.64,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced"
+    },
+    "tier2.height": {
+      "value": 2.35,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced"
+    },
+    "tier2.archCountLong": {
+      "value": 3,
+      "unit": "count",
+      "sourceIds": [
+        "commons-tr-jarvis-2009",
+        "en-wiki-turtle-tower"
+      ],
+      "status": "sourced"
+    },
+    "tier2.archCountShort": {
+      "value": 2,
+      "unit": "count",
+      "sourceIds": [
+        "commons-tr-jarvis-2009",
+        "en-wiki-turtle-tower"
+      ],
+      "status": "sourced"
+    },
+    "tier2.parapetHeight": {
+      "value": 0.44,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-jarvis-2009"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Lan can con tiện dựng đứng quanh sân thượng tầng hai, cao khoảng 0,44 m theo ảnh tr-4. Sai số ±0,08 m.",
+        "en": "A pierced vertical-slat balustrade rounds the second-storey terrace, about 0.44 m high from photo tr-4. Uncertainty ±0.08 m."
+      }
+    },
+    "tier3.length": {
+      "value": 2.97,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced"
+    },
+    "tier3.width": {
+      "value": 1.9,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced"
+    },
+    "tier3.height": {
+      "value": 1.55,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Tầng ba gồm chính điện 2,97 × 1,90 m và vọng lâu vuông 2,00 × 2,00 m đỡ mái, tổng cao 1,55 m.",
+        "en": "The third storey combines the 2.97 × 1.90 m sanctuary chamber and the 2.00 × 2.00 m square belvedere drum carrying the roof, 1.55 m in all."
+      }
+    },
+    "tier3.oculusDiameter": {
+      "value": 0.68,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-jarvis-2009",
+        "vi-wiki-thap-rua"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Cửa sổ tròn (oculus) đường kính 0,68 m trên mặt phía đông tầng ba, phía trên có biển \"龜山塔\".",
+        "en": "A circular oculus 0.68 m across pierces the east face of the third storey beneath the \"龜山塔\" plaque."
+      }
+    },
+    "roof.eaveLength": {
+      "value": 2.85,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-jarvis-2009"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Diềm mái theo trục dài 2,85 m, vươn ra khỏi vọng lâu 2,00 m; đọc theo tỉ lệ ảnh tr-4. Sai số ±0,15 m.",
+        "en": "The eave measures 2.85 m along the long axis, overhanging the 2.00 m belvedere drum; read from photo tr-4. Uncertainty ±0.15 m."
+      }
+    },
+    "roof.eaveWidth": {
+      "value": 2.45,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-jarvis-2009"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Diềm mái theo trục ngắn 2,45 m; đọc theo tỉ lệ ảnh tr-4. Sai số ±0,15 m.",
+        "en": "The eave measures 2.45 m along the short axis; read from photo tr-4. Uncertainty ±0.15 m."
+      }
+    },
+    "roof.height": {
+      "value": 1.05,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-jarvis-2009"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Mái cong bốn góc kiểu đầu đao cao 1,05 m từ diềm mái đến đỉnh nóc; đọc theo tỉ lệ ảnh tr-4. Sai số ±0,12 m.",
+        "en": "The four-corner double-curved roof rises 1.05 m from eave to ridge top; read from photo tr-4. Uncertainty ±0.12 m."
+      }
+    },
+    "roof.cornerLift": {
+      "value": 0.22,
+      "unit": "m",
+      "sourceIds": [
+        "commons-tr-jarvis-2009"
+      ],
+      "status": "estimated",
+      "note": {
+        "vi": "Độ vút cong của bốn góc mái (qǐqiào / đao mái) khoảng 0,22 m theo ảnh tr-4. Sai số ±0,05 m.",
+        "en": "The upturned corner lift (qǐqiào) of the four eave corners is about 0.22 m from photo tr-4. Uncertainty ±0.05 m."
+      }
+    },
+    "overall.height": {
+      "value": 8.8,
+      "unit": "m",
+      "sourceIds": [
+        "vi-wiki-thap-rua",
+        "en-wiki-turtle-tower"
+      ],
+      "status": "sourced",
+      "note": {
+        "vi": "Chiều cao toàn tháp 8,8 m tính từ mặt đất Gò Rùa (đỉnh nền móng) đến đỉnh nóc.",
+        "en": "The tower stands 8.8 m in all from the islet ground datum at the plinth base to the roof pinnacle."
+      }
+    }
+  }
+}

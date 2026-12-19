@@ -1,5 +1,6 @@
 import factsMarkdown from "../../data/facts.chua-mot-cot.md?raw";
 import khueVanCacFactsMarkdown from "../../data/facts.khue-van-cac.md?raw";
+import thapRuaFactsMarkdown from "../../data/facts.thap-rua.md?raw";
 import { ACTIVE_MONUMENT } from "@/lib/monument";
 
 export type Fact = {
@@ -38,6 +39,7 @@ export function parseFacts(md: string): Fact[] {
 const RAW_FACTS: Readonly<Record<string, string>> = {
   "chua-mot-cot": factsMarkdown,
   "khue-van-cac": khueVanCacFactsMarkdown,
+  "thap-rua": thapRuaFactsMarkdown,
 };
 
 const factsCache = new Map<string, Fact[]>();

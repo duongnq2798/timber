@@ -118,14 +118,34 @@ describe("SEO / Open Graph contract", () => {
       expect(meta.title, monument.slug).toBe(`${monument.name.en} · Mộc Bản`);
       expectEnglishCopy(meta.description, `${monument.slug} description`);
       const urls = imageUrls(meta.openGraph?.images);
-      expect(urls, monument.slug).toContain("/og-moc-ban-v6.png");
+      const ownCard = `/og-${monument.slug}.png`;
+      const expected = existsSync(publicFileFor(ownCard))
+        ? ownCard
+        : "/og-moc-ban-v6.png";
+      expect(urls, monument.slug).toEqual([expected]);
       for (const url of urls) {
         expect(existsSync(publicFileFor(url)), `${monument.slug}: ${url}`).toBe(
           true,
         );
       }
       expect(twitterCard(meta.twitter), monument.slug).toBe("summary_large_image");
-      expect(imageUrls(meta.twitter?.images).length, monument.slug).toBeGreaterThan(0);
+      expect(imageUrls(meta.twitter?.images), monument.slug).toEqual([expected]);
+    }
+  });
+
+  it("ships a dedicated 1200x630 OG card for Khuê Văn Các and Chùa Một Cột", async () => {
+    const { generateMetadata } = await import(
+      "../../src/app/monument/[slug]/page"
+    );
+    for (const slug of ["khue-van-cac", "chua-mot-cot"]) {
+      const meta = await generateMetadata({
+        params: Promise.resolve({ slug }),
+      });
+      const urls = imageUrls(meta.openGraph?.images);
+      expect(urls, slug).toEqual([`/og-${slug}.png`]);
+      const file = publicFileFor(`/og-${slug}.png`);
+      expect(existsSync(file), slug).toBe(true);
+      expect(pngSize(file), slug).toEqual({ width: 1200, height: 630 });
     }
   });
 });

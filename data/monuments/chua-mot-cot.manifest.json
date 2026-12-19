@@ -25,9 +25,10 @@
         "tier": "observed_geometry",
         "extendedMatrix": "US",
         "crmDig": "D11",
-        "confidence": 0.9,
+        "confidence": 0.88,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-2",
+          "cmc-1"
         ]
       }
     },
@@ -55,9 +56,10 @@
         "tier": "observed_geometry",
         "extendedMatrix": "US",
         "crmDig": "D11",
-        "confidence": 0.85,
+        "confidence": 0.9,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-3",
+          "cmc-2"
         ]
       }
     },
@@ -86,9 +88,10 @@
         "tier": "observed_geometry",
         "extendedMatrix": "US",
         "crmDig": "D11",
-        "confidence": 0.8,
+        "confidence": 0.78,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-3",
+          "cmc-2"
         ]
       }
     },
@@ -125,8 +128,8 @@
         "crmDig": "D11",
         "confidence": 0.95,
         "evidencePhotoIds": [
-          "salles-1896-photo",
-          "commons-dsc03500"
+          "cmc-3",
+          "cmc-1"
         ]
       }
     },
@@ -156,9 +159,10 @@
         "tier": "observed_geometry",
         "extendedMatrix": "US",
         "crmDig": "D11",
-        "confidence": 0.85,
+        "confidence": 0.86,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-3",
+          "cmc-1"
         ]
       }
     },
@@ -193,8 +197,10 @@
         "tier": "architectural_inference",
         "extendedMatrix": "USVs",
         "crmDig": "D3",
-        "confidence": 0.6,
-        "evidencePhotoIds": []
+        "confidence": 0.62,
+        "evidencePhotoIds": [
+          "cmc-1"
+        ]
       }
     },
     {
@@ -226,7 +232,8 @@
         "crmDig": "D11",
         "confidence": 0.88,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-2",
+          "cmc-1"
         ]
       }
     },
@@ -249,7 +256,7 @@
       ],
       "explodeOffset": [
         0,
-        4.0,
+        4,
         0
       ],
       "stageId": "walls",
@@ -257,9 +264,10 @@
         "tier": "observed_geometry",
         "extendedMatrix": "US",
         "crmDig": "D11",
-        "confidence": 0.9,
+        "confidence": 0.88,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-2",
+          "cmc-3"
         ]
       }
     },
@@ -286,8 +294,11 @@
         "tier": "architectural_inference",
         "extendedMatrix": "USVs",
         "crmDig": "D3",
-        "confidence": 0.62,
-        "evidencePhotoIds": []
+        "confidence": 0.64,
+        "evidencePhotoIds": [
+          "cmc-2",
+          "cmc-1"
+        ]
       }
     },
     {
@@ -321,8 +332,10 @@
         "tier": "architectural_inference",
         "extendedMatrix": "USVs",
         "crmDig": "D3",
-        "confidence": 0.65,
-        "evidencePhotoIds": []
+        "confidence": 0.66,
+        "evidencePhotoIds": [
+          "cmc-1"
+        ]
       }
     },
     {
@@ -355,7 +368,8 @@
         "crmDig": "D11",
         "confidence": 0.93,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-3",
+          "cmc-2"
         ]
       }
     },
@@ -389,7 +403,8 @@
         "crmDig": "D11",
         "confidence": 0.82,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-3",
+          "cmc-2"
         ]
       }
     },
@@ -413,7 +428,7 @@
       ],
       "explodeOffset": [
         0,
-        7.0,
+        7,
         0
       ],
       "stageId": "ridge",
@@ -423,7 +438,8 @@
         "crmDig": "D11",
         "confidence": 0.8,
         "evidencePhotoIds": [
-          "commons-dsc03500"
+          "cmc-3",
+          "cmc-2"
         ]
       }
     }
@@ -450,7 +466,7 @@
       },
       {
         "id": "water",
-        "seconds": 1.0,
+        "seconds": 1,
         "parts": [],
         "label": {
           "vi": "Nước dâng",
@@ -493,7 +509,7 @@
       },
       {
         "id": "floorFrame",
-        "seconds": 1.0,
+        "seconds": 1,
         "parts": [
           "floorFrame"
         ],
@@ -552,7 +568,7 @@
       },
       {
         "id": "beams",
-        "seconds": 1.0,
+        "seconds": 1,
         "parts": [
           "beams"
         ],
@@ -597,7 +613,7 @@
       },
       {
         "id": "roofTiles",
-        "seconds": 4.0,
+        "seconds": 4,
         "parts": [
           "roofTiles"
         ],
@@ -612,7 +628,7 @@
       },
       {
         "id": "dauDao",
-        "seconds": 1.0,
+        "seconds": 1,
         "parts": [
           "dauDao"
         ],
@@ -627,7 +643,7 @@
       },
       {
         "id": "ridge",
-        "seconds": 1.0,
+        "seconds": 1,
         "parts": [
           "ridgeOrnament"
         ],

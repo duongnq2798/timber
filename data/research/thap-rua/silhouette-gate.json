@@ -1,0 +1,162 @@
+{
+  "monument": "thap-rua",
+  "stage": "silhouette_gate",
+  "generatedAt": "2026-12-18T19:38:49.162Z",
+  "verdict": "pass",
+  "referenceAvailable": false,
+  "poses": [],
+  "geometryAudits": [
+    {
+      "partId": "lakeWater",
+      "check": "symmetry_x",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "lakeWater",
+      "check": "symmetry_z",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "turtleIslet",
+      "check": "symmetry_x",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "turtleIslet",
+      "check": "symmetry_z",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "basePlinth",
+      "check": "symmetry_x",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "basePlinth",
+      "check": "symmetry_z",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "tier1Arcade",
+      "check": "symmetry_x",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "tier1Arcade",
+      "check": "symmetry_z",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "tier1Balustrade",
+      "check": "symmetry_x",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "tier1Balustrade",
+      "check": "symmetry_z",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "tier2Arcade",
+      "check": "symmetry_x",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "tier2Arcade",
+      "check": "symmetry_z",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "tier2Balustrade",
+      "check": "symmetry_x",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "tier2Balustrade",
+      "check": "symmetry_z",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "curvedRoof",
+      "check": "eave_corner_lift",
+      "value": 0.021866150906832433,
+      "ok": true,
+      "detail": "qǐqiào Δz/W = 0.0219 (corner lift 0.073 m over eave width 3.32 m; minimum 0.02)"
+    },
+    {
+      "partId": "curvedRoof",
+      "check": "slope_concavity",
+      "value": 0.2549938138262705,
+      "ok": true,
+      "detail": "jǔzhé sag ratio = 0.2550 (left 0.255, right 0.129; minimum 0.03); straight pyramids measure 0"
+    },
+    {
+      "partId": "curvedRoof",
+      "check": "symmetry_x",
+      "value": 4.465705916583593e-7,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "curvedRoof",
+      "check": "symmetry_z",
+      "value": 0.0000012899898237699019,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "curvedRoof",
+      "check": "proportion",
+      "value": 0.11931820349259809,
+      "ok": true,
+      "detail": "tierRatio measured 0.119 vs expected 0.119 (0.0% error)"
+    },
+    {
+      "partId": "roofFinials",
+      "check": "symmetry_x",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across X=0 is 0.0000 m (threshold 0.002 m)"
+    },
+    {
+      "partId": "roofFinials",
+      "check": "symmetry_z",
+      "value": 0,
+      "ok": true,
+      "detail": "symmetry RMSE across Z=0 is 0.0000 m (threshold 0.002 m)"
+    }
+  ],
+  "paramSuggestions": [],
+  "defects": [],
+  "overlays": [],
+  "durationMs": 182,
+  "costUsd": 0
+}

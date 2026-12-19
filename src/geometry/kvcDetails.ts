@@ -168,18 +168,34 @@ export const GALLERY_FRIEZE = {
  */
 export function galleryFriezeShellGeometry(): THREE.BufferGeometry {
   const { width, height, shellDepth, shellLayers } = GALLERY_FRIEZE;
-  const layers = Array.from({ length: shellLayers }, (_, index) => {
-    const z = -shellDepth / 2 + (index * shellDepth) / (shellLayers - 1);
+  const merged = piercedFriezeShellGeometry(width, height, shellDepth, shellLayers);
+  merged.name = "kvc-gallery-frieze-shell";
+  return merged;
+}
+
+/**
+ * Generic multi-layer pierced-board shell: `layers` copies of a `width` x
+ * `height` plane spread over `depth` along Z, merged into one small geometry
+ * so every strip of a pierced frieze stays a single InstancedMesh draw call.
+ */
+export function piercedFriezeShellGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  layers: number,
+): THREE.BufferGeometry {
+  const count = Math.max(1, layers);
+  const planes = Array.from({ length: count }, (_, index) => {
+    const z = count === 1 ? 0 : -depth / 2 + (index * depth) / (count - 1);
     return new THREE.PlaneGeometry(width, height).translate(0, 0, z);
   });
-  const merged = mergeGeometries(layers, false);
-  for (const layer of layers) {
-    layer.dispose();
+  const merged = mergeGeometries(planes, false);
+  for (const plane of planes) {
+    plane.dispose();
   }
   if (merged === null) {
-    throw new Error("gallery frieze shell: the plane layers could not be merged");
+    throw new Error("pierced frieze shell: the plane layers could not be merged");
   }
-  merged.name = "kvc-gallery-frieze-shell";
   return merged;
 }
 
@@ -411,7 +427,12 @@ export function boardsGeometry(boxes: readonly BoardBox[]): THREE.BufferGeometry
   return merged;
 }
 
-function placementMatrix(placement: BoardPlacement, tilt = 0, offsetZ = 0): THREE.Matrix4 {
+/** Board placement matrix: translate, yaw about Y, tilt about local X, then Z offset. */
+export function placementMatrix(
+  placement: BoardPlacement,
+  tilt = 0,
+  offsetZ = 0,
+): THREE.Matrix4 {
   const yaw = new THREE.Matrix4().makeRotationY(placement.yaw);
   const local = new THREE.Matrix4()
     .makeRotationX(tilt)

@@ -17,15 +17,19 @@ export const WALL_POST_SIZE = 0.09;
 export const WALL_BALUSTER_SPACING = 0.24;
 export const WALL_BALUSTER_INSET = 0.12;
 export const WALL_BALUSTER_SEGMENTS = 6;
-/** Unit-height turned baluster profile, matching the viewer. */
+/** Unit-height turned baluster profile (lan can con tiện), matching the viewer. */
 export const WALL_BALUSTER_PROFILE: [number, number][] = [
   [0.03, 0],
-  [0.05, 0.03],
-  [0.03, 0.22],
-  [0.022, 0.45],
-  [0.046, 0.72],
+  [0.052, 0.04],
+  [0.044, 0.13],
+  [0.024, 0.3],
+  [0.02, 0.46],
+  [0.034, 0.62],
+  [0.052, 0.78],
   [0.055, 1],
 ];
+/** Square entrance jamb posts framing the open -y stair walkway. */
+export const WALL_JAMB_POST_SIZE = 0.09;
 export const WALL_PANEL_DEPTH = 0.07;
 export const WALL_PANEL_RAIL = 0.06;
 export const WALL_PANEL_SLAT = 0.035;
@@ -41,6 +45,7 @@ type WallLayout = {
   gapHalf: number;
   runs: Run[];
   cornerPosts: [number, number][];
+  jambPosts: [number, number][];
   balusters: [number, number][];
   panelSides: ("+y" | "+x" | "-x")[];
   ledgeCenter: number;
@@ -90,6 +95,10 @@ export function wallLayout(data: BuildingData): WallLayout {
       [railingHalf, -railingHalf],
       [railingHalf, railingHalf],
       [-railingHalf, railingHalf],
+    ],
+    jambPosts: [
+      [-gapHalf, -railingHalf],
+      [gapHalf, -railingHalf],
     ],
     balusters: balusterPositions(runs),
     panelSides: ["+y", "+x", "-x"],
@@ -199,6 +208,10 @@ export function wallsScript(
     ([x, y]) =>
       `  box(${fmt(WALL_POST_SIZE)}, ${fmt(WALL_POST_SIZE)}, ${fmt(postH)}, at=(${fmt(x)}, ${fmt(y)}, ${fmt(d.floorTopY + postH / 2)})) | bevel(vertical, 0.012),`,
   );
+  const jambLines = layout.jambPosts.map(
+    ([x, y]) =>
+      `  box(${fmt(WALL_JAMB_POST_SIZE)}, ${fmt(WALL_JAMB_POST_SIZE)}, ${fmt(postH)}, at=(${fmt(x)}, ${fmt(y)}, ${fmt(d.floorTopY + postH / 2)})) | bevel(vertical, 0.012),`,
+  );
   const balusterLines = layout.balusters.map(
     ([x, y]) =>
       `  revolve([${profile}], segs=${WALL_BALUSTER_SEGMENTS}) | move(${fmt(x)}, ${fmt(y)}, ${fmt(balusterBase)}),`,
@@ -222,6 +235,7 @@ export function wallsScript(
     "# Square corner posts and turned balusters between the rails.",
     "_walls_posts = [",
     ...postLines,
+    ...jambLines,
     "]",
     "_walls_balusters = [",
     ...balusterLines,

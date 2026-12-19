@@ -1,0 +1,78 @@
+{
+  "monument": "thap-rua",
+  "photos": [
+    {
+      "id": "tr-4",
+      "localPath": "/mnt/e/2026/Timber/inputs/proofs/tr-4.webp",
+      "angle": "hero_3_4",
+      "octant": "hero_3_4",
+      "width": 480,
+      "height": 320,
+      "metrics": {
+        "lapVar": 1810.43,
+        "sharpPass": true,
+        "foliagePct": 3.48,
+        "skyPct": 0.1,
+        "architecturalPct": 86.62
+      },
+      "warnings": [],
+      "soleInOctant": true,
+      "recommendedAction": "keep"
+    },
+    {
+      "id": "tr-3",
+      "localPath": "/mnt/e/2026/Timber/inputs/proofs/tr-3.webp",
+      "angle": "context",
+      "octant": "context",
+      "width": 480,
+      "height": 320,
+      "metrics": {
+        "lapVar": 810.67,
+        "sharpPass": true,
+        "foliagePct": 2.56,
+        "skyPct": 0,
+        "architecturalPct": 85.33
+      },
+      "warnings": [],
+      "soleInOctant": true,
+      "recommendedAction": "keep"
+    },
+    {
+      "id": "tr-1",
+      "localPath": "/mnt/e/2026/Timber/inputs/proofs/tr-1.webp",
+      "angle": "front_elevation",
+      "octant": "front_elevation",
+      "width": 480,
+      "height": 320,
+      "metrics": {
+        "lapVar": 351.68,
+        "sharpPass": true,
+        "foliagePct": 5.37,
+        "skyPct": 0.02,
+        "architecturalPct": 83.08
+      },
+      "warnings": [],
+      "soleInOctant": true,
+      "recommendedAction": "keep"
+    }
+  ],
+  "octantCounts": {
+    "front_elevation": 1,
+    "hero_3_4": 1,
+    "side_or_back": 0,
+    "closeup_detail": 0,
+    "context": 1
+  },
+  "missingOctants": [
+    "side_or_back",
+    "closeup_detail"
+  ],
+  "warnings": [
+    "missing octant \"side_or_back\": 0 photos",
+    "missing octant \"closeup_detail\": 0 photos",
+    "sparse octant \"front_elevation\": only 1 photo; do not drop the last view",
+    "sparse octant \"hero_3_4\": only 1 photo; do not drop the last view",
+    "sparse octant \"context\": only 1 photo; do not drop the last view"
+  ],
+  "ok": false
+}

@@ -2,6 +2,12 @@
   "name": "timber",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "source-scraper",
+    "model-builder",
+    "texture-pipeline",
+    "orchestrator"
+  ],
   "engines": {
     "node": ">=24"
   },

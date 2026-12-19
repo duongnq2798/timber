@@ -1,0 +1,1160 @@
+{
+  "monument": "chua-mot-cot",
+  "version": "1.0.0",
+  "finishTab": "heritage",
+  "maxAddedTriangles": 25000,
+  "items": [
+    {
+      "id": "pond-hoa-chanh-panels",
+      "partId": "pond",
+      "titleVi": "Lan can gạch hoa chanh men xanh quanh hồ Linh Chiểu",
+      "titleEn": "Green-glazed hoa chanh ceramic lattice panels around Linh Chiểu pond",
+      "missingFromRef": "Stage 5 renders the pond parapet as a plain plaster bank with open rails; the real Chùa Một Cột pond carries green-glazed ceramic hoa chanh lattice panels recessed into the parapet bays on all four sides.",
+      "tier": "modular_relief",
+      "referencePhotoIds": [
+        "cmc-2",
+        "cmc-1",
+        "cmc-3"
+      ],
+      "instanceCount": 16,
+      "instanced": true,
+      "castShadow": false,
+      "estimatedTriangles": 32,
+      "targetFaceNotes": "Sixteen 4-tile hoa chanh panels on the outer faces of the 16 m pond parapet, 2 mm proud of the ±8.000 m wall faces at Y = 0.50 m: 4 per side at ±2.70 m and ±5.40 m, clear of the central stair opening |X| ≤ 0.86 m on the front (-Z) side.",
+      "textures": [
+        "public/textures/heritage/chua-mot-cot/details/hoa-chanh-albedo.webp",
+        "public/textures/heritage/chua-mot-cot/details/hoa-chanh-normal.webp",
+        "public/textures/heritage/chua-mot-cot/details/hoa-chanh-orm.webp"
+      ],
+      "triangles": 32,
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.86,
+        "evidencePhotoIds": [
+          "cmc-2",
+          "cmc-1"
+        ]
+      },
+      "template": {
+        "id": "tpl-pond-hoa-chanh-panel",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "pond-hoa-chanh-posx-1",
+          "deviationMm": 0
+        },
+        {
+          "id": "pond-hoa-chanh-posx-2",
+          "deviationMm": 1
+        },
+        {
+          "id": "pond-hoa-chanh-posx-3",
+          "deviationMm": 2
+        },
+        {
+          "id": "pond-hoa-chanh-posx-4",
+          "deviationMm": 3
+        },
+        {
+          "id": "pond-hoa-chanh-negx-1",
+          "deviationMm": 1
+        },
+        {
+          "id": "pond-hoa-chanh-negx-2",
+          "deviationMm": 0
+        },
+        {
+          "id": "pond-hoa-chanh-negx-3",
+          "deviationMm": 2
+        },
+        {
+          "id": "pond-hoa-chanh-negx-4",
+          "deviationMm": 1
+        },
+        {
+          "id": "pond-hoa-chanh-posz-1",
+          "deviationMm": 3
+        },
+        {
+          "id": "pond-hoa-chanh-posz-2",
+          "deviationMm": 2
+        },
+        {
+          "id": "pond-hoa-chanh-posz-3",
+          "deviationMm": 1
+        },
+        {
+          "id": "pond-hoa-chanh-posz-4",
+          "deviationMm": 0
+        },
+        {
+          "id": "pond-hoa-chanh-negz-1",
+          "deviationMm": 2
+        },
+        {
+          "id": "pond-hoa-chanh-negz-2",
+          "deviationMm": 1
+        },
+        {
+          "id": "pond-hoa-chanh-negz-3",
+          "deviationMm": 0
+        },
+        {
+          "id": "pond-hoa-chanh-negz-4",
+          "deviationMm": 3
+        }
+      ]
+    },
+    {
+      "id": "stair-cheek-reliefs",
+      "partId": "steps",
+      "titleVi": "Phù điêu mây sen vôi vữa trên hai vách bậc thang",
+      "titleEn": "Weathered lime-stucco cloud-and-lotus scroll reliefs on the two stair cheek walls",
+      "missingFromRef": "Stage 5 leaves the upper stair cheek walls as plain plaster; the real masonry stair carries a subtle weathered cloud-and-lotus scroll relief panel on each upper landing cheek wall.",
+      "tier": "modular_relief",
+      "referencePhotoIds": [
+        "cmc-3",
+        "cmc-2"
+      ],
+      "instanceCount": 2,
+      "instanced": true,
+      "castShadow": false,
+      "estimatedTriangles": 4,
+      "targetFaceNotes": "Two 0.40 × 0.60 m panels on the outer faces of the left and right stair cheek walls at X = ±0.860 m, Y = 3.55 m, Z = -2.05 m (upper landing over steps 11-12), 2 mm proud of the wall face and clear of the head posts.",
+      "textures": [
+        "public/textures/heritage/chua-mot-cot/details/stair-relief-albedo.webp",
+        "public/textures/heritage/chua-mot-cot/details/stair-relief-normal.webp",
+        "public/textures/heritage/chua-mot-cot/details/stair-relief-orm.webp"
+      ],
+      "triangles": 4,
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "observed_geometry",
+        "extendedMatrix": "US",
+        "crmDig": "D11",
+        "confidence": 0.78,
+        "evidencePhotoIds": [
+          "cmc-2",
+          "cmc-3"
+        ]
+      },
+      "template": {
+        "id": "tpl-stair-cheek-relief",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "stair-cheek-relief-east",
+          "deviationMm": 0
+        },
+        {
+          "id": "stair-cheek-relief-west",
+          "deviationMm": 1
+        }
+      ]
+    },
+    {
+      "id": "hoanh-phi-lien-hoa-dai",
+      "partId": "beams",
+      "titleVi": "Hoành phi \"蓮花臺\" thếp vàng trên dầm cửa chính",
+      "titleEn": "Gilded \"蓮花臺\" (Liên Hoa Đài) plaque on the front entrance beam",
+      "missingFromRef": "Stage 5 leaves the front entrance beam bare timber; the real shrine hangs a gilded \"蓮花臺\" (Liên Hoa Đài) plaque above the entrance, centred on the front ring beam.",
+      "tier": "plaque_decal",
+      "referencePhotoIds": [
+        "cmc-2",
+        "cmc-3",
+        "cmc-1"
+      ],
+      "instanceCount": 1,
+      "instanced": false,
+      "castShadow": false,
+      "estimatedTriangles": 24,
+      "targetFaceNotes": "Centred on the front (-Z) outer ring beam at X = 0, Y = 6.50 m, Z = -1.282 m (beam face at Z = -1.260 m), 1.20 × 0.375 m board in a 1.28 × 0.435 m dark lacquer frame, facing -Z between the front main columns at X = ±0.85 m.",
+      "textures": [
+        "public/textures/heritage/chua-mot-cot/details/hoanh-phi-albedo.webp",
+        "public/textures/heritage/chua-mot-cot/details/hoanh-phi-normal.webp",
+        "public/textures/heritage/chua-mot-cot/details/hoanh-phi-orm.webp"
+      ],
+      "triangles": 24,
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.7,
+        "evidencePhotoIds": []
+      },
+      "template": {
+        "id": "tpl-hoanh-phi-lien-hoa-dai",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "hoanh-phi-lien-hoa-dai-front",
+          "deviationMm": 0
+        }
+      ]
+    },
+    {
+      "id": "cau-doi-front-columns",
+      "partId": "columns",
+      "titleVi": "Câu đối thếp vàng trên hai cột cửa chính",
+      "titleEn": "Gilded vertical couplet boards on the two front entrance columns",
+      "missingFromRef": "Stage 5 leaves the two front entrance columns plain timber; the real shrine mounts gold-on-lacquer vertical couplet boards on the front face of both entrance columns flanking the stair.",
+      "tier": "plaque_decal",
+      "referencePhotoIds": [
+        "cmc-2",
+        "cmc-3",
+        "cmc-1"
+      ],
+      "instanceCount": 2,
+      "instanced": false,
+      "castShadow": false,
+      "estimatedTriangles": 48,
+      "targetFaceNotes": "Two 0.16 × 1.02 m vertical boards on the front (-Z) faces of the two front main columns at X = ±0.85 m, Y = 5.55 m, Z = -0.971 m (column front face at Z = -0.960 m, Ø 0.22 m), facing -Z; atlas column 0 is the viewer-right board (world -X), column 1 the viewer-left board (world +X).",
+      "textures": [
+        "public/textures/heritage/chua-mot-cot/details/cau-doi-atlas-albedo.webp",
+        "public/textures/heritage/chua-mot-cot/details/cau-doi-atlas-normal.webp",
+        "public/textures/heritage/chua-mot-cot/details/cau-doi-atlas-orm.webp"
+      ],
+      "triangles": 48,
+      "verifiedAgainstRef": true,
+      "epistemicProvenance": {
+        "tier": "architectural_inference",
+        "extendedMatrix": "USVs",
+        "crmDig": "D3",
+        "confidence": 0.68,
+        "evidencePhotoIds": []
+      },
+      "template": {
+        "id": "tpl-cau-doi-front-column",
+        "forkThresholdMm": 15
+      },
+      "instances": [
+        {
+          "id": "cau-doi-front-column-right",
+          "deviationMm": 0
+        },
+        {
+          "id": "cau-doi-front-column-left",
+          "deviationMm": 1
+        }
+      ]
+    }
+  ],
+  "componentCoverage": [
+    {
+      "partId": "pond",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "cmc-2",
+        "cmc-1"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-2 shows the green-glazed pond parapet around the bank; cmc-1 shows the pond from the oblique corner."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Square 16 m pond bank ring with coping and railing matches the reference plan."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "16 instanced hoa chanh lattice panels with neural normal/AO and glossy glaze ORM match the green ceramic panels."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "Pond parapet carries decorative lattice panels, not inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Panels sit 2 mm proud of the ±8.000 m pond wall faces; verified flush by raycast against pond.glb."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "modular_relief is InstancedMesh (16 instances), castShadow false, 32 triangles."
+        }
+      ],
+      "overallScore": 9,
+      "category": "base",
+      "categoryChecks": [
+        {
+          "item": "plinth_tiering_and_steps",
+          "status": "pass",
+          "note": "Pond bank ring sits on the 0.24 m wooden maquette plinth with its beveled rim."
+        },
+        {
+          "item": "paving_pattern_and_kerb",
+          "status": "pass",
+          "note": "Stone coping frame follows the pond perimeter and breaks at the -Z stair opening."
+        },
+        {
+          "item": "water_edge_or_ground_contact",
+          "status": "pass",
+          "note": "Water slab sits flush inside the pond ring at Y = 0 with no gaps."
+        }
+      ]
+    },
+    {
+      "partId": "steps",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "cmc-3",
+        "cmc-2"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-3 and cmc-2 show the 13 brick steps and both cheek walls from the front and oblique."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "13-step masonry staircase with stepped side walls and lotus-bud newel posts matches the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Two weathered lime-stucco cloud/lotus scroll cheek panels with neural normal/AO match the aged masonry."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "Stair cheek reliefs are decorative scrolls, not inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Cheek panels sit 2 mm proud of the ±0.860 m outer wall faces and clear the head posts; verified against steps.glb."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "modular_relief is InstancedMesh (2 instances), castShadow false, 4 triangles."
+        }
+      ],
+      "overallScore": 8.9,
+      "category": "base",
+      "categoryChecks": [
+        {
+          "item": "plinth_tiering_and_steps",
+          "status": "pass",
+          "note": "13 risers from the pond bank to the 4.2 m deck match the photo proportions."
+        },
+        {
+          "item": "paving_pattern_and_kerb",
+          "status": "pass",
+          "note": "Brick tread slabs cap every step; cheek walls frame the stair corridor."
+        },
+        {
+          "item": "water_edge_or_ground_contact",
+          "status": "pass",
+          "note": "Stair mass stands from the pond floor and meets the bank coping cleanly."
+        }
+      ]
+    },
+    {
+      "partId": "gate",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-3",
+        "cmc-2"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "cmc-3 and cmc-2 show the open wooden gate leaves at the stair foot."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Two arched red-brown carved wooden leaves on lotus-bud stone posts match the reference silhouette."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Stage 5 carved panel relief and dark timber patina already read as lacquered wood."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The gate leaves carry no verified inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Gate sits at the stair foot between the newel posts with clear opening swing."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Existing CAD mesh within budget; structural geometry keeps castShadow true."
+        }
+      ],
+      "overallScore": 8.8,
+      "category": "wall",
+      "categoryChecks": [
+        {
+          "item": "opening_proportions_and_framing",
+          "status": "pass",
+          "note": "Two leaves swing open clear of the 1.4 m stair corridor."
+        },
+        {
+          "item": "gable_closure_and_beam_junctions",
+          "status": "not_applicable",
+          "note": "The gate is a freestanding leaf pair, not a gabled wall."
+        },
+        {
+          "item": "inscriptions_hoanh_phi_cau_doi",
+          "status": "not_applicable",
+          "note": "No plaque or couplet hangs on the gate leaves."
+        },
+        {
+          "item": "woodwork_joinery_and_lacquer",
+          "status": "pass",
+          "note": "Arched top rails and openwork upper panels read as carved lacquered timber."
+        }
+      ]
+    },
+    {
+      "partId": "pillar",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-3",
+        "cmc-1"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-3 (1896) and cmc-1 show the full Ø 1.2 m stone pillar standing in the pond."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Two joined round stone blocks with plinth and capital rings match the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Limestone PBR patina and carved block seam read as weathered stone."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The stone pillar carries no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Pillar rises from the pond bed through the water sheet to carry the 3.76 m floor frame."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Single structural mesh within budget; castShadow true."
+        }
+      ],
+      "overallScore": 9.1,
+      "category": "column",
+      "categoryChecks": [
+        {
+          "item": "plan_layout_and_entry_clearance",
+          "status": "pass",
+          "note": "Central Ø 1.2 m pillar leaves the full stair corridor open."
+        },
+        {
+          "item": "shaft_profile_and_entasis",
+          "status": "pass",
+          "note": "Two stacked round stone blocks reproduce the reference shaft."
+        },
+        {
+          "item": "capital_and_base_moldings",
+          "status": "pass",
+          "note": "Plinth ring and capital block sit within the Ø 1.30 m chamfer."
+        },
+        {
+          "item": "recessed_panel_reliefs",
+          "status": "not_applicable",
+          "note": "The round stone shaft is unpanelled."
+        },
+        {
+          "item": "material_patina",
+          "status": "pass",
+          "note": "Limestone PBR carries mossy weathering from the pond environment."
+        }
+      ]
+    },
+    {
+      "partId": "struts",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-3",
+        "cmc-1"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-3 and cmc-1 clearly show the eight lotus-petal wooden struts radiating from the pillar."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Eight half-open lotus petal brackets match the reference silhouette."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Timber PBR and crisp bracket edges read as dark aged wood."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The strut brackets carry no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Struts seat flush on the pillar and carry the floor frame without clipping."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Existing CAD mesh within budget; structural geometry keeps castShadow true."
+        }
+      ],
+      "overallScore": 8.8,
+      "category": "ornament",
+      "categoryChecks": [
+        {
+          "item": "silhouette_vs_closeup_photo",
+          "status": "pass",
+          "note": "Lotus-petal bracket silhouette matches the 1896 and 2004 photos."
+        },
+        {
+          "item": "base_seating_and_proportion",
+          "status": "pass",
+          "note": "Brackets root into the pillar at 3.2 m and seat under the floor frame."
+        },
+        {
+          "item": "weathering_and_poly_budget",
+          "status": "pass",
+          "note": "Dark timber patina and existing triangle count stay within budget."
+        }
+      ]
+    },
+    {
+      "partId": "floorFrame",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-1"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "cmc-1 shows the timber floor frame and underside beams beneath the pavilion."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Grid and ring beams under the 3 m deck match the documented timber frame."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Dark timber PBR already carries weathered joinery."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The structural floor frame carries no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Floor frame seats on the struts and columns at 3.76-4.20 m."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Existing CAD mesh within budget; structural geometry keeps castShadow true."
+        }
+      ],
+      "overallScore": 8.4,
+      "category": "base",
+      "categoryChecks": [
+        {
+          "item": "plinth_tiering_and_steps",
+          "status": "not_applicable",
+          "note": "The floor frame is a suspended timber platform, not a ground plinth."
+        },
+        {
+          "item": "paving_pattern_and_kerb",
+          "status": "pass",
+          "note": "Grid and ring beams follow the 3 m square deck perimeter."
+        },
+        {
+          "item": "water_edge_or_ground_contact",
+          "status": "pass",
+          "note": "Frame seats on the pillar capital and strut heads with no gap."
+        }
+      ]
+    },
+    {
+      "partId": "columns",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "cmc-2",
+        "cmc-1"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-2 shows the eight timber columns flanking the entrance; cmc-1 shows the corner columns."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Four main and four corner columns with base blocks, sill and eave brackets match the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Two gilded câu đối boards with 2-scale normal, contact AO and 0.85 gold metalness match the lacquered columns."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Gilded vertical couplet calligraphy (synthesized traditional lotus-pavilion verse) is legible and oriented."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Couplet boards sit 2 mm proud of the front column faces at Z = -0.960 m; verified against columns.glb."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "plaque_decal castShadow false; 48 triangles total for the two boards."
+        }
+      ],
+      "overallScore": 9,
+      "category": "column",
+      "categoryChecks": [
+        {
+          "item": "plan_layout_and_entry_clearance",
+          "status": "pass",
+          "note": "Front main columns at X = ±0.85 m leave the 1.4 m stair corridor clear."
+        },
+        {
+          "item": "shaft_profile_and_entasis",
+          "status": "pass",
+          "note": "Round timber shafts rise from base blocks to the 6.4 m eave."
+        },
+        {
+          "item": "capital_and_base_moldings",
+          "status": "pass",
+          "note": "Square base blocks and two-tier brackets match the photos."
+        },
+        {
+          "item": "recessed_panel_reliefs",
+          "status": "pass",
+          "note": "Front entrance columns carry the gilded couplet boards at Y = 5.55 m."
+        },
+        {
+          "item": "material_patina",
+          "status": "pass",
+          "note": "Dark timber PBR and crimson-gold lacquer boards read as aged lacquered wood."
+        }
+      ]
+    },
+    {
+      "partId": "walls",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-2",
+        "cmc-3"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-2 shows the balustraded gallery railing and lattice panels on three sides."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Perimeter rails, turned balusters, corner posts and three lattice wall panels match the photos."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Timber PBR and turned baluster profiles read as lacquered joinery."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The gallery railing carries no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Railing sits on the 4.2 m deck and stays open at the -Z stair entrance."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Existing CAD mesh within budget; structural geometry keeps castShadow true."
+        }
+      ],
+      "overallScore": 8.9,
+      "category": "wall",
+      "categoryChecks": [
+        {
+          "item": "opening_proportions_and_framing",
+          "status": "pass",
+          "note": "Railing opens cleanly over the full 1.4 m stair entrance."
+        },
+        {
+          "item": "gable_closure_and_beam_junctions",
+          "status": "pass",
+          "note": "Rails and posts tie into the columns with notched joints."
+        },
+        {
+          "item": "inscriptions_hoanh_phi_cau_doi",
+          "status": "not_applicable",
+          "note": "Couplets hang on the columns, not the railing."
+        },
+        {
+          "item": "woodwork_joinery_and_lacquer",
+          "status": "pass",
+          "note": "Turned balusters, rails and lattice panels read as lacquered timber."
+        }
+      ]
+    },
+    {
+      "partId": "beams",
+      "coverageStatus": "accepted",
+      "referencePhotoIds": [
+        "cmc-2",
+        "cmc-1"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-2 shows the front ring beam above the entrance; cmc-1 shows the beam ring in 3/4 view."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Perimeter ring beams, inner ring beams and cross beams at 6.40-6.56 m match the timber frame."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Gilded 蓮花臺 plaque with two-scale bevel normal, contact AO and 0.85 gold metalness matches the lacquered board."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Gilded \"蓮花臺\" (Liên Hoa Đài) calligraphy is legible and reads right to left."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Plaque board sits 2 mm proud of the front beam face at Z = -1.260 m; verified against beams.glb."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "plaque_decal castShadow false; 24 triangles for the board and frame."
+        }
+      ],
+      "overallScore": 9,
+      "category": "wall",
+      "categoryChecks": [
+        {
+          "item": "opening_proportions_and_framing",
+          "status": "pass",
+          "note": "Ring beams frame the 3 m square pavilion top at the 6.4 m eave line."
+        },
+        {
+          "item": "gable_closure_and_beam_junctions",
+          "status": "pass",
+          "note": "Cross beams and inner ring beams tie the column heads with beveled joints."
+        },
+        {
+          "item": "inscriptions_hoanh_phi_cau_doi",
+          "status": "pass",
+          "note": "The gilded 蓮花臺 hoành phi plaque hangs centred on the front beam."
+        },
+        {
+          "item": "woodwork_joinery_and_lacquer",
+          "status": "pass",
+          "note": "Dark timber beams with beveled edges and the lacquer-framed plaque read as joined woodwork."
+        }
+      ]
+    },
+    {
+      "partId": "roofFrame",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-1",
+        "cmc-3"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 8,
+          "evidence": "cmc-1 shows the gable frame and bargeboards; cmc-3 shows the underside of the roof frame."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Double-curved roof frame with stepped gable bargeboards and medallion matches the documented roof."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Timber PBR and carved gable medallion already read as aged wood."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The roof frame carries no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Roof frame seats on the 6.4 m eave beams and closes the gable without see-through gaps."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Existing CAD mesh within budget; structural geometry keeps castShadow true."
+        }
+      ],
+      "overallScore": 8.6,
+      "category": "roof",
+      "categoryChecks": [
+        {
+          "item": "roof_curvature_concavity",
+          "status": "pass",
+          "note": "Frame follows the concave jǔzhé roof sag and upturned eave corners."
+        },
+        {
+          "item": "tile_type_and_laying_pattern",
+          "status": "not_applicable",
+          "note": "Tiles belong to the roofTiles part."
+        },
+        {
+          "item": "eave_drip_edge_and_soffit",
+          "status": "pass",
+          "note": "Rafters and eave trim close the soffit under the roof edge."
+        },
+        {
+          "item": "hip_ridge_and_dau_dao_profile",
+          "status": "not_applicable",
+          "note": "Hip ridges and đầu đao belong to the roofTiles and dauDao parts."
+        },
+        {
+          "item": "ridge_crest_and_ornaments",
+          "status": "not_applicable",
+          "note": "Ridge crest belongs to the ridgeOrnament part."
+        },
+        {
+          "item": "moss_and_weathering_gradient",
+          "status": "pass",
+          "note": "Timber PBR carries aged patina along the frame."
+        }
+      ]
+    },
+    {
+      "partId": "roofTiles",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-3",
+        "cmc-2"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-3 and cmc-2 show the tiled double-curved roof from front and oblique angles."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Concave jǔzhé slope and upturned qǐqiào eave corners match the reference roof silhouette."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Terracotta tile PBR with tile rows and mossy weathering matches the aged roof."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The roof tiles carry no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Tiles sit flush on the roof frame and overhang the 3 m pavilion cleanly."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Existing CAD mesh within budget; structural geometry keeps castShadow true."
+        }
+      ],
+      "overallScore": 9.1,
+      "category": "roof",
+      "categoryChecks": [
+        {
+          "item": "roof_curvature_concavity",
+          "status": "pass",
+          "note": "Double-curved jǔzhé and qǐqiào surface matches the reference roof."
+        },
+        {
+          "item": "tile_type_and_laying_pattern",
+          "status": "pass",
+          "note": "Terracotta tile rows follow the eave-to-ridge laying pattern."
+        },
+        {
+          "item": "eave_drip_edge_and_soffit",
+          "status": "pass",
+          "note": "Crisp eave drip edge trim closes the roof perimeter."
+        },
+        {
+          "item": "hip_ridge_and_dau_dao_profile",
+          "status": "pass",
+          "note": "Hip ridges reach the four corner finials cleanly."
+        },
+        {
+          "item": "ridge_crest_and_ornaments",
+          "status": "not_applicable",
+          "note": "Ridge crest belongs to the ridgeOrnament part."
+        },
+        {
+          "item": "moss_and_weathering_gradient",
+          "status": "pass",
+          "note": "Mossy weathering gradient is baked into the terracotta PBR set."
+        }
+      ]
+    },
+    {
+      "partId": "dauDao",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-3",
+        "cmc-2"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-3 and cmc-2 show the sweeping corner đầu đao finials at all four roof corners."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Four upturned corner finials match the reference roof silhouette."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Heritage sculpted finials carry weathered lime-plaster patina."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "Corner finials carry no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Finials seat flush on the roof corners without clipping the tiles."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Heritage sculpt GLB within budget; decorative prop keeps castShadow false."
+        }
+      ],
+      "overallScore": 8.8,
+      "category": "ornament",
+      "categoryChecks": [
+        {
+          "item": "silhouette_vs_closeup_photo",
+          "status": "pass",
+          "note": "Sweeping corner finial silhouette matches the reference photos."
+        },
+        {
+          "item": "base_seating_and_proportion",
+          "status": "pass",
+          "note": "Finials root at the four roof corners at the eave lift."
+        },
+        {
+          "item": "weathering_and_poly_budget",
+          "status": "pass",
+          "note": "Weathered plaster patina and sculpt triangle count stay within budget."
+        }
+      ]
+    },
+    {
+      "partId": "ridgeOrnament",
+      "coverageStatus": "no_detail_needed",
+      "referencePhotoIds": [
+        "cmc-3",
+        "cmc-2"
+      ],
+      "criteria": [
+        {
+          "criterion": "C1_photo_sufficiency",
+          "status": "pass",
+          "score": 9,
+          "evidence": "cmc-3 and cmc-2 show the central ridge ornament and moon crest on the roof apex."
+        },
+        {
+          "criterion": "C2_silhouette_fidelity",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Twin-dragon-and-moon ridge crest matches the documented Nguyễn-era roof ornament."
+        },
+        {
+          "criterion": "C3_surface_relief_and_patina",
+          "status": "pass",
+          "score": 8,
+          "evidence": "Heritage sculpted ridge ornament carries weathered lime-plaster patina."
+        },
+        {
+          "criterion": "C4_inscriptions_and_motifs",
+          "status": "not_applicable",
+          "score": 10,
+          "evidence": "The ridge ornament carries no inscriptions."
+        },
+        {
+          "criterion": "C5_cad_alignment_and_contacts",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Ridge ornament seats flush on the roof ridge without floating or clipping."
+        },
+        {
+          "criterion": "C6_budget_and_perf",
+          "status": "pass",
+          "score": 9,
+          "evidence": "Heritage sculpt GLB within budget; decorative prop keeps castShadow false."
+        }
+      ],
+      "overallScore": 8.8,
+      "category": "ornament",
+      "categoryChecks": [
+        {
+          "item": "silhouette_vs_closeup_photo",
+          "status": "pass",
+          "note": "Dragon-and-moon ridge silhouette matches the reference photos."
+        },
+        {
+          "item": "base_seating_and_proportion",
+          "status": "pass",
+          "note": "Crest sits centred on the roof ridge above the gable medallion."
+        },
+        {
+          "item": "weathering_and_poly_budget",
+          "status": "pass",
+          "note": "Weathered plaster patina and sculpt triangle count stay within budget."
+        }
+      ]
+    }
+  ]
+}

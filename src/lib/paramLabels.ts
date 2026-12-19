@@ -116,6 +116,49 @@ export const PARAM_LABELS: Record<ParamKey, Bilingual> = {
   },
   "roof.upperHeight": { vi: "Cao mái thượng", en: "Upper roof height" },
   "overall.height": { vi: "Chiều cao toàn gác", en: "Overall height" },
+  "lake.side": { vi: "Dài mặt hồ", en: "Lake basin length" },
+  "islet.length": { vi: "Dài Gò Rùa", en: "Islet length" },
+  "islet.width": { vi: "Rộng Gò Rùa", en: "Islet width" },
+  "islet.height": { vi: "Cao Gò Rùa", en: "Islet height" },
+  "tier1.length": { vi: "Dài tầng một", en: "First storey length" },
+  "tier1.width": { vi: "Rộng tầng một", en: "First storey width" },
+  "tier1.height": { vi: "Cao tầng một", en: "First storey height" },
+  "tier1.archCountLong": {
+    vi: "Số vòm cạnh dài tầng một",
+    en: "First storey long-face arches",
+  },
+  "tier1.archCountShort": {
+    vi: "Số vòm cạnh ngắn tầng một",
+    en: "First storey short-face arches",
+  },
+  "tier1.parapetHeight": {
+    vi: "Cao lan can tầng một",
+    en: "First storey parapet height",
+  },
+  "tier2.length": { vi: "Dài tầng hai", en: "Second storey length" },
+  "tier2.width": { vi: "Rộng tầng hai", en: "Second storey width" },
+  "tier2.height": { vi: "Cao tầng hai", en: "Second storey height" },
+  "tier2.archCountLong": {
+    vi: "Số vòm cạnh dài tầng hai",
+    en: "Second storey long-face arches",
+  },
+  "tier2.archCountShort": {
+    vi: "Số vòm cạnh ngắn tầng hai",
+    en: "Second storey short-face arches",
+  },
+  "tier2.parapetHeight": {
+    vi: "Cao lan can tầng hai",
+    en: "Second storey parapet height",
+  },
+  "tier3.length": { vi: "Dài tầng ba", en: "Third storey length" },
+  "tier3.width": { vi: "Rộng tầng ba", en: "Third storey width" },
+  "tier3.height": { vi: "Cao tầng ba", en: "Third storey height" },
+  "tier3.oculusDiameter": {
+    vi: "Đường kính cửa sổ tròn",
+    en: "Oculus diameter",
+  },
+  "roof.eaveLength": { vi: "Dài diềm mái", en: "Roof eave length" },
+  "roof.eaveWidth": { vi: "Rộng diềm mái", en: "Roof eave width" },
 };
 
 /** "4 m", "1.2 m"; counts are shown bare because "count" is not a unit. */

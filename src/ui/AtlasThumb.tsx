@@ -1,4 +1,5 @@
-import type { JSX, ReactNode } from "react";
+import { useState, type JSX, type ReactNode } from "react";
+import { listMonuments } from "@/lib/monument";
 
 const INK = "#3A2213";
 const PAPER = "#EFE6D3";
@@ -195,12 +196,26 @@ const ILLUSTRATIONS: Record<string, () => JSX.Element> = {
   "chua-giac-lam": ChuaGiacLam,
 };
 
-/** Live monuments whose atlas card shows a real studio render thumbnail. */
-const THUMBNAILS = new Set(["chua-mot-cot", "khue-van-cac"]);
+/**
+ * Live monuments (registered in `data/monuments.json`) whose atlas card tries
+ * the real studio render thumbnail `/thumbs/<id>.png` first. Derived from the
+ * registry, so a newly registered monument (Tháp Rùa, …) joins automatically
+ * as soon as `scripts/build-atlas-thumbs.mjs` has written its thumbnail.
+ */
+export const THUMBNAIL_MONUMENTS: ReadonlySet<string> = new Set(
+  listMonuments().map((monument) => monument.id),
+);
 
-/** Clean ink-line illustration, or a real render thumbnail for live works. */
+/**
+ * Clean ink-line illustration, or the real render thumbnail for live works.
+ * A missing thumbnail file falls back to the ink-line illustration.
+ */
 export function AtlasThumb({ id }: { id: string }): JSX.Element | null {
-  if (THUMBNAILS.has(id)) {
+  // Remember which thumbnail id failed so switching cards resets the fallback.
+  const [failedId, setFailedId] = useState<string | null>(null);
+  const failed = failedId === id;
+  const Illustration = ILLUSTRATIONS[id];
+  if (THUMBNAIL_MONUMENTS.has(id) && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
@@ -208,9 +223,9 @@ export function AtlasThumb({ id }: { id: string }): JSX.Element | null {
         alt=""
         aria-hidden="true"
         className="h-full w-full object-contain"
+        onError={() => setFailedId(id)}
       />
     );
   }
-  const Illustration = ILLUSTRATIONS[id];
   return Illustration === undefined ? null : <Illustration />;
 }

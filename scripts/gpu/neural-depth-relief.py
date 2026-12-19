@@ -402,6 +402,8 @@ def compute_ao(torch, height, radii: Sequence[float], strength: float, floor: fl
 
 
 def run_relief(args: argparse.Namespace, estimator: DepthEstimator) -> list[dict]:
+    from PIL import Image
+
     torch = estimator.torch
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

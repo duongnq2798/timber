@@ -97,12 +97,45 @@ export const KHUE_VAN_CAC_PARAM_FACTS: Partial<
   "overall.height": ["F17", "F20"],
 };
 
+/** Editorial fact map for Tháp Rùa (`data/facts.thap-rua.md`). */
+export const THAP_RUA_PARAM_FACTS: Partial<
+  Record<ParamKey, readonly string[]>
+> = {
+  "lake.side": ["F14"],
+  "islet.length": ["F02"],
+  "islet.width": ["F02"],
+  "islet.height": ["F02"],
+  "plinth.height": ["F04"],
+  "tier1.length": ["F05"],
+  "tier1.width": ["F05"],
+  "tier1.height": ["F05"],
+  "tier1.archCountLong": ["F05"],
+  "tier1.archCountShort": ["F05"],
+  "tier1.parapetHeight": ["F06"],
+  "tier2.length": ["F07"],
+  "tier2.width": ["F07"],
+  "tier2.height": ["F07"],
+  "tier2.archCountLong": ["F07"],
+  "tier2.archCountShort": ["F07"],
+  "tier2.parapetHeight": ["F08"],
+  "tier3.length": ["F09"],
+  "tier3.width": ["F09"],
+  "tier3.height": ["F09"],
+  "tier3.oculusDiameter": ["F10"],
+  "roof.eaveLength": ["F11"],
+  "roof.eaveWidth": ["F11"],
+  "roof.height": ["F11"],
+  "roof.cornerLift": ["F11"],
+  "overall.height": ["F03", "F12"],
+};
+
 /** Per-monument fact mapping; Wave 2 adds an entry for each new monument. */
 export const PARAM_FACTS_BY_MONUMENT: Readonly<
   Record<string, Partial<Record<ParamKey, readonly string[]>>>
 > = {
   "chua-mot-cot": PARAM_FACTS,
   "khue-van-cac": KHUE_VAN_CAC_PARAM_FACTS,
+  "thap-rua": THAP_RUA_PARAM_FACTS,
 };
 
 export type ResolvedCitation = {

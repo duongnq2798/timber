@@ -1,0 +1,525 @@
+{
+  "monument": "thap-rua",
+  "version": "1.0.0",
+  "finishTab": "heritage",
+  "modelRotationY": 3.141592653589793,
+  "coordinateSpace": "viewer-world-y-up-metres",
+  "coordinateNote": "World-space coordinates after the modelRotationY = PI turn of the Sculta GLBs: world = (-x_sculta, z_sculta, y_sculta). Rotation is Euler XYZ in radians; normal is the outward panel normal.",
+  "overlays": [
+    {
+      "id": "quy-son-thap-plaque",
+      "detailId": "quy-son-thap-plaque",
+      "hostPartId": "tier3Chamber",
+      "hostPartIds": [
+        "tier3Chamber"
+      ],
+      "kind": "framed_plaques",
+      "epistemicTier": "architectural_inference",
+      "titleVi": "Biển đắp nổi \"龜山塔\" trên vọng lâu",
+      "titleEn": "\"龜山塔\" embossed stucco plaque on the belvedere",
+      "textures": {
+        "albedo": "/textures/heritage/thap-rua/details/quy-son-thap-plaque-albedo.webp",
+        "normal": "/textures/heritage/thap-rua/details/quy-son-thap-plaque-normal.webp",
+        "orm": "/textures/heritage/thap-rua/details/quy-son-thap-plaque-orm.webp"
+      },
+      "geometry": {
+        "width": 0.96,
+        "height": 0.427,
+        "thickness": 0.012
+      },
+      "instanced": false,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "quy-son-thap-plaque-east",
+          "position": [
+            -1.002,
+            7.425,
+            0.0
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 0.96,
+          "height": 0.427,
+          "note": "East face (world -X) of the 2.00 m belvedere drum, centred at Y = 7.425 m directly above the Ø 0.68 m oculus; 2 mm proud of the stucco face.",
+          "hostPartId": "tier3Chamber"
+        }
+      ]
+    },
+    {
+      "id": "gothic-arch-relief-panels",
+      "detailId": "gothic-arch-relief-panels",
+      "hostPartId": "tier1Arcade",
+      "hostPartIds": [
+        "tier1Arcade",
+        "tier2Arcade"
+      ],
+      "kind": "planar_panels",
+      "epistemicTier": "ai_detail",
+      "titleVi": "Phù điêu vòm nhọn Gothic và đá đỉnh vòm",
+      "titleEn": "Gothic pointed-arch keystone relief panels",
+      "textures": {
+        "albedo": "/textures/heritage/thap-rua/details/gothic-arch-relief-albedo.webp",
+        "normal": "/textures/heritage/thap-rua/details/gothic-arch-relief-normal.webp",
+        "orm": "/textures/heritage/thap-rua/details/gothic-arch-relief-orm.webp"
+      },
+      "geometry": {
+        "width": 0.48,
+        "height": 0.21,
+        "thickness": 0.004
+      },
+      "instanced": true,
+      "castShadow": false,
+      "placements": [
+        {
+          "id": "tier1-long-p1",
+          "position": [
+            1.7,
+            3.485,
+            2.182
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 long face +Y spandrel panel above arch 1 at X = -1.7 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-long-n1",
+          "position": [
+            1.7,
+            3.485,
+            -2.182
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 long face -Y spandrel panel above arch 1 at X = -1.7 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-long-p2",
+          "position": [
+            -0.0,
+            3.485,
+            2.182
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 long face +Y spandrel panel above arch 2 at X = 0.0 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-long-n2",
+          "position": [
+            -0.0,
+            3.485,
+            -2.182
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 long face -Y spandrel panel above arch 2 at X = 0.0 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-long-p3",
+          "position": [
+            -1.7,
+            3.485,
+            2.182
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 long face +Y spandrel panel above arch 3 at X = 1.7 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-long-n3",
+          "position": [
+            -1.7,
+            3.485,
+            -2.182
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 long face -Y spandrel panel above arch 3 at X = 1.7 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-short-p1",
+          "position": [
+            -3.048,
+            3.46,
+            -0.85
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 short face +X spandrel panel above arch 1 at Y = -0.85 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-short-n1",
+          "position": [
+            3.048,
+            3.46,
+            -0.85
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 short face -X spandrel panel above arch 1 at Y = -0.85 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-short-p2",
+          "position": [
+            -3.048,
+            3.46,
+            0.85
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 short face +X spandrel panel above arch 2 at Y = 0.85 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier1-short-n2",
+          "position": [
+            3.048,
+            3.46,
+            0.85
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 0.48,
+          "height": 0.21,
+          "note": "Tier 1 short face -X spandrel panel above arch 2 at Y = 0.85 m.",
+          "hostPartId": "tier1Arcade"
+        },
+        {
+          "id": "tier2-long-p1",
+          "position": [
+            1.3,
+            5.836,
+            1.732
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 long face +Y spandrel panel above arch 1 at X = -1.3 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-long-n1",
+          "position": [
+            1.3,
+            5.836,
+            -1.732
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 long face -Y spandrel panel above arch 1 at X = -1.3 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-long-p2",
+          "position": [
+            -0.0,
+            5.836,
+            1.732
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 long face +Y spandrel panel above arch 2 at X = 0.0 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-long-n2",
+          "position": [
+            -0.0,
+            5.836,
+            -1.732
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 long face -Y spandrel panel above arch 2 at X = 0.0 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-long-p3",
+          "position": [
+            -1.3,
+            5.836,
+            1.732
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 long face +Y spandrel panel above arch 3 at X = 1.3 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-long-n3",
+          "position": [
+            -1.3,
+            5.836,
+            -1.732
+          ],
+          "rotation": [
+            0,
+            3.141593,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 long face -Y spandrel panel above arch 3 at X = 1.3 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-short-p1",
+          "position": [
+            -2.308,
+            5.82,
+            -0.62
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 short face +X spandrel panel above arch 1 at Y = -0.62 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-short-n1",
+          "position": [
+            2.308,
+            5.82,
+            -0.62
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 short face -X spandrel panel above arch 1 at Y = -0.62 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-short-p2",
+          "position": [
+            -2.308,
+            5.82,
+            0.62
+          ],
+          "rotation": [
+            0,
+            -1.570796,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 short face +X spandrel panel above arch 2 at Y = 0.62 m.",
+          "hostPartId": "tier2Arcade"
+        },
+        {
+          "id": "tier2-short-n2",
+          "position": [
+            2.308,
+            5.82,
+            0.62
+          ],
+          "rotation": [
+            0,
+            1.570796,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "width": 0.42,
+          "height": 0.184,
+          "note": "Tier 2 short face -X spandrel panel above arch 2 at Y = 0.62 m.",
+          "hostPartId": "tier2Arcade"
+        }
+      ]
+    }
+  ]
+}

@@ -20,7 +20,8 @@ describe("viewer without WebGL", () => {
     const { container } = render(<MonumentViewer />);
 
     expect(screen.getByRole("heading", { name: "CHÙA MỘT CỘT" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Parts" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Parts" })).toBeNull();
+    expect(screen.getByRole("button", { name: "About" })).toBeTruthy();
     expect(
       await screen.findByText(STRINGS["webgl.unavailable"].en),
     ).toBeTruthy();
@@ -30,8 +31,7 @@ describe("viewer without WebGL", () => {
   it("opens no panel by default", () => {
     render(<MonumentViewer />);
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Parts" }).getAttribute("aria-expanded"),
-    ).toBe("false");
+    expect(screen.queryByRole("button", { name: "Parts" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Parts" })).toBeNull();
   });
 });

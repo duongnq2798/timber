@@ -19,9 +19,13 @@ import {
   ROOF_CORNER_CAP_SIZE,
 } from "./roof-tiles";
 
-/** Seat block and swept horn sizes of the four đầu đao (metres). */
-export const DAU_DAO_BLOCK_SIZE = 0.3;
-export const DAU_DAO_BLOCK_HEIGHT = 0.2;
+/**
+ * Seat block and swept horn sizes of the four đầu đao (metres). The compact
+ * seat block stays inside the heritage sculpt's base footprint so no CAD nub
+ * pokes through the Meshy finial.
+ */
+export const DAU_DAO_BLOCK_SIZE = 0.2;
+export const DAU_DAO_BLOCK_HEIGHT = 0.14;
 export const DAU_DAO_BLOCK_BEVEL = 0.02;
 export const DAU_DAO_PROFILE_SIDES = 8;
 export const DAU_DAO_PATH_SEGMENTS = 16;

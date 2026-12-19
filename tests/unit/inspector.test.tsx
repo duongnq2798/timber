@@ -90,9 +90,92 @@ describe("Inspector card", () => {
     });
   });
 
+  it("renders the Reconstruction basis section with the tier and localized detail titles", () => {
+    useTimber.setState({
+      ...INITIAL_TIMBER_STATE,
+      monumentId: "khue-van-cac",
+      selectedPartId: "pillars" as never,
+    });
+    render(<Inspector />);
+
+    expect(
+      screen.getByRole("heading", { name: "Reconstruction basis" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Carved stucco pillar relief panels/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Phù điêu chạm nổi trên bốn trụ/)).toBeNull();
+    expect(screen.queryByText(/Extended Matrix/)).toBeNull();
+    expect(screen.queryByText(/Confidence/)).toBeNull();
+    expect(screen.queryByText(/Evidence photos/)).toBeNull();
+
+    cleanup();
+    useTimber.setState({ lang: "vi" });
+    render(<Inspector />);
+    expect(
+      screen.getByRole("heading", { name: "Cơ sở phục dựng" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Phù điêu chạm nổi trên bốn trụ/),
+    ).toBeTruthy();
+  });
+
   it("renders nothing without a selected part", () => {
     useTimber.setState({ selectedPartId: null });
     render(<Inspector />);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("Inspector reconstruction basis", () => {
+  it("uses clear museum language for the heading in both languages", () => {
+    useTimber.setState({ ...INITIAL_TIMBER_STATE, selectedPartId: "pillar", lang: "en" });
+    render(<Inspector />);
+    expect(screen.getByText("Reconstruction basis")).toBeTruthy();
+    expect(screen.queryByText("Epistemic paradata")).toBeNull();
+    cleanup();
+
+    useTimber.setState({ ...INITIAL_TIMBER_STATE, selectedPartId: "pillar", lang: "vi" });
+    render(<Inspector />);
+    expect(screen.getByText("Cơ sở phục dựng")).toBeTruthy();
+    expect(screen.queryByText("Paradata nhận thức")).toBeNull();
+  });
+
+  it("shows Stage 6.5 detail titles in the active language, never a mismatch", () => {
+    useTimber.setState({
+      ...INITIAL_TIMBER_STATE,
+      monumentId: "khue-van-cac",
+      selectedPartId: "pillars" as never,
+      lang: "en",
+    });
+    render(<Inspector />);
+    expect(screen.getByText(/Carved stucco pillar relief panels/)).toBeTruthy();
+    expect(screen.queryByText(/Phù điêu chạm nổi/)).toBeNull();
+    cleanup();
+
+    useTimber.setState({
+      ...INITIAL_TIMBER_STATE,
+      monumentId: "khue-van-cac",
+      selectedPartId: "pillars" as never,
+      lang: "vi",
+    });
+    render(<Inspector />);
+    expect(screen.getByText(/Phù điêu chạm nổi/)).toBeTruthy();
+    expect(screen.queryByText(/Carved stucco pillar relief panels/)).toBeNull();
+  });
+
+  it("never prints raw internal evidence photo slugs", () => {
+    useTimber.setState({
+      ...INITIAL_TIMBER_STATE,
+      monumentId: "khue-van-cac",
+      selectedPartId: "pillars" as never,
+      lang: "en",
+    });
+    render(<Inspector />);
+    expect(screen.queryByText(/kvc-photo-pillar-relief-front/)).toBeNull();
+    expect(screen.queryByText(/Evidence photos/)).toBeNull();
+    expect(screen.queryByText(/Extended Matrix/)).toBeNull();
+    expect(screen.queryByText(/US · D11/)).toBeNull();
+    expect(screen.queryByText(/%/)).toBeNull();
   });
 });

@@ -78,7 +78,7 @@ const MONUMENT_CARDS = [
     title: "Turtle Tower",
     subtitle: "Tháp Rùa · Hoàn Kiếm Lake · 1886 · Hà Nội",
     shots: [
-      { file: "docs/shots/v6.1/thap-rua-hero.png", studio: true },
+      { file: "docs/shots/v6.0/thap-rua-hero.png", studio: true },
       { file: "docs/shots/v6.0/thap-rua-heritage-hero.png", studio: true },
     ],
     skipIfMissing: true,

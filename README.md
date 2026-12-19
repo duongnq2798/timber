@@ -1,4 +1,4 @@
-<h1 align="center">Timber · Mộc Bản: Real-world Architecture Reconstruction Engine</h1>
+<h2 align="center">Timber · Mộc Bản: 3D Atlas of Vietnamese Heritage Architecture</h2>
 
 <h3 align="center">[ <a href="https://timber-pink.vercel.app">🌐 Live 3D Atlas</a> ]</h3>
 

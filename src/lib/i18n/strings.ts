@@ -110,8 +110,8 @@ export const STRINGS: Record<StringKey, Bilingual> = {
     en: "The One Pillar Pagoda (Liên Hoa Đài) is a wooden shrine on a single stone pillar in Linh Chiểu Pond, a symbol of Hà Nội. The present building is the 1955 rebuild in the Nguyễn-era design.",
   },
   "info.blueprint": {
-    vi: "Bản vẽ kỹ thuật (CAD Blueprint)",
-    en: "Technical drawing (CAD Blueprint)",
+    vi: "CAD Blueprint",
+    en: "CAD Blueprint",
   },
   "info.blueprint.open": {
     vi: "Mở .svg",

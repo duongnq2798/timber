@@ -37,9 +37,9 @@ describe("InfoSheet", () => {
     render(<InfoSheet />);
     fireEvent.click(screen.getByRole("button", { name: "About" }));
     expect(
-      screen.getByRole("heading", { name: "Technical drawing (CAD Blueprint)" }),
+      screen.getByRole("heading", { name: "CAD Blueprint" }),
     ).toBeTruthy();
-    const preview = screen.getByAltText("Technical drawing (CAD Blueprint)");
+    const preview = screen.getByAltText("CAD Blueprint");
     expect(preview.getAttribute("src")).toBe(BLUEPRINT_SVG_PATH);
     const links = screen
       .getAllByRole("link")
@@ -50,6 +50,26 @@ describe("InfoSheet", () => {
     const openLinks = screen.getAllByRole("link", { name: "Open .svg" });
     expect(openLinks.length).toBeGreaterThanOrEqual(2);
     expect(openLinks.every((link) => link.getAttribute("target") === "_blank")).toBe(true);
+  });
+
+  it.each([
+    ["thap-rua", "tr-front"],
+    ["khue-van-cac", "kvc-1"],
+    ["chua-mot-cot", "cmc-2"],
+  ] as const)("shows the real %s photo before the blueprint in both languages", (monumentId, id) => {
+    for (const lang of ["vi", "en"] as const) {
+      useTimber.setState({ monumentId, lang, infoOpen: true });
+      const { unmount } = render(<InfoSheet />);
+      const [photo, drawing] = screen.getAllByRole("img");
+      expect(photo.getAttribute("src")).toBe(`/proofs/${id}.webp`);
+      expect(photo.getAttribute("alt")).toBeTruthy();
+      expect(photo.closest("figure")?.previousElementSibling?.tagName).toBe("P");
+      expect(photo.closest("figure")?.querySelector("a")?.href).toContain("commons.wikimedia.org");
+      expect(photo.closest("figure")?.querySelectorAll("a")[1]?.href).toContain("creativecommons.org/licenses/");
+      expect(drawing.getAttribute("alt")).toBe("CAD Blueprint");
+      expect(screen.getByRole("heading", { name: "CAD Blueprint" })).toBeTruthy();
+      unmount();
+    }
   });
 
   it("moves focus to the close button on open and restores it on close", async () => {

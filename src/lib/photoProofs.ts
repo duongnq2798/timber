@@ -22,6 +22,10 @@ export type ArchivalPhotoProof = {
   partIds: string[];
   /** Marks the monument's primary archival plate. */
   isMonumentDefault?: boolean;
+  /** Present-day view chosen for the introduction, independent of the archival default. */
+  isIntroPhoto?: boolean;
+  cropped?: boolean;
+  licenseUrl?: string;
 };
 
 const PROOFS: readonly ArchivalPhotoProof[] = [
@@ -51,6 +55,8 @@ const PROOFS: readonly ArchivalPhotoProof[] = [
   },
   {
     id: "cmc-2",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    isIntroPhoto: true,
     monumentId: "chua-mot-cot",
     imageUrl: "/proofs/cmc-2.webp",
     title: {
@@ -81,6 +87,8 @@ const PROOFS: readonly ArchivalPhotoProof[] = [
   // ── Khuê Văn Các ────────────────────────────────────────────────────────
   {
     id: "kvc-1",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    isIntroPhoto: true,
     monumentId: "khue-van-cac",
     imageUrl: "/proofs/kvc-1.webp",
     title: {
@@ -144,6 +152,23 @@ const PROOFS: readonly ArchivalPhotoProof[] = [
     sourceUrl:
       "https://commons.wikimedia.org/wiki/File:HA_NOI_HOAN_KIEN_LAKE_VIETNAM_FEB_2012_(7024690117).jpg",
     partIds: ["lakeWater", "turtleIslet", "tier1Arcade", "curvedRoof"],
+  },
+  {
+    id: "tr-front",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    cropped: true,
+    monumentId: "thap-rua",
+    imageUrl: "/proofs/tr-front.webp",
+    title: {
+      vi: "Mặt trước Tháp Rùa trên gò giữa hồ Hoàn Kiếm",
+      en: "Front view of Turtle Tower on the islet in Hoàn Kiếm Lake",
+    },
+    credit: "Richard Mortel",
+    license: "CC BY 2.0",
+    sourceUrl:
+      "https://commons.wikimedia.org/wiki/File:Thap_Rua_(Tottoise)_Tower,_Hoan_Kiem_Lake,_Hanoi_(1)_(38442367376).jpg",
+    partIds: ["basePlinth", "tier1Arcade", "tier2Arcade", "tier3Chamber", "roofFinials"],
+    isIntroPhoto: true,
   },
   {
     id: "tr-1",

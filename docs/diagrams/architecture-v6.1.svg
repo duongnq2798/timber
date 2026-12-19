@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="960" fill="#FFFFFF"/>
+
+  <!-- Title bar -->
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#0F172A">Timber · Mộc Bản — Real-world Architecture Reconstruction Engine</text>
+  <text x="40" y="72" font-size="13" fill="#475569">Build-Time Closed-Loop Reconstruction (Fireworks Nexus auto) → Static Heritage Bundle (≤ 5 MB) → Zero-API-Key Runtime</text>
+  <text x="1560" y="46" font-size="12" font-weight="600" fill="#64748B" text-anchor="end">v6.1.0</text>
+
+  <!-- ============ BUILD TIME BAND ============ -->
+  <rect x="28" y="94" width="1544" height="382" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="48" y="122" font-size="12.5" font-weight="700" fill="#334155" letter-spacing="1.2">BUILD TIME — API keys stay outside the repo</text>
+
+  <!-- Node 1: Archival Sources -->
+  <rect x="52" y="146" width="208" height="168" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <g transform="translate(68,158)" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="0" y="4" width="22" height="16" rx="2"/>
+    <path d="M 0 8 L 22 8"/>
+    <path d="M 5 14 L 9 11 L 13 14 L 16 12 L 19 14"/>
+  </g>
+  <text x="68" y="208" font-size="13.5" font-weight="700" fill="#0F172A">Archival Sources</text>
+  <text x="68" y="230" font-size="10.5" fill="#475569">Wikimedia Commons CC</text>
+  <text x="68" y="246" font-size="10.5" fill="#475569">Heritage docs &amp; photos</text>
+  <text x="68" y="262" font-size="10.5" fill="#475569">≥ 800px · SHA-256 proof</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="260" y1="230" x2="302" y2="230" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="263" y="222" width="38" height="16" rx="8" fill="#FFFFFF"/>
+  <text x="282" y="234" font-size="9" font-weight="600" fill="#334155" text-anchor="middle">scrape</text>
+
+  <!-- Node 2: Stage 0 Research (indigo) -->
+  <rect x="304" y="146" width="208" height="168" rx="10" fill="#5B5CE6" stroke="#4338CA" stroke-width="1.5"/>
+  <g transform="translate(320,158)" fill="none" stroke="#FFFFFF" stroke-width="1.6">
+    <circle cx="4" cy="4" r="3"/><circle cx="18" cy="4" r="3"/><circle cx="11" cy="17" r="3"/>
+    <path d="M 6.5 5.5 L 9 14.5 M 15.5 5.5 L 13 14.5 M 7 4 L 15 4"/>
+  </g>
+  <rect x="434" y="158" width="66" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.18"/>
+  <text x="467" y="171" font-size="9.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">auto · AI</text>
+  <text x="320" y="208" font-size="13.5" font-weight="700" fill="#FFFFFF">Stage 0 · Research</text>
+  <text x="320" y="230" font-size="10.5" fill="#EEF2FF">source-scraper</text>
+  <text x="320" y="246" font-size="10.5" fill="#EEF2FF">Fireworks Nexus auto</text>
+  <text x="320" y="262" font-size="10.5" fill="#EEF2FF">bilingual part queries</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="512" y1="230" x2="554" y2="230" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="520" y="222" width="26" height="16" rx="8" fill="#FFFFFF"/>
+  <text x="533" y="234" font-size="9" font-weight="600" fill="#334155" text-anchor="middle">CAD</text>
+
+  <!-- Node 3: Stage 3 Deterministic CAD (sky) -->
+  <rect x="556" y="146" width="208" height="168" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+  <g transform="translate(572,158)" fill="none" stroke="#0284C7" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M 11 1 L 21 6 L 21 16 L 11 21 L 1 16 L 1 6 Z"/>
+    <path d="M 1 6 L 11 11 L 21 6 M 11 11 L 11 21"/>
+  </g>
+  <text x="572" y="204" font-size="13.5" font-weight="700" fill="#0F172A">Stage 3 ·</text>
+  <text x="572" y="222" font-size="13.5" font-weight="700" fill="#0F172A">Deterministic CAD</text>
+  <text x="572" y="244" font-size="10.5" fill="#0F172A">Sculta CAD + <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">roof-surface.ts</tspan></text>
+  <text x="572" y="260" font-size="10.5" fill="#0F172A">jǔzhé · qǐqiào double-curved roof</text>
+  <text x="572" y="276" font-size="10.5" fill="#0F172A">gable closure · flush beams</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="764" y1="230" x2="806" y2="230" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="773" y="222" width="30" height="16" rx="8" fill="#FFFFFF"/>
+  <text x="788" y="234" font-size="9" font-weight="600" fill="#334155" text-anchor="middle">PASS</text>
+
+  <!-- Node 4: Stage 3.5 Hard Gates (green) -->
+  <rect x="808" y="146" width="208" height="168" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
+  <g transform="translate(824,158)" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 11 1 L 20 4 L 20 11 C 20 16 16 19.5 11 21 C 6 19.5 2 16 2 11 L 2 4 Z"/>
+    <path d="M 7 11 L 10 14 L 15 8"/>
+  </g>
+  <text x="824" y="204" font-size="13.5" font-weight="700" fill="#14532D">Stage 3.5 ·</text>
+  <text x="824" y="222" font-size="13.5" font-weight="700" fill="#14532D">Hard Gates</text>
+  <text x="824" y="244" font-size="10" fill="#14532D" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">evalStrict</text>
+  <text x="824" y="260" font-size="10" fill="#14532D" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">silhouette_gate</text>
+  <text x="824" y="276" font-size="10" fill="#14532D" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">apertureGate 32/32</text>
+  <text x="824" y="296" font-size="9.5" font-weight="700" fill="#15803D">blocks export on failure</text>
+
+  <!-- Arrow 4->5 -->
+  <line x1="1016" y1="230" x2="1058" y2="230" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1023" y="222" width="30" height="16" rx="8" fill="#FFFFFF"/>
+  <text x="1038" y="234" font-size="9" font-weight="600" fill="#334155" text-anchor="middle">bake</text>
+
+  <!-- Node 5: Stage 5-6.5 Lookdev & Craft (sky + rose pill) -->
+  <rect x="1060" y="146" width="208" height="168" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+  <g transform="translate(1076,158)" fill="none" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 11 1 C 5.5 1 1 5.5 1 11 C 1 16.5 5.5 21 11 21 C 13 21 14 19.5 14 18 C 14 16 15.5 15 17 15 L 19 15 C 20.2 15 21 14 21 12.5 C 21 6 16.5 1 11 1 Z"/>
+    <circle cx="6.5" cy="10" r="1.2" fill="#0284C7"/>
+    <circle cx="10.5" cy="6" r="1.2" fill="#0284C7"/>
+    <circle cx="15.5" cy="8.5" r="1.2" fill="#0284C7"/>
+  </g>
+  <text x="1076" y="200" font-size="13.5" font-weight="700" fill="#0F172A">Stage 5–6.5 ·</text>
+  <text x="1076" y="218" font-size="13.5" font-weight="700" fill="#0F172A">Lookdev &amp; Craft</text>
+  <text x="1076" y="238" font-size="10.5" fill="#0F172A">Calibrated PBR maps</text>
+  <rect x="1072" y="248" width="184" height="56" rx="8" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
+  <text x="1164" y="267" font-size="10" font-weight="700" fill="#831843" text-anchor="middle">Bounded Meshy + Nano Banana 3</text>
+  <text x="1164" y="283" font-size="9.5" fill="#831843" text-anchor="middle">≤ $0.60 · Finished tab only</text>
+
+  <!-- Arrow 5->6 -->
+  <line x1="1268" y1="230" x2="1310" y2="230" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1273" y="222" width="32" height="16" rx="8" fill="#FFFFFF"/>
+  <text x="1289" y="234" font-size="9" font-weight="600" fill="#334155" text-anchor="middle">audit</text>
+
+  <!-- Node 6: Stage 8 VLM Critic (indigo) -->
+  <rect x="1312" y="146" width="208" height="168" rx="10" fill="#5B5CE6" stroke="#4338CA" stroke-width="1.5"/>
+  <g transform="translate(1328,158)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 1 11 C 4 5 8 3 11 3 C 14 3 18 5 21 11 C 18 17 14 19 11 19 C 8 19 4 17 1 11 Z"/>
+    <circle cx="11" cy="11" r="3.5"/>
+  </g>
+  <rect x="1442" y="158" width="66" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.18"/>
+  <text x="1475" y="171" font-size="9.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">auto · AI</text>
+  <text x="1328" y="208" font-size="13.5" font-weight="700" fill="#FFFFFF">Stage 8 · VLM Critic</text>
+  <text x="1328" y="230" font-size="10.5" fill="#EEF2FF">Fireworks Nexus auto</text>
+  <text x="1328" y="246" font-size="10.5" fill="#EEF2FF">multimodal VLM critic</text>
+  <text x="1328" y="262" font-size="10.5" fill="#EEF2FF">D0–D8 coverage audit</text>
+  <text x="1328" y="286" font-size="9.5" font-weight="700" fill="#FEF3C7">routes fixes back to build</text>
+
+  <!-- ============ Closed-loop escalation router (dashed red-amber) ============ -->
+  <!-- 1) material defect -> Stage 5 (center 1164) -->
+  <path d="M 1340 314 L 1340 370 L 1164 370 L 1164 316" fill="none" stroke="#DC2626" stroke-width="1.75" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
+  <rect x="1210" y="361" width="90" height="18" rx="9" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="1255" y="374" font-size="9.5" font-weight="600" fill="#B91C1C" text-anchor="middle">material defect</text>
+
+  <!-- 2) D6 geometry blocker -> Stage 3 (center 660) -->
+  <path d="M 1364 314 L 1364 398 L 660 398 L 660 316" fill="none" stroke="#DC2626" stroke-width="1.75" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
+  <rect x="920" y="389" width="122" height="18" rx="9" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="981" y="402" font-size="9.5" font-weight="600" fill="#B91C1C" text-anchor="middle">D6 geometry blocker</text>
+
+  <!-- 3) evidence gap -> Stage 0 (center 408) -->
+  <path d="M 1388 314 L 1388 426 L 408 426 L 408 316" fill="none" stroke="#DC2626" stroke-width="1.75" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
+  <rect x="760" y="417" width="84" height="18" rx="9" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="802" y="430" font-size="9.5" font-weight="600" fill="#B91C1C" text-anchor="middle">evidence gap</text>
+
+  <text x="52" y="458" font-size="10.5" font-weight="700" fill="#B91C1C" letter-spacing="1">CLOSED-LOOP ESCALATION ROUTER</text>
+  <text x="288" y="458" font-size="10" fill="#7F1D1D">— VLM critic findings loop back to the owning build stage until every gate passes</text>
+
+  <!-- Export arrow from Stage 8 to Static Heritage Bundle -->
+  <line x1="1480" y1="314" x2="1480" y2="500" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1372" y="432" width="92" height="18" rx="9" fill="#FFFFFF"/>
+  <text x="1418" y="445" font-size="9.5" font-weight="600" fill="#334155" text-anchor="middle">artifact export</text>
+
+  <!-- ============ Static Heritage Bundle (orange cylinder) ============ -->
+  <path d="M 940 512 L 940 592 A 290 12 0 0 0 1520 592 L 1520 512 Z" fill="#EA580C" stroke="#C2410C" stroke-width="1.5"/>
+  <ellipse cx="1230" cy="512" rx="290" ry="12" fill="#FB923C" stroke="#C2410C" stroke-width="1.5"/>
+  <text x="1230" y="546" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">Static Heritage Bundle</text>
+  <text x="1230" y="568" font-size="11" fill="#FFFFFF" text-anchor="middle">GLB + WebP PBR + JSON · ≤ 5 MB / monument</text>
+  <text x="1230" y="585" font-size="10" fill="#FFEDD5" text-anchor="middle">1,443 tests pass · committed static artifact</text>
+
+  <!-- ============ RUNTIME BAND ============ -->
+  <rect x="28" y="616" width="1544" height="318" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="48" y="644" font-size="12.5" font-weight="700" fill="#0F766E" letter-spacing="1.2">RUNTIME — Vercel CDN · 0 API keys in browser</text>
+
+  <!-- Arrow bundle -> runtime node -->
+  <line x1="1230" y1="604" x2="1230" y2="658" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1240" y="626" width="152" height="18" rx="9" fill="#FFFFFF"/>
+  <text x="1316" y="639" font-size="9.5" font-weight="600" fill="#334155" text-anchor="middle">static fetch · 0 API keys</text>
+
+  <!-- Legend card -->
+  <rect x="48" y="660" width="512" height="250" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="64" y="686" font-size="10.5" font-weight="700" fill="#64748B" letter-spacing="1">LEGEND · SEMANTIC COLOR KEY</text>
+  <rect x="64" y="700" width="14" height="14" rx="3" fill="#5B5CE6"/>
+  <text x="88" y="712" font-size="10.5" fill="#334155">Fireworks Nexus auto — AI planning, photo review, VLM critic, agents</text>
+  <rect x="64" y="732" width="14" height="14" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.2"/>
+  <text x="88" y="744" font-size="10.5" fill="#334155">Deterministic pipeline — scraper, Sculta CAD, calibrated PBR</text>
+  <rect x="64" y="764" width="14" height="14" rx="3" fill="#DCFCE7" stroke="#15803D" stroke-width="1.2"/>
+  <text x="88" y="776" font-size="10.5" fill="#334155">Hard verification gates — evalStrict · silhouette_gate · apertureGate</text>
+  <rect x="64" y="796" width="14" height="14" rx="3" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.2"/>
+  <text x="88" y="808" font-size="10.5" fill="#334155">Bounded generative craft — Meshy + Nano Banana 3 (≤ $0.60)</text>
+  <rect x="64" y="828" width="14" height="14" rx="3" fill="#EA580C"/>
+  <text x="88" y="840" font-size="10.5" fill="#334155">Static heritage artifact — GLB + WebP PBR + JSON manifests</text>
+  <rect x="64" y="860" width="14" height="14" rx="3" fill="#0D9488"/>
+  <text x="88" y="872" font-size="10.5" fill="#334155">Zero-API-key runtime — Next.js 16 + R3F atlas on Vercel CDN</text>
+
+  <!-- Teal runtime subsystem -->
+  <rect x="596" y="660" width="956" height="250" rx="10" fill="#0D9488" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="620" y="690" font-size="15.5" font-weight="700" fill="#FFFFFF">Next.js 16 + R3F Heritage Atlas — Zero-API-Key Runtime</text>
+  <text x="620" y="710" font-size="10.5" fill="#CCFBF1">Static bundle from Vercel CDN · build-time API keys never reach the browser</text>
+
+  <rect x="620" y="732" width="294" height="152" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+  <text x="636" y="758" font-size="12.5" font-weight="700" fill="#0F172A">VN-2000 Atlas (3 Live)</text>
+  <text x="636" y="780" font-size="10.5" fill="#475569">3 live monuments on one atlas</text>
+  <text x="636" y="796" font-size="10.5" fill="#475569">WGS-84 → VN-2000 projection</text>
+  <text x="636" y="812" font-size="10.5" fill="#475569">SVG/JSON map data (no freehand)</text>
+
+  <rect x="928" y="732" width="294" height="152" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+  <text x="944" y="758" font-size="12.5" font-weight="700" fill="#0F172A">3-Tab Viewer</text>
+  <text x="944" y="774" font-size="10" font-weight="700" fill="#0F766E">Woodblock · Materials · Finished</text>
+  <text x="944" y="796" font-size="10.5" fill="#475569">Mộc bản | Vật liệu | Hoàn thiện</text>
+  <text x="944" y="812" font-size="10.5" fill="#475569">Stage 6.5 craft renders in Finished only</text>
+  <text x="944" y="828" font-size="10.5" fill="#475569">Lazy heritage loading · no preload</text>
+
+  <rect x="1236" y="732" width="294" height="152" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+  <text x="1252" y="758" font-size="12.5" font-weight="700" fill="#0F172A">Inspector</text>
+  <text x="1252" y="774" font-size="10" font-weight="700" fill="#0F766E">Provenance · Wikimedia Proofs · CAD</text>
+  <text x="1252" y="796" font-size="10.5" fill="#475569">Photo licenses + SHA-256 proofs</text>
+  <text x="1252" y="812" font-size="10.5" fill="#475569">Component coverage C1–C6 audit</text>
+  <text x="1252" y="828" font-size="10.5" fill="#475569">CAD blueprint overlay</text>
+</svg>

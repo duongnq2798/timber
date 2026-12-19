@@ -11,13 +11,13 @@
   <rect x="0" y="0" width="1600" height="960" fill="#FFFFFF"/>
 
   <!-- Title bar -->
-  <text x="40" y="46" font-size="25" font-weight="700" fill="#0F172A">Timber · Mộc Bản — Real-world Architecture Reconstruction Engine</text>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#0F172A">Timber · Mộc Bản: Real-world Architecture Reconstruction Engine</text>
   <text x="40" y="72" font-size="13" fill="#475569">Build-Time Closed-Loop Reconstruction (Fireworks Nexus auto) → Static Heritage Bundle (≤ 5 MB) → Zero-API-Key Runtime</text>
   <text x="1560" y="46" font-size="12" font-weight="600" fill="#64748B" text-anchor="end">v6.1.0</text>
 
   <!-- ============ BUILD TIME BAND ============ -->
   <rect x="28" y="94" width="1544" height="382" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="48" y="122" font-size="12.5" font-weight="700" fill="#334155" letter-spacing="1.2">BUILD TIME — API keys stay outside the repo</text>
+  <text x="48" y="122" font-size="12.5" font-weight="700" fill="#334155" letter-spacing="1.2">BUILD TIME · API keys stay outside the repo</text>
 
   <!-- Node 1: Archival Sources -->
   <rect x="52" y="146" width="208" height="168" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
@@ -140,7 +140,7 @@
   <text x="802" y="430" font-size="9.5" font-weight="600" fill="#B91C1C" text-anchor="middle">evidence gap</text>
 
   <text x="52" y="458" font-size="10.5" font-weight="700" fill="#B91C1C" letter-spacing="1">CLOSED-LOOP ESCALATION ROUTER</text>
-  <text x="288" y="458" font-size="10" fill="#7F1D1D">— VLM critic findings loop back to the owning build stage until every gate passes</text>
+  <text x="288" y="458" font-size="10" fill="#7F1D1D">VLM critic findings loop back to the owning build stage until every gate passes</text>
 
   <!-- Export arrow from Stage 8 to Static Heritage Bundle -->
   <line x1="1480" y1="314" x2="1480" y2="500" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
@@ -156,7 +156,7 @@
 
   <!-- ============ RUNTIME BAND ============ -->
   <rect x="28" y="616" width="1544" height="318" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="48" y="644" font-size="12.5" font-weight="700" fill="#0F766E" letter-spacing="1.2">RUNTIME — Vercel CDN · 0 API keys in browser</text>
+  <text x="48" y="644" font-size="12.5" font-weight="700" fill="#0F766E" letter-spacing="1.2">RUNTIME · Vercel CDN · 0 API keys in browser</text>
 
   <!-- Arrow bundle -> runtime node -->
   <line x1="1230" y1="604" x2="1230" y2="658" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
@@ -167,21 +167,21 @@
   <rect x="48" y="660" width="512" height="250" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
   <text x="64" y="686" font-size="10.5" font-weight="700" fill="#64748B" letter-spacing="1">LEGEND · SEMANTIC COLOR KEY</text>
   <rect x="64" y="700" width="14" height="14" rx="3" fill="#5B5CE6"/>
-  <text x="88" y="712" font-size="10.5" fill="#334155">Fireworks Nexus auto — AI planning, photo review, VLM critic, agents</text>
+  <text x="88" y="712" font-size="10.5" fill="#334155">Fireworks Nexus auto: AI planning, photo review, VLM critic, agents</text>
   <rect x="64" y="732" width="14" height="14" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.2"/>
-  <text x="88" y="744" font-size="10.5" fill="#334155">Deterministic pipeline — scraper, Sculta CAD, calibrated PBR</text>
+  <text x="88" y="744" font-size="10.5" fill="#334155">Deterministic pipeline: scraper, Sculta CAD, calibrated PBR</text>
   <rect x="64" y="764" width="14" height="14" rx="3" fill="#DCFCE7" stroke="#15803D" stroke-width="1.2"/>
-  <text x="88" y="776" font-size="10.5" fill="#334155">Hard verification gates — evalStrict · silhouette_gate · apertureGate</text>
+  <text x="88" y="776" font-size="10.5" fill="#334155">Hard verification gates: evalStrict · silhouette_gate · apertureGate</text>
   <rect x="64" y="796" width="14" height="14" rx="3" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.2"/>
-  <text x="88" y="808" font-size="10.5" fill="#334155">Bounded generative craft — Meshy + Nano Banana 3 (≤ $0.60)</text>
+  <text x="88" y="808" font-size="10.5" fill="#334155">Bounded generative craft: Meshy + Nano Banana 3 (≤ $0.60)</text>
   <rect x="64" y="828" width="14" height="14" rx="3" fill="#EA580C"/>
-  <text x="88" y="840" font-size="10.5" fill="#334155">Static heritage artifact — GLB + WebP PBR + JSON manifests</text>
+  <text x="88" y="840" font-size="10.5" fill="#334155">Static heritage artifact: GLB + WebP PBR + JSON manifests</text>
   <rect x="64" y="860" width="14" height="14" rx="3" fill="#0D9488"/>
-  <text x="88" y="872" font-size="10.5" fill="#334155">Zero-API-key runtime — Next.js 16 + R3F atlas on Vercel CDN</text>
+  <text x="88" y="872" font-size="10.5" fill="#334155">Zero-API-key runtime: Next.js 16 + R3F atlas on Vercel CDN</text>
 
   <!-- Teal runtime subsystem -->
   <rect x="596" y="660" width="956" height="250" rx="10" fill="#0D9488" stroke="#0F766E" stroke-width="1.5"/>
-  <text x="620" y="690" font-size="15.5" font-weight="700" fill="#FFFFFF">Next.js 16 + R3F Heritage Atlas — Zero-API-Key Runtime</text>
+  <text x="620" y="690" font-size="15.5" font-weight="700" fill="#FFFFFF">Next.js 16 + R3F Heritage Atlas · Zero-API-Key Runtime</text>
   <text x="620" y="710" font-size="10.5" fill="#CCFBF1">Static bundle from Vercel CDN · build-time API keys never reach the browser</text>
 
   <rect x="620" y="732" width="294" height="152" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>

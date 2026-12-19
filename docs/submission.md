@@ -1,4 +1,4 @@
-# HackerSquad submission — Timber · Mộc Bản (v6.1.0)
+# HackerSquad submission: Timber · Mộc Bản (v6.1.0)
 
 Draft answers for the submission form. The owner records the demo video in
 person; the outline below is speaking notes, not a generated script.
@@ -11,24 +11,24 @@ Văn Các by name but not how they stand up or what their record actually says.
 
 **Problem.** Most online material about Vietnamese monuments is a photo gallery
 plus unattributed retellings. It is hard to tell what is documented, what is
-estimated, and what is synthesized — no public measured drawing exists for
+estimated, and what is synthesized. No public measured drawing exists for
 Chùa Một Cột, and historical repairs are often undocumented.
 
 **Approach.** Timber · Mộc Bản is a bilingual (English default, Vietnamese
 toggle) heritage reconstruction platform. The `/` home page is an interactive
 **VN-2000 Lambert Conformal Conic** atlas projected from real WGS-84 data, with
-three live monuments — **Chùa Một Cột** (One Pillar Pagoda, 1049), **Khuê Văn
+three live monuments: **Chùa Một Cột** (One Pillar Pagoda, 1049), **Khuê Văn
 Các** (Constellation of Literature Pavilion, 1805) and **Tháp Rùa** (Turtle
-Tower, 1886) — and three more in the roadmap (Ngọ Môn, Chùa Cầu, Chùa Giác
+Tower, 1886). Three more are in the roadmap (Ngọ Môn, Chùa Cầu, Chùa Giác
 Lâm).
 
 Each monument is generated procedurally from cited parameters in `data/` under
 a warm Light Studio on giấy dó paper. A visitor opens a monument from the atlas
 and switches the same CAD frame between three finish tabs:
 
-- **Woodblock (`Mộc bản`)** — raw-wood CAD maquette in three basswood tones.
-- **Materials (`Vật liệu`)** — the CAD frame under calibrated Stage 5 PBR maps.
-- **Finished (`Hoàn thiện`)** — PBR materials plus Stage 6 sculpts and Stage 6.5
+- **Woodblock (`Mộc bản`)**: raw-wood CAD maquette in three basswood tones.
+- **Materials (`Vật liệu`)**: the CAD frame under calibrated Stage 5 PBR maps.
+- **Finished (`Hoàn thiện`)**: PBR materials plus Stage 6 sculpts and Stage 6.5
   craft details.
 
 The interface is mobile responsive down to `375×667`, uses strict part-name
@@ -38,12 +38,12 @@ and exploded view.
 ## What is new in v6.1.0
 
 - **Evidence-driven Tháp Rùa rebuild**: reference photos were re-measured and
-  the tower was rebuilt against them — Tier 2 arcade proportions corrected,
+  the tower was rebuilt against them: Tier 2 arcade proportions corrected,
   pointed arches, plaster and quoins softened, and the Tier 3 skirt roof capped
   so it reads as a continuous tiled band. The release review is recorded in
   `data/research/thap-rua/review.json`.
 - **`apertureGate` 32/32 PASS**: window apertures on the front and side
-  elevations are checked against traced reference photographs — width, centre,
+  elevations are checked against traced reference photographs: width, centre,
   crown, and the upper-to-lower storey ratio for every opening.
 - **Four Meshy roof dragons**: `roofDragon.glb` (439 KB, 5,000 triangles),
   cobalt-blue and white ceramic-mosaic texture, instanced on all four hips of
@@ -57,8 +57,8 @@ and exploded view.
 
 ### Carried forward from v6.0.0
 
-- **Third live monument — Tháp Rùa (Turtle Tower, 1886)**: ten Sculta parts on
-  Gò Rùa in Hoàn Kiếm Lake — oval lake sheet, mossy grass-and-stone islet,
+- **Third live monument, Tháp Rùa (Turtle Tower, 1886)**: ten Sculta parts on
+  Gò Rùa in Hoàn Kiếm Lake: oval lake sheet, mossy grass-and-stone islet,
   stepped plinth, two Gothic pointed-arch arcade storeys, the third-storey
   sanctuary and belvedere drum, the double-curved four-hipped roof and the
   dragon-cloud *đầu đao* finials. The islet uses a dedicated matte mossy turf
@@ -89,7 +89,7 @@ and exploded view.
   wing-corner *qǐqiào* lift and *chōngchū* flare via Sculta `sheet()`, Darboux
   eave drip tiles, peaked *bờ chảy* hip ridges, $G^1$ tangential *đầu đao*
   seating, recessed timber soffit with `rui` rafters and `kẻ góc`, and upper
-  *xiēshān* gables — every part watertight under `evalStrict`.
+  *xiēshān* gables, with every part watertight under `evalStrict`.
 - **10-stage closed-loop agentic pipeline** (`orchestrator/`):
   `research` (with Yingxian photo quality and octant coverage screener) →
   `init` → `extract` → `cad` → `silhouette_gate` (Stage 3.5 deterministic EDT +
@@ -133,13 +133,13 @@ and exploded view.
 
 Nexus is used at build time, and its output is the repository itself:
 
-1. **Implementation** — product code was written by Claude Code agents working
+1. **Implementation**: product code was written by Claude Code agents working
    one issue per branch through a merge queue, routed through Nexus `auto`.
-2. **Review** — separate reviewer agents, also routed through Nexus `auto`,
+2. **Review**: separate reviewer agents, also routed through Nexus `auto`,
    reviewed every merge with a fixed `VERDICT` format.
-3. **Pipeline stages** — Stage 0 research judging and Stage 8 `vlm_review` use
+3. **Pipeline stages**: Stage 0 research judging and Stage 8 `vlm_review` use
    the live Fireworks Nexus vision critic and component-detail auditor.
-4. **Texture critic loop** — multi-agent research, lookdev, build and visual
+4. **Texture critic loop**: multi-agent research, lookdev, build and visual
    critique rounds routed through Nexus `auto`, with real-GPU captures through
    the `?shot=` contract.
 
@@ -150,7 +150,7 @@ or network dependency in the browser app.
 
 The owner records this personally. No AI voice or AI video.
 
-### 1. The problem — 0:00–0:20
+### 1. The problem (0:00–0:20)
 
 > "Vietnamese monuments like Chùa Một Cột are among the country's best-known
 > buildings, and almost everything online about them is a photo with an
@@ -158,7 +158,7 @@ The owner records this personally. No AI voice or AI video.
 > check where every claim comes from, and see plainly which details are
 > observed, inferred, or AI-synthesized."
 
-### 2. Heritage atlas — 0:20–0:50
+### 2. Heritage atlas (0:20–0:50)
 
 Show `/`: the VN-2000 Lambert Conformal Conic map with the three live monuments
 (Chùa Một Cột, Khuê Văn Các and Tháp Rùa) and the three planned roadmap
@@ -166,42 +166,42 @@ entries.
 
 > "Timber is a bilingual heritage atlas. All three live monuments are generated
 > from procedural Sculta CAD geometry paired with budgeted Meshy hero sculpts
-> for organic roof ornaments — and I built the pipeline with Claude Code agents
+> for organic roof ornaments, and I built the pipeline with Claude Code agents
 > routed through Fireworks Nexus `auto`, including a live multimodal VLM review
 > stage."
 
-### 3. Working demo with a real monument — 0:50–2:20
+### 3. Working demo with a real monument (0:50–2:20)
 
 Screen recording, no cuts inside the interactions:
 
-1. **Open Chùa Một Cột from the atlas** — show the full-bleed Light Studio on
+1. **Open Chùa Một Cột from the atlas**: show the full-bleed Light Studio on
    paper, the pagoda on its stone pillar in the lotus pond and the crisp shadow.
-2. **Three finish tabs** — switch `Woodblock` → `Materials` → `Finished`. Say
+2. **Three finish tabs**: switch `Woodblock` → `Materials` → `Finished`. Say
    that only `Finished` mounts the Stage 6 sculpts and Stage 6.5 details.
-3. **Inspect a part** — click a part in the 3D scene. Read the Inspector:
+3. **Inspect a part**: click a part in the 3D scene. Read the Inspector:
    dimensions, Reconstruction Basis (provenance tier and `[Fxx]` citation
    links) and the Wikimedia Archival Visual Proofs. Press `Esc`.
-4. **About sheet** — open `Thông tin` and show the monument introduction, the
+4. **About sheet**: open `Thông tin` and show the monument introduction, the
    archival front photograph and the CAD Blueprint.
-5. **Roof close-up** — orbit to the double-curved roof: *jǔzhé* slope
+5. **Roof close-up**: orbit to the double-curved roof: *jǔzhé* slope
    concavity, *qǐqiào* corner lift, Darboux drip tiles, *bờ chảy* hip ridges,
    tangential *đầu đao* seating and recessed soffit with `rui` rafters.
-6. **Khuê Văn Các and Tháp Rùa** — return to the atlas and open the second and
+6. **Khuê Văn Các and Tháp Rùa**: return to the atlas and open the second and
    third live monuments to show the reusable kernel on different plans, the
    zero-code detail layer reading `<slug>.overlays.json`, and Tháp Rùa's four
    ceramic-mosaic roof dragons added in v6.1.0. Switch language and show the
    mobile layout if time allows.
 
-### 4. Favorite thing about Fireworks Nexus — 2:20–2:50
+### 4. Favorite thing about Fireworks Nexus (2:20–2:50)
 
 > "My favorite thing about Fireworks Nexus is `auto`: every coding agent, every
 > reviewer and the vision critic pointed at one model name and Nexus picked.
 > The same route produced the code, the reviews and the visual critiques that
 > shaped the models and textures."
 
-### 5. Close — 2:50–3:00
+### 5. Close (2:50–3:00)
 
-> "Timber · Mộc Bản — a cited, buildable heritage atlas of Việt Nam. Open
+> "Timber · Mộc Bản: a cited, buildable heritage atlas of Việt Nam. Open
 > source, MIT."
 
 ## Links
